@@ -189,6 +189,21 @@
       .ctrl-btn { padding: 7px 10px; font-size: 13px; }
       .scene-dot { padding: 4px 10px; font-size: 13px; }
     }
+  /* === TEXT_OVERFLOW_FIX_CSS_START === */
+    .item-card, .card-title, .card-desc, .player-title, .subtitle-text,
+    .quiz-question-text, .quiz-choice-btn, .review-choice-btn, .end-card p,
+    .menu-header h1, .menu-header p {
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .subtitle-box {
+      max-height: 29%;
+      overflow-y: auto;
+    }
+    .stage-container svg {
+      overflow: hidden;
+    }
+/* === TEXT_OVERFLOW_FIX_CSS_END === */
   </style>
 </head>
 <body>
@@ -1105,6 +1120,263 @@
     });
     if ("speechSynthesis" in window) window.speechSynthesis.getVoices();
     renderMenu();
+  
+/* === SVG_AUTO_FIT_PATCH_START === */
+    (function initSvgAutoFitEngine() {
+      const SVG_NS = "http://www.w3.org/2000/svg";
+
+      /** 親<g>の translate(dx, dy) を合算してSVG座標系上の絶対座標を得る */
+      function getTranslateOffset(el) {
+        let ox = 0, oy = 0;
+        let cur = el;
+        while (cur && cur.tagName && cur.tagName.toLowerCase() !== "svg") {
+          const tf = cur.getAttribute && cur.getAttribute("transform");
+          if (tf) {
+            const m = tf.match(/translate\(\s*([-\d.]+)(?:[\s,]+([-\d.]+))?\s*\)/);
+            if (m) {
+              ox += parseFloat(m[1]) || 0;
+              oy += parseFloat(m[2]) || 0;
+            }
+          }
+          cur = cur.parentNode;
+        }
+        return { ox, oy };
+      }
+
+      /** 文字列を自然な区切り位置で2行に分割する */
+      function splitIntoTwoLines(str) {
+        const chars = Array.from(str);
+        const n = chars.length;
+        if (n < 8) return [str];
+        const mid = Math.floor(n / 2);
+        const breakChars = new Set([" ", "　", "・", "、", "。", "！", "？", "：", "＝", "→", "／", "（", "「", "『", "＋"]);
+        let bestIdx = -1;
+        let bestDist = Infinity;
+        for (let i = Math.max(3, Math.floor(n * 0.3)); i <= Math.min(n - 3, Math.ceil(n * 0.72)); i++) {
+          const ch = chars[i];
+          if (breakChars.has(ch)) {
+            const cutAfter = (ch === "（" || ch === "「" || ch === "『") ? i : i + 1;
+            const dist = Math.abs(cutAfter - mid);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestIdx = cutAfter;
+            }
+          }
+        }
+        const cut = bestIdx > 0 ? bestIdx : mid;
+        const l1 = chars.slice(0, cut).join("").trim();
+        const l2 = chars.slice(cut).join("").trim();
+        if (!l1 || !l2) return [str];
+        return [l1, l2];
+      }
+
+      /** SVG内の1つの<text>要素の許容幅(maxW)を内包<rect>等から精密に算出する */
+      function calcMaxWidth(svg, textEl, rects) {
+        const explicit = parseFloat(textEl.getAttribute("data-max-w"));
+        if (explicit > 0) return explicit;
+
+        const vbAttr = svg.getAttribute("viewBox");
+        let vbW = 960, vbH = 540;
+        if (vbAttr) {
+          const parts = vbAttr.trim().split(/[\s,]+/).map(Number);
+          if (parts.length === 4 && parts[2] > 0) { vbW = parts[2]; vbH = parts[3]; }
+        }
+
+        const { ox, oy } = getTranslateOffset(textEl);
+        const tx = (parseFloat(textEl.getAttribute("x")) || 0) + ox;
+        const ty = (parseFloat(textEl.getAttribute("y")) || 0) + oy;
+        const anchor = textEl.getAttribute("text-anchor") || "start";
+
+        // 座標(tx, ty)を内包する最小の<rect>（全画面背景は除外）を探す
+        let bestRect = null;
+        let bestArea = Infinity;
+        for (const r of rects) {
+          if (r.w >= vbW * 0.92 && r.h >= vbH * 0.88) continue;
+          if (r.w < 40 || r.h < 22) continue;
+          if (tx >= r.x - 4 && tx <= r.x + r.w + 4 && ty >= r.y - 2 && ty <= r.y + r.h + 4) {
+            const area = r.w * r.h;
+            if (area < bestArea) {
+              bestArea = area;
+              bestRect = r;
+            }
+          }
+        }
+
+        let maxW;
+        if (bestRect) {
+          const pad = bestRect.w <= 280 ? 22 : 28;
+          if (anchor === "middle") {
+            const half = Math.min(tx - bestRect.x, (bestRect.x + bestRect.w) - tx);
+            maxW = Math.max(40, half * 2 - pad);
+          } else if (anchor === "end") {
+            maxW = Math.max(40, (tx - bestRect.x) - pad / 2);
+          } else {
+            maxW = Math.max(40, (bestRect.x + bestRect.w - tx) - pad / 2);
+          }
+          // 大きなポイントボード(幅700以上)の右側に配置された見出し(m1/m2)は左矢印に被らない幅へ制限
+          if (bestRect.w >= 700 && tx >= vbW * 0.58 && ty >= 110 && ty <= 215 && anchor === "middle") {
+            maxW = Math.min(maxW, 430);
+          }
+        } else {
+          if (anchor === "middle") {
+            maxW = Math.max(60, Math.min(tx - 24, (vbW - 24) - tx) * 2);
+          } else if (anchor === "end") {
+            maxW = Math.max(60, tx - 24);
+          } else {
+            maxW = Math.max(60, (vbW - 24) - tx);
+          }
+        }
+        return maxW;
+      }
+
+      /** 1つのSVG要素内の全<text>を枠内に収める */
+      function fitSvg(svg) {
+        if (!svg || !svg.isConnected) return;
+        const rectNodes = svg.querySelectorAll("rect");
+        const rects = [];
+        for (const rn of rectNodes) {
+          const { ox, oy } = getTranslateOffset(rn);
+          rects.push({
+            x: (parseFloat(rn.getAttribute("x")) || 0) + ox,
+            y: (parseFloat(rn.getAttribute("y")) || 0) + oy,
+            w: parseFloat(rn.getAttribute("width")) || 0,
+            h: parseFloat(rn.getAttribute("height")) || 0,
+          });
+        }
+
+        const texts = svg.querySelectorAll("text");
+        for (const textEl of texts) {
+          // すでに処理済みかつサイズ確定ならスキップ
+          if (textEl.getAttribute("data-fit-done") === "1") continue;
+          // 子要素に<tspan>が元々ある複雑なテキストは単純縮小のみ
+          const hasOrigTspan = textEl.querySelector("tspan") !== null;
+          let actualW = 0;
+          try {
+            actualW = textEl.getComputedTextLength();
+          } catch (_) {
+            continue;
+          }
+          // 非表示中で幅が測れない場合はスキップ（表示された瞬間に再実行される）
+          if (!actualW || actualW <= 0) continue;
+
+          const origText = textEl.getAttribute("data-orig-text") || textEl.textContent || "";
+          if (!textEl.getAttribute("data-orig-text")) {
+            textEl.setAttribute("data-orig-text", origText);
+          }
+          const origFs =
+            parseFloat(textEl.getAttribute("data-orig-fs")) ||
+            parseFloat(textEl.getAttribute("font-size")) ||
+            parseFloat(window.getComputedStyle(textEl).fontSize) ||
+            20;
+          if (!textEl.getAttribute("data-orig-fs")) {
+            textEl.setAttribute("data-orig-fs", String(origFs));
+          }
+
+          const maxW = calcMaxWidth(svg, textEl, rects);
+          if (actualW <= maxW) {
+            textEl.setAttribute("data-fit-done", "1");
+            continue;
+          }
+
+          const ratio = maxW / actualW;
+
+          // 大アイコン・絵文字帯(origFs >= 42)または少しの縮小(>= 0.72)または元からtspanあり → 1行のまま自然縮小
+          if (origFs >= 42 || ratio >= 0.72 || hasOrigTspan || Array.from(origText.trim()).length < 10) {
+            const minFs = origFs >= 42 ? 22 : 12;
+            const newFs = Math.max(minFs, Math.floor(origFs * ratio * 0.95));
+            textEl.setAttribute("font-size", String(newFs));
+            try {
+              const afterW = textEl.getComputedTextLength();
+              if (afterW > maxW) {
+                textEl.setAttribute("textLength", String(Math.floor(maxW)));
+                textEl.setAttribute("lengthAdjust", "spacingAndGlyphs");
+              }
+            } catch (_) {}
+            textEl.setAttribute("data-fit-done", "1");
+            continue;
+          }
+
+          // 本文テキストで大きくはみ出す場合 → 美しく2行(<tspan>)に自動折り返し
+          const lines = splitIntoTwoLines(origText.trim());
+          if (lines.length === 2) {
+            const origX = textEl.getAttribute("x") || "0";
+            const origY = parseFloat(textEl.getAttribute("y")) || 0;
+            const lineFs = Math.max(12, Math.floor(origFs * 0.86));
+            const lineGap = Math.round(lineFs * 1.24);
+            textEl.setAttribute("font-size", String(lineFs));
+            textEl.textContent = "";
+
+            const t1 = document.createElementNS(SVG_NS, "tspan");
+            t1.setAttribute("x", origX);
+            t1.setAttribute("y", String(Math.round(origY - lineGap * 0.38)));
+            t1.textContent = lines[0];
+
+            const t2 = document.createElementNS(SVG_NS, "tspan");
+            t2.setAttribute("x", origX);
+            t2.setAttribute("y", String(Math.round(origY + lineGap * 0.62)));
+            t2.textContent = lines[1];
+
+            textEl.appendChild(t1);
+            textEl.appendChild(t2);
+
+            // 2行化後も長い行があればさらに微調整縮小＋最終ガード
+            try {
+              const w1 = t1.getComputedTextLength();
+              const w2 = t2.getComputedTextLength();
+              const maxLineW = Math.max(w1, w2);
+              if (maxLineW > maxW) {
+                const subFs = Math.max(11, Math.floor(lineFs * (maxW / maxLineW) * 0.95));
+                textEl.setAttribute("font-size", String(subFs));
+                const subGap = Math.round(subFs * 1.24);
+                t1.setAttribute("y", String(Math.round(origY - subGap * 0.38)));
+                t2.setAttribute("y", String(Math.round(origY + subGap * 0.62)));
+                if (t1.getComputedTextLength() > maxW) {
+                  t1.setAttribute("textLength", String(Math.floor(maxW)));
+                  t1.setAttribute("lengthAdjust", "spacingAndGlyphs");
+                }
+                if (t2.getComputedTextLength() > maxW) {
+                  t2.setAttribute("textLength", String(Math.floor(maxW)));
+                  t2.setAttribute("lengthAdjust", "spacingAndGlyphs");
+                }
+              }
+            } catch (_) {}
+            textEl.setAttribute("data-fit-done", "1");
+          } else {
+            const newFs = Math.max(11, Math.floor(origFs * ratio * 0.95));
+            textEl.setAttribute("font-size", String(newFs));
+            try {
+              if (textEl.getComputedTextLength() > maxW) {
+                textEl.setAttribute("textLength", String(Math.floor(maxW)));
+                textEl.setAttribute("lengthAdjust", "spacingAndGlyphs");
+              }
+            } catch (_) {}
+            textEl.setAttribute("data-fit-done", "1");
+          }
+        }
+      }
+
+      let rafPending = false;
+      function scheduleFitAll() {
+        if (rafPending) return;
+        rafPending = true;
+        window.requestAnimationFrame(() => {
+          rafPending = false;
+          const svgs = document.querySelectorAll(".stage-container svg, #scenesHost svg");
+          for (const s of svgs) fitSvg(s);
+        });
+      }
+
+      const observer = new MutationObserver(() => scheduleFitAll());
+      if (document.body) {
+        observer.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+      }
+      window.addEventListener("resize", scheduleFitAll);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleFitAll);
+      }
+      scheduleFitAll();
+    })();
+/* === SVG_AUTO_FIT_PATCH_END === */
   </script>
 </body>
 </html>

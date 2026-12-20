@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>なぞってつなごう！たして10チェーン</title>
+  <style>
+    :root {
+      --bg-top: #fff5fb;
+      --bg-bottom: #e8f7ff;
+      --panel-bg: rgba(255, 255, 255, 0.92);
+      --primary: #ff5d8f;
+      --primary-dark: #e03e73;
+      --secondary: #38bdf8;
+      --secondary-dark: #0284c7;
+      --gold: #f59e0b;
+      --green: #22c55e;
+      --text: #334155;
+      --text-soft: #64748b;
+      --shadow: 0 10px 25px rgba(51, 65, 85, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "BIZ UDPGothic", "Yu Gothic", "Meiryo", sans-serif;
+      color: var(--text);
+      background: linear-gradient(160deg, var(--bg-top) 0%, #fffbeb 50%, var(--bg-bottom) 100%);
+    }
+
+    body.fever-bg {
+      background: linear-gradient(160deg, #ffe4f3 0%, #fef08a 50%, #bae6fd 100%);
+    }
+
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 8px 10px 10px;
+      gap: 6px;
+      position: relative;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 6px;
+      background: var(--panel-bg);
+      border: 3px solid #ffffff;
+      border-radius: 20px;
+      padding: 6px 10px;
+      box-shadow: 0 6px 16px rgba(51, 65, 85, 0.1);
+      z-index: 5;
+    }
+
+    .stat-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      line-height: 1.1;
+    }
+
+    .stat-box.right {
+      align-items: flex-end;
+    }
+
+    .stat-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-soft);
+      letter-spacing: 0.03em;
+    }
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .stat-value.score {
+      color: var(--primary-dark);
+    }
+
+    .timer-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 84px;
+      padding: 4px 12px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #38bdf8, #6366f1);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(56, 189, 248, 0.35);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .timer-pill.urgent {
+      background: linear-gradient(135deg, #fb7185, #ef4444);
+      animation: pulseUrgent 0.6s infinite alternate;
+    }
+
+    .timer-pill.practice {
+      background: linear-gradient(135deg, #34d399, #10b981);
+    }
+
+    @keyframes pulseUrgent {
+      from { transform: scale(1); }
+      to { transform: scale(1.07); }
+    }
+
+    .timer-label {
+      font-size: 10px;
+      font-weight: 800;
+      opacity: 0.92;
+    }
+
+    .timer-val {
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.1;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Formula & Fever Bar */
+    .status-strip {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      z-index: 5;
+    }
+
+    .formula-bar {
+      width: 100%;
+      min-height: 44px;
+      background: var(--panel-bg);
+      border: 3px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 4px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(51, 65, 85, 0.08);
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .formula-bar.exact-ten {
+      border-color: #f59e0b;
+      background: linear-gradient(90deg, #fef9c3, #ffedd5, #fce7f3);
+      transform: scale(1.02);
+    }
+
+    .formula-bar.over-ten {
+      border-color: #ef4444;
+      background: #fee2e2;
+    }
+
+    .formula-expr {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .formula-sum-badge {
+      flex-shrink: 0;
+      min-width: 78px;
+      text-align: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 900;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .formula-bar.exact-ten .formula-sum-badge {
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+      color: #ffffff;
+    }
+
+    .formula-bar.over-ten .formula-sum-badge {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .fever-wrap {
+      width: 100%;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      border: 2px solid #ffffff;
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.08);
+    }
+
+    .fever-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #a855f7, #ec4899, #f59e0b);
+      transition: width 0.2s ease;
+    }
+
+    .fever-text {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: #334155;
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.9);
+    }
+
+    /* Main Board */
+    .board-container {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 260px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(240, 249, 255, 0.92) 100%);
+      border: 4px solid #ffffff;
+      box-shadow: inset 0 6px 18px rgba(56, 189, 248, 0.16), var(--shadow);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .board-container.fever-active {
+      border-color: #fde047;
+      box-shadow: inset 0 0 28px rgba(250, 204, 21, 0.45), 0 0 20px rgba(244, 114, 182, 0.4);
+    }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: pointer;
+    }
+
+    /* Bottom Controls */
+    .controls-bottom {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      font-family: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+
+    .btn:active {
+      transform: translateY(2px) scale(0.97);
+    }
+
+    .btn-icon {
+      padding: 10px 12px;
+      font-size: 14px;
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 4px 0 #cbd5e1, 0 6px 12px rgba(51, 65, 85, 0.1);
+    }
+
+    .btn-shuffle {
+      flex: 1;
+      padding: 10px 14px;
+      font-size: 15px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #38bdf8, #0ea5e9);
+      box-shadow: 0 4px 0 #0284c7, 0 6px 14px rgba(14, 165, 233, 0.28);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px 18px;
+      font-size: 18px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #ff6b9d, #ff477e);
+      box-shadow: 0 5px 0 #d92662, 0 8px 18px rgba(255, 71, 126, 0.35);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 13px 18px;
+      font-size: 16px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #34d399, #10b981);
+      box-shadow: 0 5px 0 #059669, 0 8px 18px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-ghost {
+      width: 100%;
+      padding: 11px 16px;
+      font-size: 14px;
+      color: var(--text);
+      background: #f1f5f9;
+      box-shadow: 0 4px 0 #cbd5e1;
+    }
+
+    /* Overlays & Modals */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 20;
+      opacity: 1;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.hidden {
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 390px;
+      max-height: 92%;
+      overflow-y: auto;
+      background: #ffffff;
+      border-radius: 28px;
+      border: 4px solid #ffe4f3;
+      padding: 20px 18px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .title-badge {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #fef3c7;
+      color: #b45309;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .game-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.25;
+      font-weight: 900;
+      background: linear-gradient(135deg, #ff477e, #f59e0b, #0ea5e9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-soft);
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .record-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #f8fafc;
+      border-radius: 16px;
+      padding: 10px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .record-item {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .record-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-soft);
+    }
+
+    .record-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary-dark);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .result-cell {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 10px 8px;
+      border: 2px solid #e2e8f0;
+    }
+
+    .result-cell .r-label {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-soft);
+    }
+
+    .result-cell .r-val {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .new-record-banner {
+      background: linear-gradient(135deg, #fef08a, #fde047);
+      color: #92400e;
+      font-weight: 900;
+      font-size: 14px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 2px solid #f59e0b;
+    }
+
+    .new-record-banner.hidden {
+      display: none;
+    }
+
+    .how-list {
+      text-align: left;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+
+    .how-list li {
+      background: #f8fafc;
+      border-radius: 14px;
+      padding: 8px 10px;
+      border-left: 5px solid #38bdf8;
+    }
+
+    .how-list li:nth-child(2) { border-left-color: #ff5d8f; }
+    .how-list li:nth-child(3) { border-left-color: #f59e0b; }
+    .how-list li:nth-child(4) { border-left-color: #22c55e; }
+
+    .btn-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    @media (max-height: 620px) {
+      .hud-top { padding: 4px 8px; }
+      .stat-value, .timer-val { font-size: 18px; }
+      .formula-bar { min-height: 36px; }
+      .formula-expr, .formula-sum-badge { font-size: 14px; }
+      .btn-icon, .btn-shuffle { padding: 8px 10px; font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="hud-top">
+      <div class="stat-box">
+        <span class="stat-label">スコア</span>
+        <span id="scoreDisplay" class="stat-value score">0</span>
+      </div>
+      <div id="timerPill" class="timer-pill">
+        <span id="timerLabel" class="timer-label">のこりじかん</span>
+        <span id="timerDisplay" class="timer-val">60</span>
+      </div>
+      <div class="stat-box right">
+        <span class="stat-label">つくった 10</span>
+        <span id="tensDisplay" class="stat-value">0かい</span>
+      </div>
+    </header>
+
+    <!-- Formula & Fever -->
+    <section class="status-strip" aria-label="けいさんひょうじ">
+      <div id="formulaBar" class="formula-bar">
+        <span id="formulaExpr" class="formula-expr">ツムを なぞって たして 10 にしよう！</span>
+        <span id="formulaSumBadge" class="formula-sum-badge">ごうけい 0</span>
+      </div>
+      <div class="fever-wrap" aria-label="フィーバーゲージ">
+        <div id="feverFill" class="fever-fill"></div>
+        <div id="feverText" class="fever-text">FEVER ゲージ</div>
+      </div>
+    </section>
+
+    <!-- Playfield -->
+    <main id="boardContainer" class="board-container">
+      <canvas id="gameCanvas" aria-label="たして10チェーン パズルばんめん"></canvas>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="controls-bottom">
+      <button id="soundBtn" class="btn btn-icon" type="button" aria-label="おとのオンオフ">🔊 おとON</button>
+      <button id="shuffleBtn" class="btn btn-shuffle" type="button">🌀 まぜる</button>
+      <button id="helpBtn" class="btn btn-icon" type="button">❓ ルール</button>
+      <button id="menuBtn" class="btn btn-icon" type="button">🏠 メニュー</button>
+    </footer>
+
+    <!-- Start Overlay -->
+    <div id="startOverlay" class="overlay">
+      <div class="modal-card">
+        <span class="title-badge">さんすうパズル プロトタイプ</span>
+        <h1 class="game-title">なぞってつなごう！<br />たして10チェーン</h1>
+        <p class="subtitle">ちかくの「かずツム」を ゆびで なぞって<br />ごうけいが <strong>ぴったり10</strong> になったら はなそう！</p>
+
+        <div class="record-strip">
+          <div class="record-item">
+            <span class="record-label">ハイスコア</span>
+            <span id="bestScoreDisplay" class="record-val">0</span>
+          </div>
+          <div class="record-item">
+            <span class="record-label">さいだいチェーン</span>
+            <span id="bestChainDisplay" class="record-val">0こ</span>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button id="startTimedBtn" class="btn btn-primary" type="button">⏱️ 60びょう チャレンジ</button>
+          <button id="startPracticeBtn" class="btn btn-secondary" type="button">🌱 のんびり れんしゅう</button>
+          <button id="openHowFromStartBtn" class="btn btn-ghost" type="button">📖 あそびかたを みる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Result Overlay -->
+    <div id="resultOverlay" class="overlay hidden">
+      <div class="modal-card">
+        <span id="resultBadge" class="title-badge">タイムアップ！</span>
+        <h2 id="resultTitle" class="game-title">おつかれさま！</h2>
+        <div id="newRecordBanner" class="new-record-banner hidden">🎉 しんきろく こうしん！ 🎉</div>
+
+        <div class="result-grid">
+          <div class="result-cell">
+            <div class="r-label">スコア</div>
+            <div id="resScore" class="r-val">0</div>
+          </div>
+          <div class="result-cell">
+            <div class="r-label">つくった 10</div>
+            <div id="resTens" class="r-val">0かい</div>
+          </div>
+          <div class="result-cell">
+            <div class="r-label">さいだいチェーン</div>
+            <div id="resMaxChain" class="r-val">0こ</div>
+          </div>
+          <div class="result-cell">
+            <div class="r-label">さいだいコンボ</div>
+            <div id="resMaxCombo" class="r-val">0コンボ</div>
+          </div>
+        </div>
+
+        <div class="btn-stack">
+          <button id="replayBtn" class="btn btn-primary" type="button">🔄 もういちど あそぶ</button>
+          <button id="backToTitleBtn" class="btn btn-ghost" type="button">🏠 タイトルへ もどる</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- How-to-Play Overlay -->
+    <div id="helpOverlay" class="overlay hidden">
+      <div class="modal-card">
+        <span class="title-badge">あそびかた</span>
+        <h2 class="game-title">たして10を つくろう！</h2>
+        <ul class="how-list">
+          <li>👆 <strong>なぞって つなぐ：</strong> ちかくの かずツムを つなげて、ごうけいを <strong>ぴったり 10</strong> にしよう！</li>
+          <li>✨ <strong>たくさん つなぐと おトク：</strong> 2こ（例：3+7）より、3こ・4こ（例：2+3+5）で 10 にすると 高とくてん！</li>
+          <li>💣 <strong>にじいろボム：</strong> 4こ いじょうで 10 をつくると ボムが しゅつげん！タップで まわりを まとめて けせるよ。</li>
+          <li>↩️ <strong>やりなおしOK：</strong> 1つ まえの ツムに もどると けせるよ。こまったら「まぜる」ボタンを おしてね！</li>
+        </ul>
+        <div class="btn-stack">
+          <button id="closeHelpBtn" class="btn btn-primary" type="button">わかった！</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // --- Storage helper (sandbox & Google Sites safe) ---
+      const STORAGE_KEY = 'tashite10_chain_v1_records';
+      function loadRecords() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              bestScore: Number(parsed.bestScore) || 0,
+              bestChain: Number(parsed.bestChain) || 0
+            };
+          }
+        } catch (e) {
+          // Ignore storage errors in restricted environments
+        }
+        return { bestScore: 0, bestChain: 0 };
+      }
+
+      function saveRecords(rec) {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(rec));
+        } catch (e) {
+          // Ignore storage errors
+        }
+      }
+
+      let records = loadRecords();
+
+      // --- Web Audio API Synthesizer ---
+      let audioCtx = null;
+      let soundEnabled = true;
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, volume, delay) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const t = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.exponentialRampToValueAtTime(volume || 0.14, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + duration + 0.02);
+      }
+
+      const SCALE_FREQS = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5];
+
+      function playSelectSound(chainLen, isExactTen) {
+        const idx = Math.min(chainLen - 1, SCALE_FREQS.length - 1);
+        playTone(SCALE_FREQS[Math.max(0, idx)], 0.12, 'triangle', 0.14, 0);
+        if (isExactTen) {
+          playTone(1046.5, 0.16, 'sine', 0.14, 0.05);
+          playTone(1318.5, 0.22, 'sine', 0.12, 0.11);
+        }
+      }
+
+      function playOverSound() {
+        playTone(220, 0.12, 'sawtooth', 0.08, 0);
+        playTone(185, 0.16, 'sawtooth', 0.08, 0.08);
+      }
+
+      function playClearSound(count) {
+        for (let i = 0; i < Math.min(count, 6); i++) {
+          playTone(620 + i * 110, 0.14, 'sine', 0.13, i * 0.045);
+        }
+      }
+
+      function playBombSound() {
+        playTone(180, 0.25, 'triangle', 0.22, 0);
+        playTone(320, 0.2, 'sine', 0.16, 0.05);
+        playTone(660, 0.25, 'sine', 0.14, 0.1);
+      }
+
+      function playFeverSound() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach(function (n, i) {
+          playTone(n, 0.22, 'triangle', 0.16, i * 0.07);
+        });
+      }
+
+      function playShuffleSound() {
+        playTone(392, 0.1, 'sine', 0.1, 0);
+        playTone(494, 0.1, 'sine', 0.1, 0.06);
+        playTone(587, 0.14, 'sine', 0.1, 0.12);
+      }
+
+      function playTimeUpSound() {
+        playTone(587.33, 0.18, 'triangle', 0.15, 0);
+        playTone(523.25, 0.18, 'triangle', 0.15, 0.18);
+        playTone(440.0, 0.35, 'triangle', 0.16, 0.36);
+      }
+
+      // --- Tsum visual styles (1 to 9) ---
+      const TSUM_STYLES = {
+        1: { fill: '#ff8fab', border: '#e04f7a', cheek: '#ff4d6d', ear: 'bunny', name: 'いちご' },
+        2: { fill: '#ffb703', border: '#d98200', cheek: '#fb8500', ear: 'cat', name: 'みかん' },
+        3: { fill: '#fde047', border: '#ca8a04', cheek: '#f97316', ear: 'chick', name: 'れもん' },
+        4: { fill: '#86efac', border: '#16a34a', cheek: '#f472b6', ear: 'frog', name: 'めろん' },
+        5: { fill: '#7dd3fc', border: '#0284c7', cheek: '#fb7185', ear: 'bear', name: 'そら' },
+        6: { fill: '#c4b5fd', border: '#7c3aed', cheek: '#f472b6', ear: 'star', name: 'ぶどう' },
+        7: { fill: '#fda4af', border: '#e11d48', cheek: '#fb7185', ear: 'heart', name: 'もも' },
+        8: { fill: '#5eead4', border: '#0d9488', cheek: '#fb7185', ear: 'seal', name: 'ミント' },
+        9: { fill: '#f0abfc', border: '#a21caf', cheek: '#ec4899', ear: 'crown', name: 'ベリー' }
+      };
+
+      // Weighted number picker: favors 1-5 slightly so multi-tsum chains & 10-pairs happen smoothly
+      const NUMBER_POOL = [
+        1, 1, 1, 1,
+        2, 2, 2, 2,
+        3, 3, 3, 3,
+        4, 4, 4, 4,
+        5, 5, 5, 5,
+        6, 6, 6,
+        7, 7, 7,
+        8, 8, 8,
+        9, 9
+      ];
+
+      // --- DOM Elements ---
+      const boardContainer = document.getElementById('boardContainer');
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      const scoreDisplay = document.getElementById('scoreDisplay');
+      const tensDisplay = document.getElementById('tensDisplay');
+      const timerPill = document.getElementById('timerPill');
+      const timerLabel = document.getElementById('timerLabel');
+      const timerDisplay = document.getElementById('timerDisplay');
+
+      const formulaBar = document.getElementById('formulaBar');
+      const formulaExpr = document.getElementById('formulaExpr');
+      const formulaSumBadge = document.getElementById('formulaSumBadge');
+      const feverFill = document.getElementById('feverFill');
+      const feverText = document.getElementById('feverText');
+
+      const soundBtn = document.getElementById('soundBtn');
+      const shuffleBtn = document.getElementById('shuffleBtn');
+      const helpBtn = document.getElementById('helpBtn');
+      const menuBtn = document.getElementById('menuBtn');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const resultOverlay = document.getElementById('resultOverlay');
+      const helpOverlay = document.getElementById('helpOverlay');
+
+      const bestScoreDisplay = document.getElementById('bestScoreDisplay');
+      const bestChainDisplay = document.getElementById('bestChainDisplay');
+      const startTimedBtn = document.getElementById('startTimedBtn');
+      const startPracticeBtn = document.getElementById('startPracticeBtn');
+      const openHowFromStartBtn = document.getElementById('openHowFromStartBtn');
+      const closeHelpBtn = document.getElementById('closeHelpBtn');
+
+      const resultBadge = document.getElementById('resultBadge');
+      const resultTitle = document.getElementById('resultTitle');
+      const newRecordBanner = document.getElementById('newRecordBanner');
+      const resScore = document.getElementById('resScore');
+      const resTens = document.getElementById('resTens');
+      const resMaxChain = document.getElementById('resMaxChain');
+      const resMaxCombo = document.getElementById('resMaxCombo');
+      const replayBtn = document.getElementById('replayBtn');
+      const backToTitleBtn = document.getElementById('backToTitleBtn');
+
+      // --- Game State ---
+      const MAX_TSUMS = 36;
+      let width = 360;
+      let height = 460;
+      let dpr = 1;
+      let tsumRadius = 28;
+
+      let state = {
+        phase: 'title', // 'title' | 'playing' | 'paused' | 'result'
+        mode: 'timed',  // 'timed' | 'practice'
+        score: 0,
+        tensCount: 0,
+        timeLeft: 60,
+        combo: 0,
+        comboTimer: 0,
+        maxCombo: 0,
+        maxChain: 0,
+        feverGauge: 0,
+        feverActive: false,
+        feverTimer: 0,
+        tsums: [],
+        nextId: 1,
+        selectedIds: [],
+        isDragging: false,
+        pointerPos: { x: 0, y: 0 },
+        overFlashTimer: 0,
+        particles: [],
+        floatingTexts: [],
+        confetti: []
+      };
+
+      let animFrameId = null;
+      let lastTimestamp = 0;
+
+      // --- Canvas Sizing ---
+      function resizeCanvas() {
+        const rect = boardContainer.getBoundingClientRect();
+        width = Math.max(260, Math.floor(rect.width));
+        height = Math.max(260, Math.floor(rect.height));
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        // Compute comfortable tsum radius so ~6 columns fit neatly
+        const areaBased = Math.sqrt((width * height) / (MAX_TSUMS * 4.4));
+        tsumRadius = Math.max(22, Math.min(34, Math.floor(areaBased)));
+
+        // Keep existing tsums inside bounds after resize
+        state.tsums.forEach(function (t) {
+          t.r = t.isBomb ? tsumRadius * 1.04 : tsumRadius;
+          t.x = Math.max(t.r + 4, Math.min(width - t.r - 4, t.x));
+          t.y = Math.min(height - t.r - 4, t.y);
+        });
+      }
+
+      // --- Tsum Spawning ---
+      function pickSmartNumber() {
+        // Count existing numbers to ensure 10-pairs stay plentiful
+        const counts = {};
+        for (let n = 1; n <= 9; n++) counts[n] = 0;
+        state.tsums.forEach(function (t) {
+          if (!t.isBomb) counts[t.value] = (counts[t.value] || 0) + 1;
+        });
+
+        // Occasionally spawn a complement to an existing underrepresented number
+        const existingValues = state.tsums.filter(function (t) { return !t.isBomb; }).map(function (t) { return t.value; });
+        if (existingValues.length > 0 && Math.random() < 0.35) {
+          const sample = existingValues[Math.floor(Math.random() * existingValues.length)];
+          const comp = 10 - sample;
+          if (comp >= 1 && comp <= 9 && counts[comp] < 6) {
+            return comp;
+          }
+        }
+        return NUMBER_POOL[Math.floor(Math.random() * NUMBER_POOL.length)];
+      }
+
+      function spawnTsum(spawnYOffset) {
+        const r = tsumRadius;
+        const margin = r + 10;
+        const x = margin + Math.random() * Math.max(10, width - margin * 2);
+        const y = -r - (spawnYOffset || 0) - Math.random() * 40;
+        const value = pickSmartNumber();
+        state.tsums.push({
+          id: state.nextId++,
+          value: value,
+          isBomb: false,
+          x: x,
+          y: y,
+          vx: (Math.random() - 0.5) * 40,
+          vy: 20 + Math.random() * 40,
+          r: r,
+          rot: (Math.random() - 0.5) * 0.4,
+          vrot: (Math.random() - 0.5) * 0.6,
+          scale: 1,
+          blinkOffset: Math.random() * 6
+        });
+      }
+
+      function spawnBomb(x, y) {
+        state.tsums.push({
+          id: state.nextId++,
+          value: 0,
+          isBomb: true,
+          x: Math.max(tsumRadius + 6, Math.min(width - tsumRadius - 6, x)),
+          y: Math.max(tsumRadius + 6, Math.min(height - tsumRadius - 6, y)),
+          vx: (Math.random() - 0.5) * 30,
+          vy: -120,
+          r: tsumRadius * 1.04,
+          rot: 0,
+          vrot: 0,
+          scale: 0.3,
+          blinkOffset: 0
+        });
+      }
+
+      function fillBoard(initialDrop) {
+        let missing = MAX_TSUMS - state.tsums.length;
+        for (let i = 0; i < missing; i++) {
+          spawnTsum(initialDrop ? i * 16 : i * 26);
+        }
+      }
+
+      // --- Effects ---
+      function emitParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+          const speed = 70 + Math.random() * 170;
+          state.particles.push({
+            x: x,
+            y: y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 30,
+            r: 4 + Math.random() * 5,
+            color: color,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7
+          });
+        }
+      }
+
+      function addFloatingText(x, y, text, color, size) {
+        state.floatingTexts.push({
+          x: Math.max(55, Math.min(width - 55, x)),
+          y: Math.max(40, Math.min(height - 30, y)),
+          text: text,
+          color: color || '#ff477e',
+          size: size || 22,
+          life: 1.0,
+          maxLife: 1.0
+        });
+      }
+
+      function emitConfetti() {
+        const colors = ['#ff5d8f', '#fde047', '#38bdf8', '#4ade80', '#c084fc', '#fb923c'];
+        state.confetti = [];
+        for (let i = 0; i < 65; i++) {
+          state.confetti.push({
+            x: Math.random() * width,
+            y: -20 - Math.random() * 200,
+            vx: (Math.random() - 0.5) * 90,
+            vy: 90 + Math.random() * 140,
+            w: 6 + Math.random() * 6,
+            h: 8 + Math.random() * 6,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 6,
+            color: colors[i % colors.length]
+          });
+        }
+      }
+
+      // --- UI Updates ---
+      function updateRecordDisplays() {
+        bestScoreDisplay.textContent = records.bestScore.toLocaleString();
+        bestChainDisplay.textContent = records.bestChain + 'こ';
+      }
+
+      function updateHud() {
+        scoreDisplay.textContent = state.score.toLocaleString();
+        tensDisplay.textContent = state.tensCount + 'かい';
+
+        if (state.mode === 'timed') {
+          timerLabel.textContent = 'のこりじかん';
+          const sec = Math.max(0, Math.ceil(state.timeLeft));
+          timerDisplay.textContent = String(sec);
+          timerPill.classList.remove('practice');
+          if (sec <= 10 && state.phase === 'playing') {
+            timerPill.classList.add('urgent');
+          } else {
+            timerPill.classList.remove('urgent');
+          }
+        } else {
+          timerLabel.textContent = 'れんしゅう';
+          timerDisplay.textContent = '∞';
+          timerPill.classList.remove('urgent');
+          timerPill.classList.add('practice');
+        }
+
+        // Fever bar
+        if (state.feverActive) {
+          const pct = Math.max(0, Math.min(100, (state.feverTimer / 10) * 100));
+          feverFill.style.width = pct + '%';
+          feverText.textContent = '✨ FEVER! スコア 2ばい! ✨';
+          boardContainer.classList.add('fever-active');
+          document.body.classList.add('fever-bg');
+        } else {
+          const pct = Math.max(0, Math.min(100, state.feverGauge));
+          feverFill.style.width = pct + '%';
+          feverText.textContent = state.mode === 'timed' ? 'FEVER ゲージ' : 'れんしゅうモード（じかん むせいげん）';
+          boardContainer.classList.remove('fever-active');
+          document.body.classList.remove('fever-bg');
+        }
+      }
+
+      function updateFormulaBar() {
+        formulaBar.classList.remove('exact-ten', 'over-ten');
+        if (state.selectedIds.length === 0) {
+          if (state.overFlashTimer > 0) {
+            formulaBar.classList.add('over-ten');
+            formulaExpr.textContent = '10を こえちゃった！ もういちど ためそう';
+            formulaSumBadge.textContent = 'オーバー';
+          } else {
+            formulaExpr.textContent = 'ツムを なぞって たして 10 にしよう！';
+            formulaSumBadge.textContent = 'ごうけい 0';
+          }
+          return;
+        }
+
+        const selectedTsums = getSelectedTsums();
+        const values = selectedTsums.map(function (t) { return t.value; });
+        const sum = values.reduce(function (a, b) { return a + b; }, 0);
+        const exprText = values.join(' + ');
+
+        if (sum === 10) {
+          formulaBar.classList.add('exact-ten');
+          formulaExpr.textContent = exprText + ' = 10！ ゆびを はなしてね！';
+          formulaSumBadge.textContent = '✨ ぴったり 10';
+        } else if (sum > 10) {
+          formulaBar.classList.add('over-ten');
+          formulaExpr.textContent = exprText + ' = ' + sum + '（10オーバー！もどせるよ）';
+          formulaSumBadge.textContent = 'ごうけい ' + sum;
+        } else {
+          const need = 10 - sum;
+          formulaExpr.textContent = exprText + ' ＝ いま ' + sum + '（あと ' + need + '）';
+          formulaSumBadge.textContent = 'ごうけい ' + sum;
+        }
+      }
+
+      function getSelectedTsums() {
+        const list = [];
+        for (let i = 0; i < state.selectedIds.length; i++) {
+          const id = state.selectedIds[i];
+          const found = state.tsums.find(function (t) { return t.id === id; });
+          if (found) list.push(found);
+        }
+        return list;
+      }
+
+      function getSelectedSum() {
+        return getSelectedTsums().reduce(function (acc, t) { return acc + t.value; }, 0);
+      }
+
+      // --- Game Lifecycle ---
+      function startGame(mode) {
+        ensureAudio();
+        state.mode = mode;
+        state.phase = 'playing';
+        state.score = 0;
+        state.tensCount = 0;
+        state.timeLeft = 60;
+        state.combo = 0;
+        state.comboTimer = 0;
+        state.maxCombo = 0;
+        state.maxChain = 0;
+        state.feverGauge = 0;
+        state.feverActive = false;
+        state.feverTimer = 0;
+        state.tsums = [];
+        state.selectedIds = [];
+        state.isDragging = false;
+        state.overFlashTimer = 0;
+        state.particles = [];
+        state.floatingTexts = [];
+        state.confetti = [];
+
+        startOverlay.classList.add('hidden');
+        resultOverlay.classList.add('hidden');
+        helpOverlay.classList.add('hidden');
+
+        resizeCanvas();
+        fillBoard(true);
+        updateHud();
+        updateFormulaBar();
+        playSelectSound(3, false);
+      }
+
+      function finishGame(isManualStop) {
+        state.phase = 'result';
+        state.isDragging = false;
+        state.selectedIds = [];
+        updateFormulaBar();
+
+        let isNewRecord = false;
+        if (state.score > records.bestScore) {
+          records.bestScore = state.score;
+          isNewRecord = true;
+        }
+        if (state.maxChain > records.bestChain) {
+          records.bestChain = state.maxChain;
+        }
+        saveRecords(records);
+        updateRecordDisplays();
+
+        resultBadge.textContent = isManualStop ? 'れんしゅう しゅうりょう' : 'タイムアップ！';
+        resultTitle.textContent = state.tensCount >= 10 ? 'すごい！ 10マスター！' : 'よく がんばったね！';
+        resScore.textContent = state.score.toLocaleString();
+        resTens.textContent = state.tensCount + 'かい';
+        resMaxChain.textContent = state.maxChain + 'こ';
+        resMaxCombo.textContent = state.maxCombo + 'コンボ';
+
+        if (isNewRecord && state.score > 0) {
+          newRecordBanner.classList.remove('hidden');
+          emitConfetti();
+        } else {
+          newRecordBanner.classList.add('hidden');
+        }
+
+        resultOverlay.classList.remove('hidden');
+        playTimeUpSound();
+      }
+
+      // --- Gameplay Actions ---
+      function triggerBomb(bomb) {
+        const blastRadius = tsumRadius * 3.3;
+        const removed = [];
+        state.tsums = state.tsums.filter(function (t) {
+          if (t.id === bomb.id) {
+            removed.push(t);
+            return false;
+          }
+          const dx = t.x - bomb.x;
+          const dy = t.y - bomb.y;
+          if (!t.isBomb && Math.hypot(dx, dy) <= blastRadius) {
+            removed.push(t);
+            return false;
+          }
+          return true;
+        });
+
+        removed.forEach(function (t) {
+          const style = TSUM_STYLES[t.value];
+          emitParticles(t.x, t.y, style ? style.fill : '#fde047', 10);
+        });
+
+        const bonus = removed.length * 80 * (state.feverActive ? 2 : 1);
+        state.score += bonus;
+        addFloatingText(bomb.x, bomb.y, 'ドカーン! +' + bonus, '#f59e0b', 24);
+        playBombSound();
+        fillBoard(false);
+        updateHud();
+      }
+
+      function resolveChain() {
+        const selected = getSelectedTsums();
+        if (selected.length === 0) {
+          state.selectedIds = [];
+          updateFormulaBar();
+          return;
+        }
+
+        const sum = selected.reduce(function (a, t) { return a + t.value; }, 0);
+        if (sum === 10) {
+          const count = selected.length;
+          state.tensCount += 1;
+          if (count > state.maxChain) state.maxChain = count;
+
+          // Combo
+          state.combo += 1;
+          state.comboTimer = 4.2;
+          if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+
+          // Score calculation (more tsums = bigger reward)
+          const baseTable = { 2: 100, 3: 250, 4: 500, 5: 800 };
+          const base = baseTable[count] || (count >= 6 ? 1200 : 100);
+          const comboBonus = Math.min(state.combo - 1, 10) * 20;
+          const feverMult = state.feverActive ? 2 : 1;
+          const gained = (base + comboBonus) * feverMult;
+          state.score += gained;
+
+          // Center of chain for floating text / bomb
+          const lastTsum = selected[selected.length - 1];
+          const cx = lastTsum.x;
+          const cy = lastTsum.y;
+
+          // Remove cleared tsums
+          const idSet = new Set(state.selectedIds);
+          selected.forEach(function (t) {
+            const style = TSUM_STYLES[t.value];
+            emitParticles(t.x, t.y, style ? style.fill : '#ff5d8f', 12);
+          });
+          state.tsums = state.tsums.filter(function (t) { return !idSet.has(t.id); });
+
+          // Spawn rainbow bomb on 4+ chain
+          if (count >= 4) {
+            spawnBomb(cx, cy);
+            addFloatingText(cx, cy - 26, '💣 ボムGET!', '#a855f7', 20);
+          }
+
+          const praise = count >= 4 ? 'さいこう!! ' : (count === 3 ? 'すごい! ' : '10! ');
+          addFloatingText(cx, cy, praise + '+' + gained, '#ff477e', count >= 3 ? 24 : 20);
+          if (state.combo >= 2) {
+            addFloatingText(cx, cy + 24, state.combo + ' コンボ!', '#0284c7', 16);
+          }
+
+          // Fever charge (timed mode)
+          if (state.mode === 'timed' && !state.feverActive) {
+            state.feverGauge = Math.min(100, state.feverGauge + count * 11);
+            if (state.feverGauge >= 100) {
+              state.feverActive = true;
+              state.feverTimer = 10;
+              state.timeLeft += 5;
+              addFloatingText(width / 2, height * 0.35, '✨ FEVER! +5びょう! ✨', '#d97706', 25);
+              playFeverSound();
+            }
+          }
+
+          playClearSound(count);
+          fillBoard(false);
+        } else if (sum > 10) {
+          state.overFlashTimer = 1.0;
+          playOverSound();
+        }
+
+        state.selectedIds = [];
+        updateHud();
+        updateFormulaBar();
+      }
+
+      function shuffleTsums() {
+        if (state.phase !== 'playing') return;
+        ensureAudio();
+        state.selectedIds = [];
+        state.isDragging = false;
+        state.tsums.forEach(function (t) {
+          t.vx = (Math.random() - 0.5) * 420;
+          t.vy = -260 - Math.random() * 260;
+          t.vrot = (Math.random() - 0.5) * 8;
+        });
+        playShuffleSound();
+        updateFormulaBar();
+      }
+
+      // --- Pointer Input (Touch & Mouse unified) ---
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top
+        };
+      }
+
+      function findTsumAt(x, y, hitScale) {
+        let best = null;
+        let bestDist = Infinity;
+        const scale = hitScale || 1.08;
+        for (let i = 0; i < state.tsums.length; i++) {
+          const t = state.tsums[i];
+          const d = Math.hypot(t.x - x, t.y - y);
+          if (d <= t.r * scale && d < bestDist) {
+            best = t;
+            bestDist = d;
+          }
+        }
+        return best;
+      }
+
+      function onPointerDown(e) {
+        if (state.phase !== 'playing') return;
+        e.preventDefault();
+        ensureAudio();
+        const pt = getCanvasPoint(e);
+        state.pointerPos = pt;
+
+        const hit = findTsumAt(pt.x, pt.y, 1.12);
+        if (!hit) return;
+
+        if (hit.isBomb) {
+          triggerBomb(hit);
+          return;
+        }
+
+        state.isDragging = true;
+        state.selectedIds = [hit.id];
+        state.overFlashTimer = 0;
+        playSelectSound(1, false);
+        updateFormulaBar();
+
+        if (canvas.setPointerCapture) {
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+        }
+      }
+
+      function onPointerMove(e) {
+        if (state.phase !== 'playing' || !state.isDragging) return;
+        e.preventDefault();
+        const pt = getCanvasPoint(e);
+        state.pointerPos = pt;
+
+        const hit = findTsumAt(pt.x, pt.y, 1.02);
+        if (!hit || hit.isBomb) return;
+
+        const len = state.selectedIds.length;
+        if (len === 0) return;
+
+        // Backtrack to previous tsum
+        if (len >= 2 && hit.id === state.selectedIds[len - 2]) {
+          state.selectedIds.pop();
+          playSelectSound(state.selectedIds.length, getSelectedSum() === 10);
+          updateFormulaBar();
+          return;
+        }
+
+        // Ignore already selected
+        if (state.selectedIds.indexOf(hit.id) !== -1) return;
+
+        // Check distance from last selected tsum
+        const lastId = state.selectedIds[len - 1];
+        const lastTsum = state.tsums.find(function (t) { return t.id === lastId; });
+        if (!lastTsum) return;
+
+        const dist = Math.hypot(hit.x - lastTsum.x, hit.y - lastTsum.y);
+        const maxLinkDist = tsumRadius * 2.65;
+        if (dist > maxLinkDist) return;
+
+        // Allow connecting up to 10; if already >= 10, warn gently and don't add further
+        const currentSum = getSelectedSum();
+        if (currentSum >= 10) {
+          if (state.overFlashTimer <= 0) {
+            state.overFlashTimer = 0.45;
+            playOverSound();
+          }
+          return;
+        }
+
+        state.selectedIds.push(hit.id);
+        const newSum = currentSum + hit.value;
+        if (newSum > 10) {
+          playOverSound();
+        } else {
+          playSelectSound(state.selectedIds.length, newSum === 10);
+        }
+        updateFormulaBar();
+      }
+
+      function onPointerUp(e) {
+        if (state.phase !== 'playing' || !state.isDragging) return;
+        e.preventDefault();
+        state.isDragging = false;
+        resolveChain();
+      }
+
+      canvas.addEventListener('pointerdown', onPointerDown);
+      canvas.addEventListener('pointermove', onPointerMove);
+      canvas.addEventListener('pointerup', onPointerUp);
+      canvas.addEventListener('pointercancel', onPointerUp);
+
+      // --- Physics & Update Loop ---
+      function updatePhysics(dt) {
+        const gravity = 820;
+        const damping = 0.985;
+        const tsums = state.tsums;
+
+        for (let i = 0; i < tsums.length; i++) {
+          const t = tsums[i];
+          t.vy += gravity * dt;
+          t.vx *= damping;
+          t.vy *= damping;
+
+          t.x += t.vx * dt;
+          t.y += t.vy * dt;
+          t.rot += t.vrot * dt;
+          t.vrot *= 0.96;
+
+          if (t.scale < 1) {
+            t.scale = Math.min(1, t.scale + dt * 4.5);
+          }
+
+          // Walls & Floor
+          const pad = 4;
+          if (t.x - t.r < pad) {
+            t.x = t.r + pad;
+            t.vx = Math.abs(t.vx) * 0.35;
+          } else if (t.x + t.r > width - pad) {
+            t.x = width - t.r - pad;
+            t.vx = -Math.abs(t.vx) * 0.35;
+          }
+          if (t.y + t.r > height - pad) {
+            t.y = height - t.r - pad;
+            if (Math.abs(t.vy) > 40) {
+              t.vy = -t.vy * 0.22;
+            } else {
+              t.vy = 0;
+            }
+            t.vx *= 0.9;
+          }
+        }
+
+        // Circle-circle collision resolution (3 iterations for stable stacking)
+        for (let iter = 0; iter < 3; iter++) {
+          for (let i = 0; i < tsums.length; i++) {
+            const a = tsums[i];
+            for (let j = i + 1; j < tsums.length; j++) {
+              const b = tsums[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const distSq = dx * dx + dy * dy;
+              const minDist = a.r + b.r + 1;
+
+              if (distSq < minDist * minDist && distSq > 0.0001) {
+                const dist = Math.sqrt(distSq);
+                const overlap = (minDist - dist) * 0.5;
+                const nx = dx / dist;
+                const ny = dy / dist;
+
+                a.x -= nx * overlap;
+                a.y -= ny * overlap;
+                b.x += nx * overlap;
+                b.y += ny * overlap;
+
+                // Relative velocity impulse
+                const rvx = b.vx - a.vx;
+                const rvy = b.vy - a.vy;
+                const velAlongNormal = rvx * nx + rvy * ny;
+                if (velAlongNormal < 0) {
+                  const impulse = -velAlongNormal * 0.45;
+                  a.vx -= impulse * nx;
+                  a.vy -= impulse * ny;
+                  b.vx += impulse * nx;
+                  b.vy += impulse * ny;
+                }
+              }
+            }
+          }
+        }
+      }
+
+      function updateGame(dt) {
+        if (state.phase === 'playing') {
+          if (state.mode === 'timed') {
+            state.timeLeft -= dt;
+            if (state.timeLeft <= 0) {
+              state.timeLeft = 0;
+              updateHud();
+              finishGame(false);
+              return;
+            }
+          }
+
+          if (state.comboTimer > 0) {
+            state.comboTimer -= dt;
+            if (state.comboTimer <= 0) {
+              state.combo = 0;
+            }
+          }
+
+          if (state.feverActive) {
+            state.feverTimer -= dt;
+            if (state.feverTimer <= 0) {
+              state.feverActive = false;
+              state.feverGauge = 0;
+            }
+          }
+
+          if (state.overFlashTimer > 0) {
+            state.overFlashTimer -= dt;
+            if (state.overFlashTimer <= 0 && state.selectedIds.length === 0) {
+              updateFormulaBar();
+            }
+          }
+
+          updateHud();
+        }
+
+        // Always gently animate physics & particles
+        if (state.phase === 'playing' || state.phase === 'title') {
+          updatePhysics(dt);
+        }
+
+        // Particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const p = state.particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vy += 260 * dt;
+          p.life -= dt;
+          if (p.life <= 0) state.particles.splice(i, 1);
+        }
+
+        // Floating texts
+        for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+          const ft = state.floatingTexts[i];
+          ft.y -= 42 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) state.floatingTexts.splice(i, 1);
+        }
+
+        // Confetti
+        for (let i = 0; i < state.confetti.length; i++) {
+          const c = state.confetti[i];
+          c.x += c.vx * dt;
+          c.y += c.vy * dt;
+          c.rot += c.vrot * dt;
+          if (c.y > height + 20) {
+            c.y = -15;
+            c.x = Math.random() * width;
+          }
+        }
+      }
+
+      // --- Rendering ---
+      function drawCuteTsum(t, isSelected, timeSec) {
+        const r = t.r * t.scale * (isSelected ? 1.09 : 1);
+        ctx.save();
+        ctx.translate(t.x, t.y);
+        ctx.rotate(t.rot * 0.25);
+
+        if (t.isBomb) {
+          // Rainbow Bomb
+          const pulse = 1 + Math.sin(timeSec * 8) * 0.06;
+          ctx.scale(pulse, pulse);
+          const grad = ctx.createRadialGradient(-r * 0.3, -r * 0.3, r * 0.1, 0, 0, r);
+          grad.addColorStop(0, '#ffffff');
+          grad.addColorStop(0.35, '#fde047');
+          grad.addColorStop(0.7, '#f472b6');
+          grad.addColorStop(1, '#38bdf8');
+          ctx.beginPath();
+          ctx.arc(0, 0, r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+          ctx.lineWidth = 3.5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.stroke();
+
+          ctx.font = '900 ' + Math.round(r * 0.95) + 'px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('💣', 0, 2);
+          ctx.restore();
+          return;
+        }
+
+        const style = TSUM_STYLES[t.value] || TSUM_STYLES[1];
+
+        // Cute ears / decorations
+        ctx.fillStyle = style.fill;
+        ctx.strokeStyle = style.border;
+        ctx.lineWidth = 2.4;
+
+        if (style.ear === 'bear' || style.ear === 'frog') {
+          ctx.beginPath();
+          ctx.arc(-r * 0.62, -r * 0.68, r * 0.28, 0, Math.PI * 2);
+          ctx.arc(r * 0.62, -r * 0.68, r * 0.28, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (style.ear === 'cat') {
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.72, -r * 0.35);
+          ctx.lineTo(-r * 0.55, -r * 0.98);
+          ctx.lineTo(-r * 0.16, -r * 0.72);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(r * 0.72, -r * 0.35);
+          ctx.lineTo(r * 0.55, -r * 0.98);
+          ctx.lineTo(r * 0.16, -r * 0.72);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        } else if (style.ear === 'bunny') {
+          ctx.beginPath();
+          ctx.ellipse(-r * 0.42, -r * 0.88, r * 0.18, r * 0.34, -0.25, 0, Math.PI * 2);
+          ctx.ellipse(r * 0.42, -r * 0.88, r * 0.18, r * 0.34, 0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (style.ear === 'crown') {
+          ctx.fillStyle = '#fde047';
+          ctx.beginPath();
+          ctx.moveTo(-r * 0.38, -r * 0.78);
+          ctx.lineTo(-r * 0.28, -r * 1.12);
+          ctx.lineTo(0, -r * 0.92);
+          ctx.lineTo(r * 0.28, -r * 1.12);
+          ctx.lineTo(r * 0.38, -r * 0.78);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+        }
+
+        // Main body
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        const bodyGrad = ctx.createRadialGradient(-r * 0.28, -r * 0.32, r * 0.15, 0, 0, r);
+        bodyGrad.addColorStop(0, '#ffffff');
+        bodyGrad.addColorStop(0.28, style.fill);
+        bodyGrad.addColorStop(1, style.fill);
+        ctx.fillStyle = bodyGrad;
+        ctx.fill();
+
+        ctx.lineWidth = isSelected ? 4.2 : 2.6;
+        ctx.strokeStyle = isSelected ? '#ffffff' : style.border;
+        ctx.stroke();
+
+        // Selection glow ring
+        if (isSelected) {
+          ctx.beginPath();
+          ctx.arc(0, 0, r + 3.5, 0, Math.PI * 2);
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#f59e0b';
+          ctx.stroke();
+        }
+
+        // Cute eyes & cheeks (placed subtly at top/sides so number stays super clear)
+        ctx.fillStyle = '#334155';
+        ctx.beginPath();
+        ctx.arc(-r * 0.34, -r * 0.42, r * 0.085, 0, Math.PI * 2);
+        ctx.arc(r * 0.34, -r * 0.42, r * 0.085, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cheeks
+        ctx.fillStyle = style.cheek;
+        ctx.globalAlpha = 0.42;
+        ctx.beginPath();
+        ctx.ellipse(-r * 0.54, -r * 0.22, r * 0.16, r * 0.1, 0, 0, Math.PI * 2);
+        ctx.ellipse(r * 0.54, -r * 0.22, r * 0.16, r * 0.1, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Big clear number
+        ctx.font = '900 ' + Math.round(r * 1.02) + 'px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 5;
+        ctx.strokeStyle = '#ffffff';
+        ctx.strokeText(String(t.value), 0, r * 0.16);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillText(String(t.value), 0, r * 0.16);
+
+        ctx.restore();
+      }
+
+      function render(timeMs) {
+        const timeSec = timeMs * 0.001;
+        ctx.clearRect(0, 0, width, height);
+
+        // Subtle background dots
+        ctx.save();
+        ctx.fillStyle = state.feverActive ? 'rgba(250, 204, 21, 0.22)' : 'rgba(56, 189, 248, 0.11)';
+        for (let gx = 24; gx < width; gx += 48) {
+          for (let gy = 24; gy < height; gy += 48) {
+            ctx.beginPath();
+            ctx.arc(gx, gy, 3, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+        ctx.restore();
+
+        // Draw tsums
+        const selectedSet = new Set(state.selectedIds);
+        for (let i = 0; i < state.tsums.length; i++) {
+          const t = state.tsums[i];
+          if (!selectedSet.has(t.id)) {
+            drawCuteTsum(t, false, timeSec);
+          }
+        }
+
+        // Draw chain line behind selected tsums
+        const selectedList = getSelectedTsums();
+        if (selectedList.length > 0) {
+          const sum = selectedList.reduce(function (a, t) { return a + t.value; }, 0);
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(selectedList[0].x, selectedList[0].y);
+          for (let i = 1; i < selectedList.length; i++) {
+            ctx.lineTo(selectedList[i].x, selectedList[i].y);
+          }
+          if (state.isDragging && sum < 10) {
+            ctx.lineTo(state.pointerPos.x, state.pointerPos.y);
+          }
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.lineWidth = 12;
+          ctx.strokeStyle = sum === 10 ? '#f59e0b' : (sum > 10 ? '#ef4444' : '#38bdf8');
+          ctx.globalAlpha = 0.72;
+          ctx.stroke();
+
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = 0.95;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Draw selected tsums on top
+        for (let i = 0; i < selectedList.length; i++) {
+          drawCuteTsum(selectedList[i], true, timeSec);
+        }
+
+        // Particles
+        for (let i = 0; i < state.particles.length; i++) {
+          const p = state.particles[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Floating texts
+        for (let i = 0; i < state.floatingTexts.length; i++) {
+          const ft = state.floatingTexts[i];
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+          ctx.font = '900 ' + ft.size + 'px "Hiragino Maru Gothic ProN", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 5;
+          ctx.strokeStyle = '#ffffff';
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+          ctx.restore();
+        }
+
+        // Confetti (on result screen)
+        if (state.confetti.length > 0 && state.phase === 'result') {
+          for (let i = 0; i < state.confetti.length; i++) {
+            const c = state.confetti[i];
+            ctx.save();
+            ctx.translate(c.x, c.y);
+            ctx.rotate(c.rot);
+            ctx.fillStyle = c.color;
+            ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+            ctx.restore();
+          }
+        }
+      }
+
+      function loop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.04, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        updateGame(dt);
+        render(timestamp);
+        animFrameId = window.requestAnimationFrame(loop);
+      }
+
+      // --- UI Button Listeners ---
+      startTimedBtn.addEventListener('click', function () {
+        startGame('timed');
+      });
+
+      startPracticeBtn.addEventListener('click', function () {
+        startGame('practice');
+      });
+
+      replayBtn.addEventListener('click', function () {
+        startGame(state.mode);
+      });
+
+      backToTitleBtn.addEventListener('click', function () {
+        state.phase = 'title';
+        resultOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        updateHud();
+      });
+
+      shuffleBtn.addEventListener('click', shuffleTsums);
+
+      soundBtn.addEventListener('click', function () {
+        soundEnabled = !soundEnabled;
+        soundBtn.textContent = soundEnabled ? '🔊 おとON' : '🔇 おとOFF';
+        if (soundEnabled) {
+          ensureAudio();
+          playSelectSound(1, false);
+        }
+      });
+
+      let phaseBeforeHelp = 'title';
+      function openHelp() {
+        phaseBeforeHelp = state.phase;
+        if (state.phase === 'playing') {
+          state.phase = 'paused';
+        }
+        helpOverlay.classList.remove('hidden');
+      }
+
+      function closeHelp() {
+        helpOverlay.classList.add('hidden');
+        if (phaseBeforeHelp === 'playing') {
+          state.phase = 'playing';
+        }
+      }
+
+      helpBtn.addEventListener('click', openHelp);
+      openHowFromStartBtn.addEventListener('click', openHelp);
+      closeHelpBtn.addEventListener('click', closeHelp);
+
+      menuBtn.addEventListener('click', function () {
+        if (state.phase === 'playing' && state.mode === 'practice' && state.tensCount > 0) {
+          finishGame(true);
+          return;
+        }
+        state.phase = 'title';
+        state.isDragging = false;
+        state.selectedIds = [];
+        updateFormulaBar();
+        resultOverlay.classList.add('hidden');
+        helpOverlay.classList.add('hidden');
+        startOverlay.classList.remove('hidden');
+        updateHud();
+      });
+
+      // Keyboard shortcuts (Space = shuffle, M = mute)
+      window.addEventListener('keydown', function (e) {
+        if (state.phase !== 'playing') return;
+        if (e.code === 'Space') {
+          e.preventDefault();
+          shuffleTsums();
+        } else if (e.key === 'm' || e.key === 'M') {
+          soundBtn.click();
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      // --- Init ---
+      window.addEventListener('load', function () {
+        updateRecordDisplays();
+        resizeCanvas();
+        fillBoard(true);
+        updateHud();
+        updateFormulaBar();
+        if (animFrameId) window.cancelAnimationFrame(animFrameId);
+        animFrameId = window.requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>

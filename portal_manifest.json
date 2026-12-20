@@ -2,7 +2,7 @@
   "schema_version": 2,
   "portal_title": "せづくりてづくり 学習ポータル",
   "portal_subtitle": "がくしゅうアプリ・どうがシアター・HTMLスライド・新聞・まちがいさがし・4コマまんが",
-  "generated_at": "2026-12-17 22:28",
+  "generated_at": "2026-12-20 19:46",
   "sections": {
     "apps": true,
     "slides": true,
@@ -156,6 +156,30 @@
   },
   "apps": [
     {
+      "id": "app-a3bf6dc2",
+      "slug": "app-a3bf6dc2",
+      "title": "こっちゃんと まーちゃんの わすれもの そりれっしゃ（紙芝居＆印刷製本えほん）",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "国語・道徳・学活",
+      "description": "オリジナル絵本シリーズ「小さなふたりの学校ぼうけん」第2話（冬・廊下＆昇降口）。手描き水彩イラスト全10枚をBase64内蔵し、低学年（ひらがな分かち書き）⇔中学年以上（全漢字ふりがな付き）ワンタップ切替、電子黒板向け紙芝居ビューア（音声読み上げ・速度3段階・自動再生・冬専用10種Web Audio効果音・絵だけ鑑賞・先生メモ・もくじ・振り返りトーク）と、A4よこ大判絵本（全10枚）＆A4たてミニ絵本製本（全6枚・12ページ・感想メモ・とじしろ付き）の2種印刷モードを両対応した完全オフライン単一HTML絵本",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "kids_group": "japanese",
+      "teacher_group": "materials",
+      "file": "apps/app-a3bf6dc2.html",
+      "local_path": "./apps/app-a3bf6dc2.html"
+    },
+    {
       "id": "app-7b9355c3",
       "slug": "app-7b9355c3",
       "title": "せづラボクエスト ～4人とちえのクリスタル～（DX完全版）",
@@ -166,8 +190,8 @@
         "high"
       ],
       "subject": "算数・国語",
-      "description": "マッキー先生・こっちゃん・まーちゃん・ことかっぱが16-bitドット絵の全8章・全28マップ（8つの町＋6ダンジョン＋16サブクエ＋全8章中盤イベント＋全28マップ「なかまと話す」＋過去ボス7体城門集結＆グランドエピローグ）を旅するドラクエ1規模の本格長編学習RPG。小1〜6算数＆国語を全10種の出題形式（4択・数字入力・⭕❌ウソホント・🧩虫くい/記号あて・⚖️くらべっこ・🃏並べかえ・🎯ぜんぶ選べ・🔗ペアつなぎ・🧱漢字パーツ合体・⚡必殺技12秒連続ラッシュ）でモンスター種族やボス形態と連動出題。武器・防具ショップ＆非売品の伝説5神器、シンボル復活育成（Lv30・9,999コイン）、段階習得28特技、ボス＆第8章強敵の反撃・全体波動フェーズ（大王HP2,660・裏ボスHP3,344）、全18種図鑑・3体隠しボス、チップチューン13曲、10文字ふっかつのじゅもん（旧8文字互換）、先生設定（全8章解放・出題バリエーション切替・自作問題）、A4横認定証印刷を備えた完全オフライン単一HTMLアプリ",
-      "created_date": "2026-12-17",
+      "description": "マッキー先生・こっちゃん・まーちゃん・ことかっぱが、専用高精細フィールドタイルシート3枚（48種＋じゅうたん/石畳オート接続）・町NPC9種（道場ロボ含む）・リマスター版全18種モンスター＆ボス・4属性×4コマ戦闘エフェクト・専用タイトルロゴ・インタラクティブワールドマップを備えた全8章・全28マップ（8つの町＋6中継ダンジョン＋全8章長大ボス迷宮〔36×38〜42・最短71〜108歩・分岐宝箱＆護衛＆ボス直前復習石碑/回復泉〕＋16サブクエ＋全8章中盤イベント＋全28マップ「なかまと話す」＋過去ボス7体城門集結＆専用一枚絵グランドエピローグ）を旅するドラクエ1規模の本格長編学習RPG。タイトル・エンディング・全8バイオーム専用バトル背景10種・アニメワイドカットイン27種・16種UIアイコンを完全内蔵。全10種出題形式・章別3段階難易度・強敵2〜3連「連続正解バリア」・「🛡️ ぼうぎょ」コマンド・3段階バトル難易度選択（🌱やさしい／⚔️ふつう／🔥むずかしい）・1ターン前「こうげき／大わざ予告」・5連/10連「ひらめきフィーバー」・現在章上限ロック付きワールドマップ移動「せづラボのつばさ」・ラボ特訓道場（5連ボスラッシュ／過去ボス11体再戦／10問スピード検定）・実績トロフィー16種・先生設定1行共有「おたよりコード（SEZU-）」・武器防具＆伝説5神器・Lv30・10文字じゅもん・A4横認定証印刷を備えた完全オフライン単一HTMLアプリ",
+      "created_date": "2026-12-20",
       "audiences": [
         "kids",
         "parents"
@@ -177,6 +201,76 @@
       "teacher_group": "materials",
       "file": "apps/app-7b9355c3.html",
       "local_path": "./apps/app-7b9355c3.html"
+    },
+    {
+      "id": "app-e9008c82",
+      "slug": "app-e9008c82",
+      "title": "お題を食べろ！メイズ・ハンター",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学習アプリ",
+      "description": "お題を食べろ！メイズ・ハンター（自動検出された単一HTMLアプリ）",
+      "created_date": "2026-12-19",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-e9008c82.html",
+      "local_path": "./apps/app-e9008c82.html"
+    },
+    {
+      "id": "app-03ff1898",
+      "slug": "app-03ff1898",
+      "title": "こっちゃんと まーちゃんの おりがみ ひこうき（紙芝居＆印刷製本えほん）",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "国語・道徳・学活",
+      "description": "オリジナル絵本シリーズ「小さなふたりの学校ぼうけん」第1話。手描き水彩イラスト全10枚をBase64内蔵し、低学年（ひらがな分かち書き）⇔中学年以上（全漢字ふりがな付き）ワンタップ切替、電子黒板向け紙芝居ビューア（音声読み上げ・速度3段階・自動再生・場面別Web Audio効果音・絵だけ鑑賞・先生メモ・もくじ・振り返りトーク）と、A4よこ大判絵本（全10枚）＆A4たてミニ絵本製本（全6枚・12ページ・感想メモ・とじしろ付き）の2種印刷モードを両対応した完全オフライン単一HTML絵本",
+      "created_date": "2026-12-19",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "kids_group": "japanese",
+      "teacher_group": "materials",
+      "file": "apps/app-03ff1898.html",
+      "local_path": "./apps/app-03ff1898.html"
+    },
+    {
+      "id": "app-2b25284c",
+      "slug": "app-2b25284c",
+      "title": "なぞってつなごう！たして10チェーン",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学習アプリ",
+      "description": "なぞってつなごう！たして10チェーン（自動検出された単一HTMLアプリ）",
+      "created_date": "2026-12-19",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-2b25284c.html",
+      "local_path": "./apps/app-2b25284c.html"
     },
     {
       "id": "app-fbf82fa8",
@@ -1132,6 +1226,21 @@
   ],
   "slides": [
     {
+      "id": "slide-20261220-177701db",
+      "slug": "slide-20261220-177701db",
+      "title": "チャット型AIから「自律して動くAI社員」へ！AIエージェント完全ガイド",
+      "target": "全学年",
+      "category": "校務",
+      "created_date": "2026-12-20",
+      "description": "全学年・校務（2026-12-20）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261220-177701db.html",
+      "local_path": "./slides/slide-20261220-177701db.html"
+    },
+    {
       "id": "slide-20261212-9daa6ed1",
       "slug": "slide-20261212-9daa6ed1",
       "title": "【教員向け】校務・授業で絶対に押さえたい「生成AIと個人情報保護」研修ガイド",
@@ -1417,6 +1526,66 @@
   ],
   "theaters": [
     {
+      "id": "theater-09ebc876",
+      "slug": "theater-09ebc876",
+      "title": "おんがく・リズムと楽器のひみつシアター（全100話・クイズ付き）",
+      "genre": "音楽動画",
+      "grade": "全学年",
+      "subject": "音楽",
+      "episode_count": 100,
+      "episode_label": "全100話",
+      "created_date": "2026-12-19",
+      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "theaters/theater-09ebc876.html",
+      "local_path": "./theaters/theater-09ebc876.html"
+    },
+    {
+      "id": "theater-74073ac2",
+      "slug": "theater-74073ac2",
+      "title": "ネット・スマホのルール（情報モラル）シアター（全100話・クイズ付き）",
+      "genre": "情報モラル動画",
+      "grade": "全学年",
+      "subject": "総合",
+      "episode_count": 100,
+      "episode_label": "全100話",
+      "created_date": "2026-12-19",
+      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "theaters/theater-74073ac2.html",
+      "local_path": "./theaters/theater-74073ac2.html"
+    },
+    {
+      "id": "theater-2160b788",
+      "slug": "theater-2160b788",
+      "title": "日本の行事・二十四節気・マナーシアター（全100話・クイズ付き）",
+      "genre": "日本の行事マナー動画",
+      "grade": "全学年",
+      "subject": "生活",
+      "episode_count": 100,
+      "episode_label": "全100話",
+      "created_date": "2026-12-19",
+      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "theaters/theater-2160b788.html",
+      "local_path": "./theaters/theater-2160b788.html"
+    },
+    {
       "id": "theater-f9941c1b",
       "slug": "theater-f9941c1b",
       "title": "小倉百人一首どうがシアター（全100首・クイズ付き）",
@@ -1580,13 +1749,85 @@
   "videos": [],
   "newspaper": {
     "title": "せづくりてづくり新聞",
-    "issue_count": 31,
-    "latest_issue_number": 31,
-    "latest_date": "2026-12-17",
-    "latest_headline": "冬休み前に整えて年末年始をラクに！3学期「第1週ロケットスタート」校務AI術と、文科省『教育データの利活用（第4版）』最新チェックポイント",
+    "issue_count": 34,
+    "latest_issue_number": 34,
+    "latest_date": "2026-12-20",
+    "latest_headline": "1枚の手紙をちぎって届けろ！教室『パケット便リレー』授業と、パタッと組み立てて納得『展開図パタパタ3Dサイコロラボ』",
     "local_path": "./newspaper/index.html"
   },
   "spot_diff": [
+    {
+      "id": "spot-20261220-601bff25",
+      "title": "作品展のまちがいさがし",
+      "theme": "作品展",
+      "date": "2026-12-20",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261220-601bff25_easy.jpg",
+          "local_path": "./spot_diff/spot-20261220-601bff25_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261220-601bff25_medium.jpg",
+          "local_path": "./spot_diff/spot-20261220-601bff25_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261220-601bff25_hard.jpg",
+          "local_path": "./spot_diff/spot-20261220-601bff25_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261220-601bff25_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261220-601bff25_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261220-601bff25_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261220-601bff25_thumb.jpg"
+    },
+    {
+      "id": "spot-20261220-67a9fb69",
+      "title": "交通安全教室のまちがいさがし",
+      "theme": "交通安全教室",
+      "date": "2026-12-20",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261220-67a9fb69_easy.jpg",
+          "local_path": "./spot_diff/spot-20261220-67a9fb69_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261220-67a9fb69_medium.jpg",
+          "local_path": "./spot_diff/spot-20261220-67a9fb69_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261220-67a9fb69_hard.jpg",
+          "local_path": "./spot_diff/spot-20261220-67a9fb69_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261220-67a9fb69_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261220-67a9fb69_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261220-67a9fb69_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261220-67a9fb69_thumb.jpg"
+    },
+    {
+      "id": "spot-20261219-baeb1c80",
+      "title": "あいさつ運動のまちがいさがし",
+      "theme": "あいさつ運動",
+      "date": "2026-12-19",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261219-baeb1c80_easy.jpg",
+          "local_path": "./spot_diff/spot-20261219-baeb1c80_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261219-baeb1c80_medium.jpg",
+          "local_path": "./spot_diff/spot-20261219-baeb1c80_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261219-baeb1c80_hard.jpg",
+          "local_path": "./spot_diff/spot-20261219-baeb1c80_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261219-baeb1c80_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261219-baeb1c80_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261219-baeb1c80_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261219-baeb1c80_thumb.jpg"
+    },
     {
       "id": "spot-20261214-1337a029",
       "title": "なわとび大会のまちがいさがし",
@@ -2344,6 +2585,24 @@
       "local_path": "./manga/manga-916-f0ef45ff.jpg",
       "thumb_file": "manga/manga-916-f0ef45ff_thumb.jpg",
       "thumb_local_path": "./manga/manga-916-f0ef45ff_thumb.jpg"
+    },
+    {
+      "id": "manga-20261220-5e73559c",
+      "title": "せづラジ4コマ漫画14 静かな図書室",
+      "date": "2026-12-20",
+      "file": "manga/manga-20261220-5e73559c.jpg",
+      "local_path": "./manga/manga-20261220-5e73559c.jpg",
+      "thumb_file": "manga/manga-20261220-5e73559c_thumb.jpg",
+      "thumb_local_path": "./manga/manga-20261220-5e73559c_thumb.jpg"
+    },
+    {
+      "id": "manga-20261219-973ae76b",
+      "title": "せづラジ4コマ漫画13 必殺ドッジボール",
+      "date": "2026-12-19",
+      "file": "manga/manga-20261219-973ae76b.jpg",
+      "local_path": "./manga/manga-20261219-973ae76b.jpg",
+      "thumb_file": "manga/manga-20261219-973ae76b_thumb.jpg",
+      "thumb_local_path": "./manga/manga-20261219-973ae76b_thumb.jpg"
     },
     {
       "id": "manga-20261216-0dd780fb",

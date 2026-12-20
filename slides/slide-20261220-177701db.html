@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>チャット型AIから「自律して動くAI社員」へ！AIエージェント完全ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（教育AIカンパニー標準・UD設計）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #141B2D;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #24365C 0%, #111829 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.08) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange { background: var(--color-accent-soft); color: #A85B00; }
+    .section-pill.green { background: var(--color-success-soft); color: #146E4B; }
+    .section-pill.purple { background: var(--color-purple-soft); color: #4C2EC9; }
+    .section-pill.red { background: var(--color-danger-soft); color: #B71C1C; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・表・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 13px; flex: 1; min-height: 0; }
+
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; line-height: 1.48; }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .b-blue { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+    .b-orange { background: var(--color-accent-soft); color: #B45D00; }
+    .b-green { background: var(--color-success-soft); color: #146E4B; }
+    .b-red { background: var(--color-danger-soft); color: #B71C1C; }
+    .b-purple { background: var(--color-purple-soft); color: #4C2EC9; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.green { background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%); border-color: var(--color-success); color: #146E4B; }
+    .key-banner.purple { background: linear-gradient(90deg, #F3EFFF 0%, #FDFBFF 100%); border-color: var(--color-purple); color: #3E21A8; }
+    .key-banner.navy { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+
+    .banner-badge {
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.green .banner-badge { background: var(--color-success); }
+    .key-banner.purple .banner-badge { background: var(--color-purple); }
+    .key-banner.navy .banner-badge { background: var(--color-accent-light); color: #1E293B; }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: #F8FAFF;
+      border: 1px dashed #B8CAFF;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 12.8px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.orange { background: #FFF9F0; border-color: #F6C376; color: #8A4600; }
+    .example-box.green { background: #F2FBF7; border-color: #8CE0BD; color: #0F5E3E; }
+    .example-box.red { background: #FFF5F5; border-color: #FEB2B2; color: #9B2C2C; }
+    .example-box.purple { background: #F8F5FF; border-color: #C3B2FF; color: #4326B8; }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 14px;
+    }
+
+    .compare-table th { padding: 11px 15px; text-align: left; font-weight: 800; border-bottom: 2px solid var(--color-border); }
+    .compare-table td { padding: 10px 15px; border-bottom: 1px solid var(--color-border); line-height: 1.48; vertical-align: middle; }
+    .compare-table tr:last-child td { border-bottom: none; }
+
+    /* 実演シミュレーター用スタイル */
+    .sim-btn {
+      appearance: none;
+      border: 2px solid var(--color-primary);
+      background: #FFFFFF;
+      color: var(--color-primary-dark);
+      font-family: var(--font-base);
+      font-size: 14px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .sim-btn:hover { background: var(--color-primary-soft); }
+    .sim-btn.active { background: var(--color-primary); color: #FFFFFF; }
+
+    .sim-step {
+      border-radius: 12px;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      padding: 12px 14px;
+      opacity: 0.4;
+      transform: translateY(4px);
+      transition: all 0.3s ease;
+    }
+
+    .sim-step.done {
+      opacity: 1;
+      transform: translateY(0);
+      border-color: var(--color-success);
+      background: #F4FCF8;
+    }
+
+    .sim-step.running {
+      opacity: 1;
+      transform: translateY(0);
+      border-color: var(--color-primary);
+      background: #EEF3FF;
+      box-shadow: 0 8px 20px rgba(79, 124, 255, 0.18);
+    }
+
+    /* 表紙スタイル */
+    .slide-cover {
+      background: linear-gradient(135deg, #162347 0%, #1E3A8A 55%, #4C2EC9 100%);
+      color: #FFFFFF;
+      padding: 38px 50px 24px;
+    }
+
+    .slide-cover .slide-footer { border-top-color: rgba(255, 255, 255, 0.22); color: rgba(255, 255, 255, 0.85); }
+
+    /* 操作UI */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(16, 23, 39, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1E293B; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.95);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E2E8F0; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF2; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：AIエージェント完全ガイド（仕組み・最新動向・活用・安全設計）"
+        data-notes="このスライドでは、2025〜2026年にかけて生成AIの主役となった『AIエージェント』について、従来のチャットAIとの違い、裏側の4つの仕組み、MCP・A2Aといった最新規格、具体的な活用例、そして安全に使うためのヒューマンインザループ（HITL）までをわかりやすく図解で解説します。"
+      >
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3); font-size: 14px; font-weight: 800; margin-bottom: 16px;">
+              🤖 2026年最新トレンド対応・図解＆実演デモ付き
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 39px; line-height: 1.25; font-weight: 900;">
+              チャットAIから<br>
+              <span style="color: #FFB547;">「自律して動くAI社員」</span>へ<br>
+              AIエージェント完全ガイド
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 17.5px; line-height: 1.55; color: rgba(255,255,255,0.92); font-weight: 600;">
+              目的を伝えるだけで、自分で計画・ツール操作・修正までやり遂げる。<br>
+              基本の仕組みからMCP／A2A・マルチエージェント・安全対策まで丸わかり！
+            </p>
+            <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.55;">
+              <div>⚡ <strong>キーワード</strong>：自律ループ ／ MCP（道具接続） ／ A2A（AI間連携） ／ HITL（人間の関与）</div>
+              <div>🎮 <strong>体験付き</strong>：スライド7でAIエージェントの自律動作ステップをシミュレーション体験可能！</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.28); display: flex; flex-direction: column; gap: 9px;">
+            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📌 本スライドの全体構成（全9ページ）
+            </div>
+            <div style="background: #EEF3FF; border-radius: 10px; padding: 9px 13px; font-size: 13.5px;">
+              <strong style="color: #1E3A8A;">01. チャット型AIとの決定的ちがい</strong>（一問一答 vs 自律実行）
+            </div>
+            <div style="background: #E9F9F2; border-radius: 10px; padding: 9px 13px; font-size: 13.5px;">
+              <strong style="color: #146E4B;">02. AIエージェントを動かす「4つの部品」</strong>（頭脳・計画・記憶・手足）
+            </div>
+            <div style="background: #F3EFFF; border-radius: 10px; padding: 9px 13px; font-size: 13.5px;">
+              <strong style="color: #4C2EC9;">03〜04. 最新規格「MCP ＆ A2A」とマルチエージェント組織</strong>
+            </div>
+            <div style="background: #FFF5E6; border-radius: 10px; padding: 9px 13px; font-size: 13.5px;">
+              <strong style="color: #9A4E00;">05〜06. 4大活用タイプ ＆ 自律ループ実演シミュレーター</strong>
+            </div>
+            <div style="background: #FFEEEE; border-radius: 10px; padding: 9px 13px; font-size: 13.5px;">
+              <strong style="color: #B71C1C;">07〜08. 4つのリスクと安全の切り札「HITL」・まとめ</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ AIエージェント完全ガイドスライド</span>
+          <span class="page-number">1 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：従来のチャット型AIとの決定的ちがい
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="01：従来のチャット型AIとAIエージェントの決定的ちがい"
+        data-notes="最初に一番大切な違いです。これまでのチャット型AIは、質問に答えて画面に文章を出す『物知りな相談相手』でした。一方、AIエージェントはゴール（目的）を渡すと、自分で段取りを考え、ファイルやブラウザなどの道具を動かして仕事そのものを仕上げてくれる『自律型のAI社員』です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ そもそも「AIエージェント」とは？</span>
+          <h2 class="slide-title">一言でいうと？「相談相手（チャットAI）」から「動くAI社員」への進化</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            <strong>AIエージェント</strong> ＝ 目的（ゴール）を伝えると、<strong>自分で計画を立て、必要な道具（ツール）を操作しながら、仕事を最後までやり遂げる自律型AI</strong>のこと。
+          </div>
+
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 18%; background: #F1F5F9; color: #334155;">くらべる視点</th>
+                <th style="width: 40%; background: #F8FAFC; color: #475569;">💬 従来のチャット型生成AI</th>
+                <th style="width: 42%; background: #EEF3FF; color: #1E3A8A;">🤖 AIエージェント（自律型）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>動き方</strong></td>
+                <td>人間が質問し、AIが文章を返す<strong>「一問一答」</strong></td>
+                <td>ゴールに向け「計画→実行→確認→修正」を<strong>自律ループ</strong></td>
+              </tr>
+              <tr>
+                <td><strong>手足（できること）</strong></td>
+                <td>画面に文字や画像を出すだけ（実作業は人間がコピペ）</td>
+                <td><strong>ファイル作成・編集、Web検索、ブラウザ・アプリ操作</strong>まで直接実行</td>
+              </tr>
+              <tr>
+                <td><strong>エラーへの対応</strong></td>
+                <td>間違いに気づいたら人間が毎回やり直しを指示</td>
+                <td>途中でエラーや不足に気づくと、<strong>自分で原因を調べてやり直す</strong></td>
+              </tr>
+              <tr>
+                <td><strong>人間にたとえると</strong></td>
+                <td>質問すれば何でも教えてくれる<strong>「物知りな相談窓口」</strong></td>
+                <td>目的を渡せば段取りから実務までこなす<strong>「優秀なAI社員・チーム」</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner">
+            <span class="banner-badge">大きな転換</span>
+            <span>「プロンプトを書いてコピペする時代」から、<strong>「ゴールを共有してAIに実務を任せる（ワークフロー）時代」</strong>へ！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ 従来のチャット型AIとAIエージェントのちがい</span>
+          <span class="page-number">2 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：AIエージェントを動かす「4つの部品（仕組み）」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="02：AIエージェントを動かす「4つの部品（仕組み）」"
+        data-notes="AIエージェントがなぜ自律的に仕事を進められるのか、その中身は人間の働き方にそっくりな4つの部品でできています。『①頭脳（LLM）』『②計画と振り返り』『③短期・長期の記憶』『④手足となるツール』の4つが連携し、観察→思考→行動のループを回します。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">02 ｜ 裏側のアーキテクチャ（動く仕組み）</span>
+          <h2 class="slide-title">なぜ自分で仕事ができるの？AIエージェントを動かす「4つの部品」</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 上段：自律ループの視覚図解（SVG） -->
+          <div style="background: #FFFFFF; border: 1.5px solid var(--color-border); border-radius: 14px; padding: 10px 18px;">
+            <svg viewBox="0 0 1100 108" width="100%" height="102" role="img" aria-label="ゴールから計画・行動・観察・修正を繰り返す自律ループ図">
+              <defs>
+                <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4F7CFF"/>
+                </marker>
+              </defs>
+              <!-- ノード1 -->
+              <rect x="10" y="20" width="165" height="64" rx="12" fill="#1E3A8A"/>
+              <text x="92" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">🎯 目的（ゴール）</text>
+              <text x="92" y="68" text-anchor="middle" font-size="11.5" fill="#DCE4F5">人間からの依頼</text>
+              <line x1="175" y1="52" x2="215" y2="52" stroke="#4F7CFF" stroke-width="3" marker-end="url(#arrowBlue)"/>
+
+              <!-- ノード2 -->
+              <rect x="222" y="20" width="185" height="64" rx="12" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2"/>
+              <text x="314" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">🧠 ①思考・②計画</text>
+              <text x="314" y="68" text-anchor="middle" font-size="11.5" fill="#52607A">手順に分解＆記憶参照</text>
+              <line x1="407" y1="52" x2="447" y2="52" stroke="#4F7CFF" stroke-width="3" marker-end="url(#arrowBlue)"/>
+
+              <!-- ノード3 -->
+              <rect x="454" y="20" width="185" height="64" rx="12" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="2"/>
+              <text x="546" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#9A4E00">🛠️ ④ツール実行</text>
+              <text x="546" y="68" text-anchor="middle" font-size="11.5" fill="#8A4600">検索・作成・操作を実行</text>
+              <line x1="639" y1="52" x2="679" y2="52" stroke="#4F7CFF" stroke-width="3" marker-end="url(#arrowBlue)"/>
+
+              <!-- ノード4 -->
+              <rect x="686" y="20" width="185" height="64" rx="12" fill="#F3EFFF" stroke="#7C5CFC" stroke-width="2"/>
+              <text x="778" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#4C2EC9">🔍 結果確認・修正</text>
+              <text x="778" y="68" text-anchor="middle" font-size="11.5" fill="#52607A">うまくいくまで自律修正</text>
+              <line x1="871" y1="52" x2="911" y2="52" stroke="#4F7CFF" stroke-width="3" marker-end="url(#arrowBlue)"/>
+
+              <!-- ループ戻り矢印 -->
+              <path d="M 778 84 L 778 100 L 314 100 L 314 88" fill="none" stroke="#7C5CFC" stroke-width="2.2" stroke-dasharray="5,4" marker-end="url(#arrowBlue)"/>
+              <text x="546" y="97" text-anchor="middle" font-size="11" font-weight="800" fill="#4C2EC9">エラー・不足があれば計画へ自動で戻る（自律ループ）</text>
+
+              <!-- ノード5 -->
+              <rect x="918" y="20" width="170" height="64" rx="12" fill="#2EBD85"/>
+              <text x="1003" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">✅ 成果物完成！</text>
+              <text x="1003" y="68" text-anchor="middle" font-size="11.5" fill="#E9F9F2">人間へ報告・納品</text>
+            </svg>
+          </div>
+
+          <!-- 下段：4部品の詳細カード -->
+          <div class="grid-4" style="flex: 1;">
+            <div class="card" style="padding: 13px 15px; border-top: 5px solid var(--color-primary);">
+              <h3 class="card-title" style="font-size: 16.5px;">🧠 ① 頭脳（LLM）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5;">
+                依頼の意図を深く理解し、「今なにを判断すべきか」を考える中枢。最新の推論モデル（Gemini等）が担います。
+              </p>
+            </div>
+
+            <div class="card" style="padding: 13px 15px; border-top: 5px solid var(--color-purple);">
+              <h3 class="card-title" style="font-size: 16.5px; color: #4C2EC9;">📋 ② 計画＆振り返り</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5;">
+                大きな仕事を小さなステップに分解（プランニング）し、実行結果を見て自分でやり直す（リフレクション）機能です。
+              </p>
+            </div>
+
+            <div class="card" style="padding: 13px 15px; border-top: 5px solid var(--color-success);">
+              <h3 class="card-title" style="font-size: 16.5px; color: #146E4B;">🗂️ ③ 記憶（メモリ）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5;">
+                今の作業状況（<strong>短期記憶</strong>）と、過去の失敗記録・社内ルール・好みのデザイン（<strong>長期記憶</strong>）を活かします。
+              </p>
+            </div>
+
+            <div class="card" style="padding: 13px 15px; border-top: 5px solid var(--color-accent);">
+              <h3 class="card-title" style="font-size: 16.5px; color: #9A4E00;">🛠️ ④ 手足（ツール）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.5;">
+                Web検索・ファイル作成・ブラウザ操作・コマンド実行・Googleアプリ連携など、現実の道具を自分で選んで使います。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ AIエージェントを動かす「4つの部品」</span>
+          <span class="page-number">3 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：2025〜2026年の最新トレンド①：2大標準規格「MCP」と「A2A」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="03：最新トレンド① AI界の2大標準規格「MCP」と「A2A」"
+        data-notes="2025年から2026年にかけて、AIエージェントが実用段階で爆発的に広がった最大の理由が、2つの世界標準規格の登場です。AIと外部ツールをつなぐ『MCP（いわばAI界のUSB-C）』と、AIエージェント同士が協力するための共通言語『A2A』です。この2つは競合ではなく、完全に補完し合う関係にあります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">03 ｜ 2025〜2026年の最新トレンド①（標準インフラの確立）</span>
+          <h2 class="slide-title">世界標準の2大プロトコル：「MCP（道具と繋ぐ）」＆「A2A（AI同士が繋ぐ）」</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 関係図 SVG -->
+          <div style="background: #FFFFFF; border: 1.5px solid var(--color-border); border-radius: 14px; padding: 10px 18px;">
+            <svg viewBox="0 0 1100 120" width="100%" height="114" role="img" aria-label="A2Aでエージェント同士がつながり、MCPで外部ツールにつながる図">
+              <!-- エージェントA -->
+              <rect x="30" y="14" width="230" height="52" rx="12" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2.5"/>
+              <text x="145" y="38" text-anchor="middle" font-size="14.5" font-weight="800" fill="#1E3A8A">🕵️ 調査エージェント</text>
+              <text x="145" y="56" text-anchor="middle" font-size="11.5" fill="#52607A">情報収集・裏取り専門</text>
+
+              <!-- A2A 接続（横） -->
+              <line x1="265" y1="40" x2="430" y2="40" stroke="#7C5CFC" stroke-width="4"/>
+              <rect x="292" y="22" width="112" height="34" rx="8" fill="#7C5CFC"/>
+              <text x="348" y="44" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">🤝 A2A 連携</text>
+
+              <!-- エージェントB -->
+              <rect x="435" y="14" width="230" height="52" rx="12" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2.5"/>
+              <text x="550" y="38" text-anchor="middle" font-size="14.5" font-weight="800" fill="#146E4B">✍️ 制作エージェント</text>
+              <text x="550" y="56" text-anchor="middle" font-size="11.5" fill="#52607A">アプリ・スライド執筆専門</text>
+
+              <!-- A2A 接続（横2） -->
+              <line x1="670" y1="40" x2="835" y2="40" stroke="#7C5CFC" stroke-width="4"/>
+              <rect x="697" y="22" width="112" height="34" rx="8" fill="#7C5CFC"/>
+              <text x="753" y="44" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">🤝 A2A 連携</text>
+
+              <!-- エージェントC -->
+              <rect x="840" y="14" width="230" height="52" rx="12" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="2.5"/>
+              <text x="955" y="38" text-anchor="middle" font-size="14.5" font-weight="800" fill="#9A4E00">✅ 品質チェック担当</text>
+              <text x="955" y="56" text-anchor="middle" font-size="11.5" fill="#8A4600">誤字・動作検証専門</text>
+
+              <!-- MCP接続（縦） -->
+              <line x1="145" y1="66" x2="145" y2="92" stroke="#4F7CFF" stroke-width="3" stroke-dasharray="4,3"/>
+              <line x1="550" y1="66" x2="550" y2="92" stroke="#2EBD85" stroke-width="3" stroke-dasharray="4,3"/>
+              <line x1="955" y1="66" x2="955" y2="92" stroke="#FF9F1C" stroke-width="3" stroke-dasharray="4,3"/>
+
+              <rect x="30" y="88" width="1040" height="28" rx="8" fill="#1E293B"/>
+              <text x="550" y="107" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">🔌 MCP（Model Context Protocol）で接続される外部ツール群：Web検索 / Googleドライブ / カレンダー / データベース / GitHub 等</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">エージェント ⇄ 道具（ツール・データ）</div>
+              <h3 class="card-title">🔌 MCP（Model Context Protocol）</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                Anthropicが提唱し業界標準となった接続規格。よく<strong>「AI界のUSB Type-Cポート」</strong>に例えられます。
+              </p>
+              <div class="example-box">
+                💡 どんなAIモデルでも、同じ規格の差込口（MCP）を通じて、Googleドライブ・社内DB・各種アプリを安全に操作できるようになりました！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">エージェント ⇄ エージェント（AI同士）</div>
+              <h3 class="card-title" style="color: #4C2EC9;">🤝 A2A（Agent-to-Agent）プロトコル</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                Google主導で標準化が進む<strong>「AIエージェント同士が会話・協力するための共通言語」</strong>です。
+              </p>
+              <div class="example-box purple">
+                💡 異なる会社や仕組みで作られたAI同士でも、名刺（Agent Card）を交換して得意分野を把握し、タスクや成果物を引き継げます！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 2大標準規格「MCP」と「A2A」</span>
+          <span class="page-number">4 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：最新トレンド② マルチエージェント（AIチーム／AIカンパニー）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="04：最新トレンド② 専門AIが協力する「マルチエージェント（AIカンパニー）」"
+        data-notes="1人の人間が企画もデザインもプログラミングも品質管理も全部完璧にこなすのは大変ですよね。AIも同じです。役割を分けた複数の専門エージェント（サブエージェント）がチームで協力する『マルチエージェント』が現在の主流です。まさに今お使いの『教育AIカンパニー』の仕組みそのものです！"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">04 ｜ 2025〜2026年の最新トレンド②（分業するAIチーム）</span>
+          <h2 class="slide-title">1人の万能AIから「専門AIチーム（マルチエージェント）」の時代へ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: var(--color-purple);">
+            人間の会社に「営業・開発・デザイン・品質管理」の部署があるように、<strong>AIも役割ごとに専門エージェントへ分業させることで、仕事の精度とスピードが劇的に上がります</strong>！
+          </div>
+
+          <div class="grid-4" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 28px; text-align: center;">👔</div>
+              <h3 class="card-title" style="font-size: 16.5px; justify-content: center;">統括（部長）AI</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                人間（社長）からの依頼を整理し、誰に何を任せるか計画を立てて進行管理・最終報告を行う司令塔。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 28px; text-align: center;">🔍</div>
+              <h3 class="card-title" style="font-size: 16.5px; color: #9A4E00; justify-content: center;">調査・企画AI</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                最新情報や公的ガイドラインを徹底調査し、抜け漏れのない構成案や設計書を作成するリサーチ専門。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 28px; text-align: center;">🎨💻</div>
+              <h3 class="card-title" style="font-size: 16.5px; color: #4C2EC9; justify-content: center;">制作・開発AI</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                アプリ・ワークシート・HTMLスライド・画像・動画を並列で同時制作する実務のスペシャリスト。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="font-size: 28px; text-align: center;">✅</div>
+              <h3 class="card-title" style="font-size: 16.5px; color: #146E4B; justify-content: center;">品質管理（QA）AI</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                作った本人とは別の目で、誤字脱字・学年の漢字・ボタン動作・安全性を厳しくチェックし、ダメなら差し戻す！
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner purple">
+            <span class="banner-badge">身近な実例</span>
+            <span>いま社長がお使いの<strong>「Google Antigravity × 教育AIカンパニー」</strong>（部長・開発部・教材部・QAが連携）こそ、まさに最先端のマルチエージェント活用です！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ マルチエージェント（AIチーム／AIカンパニー）</span>
+          <span class="page-number">5 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：AIエージェントの4大タイプと実践活用例
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="05：AIエージェントの4大タイプと実践活用例（学校・ビジネス）"
+        data-notes="世の中で実際に使われているAIエージェントは、大きく4つのタイプに分けられます。開発・制作、自律リサーチ、ブラウザ操作、業務ワークフローです。学校現場でも、教材づくりや校務の時短にすでに大きな力を発揮しています。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">05 ｜ 代表的なタイプと活用イメージ</span>
+          <h2 class="slide-title">すでに実用化！AIエージェント「4つのタイプ」と具体的な活用例</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <!-- タイプ1 -->
+            <div class="card" style="border-left: 6px solid var(--color-primary);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">💻 ① 開発・制作エージェント</h3>
+                <span style="font-size: 11.5px; font-weight: 800; background: var(--color-primary-soft); color: var(--color-primary-dark); padding: 3px 10px; border-radius: 999px;">Antigravity / Claude Code / Jules</span>
+              </div>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                日本語の指示から、<strong>学習アプリ・印刷用ワークシート・HTMLスライド・Webサイト</strong>の設計・実装・テストまで一気通貫で自動制作！
+              </p>
+              <div class="example-box">🏫 活用例：「小3算数の分数クイズアプリを作って」で1ファイル完結アプリが完成！</div>
+            </div>
+
+            <!-- タイプ2 -->
+            <div class="card" style="border-left: 6px solid var(--color-success);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: #146E4B;">🔎 ② 自律リサーチエージェント</h3>
+                <span style="font-size: 11.5px; font-weight: 800; background: var(--color-success-soft); color: #146E4B; padding: 3px 10px; border-radius: 999px;">Gemini Deep Research 等</span>
+              </div>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                調べたいテーマを伝えると、AIが自分で調査計画を立てて<strong>数百のWebサイトや公的資料を巡回・照合し、出典付きレポート</strong>に数分でまとめる。
+              </p>
+              <div class="example-box green">🏫 活用例：文科省の最新通知や世界中の教育研究メタ分析を一気に比較整理！</div>
+            </div>
+
+            <!-- タイプ3 -->
+            <div class="card" style="border-left: 6px solid var(--color-purple);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: #4C2EC9;">🖱️ ③ ブラウザ・PC操作エージェント</h3>
+                <span style="font-size: 11.5px; font-weight: 800; background: var(--color-purple-soft); color: #4C2EC9; padding: 3px 10px; border-radius: 999px;">ブラウザサブエージェント / Computer Use</span>
+              </div>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                人間の代わりに画面を目で見てクリック・スクロール・文字入力を行い、<strong>Web上の情報収集やアプリのUI動作確認</strong>を自動で代行する。
+              </p>
+              <div class="example-box purple">🏫 活用例：自作した学習アプリをブラウザで開いて全ボタンが動くか自動テスト！</div>
+            </div>
+
+            <!-- タイプ4 -->
+            <div class="card" style="border-left: 6px solid var(--color-accent);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: #9A4E00;">🏭 ④ 業務ワークフローエージェント</h3>
+                <span style="font-size: 11.5px; font-weight: 800; background: var(--color-accent-soft); color: #9A4E00; padding: 3px 10px; border-radius: 999px;">ワンソース教材工場 / SaaS連携</span>
+              </div>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                定型業務や複数工程の作業をまるごと自動化。単元メモ1つから<strong>「導入動画・アプリ・3段階プリント・おたより」</strong>を一括同時生成！
+              </p>
+              <div class="example-box orange">🏫 活用例：学校評価アンケートの自由記述分析や定期的な週案・資料整理！</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ AIエージェントの4大タイプと実践活用例</span>
+          <span class="page-number">6 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：【実演デモ付き！】AIエージェントの動き方シミュレーター
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="06：【実演デモ】AIエージェントの自律ループを体感しよう！"
+        data-notes="ここでHTMLスライドならではの体験デモです！上のミッションボタンを押すと、AIエージェントが人間の指示を受け取ってから『①計画→②道具で調査→③制作→④エラー修正・QA→⑤人間の承認』までどのように自律的に動くかをステップごとに可視化して見ることができます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ 実演シミュレーション（ボタンを押して自律ループを体感！）</span>
+          <h2 class="slide-title">🎮 見てわかる！AIエージェントがゴールまで自律実行する流れ</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- ミッション選択バー -->
+          <div style="background: #FFFFFF; border: 1.5px solid var(--color-border); border-radius: 14px; padding: 11px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+            <span style="font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark);">🎯 AIエージェントに頼むミッションを選んで押そう：</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="sim-btn active" data-mission="app">🎮 小3算数アプリを作って</button>
+              <button type="button" class="sim-btn" data-mission="research">🔎 最新ガイドラインを調査して</button>
+              <button type="button" class="sim-btn" data-mission="next" id="simStepBtn" style="background: var(--color-accent); border-color: var(--color-accent); color: #1E293B;">▶ 次のステップを実行</button>
+            </div>
+          </div>
+
+          <!-- 5ステップの可視化カード -->
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; flex: 1;" id="simBoard">
+            <div class="sim-step running" id="simStep1">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">STEP 1 ｜ 計画</div>
+              <strong style="font-size: 15px; display: block; margin: 4px 0;">📋 タスク分解</strong>
+              <p id="simDesc1" style="margin: 0; font-size: 12.5px; line-height: 1.48; color: var(--color-text-sub);"></p>
+            </div>
+            <div class="sim-step" id="simStep2">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">STEP 2 ｜ 道具（MCP）</div>
+              <strong style="font-size: 15px; display: block; margin: 4px 0;">🛠️ 調査＆ルール確認</strong>
+              <p id="simDesc2" style="margin: 0; font-size: 12.5px; line-height: 1.48; color: var(--color-text-sub);"></p>
+            </div>
+            <div class="sim-step" id="simStep3">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">STEP 3 ｜ 制作実行</div>
+              <strong style="font-size: 15px; display: block; margin: 4px 0;">⚙️ ファイル生成</strong>
+              <p id="simDesc3" style="margin: 0; font-size: 12.5px; line-height: 1.48; color: var(--color-text-sub);"></p>
+            </div>
+            <div class="sim-step" id="simStep4">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">STEP 4 ｜ 自律修正</div>
+              <strong style="font-size: 15px; display: block; margin: 4px 0;">🔍 テスト＆品質管理</strong>
+              <p id="simDesc4" style="margin: 0; font-size: 12.5px; line-height: 1.48; color: var(--color-text-sub);"></p>
+            </div>
+            <div class="sim-step" id="simStep5">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">STEP 5 ｜ HITL</div>
+              <strong style="font-size: 15px; display: block; margin: 4px 0;">👤 人間の最終確認</strong>
+              <p id="simDesc5" style="margin: 0; font-size: 12.5px; line-height: 1.48; color: var(--color-text-sub);"></p>
+            </div>
+          </div>
+
+          <div class="key-banner green" id="simBanner">
+            <span class="banner-badge">ここがポイント</span>
+            <span>「▶ 次のステップを実行」を押すたびに、AIエージェントがツールを使って自律的に確認・修正しながら進む様子がわかります！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ AIエージェント自律ループ実演シミュレーター</span>
+          <span class="page-number">7 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：4つのリスクと安全な運用の3鉄則（HITL）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="07：知っておきたい「4つのリスク」と安全運用のカギ「HITL」"
+        data-notes="AIエージェントは『自分で考えて道具を動かせる』からこそ、従来のチャットAIより高い安全意識が必要です。ファイル誤削除や外部攻撃（プロンプトインジェクション）を防ぐ最大の切り札が、人間の承認を要所に挟む『ヒューマンインザループ（HITL）』と、安全な隔離環境『サンドボックス』です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">07 ｜ セキュリティとガバナンス（安全に使いこなすために）</span>
+          <h2 class="slide-title">自律実行ならではの「4つのリスク」と、防御の切り札「HITL」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：4つのリスク -->
+            <div class="card" style="border-top: 5px solid var(--color-danger); background: linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 34%);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #B71C1C;">⚠️ 自律的に動くからこそ気をつけたい「4つのリスク」</div>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li><span class="bullet b-red">1</span><div><strong>意図しない操作（誤実行）</strong>：大事なファイルの誤削除、メールの誤送信、未承認の外部公開など実作業のミス。</div></li>
+                <li><span class="bullet b-red">2</span><div><strong>プロンプトインジェクション</strong>：AIが読み込んだ外部Webページやメールに仕込まれた「隠し命令」にだまされて誤動作する攻撃。</div></li>
+                <li><span class="bullet b-red">3</span><div><strong>権限の与えすぎによる情報漏えい</strong>：個人情報・機密データへ無制限にアクセスできる状態は危険。</div></li>
+                <li><span class="bullet b-red">4</span><div><strong>ハルシネーションの連鎖＆丸投げ依存</strong>：途中の誤情報に気づかないまま次工程へ進んでしまうリスク。</div></li>
+              </ul>
+            </div>
+
+            <!-- 右：3つの安全鉄則 -->
+            <div class="card" style="border-top: 5px solid var(--color-success); background: linear-gradient(180deg, #F2FBF7 0%, #FFFFFF 34%);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">🛡️ 安全に使いこなすための「3つの鉄則」</div>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet b-green">1</span>
+                  <div>
+                    <strong>ヒューマンインザループ（HITL：人間の関与）</strong><br>
+                    完全放置にせず、<strong>「仕様の決定」「削除・外部送信・公開」「最終承認」の節目には必ず人間がチェック・承認</strong>を挟む！
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet b-green">2</span>
+                  <div>
+                    <strong>サンドボックス（隔離環境）＆ 最小権限</strong><br>
+                    専用の安全な作業フォルダ（サンドボックス）内で動かし、必要な権限と範囲だけを渡す。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet b-green">3</span>
+                  <div>
+                    <strong>第三者の目（QAチェック＆事実確認）</strong><br>
+                    制作したAIとは別のチェック視点（品質管理や人間）で、出典・計算・動作確認を必ず行う。
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ AIエージェントの4つのリスクと安全運用の3鉄則（HITL）</span>
+          <span class="page-number">8 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 9：まとめ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="08：まとめ｜AIエージェント時代における「人間の役割」"
+        data-notes="最後のまとめです。AIエージェントは人間の仕事を奪うのではなく、細かい手作業や定型業務を引き受けてくれる頼もしいチームです。人間は『何のためにやるか（目的設定）』『これで本当に良いか（最終判断）』『目の前の人・子どもと向き合うこと』に時間とエネルギーを注げるようになります。ご清聴ありがとうございました！"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">08 ｜ まとめ</span>
+          <h2 class="slide-title">まとめ：AIエージェントを味方に、「人間にしかできない仕事」へ集中しよう</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">POINT 1 ｜ 正体と仕組み</div>
+              <h3 class="card-title">ゴールへ自律ループするAI社員</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                「頭脳・計画・記憶・手足」の4部品で、チャットの一問一答を超え、<strong>ツール操作やエラー修正まで完結</strong>させます。
+              </p>
+              <div class="example-box">🔌 MCP（道具）× 🤝 A2A（連携）でチーム化！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-success);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">POINT 2 ｜ 安全の設計</div>
+              <h3 class="card-title" style="color: #146E4B;">要所は人間が握る（HITL）</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                サンドボックスと最小権限で安全を守り、<strong>方針決定・外部公開・最終判断は必ず人間が承認する</strong>仕組みが不可欠です。
+              </p>
+              <div class="example-box green">🛡️ 任せる部分と守る部分の線引きがカギ！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #D97706;">POINT 3 ｜ 人間の役割</div>
+              <h3 class="card-title" style="color: #9A4E00;">目的を決め、人と向き合う時間へ</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                手作業をAIチームに任せることで、人間は<strong>「何を実現したいか」「目の前の子どもや相手とどう向き合うか」</strong>に集中できます。
+              </p>
+              <div class="example-box orange">🌟 AIは「優秀な社員」、最終決定する「社長」は人間！</div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 18px; padding: 13px 24px;">
+            <span>🚀 「道具とつなぐ（MCP）」「チームで動く」「要所は人間が握る（HITL）」で、AIエージェントを最高の相棒に！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>08 ｜ まとめ（教育AIカンパニー AIエージェント完全ガイド）</span>
+          <span class="page-number">9 / 9</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 9</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      /* スライド7：AIエージェント自律ループ実演シミュレーター */
+      const missions = {
+        app: {
+          steps: [
+            "依頼を「①設計書作成→②ルール確認→③HTML生成→④動作チェック→⑤報告」の5工程に分解。",
+            "長期記憶（社内デザインシステム・小3配当漢字ルール）を自動読み込みし、仕様を確定。",
+            "1ファイル完結のHTML＋図解SVG＋タッチ対応クイズを専用フォルダ（サンドボックス）へ自動生成。",
+            "QAエージェントがボタン動作・ふりがな漏れを発見 ➡ 自律的にコードを修正して再検証！",
+            "完成アプリとチェック結果を先生（社長）へ報告。人間が最終確認して授業で活用（HITL）！"
+          ]
+        },
+        research: {
+          steps: [
+            "テーマを「①文科省公式確認→②最新議論調査→③事例収集→④裏取り→⑤スライド化」に分解。",
+            "Web検索ツール（MCP）を並列実行し、公式サイト（.go.jp）と最新報道から一次情報を収集。",
+            "収集データを構造化し、教員・保護者・児童向けの3種類のHTMLスライドを一括生成。",
+            "出典の年号やリンク切れ・ページ枚数をコマンドで自動検証し、誤りをゼロに修正！",
+            "3ファイルのリンクと要点をまとめて人間へ納品。最終チェックを経て校内研修で配布！"
+          ]
+        }
+      };
+
+      let currentMission = "app";
+      let simStepIndex = 1;
+      const simStepBtn = document.getElementById("simStepBtn");
+      const simBanner = document.getElementById("simBanner");
+
+      function renderSim() {
+        const data = missions[currentMission].steps;
+        for (let i = 1; i <= 5; i++) {
+          const el = document.getElementById("simStep" + i);
+          const desc = document.getElementById("simDesc" + i);
+          if (desc) desc.textContent = data[i - 1];
+          if (el) {
+            el.classList.remove("done", "running");
+            if (i < simStepIndex) el.classList.add("done");
+            else if (i === simStepIndex) el.classList.add("running");
+          }
+        }
+        if (simStepBtn) {
+          simStepBtn.textContent = simStepIndex >= 5 ? "🔄 最初からもう一度見る" : "▶ 次のステップを実行 (" + simStepIndex + "/5)";
+        }
+        if (simBanner) {
+          const span = simBanner.querySelector("span:last-child");
+          if (span) {
+            span.textContent = simStepIndex >= 5
+              ? "🎉 自律ループ完了！このように『計画→道具操作→自律修正→人間の最終確認（HITL）』で仕事が仕上がります！"
+              : "現在 STEP " + simStepIndex + " を実行中。「▶ 次のステップを実行」を押してAIエージェントの動きを進めてみましょう！";
+          }
+        }
+      }
+
+      document.querySelectorAll(".sim-btn[data-mission]").forEach(function (btn) {
+        const m = btn.getAttribute("data-mission");
+        if (m === "next") {
+          btn.addEventListener("click", function () {
+            simStepIndex = simStepIndex >= 5 ? 1 : simStepIndex + 1;
+            renderSim();
+          });
+        } else {
+          btn.addEventListener("click", function () {
+            currentMission = m;
+            simStepIndex = 1;
+            document.querySelectorAll(".sim-btn[data-mission]").forEach(function (b) {
+              if (b.getAttribute("data-mission") !== "next") {
+                b.classList.toggle("active", b.getAttribute("data-mission") === currentMission);
+              }
+            });
+            renderSim();
+          });
+        }
+      });
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { const open = notesDrawer.classList.toggle("open"); notesButton.classList.toggle("active-toggle", open); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (overviewModal.classList.contains("open")) { if (e.key === "Escape" || e.key === "g" || e.key === "G") overviewModal.classList.remove("open"); return; }
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); showSlide(currentIndex + 1); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); showSlide(currentIndex - 1); }
+        else if (e.key === "g" || e.key === "G") { e.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (e.key === "n" || e.key === "N") { e.preventDefault(); const open = notesDrawer.classList.toggle("open"); notesButton.classList.toggle("active-toggle", open); }
+        else if (e.key === "f" || e.key === "F") { e.preventDefault(); fullscreenButton.click(); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      document.addEventListener("touchend", function (e) {
+        if (e.changedTouches && e.changedTouches.length) {
+          const d = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(d) > 48) showSlide(currentIndex + (d < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+      buildOverviewGrid();
+      renderSim();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

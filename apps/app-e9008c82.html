@@ -1,0 +1,2400 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>お題を食べろ！メイズ・ハンター</title>
+  <style>
+    :root {
+      --bg-deep: #0b1026;
+      --bg-panel: #141c3d;
+      --bg-panel-soft: #1c2754;
+      --border-glow: #38bdf8;
+      --accent-yellow: #facc15;
+      --accent-green: #4ade80;
+      --accent-pink: #fb7185;
+      --accent-purple: #a78bfa;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background: radial-gradient(circle at top, #182352 0%, var(--bg-deep) 65%);
+      color: var(--text-main);
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", "Meiryo", "Inter", system-ui, sans-serif;
+      overflow-x: hidden;
+      touch-action: manipulation;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 10px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-height: 100dvh;
+    }
+
+    /* Top Header & HUD */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: rgba(20, 28, 61, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 14px;
+      padding: 8px 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: conic-gradient(from 35deg, var(--accent-yellow) 0deg 290deg, transparent 290deg 360deg);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.55);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--border-glow);
+      font-weight: 700;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--bg-panel-soft);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 10px;
+      padding: 4px 10px;
+      display: flex;
+      align-items: baseline;
+      gap: 5px;
+      font-size: 0.78rem;
+    }
+
+    .stat-label {
+      color: var(--text-muted);
+      font-weight: 700;
+      font-size: 0.7rem;
+    }
+
+    .stat-val {
+      font-weight: 800;
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+      color: var(--accent-yellow);
+    }
+
+    .stat-val.lives {
+      color: var(--accent-pink);
+      letter-spacing: 1px;
+    }
+
+    .toolbar-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--bg-panel-soft);
+      color: var(--text-main);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .icon-btn:hover {
+      background: #253470;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Topic Banner & Power Gauge */
+    .mission-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(90deg, rgba(30, 58, 138, 0.9), rgba(49, 46, 129, 0.9));
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      border-radius: 14px;
+      padding: 8px 14px;
+      box-shadow: 0 4px 18px rgba(56, 189, 248, 0.18);
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+
+    .mission-bar.power-active {
+      border-color: var(--accent-yellow);
+      background: linear-gradient(90deg, rgba(161, 98, 7, 0.95), rgba(147, 51, 234, 0.9));
+      box-shadow: 0 0 22px rgba(250, 204, 21, 0.55);
+    }
+
+    .mission-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stage-badge {
+      background: var(--accent-yellow);
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    .topic-text {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: #ffffff;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    .remain-badge {
+      background: rgba(15, 23, 42, 0.55);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: var(--accent-green);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .power-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.5);
+      padding: 4px 10px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .power-slots {
+      display: flex;
+      gap: 4px;
+    }
+
+    .power-slot {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid rgba(250, 204, 21, 0.5);
+      background: rgba(15, 23, 42, 0.7);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      transition: transform 0.2s, background 0.2s;
+    }
+
+    .power-slot.filled {
+      background: var(--accent-yellow);
+      border-color: #fef08a;
+      color: #0f172a;
+      transform: scale(1.1);
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.75);
+    }
+
+    .power-timer-bar {
+      width: 90px;
+      height: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 999px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .power-timer-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #fde047, #f97316);
+      transition: width 0.1s linear;
+    }
+
+    /* Main Play Area */
+    .main-layout {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+    }
+
+    @media (min-width: 860px) {
+      .main-layout {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: center;
+      }
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      aspect-ratio: 15 / 13;
+      background: #070b1e;
+      border-radius: 16px;
+      border: 2px solid rgba(56, 189, 248, 0.4);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5), inset 0 0 24px rgba(56, 189, 248, 0.12);
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    #gameCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .feedback-toast {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid var(--accent-yellow);
+      color: #fff;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+      z-index: 5;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .feedback-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .feedback-toast.good {
+      border-color: var(--accent-green);
+      color: #dcfce7;
+    }
+
+    .feedback-toast.bad {
+      border-color: var(--accent-pink);
+      color: #ffe4e6;
+    }
+
+    .feedback-toast.power {
+      border-color: var(--accent-yellow);
+      background: linear-gradient(90deg, #b45309, #7e22ce);
+      color: #fef9c3;
+    }
+
+    /* Overlay Screens */
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(8, 12, 30, 0.88);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 10;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, #1b2550 0%, #121936 100%);
+      border: 2px solid rgba(56, 189, 248, 0.55);
+      border-radius: 20px;
+      padding: 18px 18px 16px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+      max-height: 100%;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      margin: 0 0 6px;
+      color: var(--accent-yellow);
+    }
+
+    .modal-desc {
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      margin: 0 0 12px;
+      line-height: 1.5;
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .course-btn {
+      background: rgba(15, 23, 42, 0.65);
+      border: 2px solid rgba(148, 163, 184, 0.3);
+      border-radius: 12px;
+      padding: 9px 8px;
+      color: var(--text-main);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+
+    .course-btn:hover {
+      border-color: var(--border-glow);
+    }
+
+    .course-btn.selected {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: var(--accent-yellow);
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.25);
+    }
+
+    .course-name {
+      font-size: 0.86rem;
+      font-weight: 800;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .course-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      display: block;
+    }
+
+    .speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .speed-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .speed-btn {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      color: var(--text-main);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .speed-btn.selected {
+      background: var(--border-glow);
+      color: #0f172a;
+      border-color: var(--border-glow);
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, #facc15 0%, #f59e0b 100%);
+      color: #0f172a;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 24px;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(245, 158, 11, 0.4);
+      transition: transform 0.12s, filter 0.15s;
+      width: 100%;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.06);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .secondary-btn {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--text-main);
+      border: 1.5px solid rgba(148, 163, 184, 0.4);
+      border-radius: 12px;
+      padding: 9px 18px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .result-item {
+      background: rgba(15, 23, 42, 0.65);
+      border-radius: 10px;
+      padding: 8px 4px;
+    }
+
+    .result-num {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: var(--accent-yellow);
+    }
+
+    .result-lbl {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* Controls Side/Bottom Panel */
+    .control-panel {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(20, 28, 61, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: 16px;
+      padding: 10px 14px;
+    }
+
+    @media (min-width: 860px) {
+      .control-panel {
+        width: 240px;
+        flex-direction: column;
+        justify-content: flex-start;
+        align-items: stretch;
+        padding: 14px;
+      }
+    }
+
+    .dpad-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 56px);
+      grid-template-rows: repeat(3, 52px);
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    .dpad-btn {
+      width: 56px;
+      height: 52px;
+      border-radius: 14px;
+      border: 2px solid rgba(56, 189, 248, 0.45);
+      background: linear-gradient(180deg, #253470 0%, #17214a 100%);
+      color: #ffffff;
+      font-size: 1.35rem;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s, background 0.12s, border-color 0.12s;
+      touch-action: none;
+    }
+
+    .dpad-btn:active,
+    .dpad-btn.queued {
+      background: linear-gradient(180deg, #facc15 0%, #eab308 100%);
+      color: #0f172a;
+      border-color: #fef08a;
+      transform: scale(0.95);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.55);
+    }
+
+    .dpad-center {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(15, 23, 42, 0.7);
+      border: 1.5px solid rgba(148, 163, 184, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--accent-yellow);
+    }
+
+    .tips-box {
+      flex: 1;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      line-height: 1.48;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tips-title {
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: var(--border-glow);
+      margin: 0;
+    }
+
+    .tip-item {
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 10px;
+      padding: 6px 8px;
+      border-left: 3px solid var(--border-glow);
+    }
+
+    .tip-item.gold {
+      border-left-color: var(--accent-yellow);
+    }
+
+    .reserve-status {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--accent-yellow);
+      background: rgba(250, 204, 21, 0.12);
+      border: 1px solid rgba(250, 204, 21, 0.35);
+      border-radius: 8px;
+      padding: 4px 8px;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top HUD -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true"></div>
+        <div>
+          <div class="brand-title">お題を食べろ！メイズ・ハンター</div>
+          <div class="brand-sub">スワイプ・じゅうじキーで ほうこうよやく！</div>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill">
+          <span class="stat-label">スコア</span>
+          <span class="stat-val" id="scoreVal">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">ベスト</span>
+          <span class="stat-val" id="highScoreVal">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">ライフ</span>
+          <span class="stat-val lives" id="livesVal">❤️❤️❤️</span>
+        </div>
+      </div>
+
+      <div class="toolbar-btns">
+        <button class="icon-btn" id="pauseBtn" type="button">⏸ いちじていし</button>
+        <button class="icon-btn" id="muteBtn" type="button" aria-label="おとのきりかえ">🔊 おとON</button>
+        <button class="icon-btn" id="menuBtn" type="button">📋 コース</button>
+      </div>
+    </header>
+
+    <!-- Current Mission / Topic Banner -->
+    <section class="mission-bar" id="missionBar">
+      <div class="mission-left">
+        <span class="stage-badge" id="stageBadge">ステージ 1</span>
+        <span class="topic-text" id="topicText">おだい：3の ばいすう を たべよう！</span>
+        <span class="remain-badge" id="remainBadge">のこり 0 まい</span>
+      </div>
+      <div class="power-box">
+        <span id="powerLabel">⚡ れんぞく</span>
+        <div class="power-slots" id="powerSlots">
+          <span class="power-slot" id="slot0">★</span>
+          <span class="power-slot" id="slot1">★</span>
+          <span class="power-slot" id="slot2">★</span>
+        </div>
+        <div class="power-timer-bar" id="powerTimerBar">
+          <div class="power-timer-fill" id="powerTimerFill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Game & Controls -->
+    <main class="main-layout">
+      <div class="canvas-stage" id="canvasStage">
+        <canvas id="gameCanvas"></canvas>
+        <div class="feedback-toast" id="feedbackToast"></div>
+
+        <!-- Start / Course Selection Overlay -->
+        <div class="overlay" id="startOverlay">
+          <div class="modal-card">
+            <h1 class="modal-title">お題を食べろ！メイズ・ハンター</h1>
+            <p class="modal-desc">
+              おだいに あう カードだけを たべよう！<br />
+              <strong>3れんぞく せいかい</strong>で むてきになり、「まちがいおばけ」を たいあたりで たおせるよ！
+            </p>
+
+            <div class="course-grid" id="courseGrid">
+              <button class="course-btn selected" data-course="mult3" type="button">
+                <span class="course-name">🔢 3の ばいすう</span>
+                <span class="course-sub">3, 6, 9, 12 ...</span>
+              </button>
+              <button class="course-btn" data-course="wordA" type="button">
+                <span class="course-name">🔤 「あ」のことば</span>
+                <span class="course-sub">あり, あめ, あひる ...</span>
+              </button>
+              <button class="course-btn" data-course="eq8" type="button">
+                <span class="course-name">➕ こたえが 8 のしき</span>
+                <span class="course-sub">3+5, 10-2, 2×4 ...</span>
+              </button>
+              <button class="course-btn" data-course="random" type="button">
+                <span class="course-name">🎲 ランダムおだい</span>
+                <span class="course-sub">ステージごとに かわるよ！</span>
+              </button>
+            </div>
+
+            <div class="speed-row" id="speedRow">
+              <span class="speed-label">はやさ：</span>
+              <button class="speed-btn" data-speed="slow" type="button">🐢 ゆっくり</button>
+              <button class="speed-btn selected" data-speed="normal" type="button">🏃 ふつう</button>
+              <button class="speed-btn" data-speed="fast" type="button">🚀 はやい</button>
+            </div>
+
+            <button class="primary-btn" id="startGameBtn" type="button">ゲームスタート！</button>
+          </div>
+        </div>
+
+        <!-- Pause Overlay -->
+        <div class="overlay hidden" id="pauseOverlay">
+          <div class="modal-card">
+            <h2 class="modal-title">いちじていし</h2>
+            <p class="modal-desc">ひとやすみ ちゅう だよ。</p>
+            <button class="primary-btn" id="resumeBtn" type="button">つづける</button>
+            <button class="secondary-btn" id="restartFromPauseBtn" type="button">さいしょから やりなおす</button>
+            <button class="secondary-btn" id="courseFromPauseBtn" type="button">コースを えらびなおす</button>
+          </div>
+        </div>
+
+        <!-- Stage Clear Overlay -->
+        <div class="overlay hidden" id="clearOverlay">
+          <div class="modal-card">
+            <h2 class="modal-title">🎉 ステージ クリア！</h2>
+            <p class="modal-desc" id="clearDesc">おだいの カードを ぜんぶ たべたよ！</p>
+            <div class="result-grid">
+              <div class="result-item">
+                <div class="result-num" id="clearScore">0</div>
+                <div class="result-lbl">スコア</div>
+              </div>
+              <div class="result-item">
+                <div class="result-num" id="clearCombo">0</div>
+                <div class="result-lbl">さいだいれんぞく</div>
+              </div>
+              <div class="result-item">
+                <div class="result-num" id="clearGhosts">0</div>
+                <div class="result-lbl">たおしたおばけ</div>
+              </div>
+            </div>
+            <button class="primary-btn" id="nextStageBtn" type="button">つぎの ステージへ！</button>
+          </div>
+        </div>
+
+        <!-- Game Over Overlay -->
+        <div class="overlay hidden" id="gameOverOverlay">
+          <div class="modal-card">
+            <h2 class="modal-title" id="gameOverTitle">ゲームオーバー</h2>
+            <p class="modal-desc" id="gameOverDesc">つぎは もっと ハイスコアを ねらおう！</p>
+            <div class="result-grid">
+              <div class="result-item">
+                <div class="result-num" id="overScore">0</div>
+                <div class="result-lbl">スコア</div>
+              </div>
+              <div class="result-item">
+                <div class="result-num" id="overCorrect">0</div>
+                <div class="result-lbl">せいかいカード</div>
+              </div>
+              <div class="result-item">
+                <div class="result-num" id="overGhosts">0</div>
+                <div class="result-lbl">たおしたおばけ</div>
+              </div>
+            </div>
+            <button class="primary-btn" id="retryBtn" type="button">もういちど あそぶ</button>
+            <button class="secondary-btn" id="backToMenuBtn" type="button">コースを えらぶ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Virtual D-Pad & Tips -->
+      <aside class="control-panel">
+        <div class="dpad-wrap">
+          <div class="dpad-grid" aria-label="仮想十字キー">
+            <div></div>
+            <button class="dpad-btn" id="btnUp" data-dir="UP" type="button" aria-label="うえ">▲</button>
+            <div></div>
+            <button class="dpad-btn" id="btnLeft" data-dir="LEFT" type="button" aria-label="ひだり">◀</button>
+            <div class="dpad-center" id="dpadCenter">・</div>
+            <button class="dpad-btn" id="btnRight" data-dir="RIGHT" type="button" aria-label="みぎ">▶</button>
+            <div></div>
+            <button class="dpad-btn" id="btnDown" data-dir="DOWN" type="button" aria-label="した">▼</button>
+            <div></div>
+          </div>
+          <div class="reserve-status" id="reserveStatus">よやく：なし</div>
+        </div>
+
+        <div class="tips-box">
+          <p class="tips-title">あそびかた</p>
+          <div class="tip-item">
+            <strong>ほうこうよやく：</strong>まがる まえに スワイプ や ボタンを おしておくと、かどで スッと まがれるよ！
+          </div>
+          <div class="tip-item gold">
+            <strong>パワータイム：</strong>おだいの カードを <strong>3こ つづけて</strong> たべると むてき！あおい おばけに たいあたりしよう！
+          </div>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =========================================================
+         1. Constants, Maze Map, & Learning Topic Bank
+         ========================================================= */
+      const STORAGE_KEY = 'maze_hunter_v1_save';
+
+      const MAZE_TEMPLATE = [
+        '###############',
+        '#......#......#',
+        '#.##.#.#.#.##.#',
+        '#.............#',
+        '#.##.#...#.##.#',
+        '#....##D##....#',
+        'T.##.#GGG#.##.T',
+        '#....#####....#',
+        '#.##.......##.#',
+        '#....##.##....#',
+        '#.##...P...##.#',
+        '#......#......#',
+        '###############'
+      ];
+
+      const ROWS = MAZE_TEMPLATE.length;    // 13
+      const COLS = MAZE_TEMPLATE[0].length; // 15
+      const TILE = 50;                      // Logical px per tile
+      const LOGICAL_W = COLS * TILE;        // 750
+      const LOGICAL_H = ROWS * TILE;        // 650
+
+      const DIRS = {
+        NONE:  { dx: 0,  dy: 0,  name: 'なし',   arrow: '・' },
+        UP:    { dx: 0,  dy: -1, name: 'うえ',   arrow: '▲' },
+        DOWN:  { dx: 0,  dy: 1,  name: 'した',   arrow: '▼' },
+        LEFT:  { dx: -1, dy: 0,  name: 'ひだり', arrow: '◀' },
+        RIGHT: { dx: 1,  dy: 0,  name: 'みぎ',   arrow: '▶' }
+      };
+
+      const SPEED_CONFIG = {
+        slow:   { player: 3.1, ghost: 2.15, scared: 1.5, ghostCount: 2, label: 'ゆっくり' },
+        normal: { player: 3.8, ghost: 2.85, scared: 1.8, ghostCount: 3, label: 'ふつう' },
+        fast:   { player: 4.5, ghost: 3.55, scared: 2.1, ghostCount: 3, label: 'はやい' }
+      };
+
+      const TOPICS = {
+        mult3: {
+          id: 'mult3',
+          banner: '3の ばいすう を たべよう！',
+          hint: '3で わりきれる かず だよ',
+          targets: ['3', '6', '9', '12', '15', '18', '21', '24', '27', '30', '33', '36'],
+          decoys:  ['2', '4', '5', '7', '8', '10', '11', '13', '14', '16', '17', '19', '20', '22', '25', '28']
+        },
+        wordA: {
+          id: 'wordA',
+          banner: '「あ」から はじまる ことば！',
+          hint: 'さいしょの もじが「あ」だよ',
+          targets: ['あり', 'あめ', 'あさ', 'あし', 'あか', 'あお', 'あき', 'あじ', 'あひる', 'あいす', 'あさがお', 'あざらし'],
+          decoys:  ['いぬ', 'うみ', 'おに', 'かさ', 'くま', 'ねこ', 'はな', 'たこ', 'すいか', 'りんご', 'きつね', 'さくら', 'みかん', 'めろん']
+        },
+        eq8: {
+          id: 'eq8',
+          banner: 'こたえが 8 に なる しき！',
+          hint: 'けいさんして 8 に なるもの だよ',
+          targets: ['1+7', '2+6', '3+5', '4+4', '5+3', '6+2', '7+1', '9-1', '10-2', '12-4', '15-7', '2×4', '4×2'],
+          decoys:  ['2+5', '3+4', '4+5', '5+2', '6+3', '9-2', '10-3', '11-2', '13-4', '2×3', '3×3', '1+6', '8+1']
+        },
+        even: {
+          id: 'even',
+          banner: 'ぐうすう（2で われる かず）！',
+          hint: '2, 4, 6, 8, 10 の なかま だよ',
+          targets: ['2', '4', '6', '8', '10', '12', '14', '16', '18', '20', '22', '24'],
+          decoys:  ['1', '3', '5', '7', '9', '11', '13', '15', '17', '19', '21', '23']
+        },
+        fruit: {
+          id: 'fruit',
+          banner: 'くだもの の カードを たべよう！',
+          hint: 'あまい くだもの だよ',
+          targets: ['りんご', 'みかん', 'ぶどう', 'ばなな', 'いちご', 'めろん', 'もも', 'すいか', 'なし', 'かき'],
+          decoys:  ['とまと', 'なす', 'にんじん', 'きゃべつ', 'だいこん', 'ぴーまん', 'たまねぎ', 'きゅうり', 'いも', 'かぼちゃ']
+        },
+        eq10: {
+          id: 'eq10',
+          banner: 'こたえが 10 に なる しき！',
+          hint: 'けいさんして 10 に なるもの だよ',
+          targets: ['1+9', '2+8', '3+7', '4+6', '5+5', '6+4', '7+3', '8+2', '12-2', '15-5', '2×5', '5×2'],
+          decoys:  ['2+7', '3+6', '4+5', '5+4', '6+5', '11-2', '13-2', '14-5', '2×4', '3×3', '8+3', '9+2']
+        }
+      };
+
+      const RANDOM_ORDER = ['mult3', 'wordA', 'eq8', 'even', 'fruit', 'eq10'];
+
+      /* =========================================================
+         2. Safe LocalStorage Persistence
+         ========================================================= */
+      function loadSave() {
+        const fallback = {
+          highScores: { mult3: 0, wordA: 0, eq8: 0, random: 0 },
+          muted: false,
+          speed: 'normal',
+          course: 'mult3'
+        };
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return fallback;
+          const parsed = JSON.parse(raw);
+          return {
+            highScores: Object.assign({}, fallback.highScores, parsed.highScores || {}),
+            muted: Boolean(parsed.muted),
+            speed: SPEED_CONFIG[parsed.speed] ? parsed.speed : 'normal',
+            course: (parsed.course === 'random' || TOPICS[parsed.course]) ? parsed.course : 'mult3'
+          };
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function persistSave(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          // Ignore storage quota or sandbox restrictions
+        }
+      }
+
+      const saveData = loadSave();
+
+      /* =========================================================
+         3. Web Audio Synthesizer (Zero External Files)
+         ========================================================= */
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (saveData.muted) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(freq, duration, type, gainVal, delay) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(gainVal || 0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration);
+      }
+
+      const SFX = {
+        dot: function () {
+          playTone(540, 0.045, 'triangle', 0.05, 0);
+        },
+        correct: function (combo) {
+          const base = 523.25 * Math.pow(1.06, Math.min(combo, 6));
+          playTone(base, 0.1, 'sine', 0.14, 0);
+          playTone(base * 1.25, 0.14, 'sine', 0.14, 0.07);
+        },
+        wrong: function () {
+          playTone(210, 0.14, 'sawtooth', 0.09, 0);
+          playTone(165, 0.2, 'sawtooth', 0.09, 0.1);
+        },
+        powerUp: function () {
+          const notes = [523, 659, 784, 1046];
+          notes.forEach(function (n, idx) {
+            playTone(n, 0.13, 'triangle', 0.15, idx * 0.065);
+          });
+        },
+        eatGhost: function () {
+          playTone(320, 0.08, 'square', 0.12, 0);
+          playTone(640, 0.1, 'square', 0.12, 0.06);
+          playTone(960, 0.16, 'triangle', 0.14, 0.12);
+        },
+        hit: function () {
+          playTone(340, 0.12, 'sawtooth', 0.12, 0);
+          playTone(250, 0.14, 'sawtooth', 0.12, 0.11);
+          playTone(150, 0.24, 'sawtooth', 0.12, 0.23);
+        },
+        clear: function () {
+          const notes = [523, 659, 784, 659, 1046];
+          notes.forEach(function (n, idx) {
+            playTone(n, 0.16, 'triangle', 0.15, idx * 0.09);
+          });
+        },
+        turn: function () {
+          playTone(420, 0.03, 'sine', 0.03, 0);
+        }
+      };
+
+      /* =========================================================
+         4. Game State
+         ========================================================= */
+      const state = {
+        mode: 'menu', // 'menu' | 'ready' | 'playing' | 'paused' | 'clear' | 'gameover'
+        selectedCourse: saveData.course,
+        selectedSpeed: saveData.speed,
+        stage: 1,
+        currentTopic: TOPICS.mult3,
+        score: 0,
+        lives: 3,
+        combo: 0,
+        maxCombo: 0,
+        correctCount: 0,
+        ghostsDefeated: 0,
+        powerTimer: 0,
+        powerDuration: 8.5,
+        powerGhostChain: 0,
+        readyTimer: 0,
+        wrongSlowTimer: 0,
+        screenShake: 0,
+        elapsed: 0,
+        dots: [],      // { col, row, eaten }
+        cards: [],     // { col, row, text, isTarget, eaten, shake }
+        particles: [], // { x, y, vx, vy, color, life, maxLife, size }
+        popups: [],    // { x, y, text, color, life, maxLife }
+        player: {
+          x: 7.5, y: 10.5,
+          dir: 'LEFT',
+          nextDir: 'LEFT',
+          mouthPhase: 0,
+          invulnTimer: 0
+        },
+        ghosts: []
+      };
+
+      /* =========================================================
+         5. DOM References
+         ========================================================= */
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasStage = document.getElementById('canvasStage');
+
+      const scoreVal = document.getElementById('scoreVal');
+      const highScoreVal = document.getElementById('highScoreVal');
+      const livesVal = document.getElementById('livesVal');
+      const stageBadge = document.getElementById('stageBadge');
+      const topicText = document.getElementById('topicText');
+      const remainBadge = document.getElementById('remainBadge');
+      const missionBar = document.getElementById('missionBar');
+      const powerLabel = document.getElementById('powerLabel');
+      const powerSlots = [
+        document.getElementById('slot0'),
+        document.getElementById('slot1'),
+        document.getElementById('slot2')
+      ];
+      const powerTimerBar = document.getElementById('powerTimerBar');
+      const powerTimerFill = document.getElementById('powerTimerFill');
+      const feedbackToast = document.getElementById('feedbackToast');
+      const reserveStatus = document.getElementById('reserveStatus');
+      const dpadCenter = document.getElementById('dpadCenter');
+
+      const startOverlay = document.getElementById('startOverlay');
+      const pauseOverlay = document.getElementById('pauseOverlay');
+      const clearOverlay = document.getElementById('clearOverlay');
+      const gameOverOverlay = document.getElementById('gameOverOverlay');
+
+      const pauseBtn = document.getElementById('pauseBtn');
+      const muteBtn = document.getElementById('muteBtn');
+      const menuBtn = document.getElementById('menuBtn');
+
+      const dpadButtons = {
+        UP: document.getElementById('btnUp'),
+        DOWN: document.getElementById('btnDown'),
+        LEFT: document.getElementById('btnLeft'),
+        RIGHT: document.getElementById('btnRight')
+      };
+
+      let toastTimerId = null;
+      function showToast(text, kind) {
+        feedbackToast.textContent = text;
+        feedbackToast.className = 'feedback-toast show ' + (kind || '');
+        if (toastTimerId) clearTimeout(toastTimerId);
+        toastTimerId = setTimeout(function () {
+          feedbackToast.classList.remove('show');
+        }, 1700);
+      }
+
+      /* =========================================================
+         6. Maze Helpers
+         ========================================================= */
+      function tileChar(col, row) {
+        if (row < 0 || row >= ROWS) return '#';
+        if (col < 0 || col >= COLS) {
+          return row === 6 ? 'T' : '#';
+        }
+        return MAZE_TEMPLATE[row][col];
+      }
+
+      function isWalkableForPlayer(col, row) {
+        const c = tileChar(col, row);
+        return c !== '#' && c !== 'G' && c !== 'D';
+      }
+
+      function isWalkableForGhost(col, row, allowHouse) {
+        const c = tileChar(col, row);
+        if (c === '#') return false;
+        if (!allowHouse && (c === 'G' || c === 'D')) return false;
+        return true;
+      }
+
+      function shuffle(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function pickTopicForStage(course, stage) {
+        if (course === 'random') {
+          const idx = (stage - 1) % RANDOM_ORDER.length;
+          return TOPICS[RANDOM_ORDER[idx]];
+        }
+        return TOPICS[course] || TOPICS.mult3;
+      }
+
+      /* =========================================================
+         7. Stage Setup & Entity Reset
+         ========================================================= */
+      function resetPositions() {
+        state.player.x = 7.5;
+        state.player.y = 10.5;
+        state.player.dir = 'LEFT';
+        state.player.nextDir = 'LEFT';
+        state.player.invulnTimer = 0;
+        state.wrongSlowTimer = 0;
+
+        const cfg = SPEED_CONFIG[state.selectedSpeed];
+        const ghostDefs = [
+          { id: 'aka',   name: 'アカ',   color: '#fb7185', homeX: 7.5, homeY: 6.5, role: 'chase',  releaseDelay: 0.5 },
+          { id: 'ao',    name: 'アオ',   color: '#38bdf8', homeX: 6.5, homeY: 6.5, role: 'ambush', releaseDelay: 2.8 },
+          { id: 'kiiro', name: 'キイロ', color: '#fb923c', homeX: 8.5, homeY: 6.5, role: 'wander', releaseDelay: 5.2 }
+        ];
+
+        state.ghosts = ghostDefs.slice(0, cfg.ghostCount).map(function (def) {
+          return {
+            id: def.id,
+            name: def.name,
+            color: def.color,
+            role: def.role,
+            x: def.homeX,
+            y: def.homeY,
+            homeX: def.homeX,
+            homeY: def.homeY,
+            dir: 'UP',
+            state: 'house', // 'house' | 'exiting' | 'active' | 'eaten'
+            releaseTimer: def.releaseDelay
+          };
+        });
+
+        updateReserveUI();
+      }
+
+      function setupStage(stageNum) {
+        state.stage = stageNum;
+        state.currentTopic = pickTopicForStage(state.selectedCourse, stageNum);
+        state.powerTimer = 0;
+        state.powerGhostChain = 0;
+        state.particles = [];
+        state.popups = [];
+
+        // Gather candidate cells for cards (keep player start area and warp tunnel edges clear)
+        const candidates = [];
+        const allDots = [];
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const ch = MAZE_TEMPLATE[r][c];
+            if (ch === '.') {
+              allDots.push({ col: c, row: r, eaten: false });
+              const distFromStart = Math.abs(c - 7) + Math.abs(r - 10);
+              if (distFromStart >= 3) {
+                candidates.push({ col: c, row: r });
+              }
+            }
+          }
+        }
+
+        // Spread cards nicely so they don't clump right next to each other
+        const shuffledSpots = shuffle(candidates);
+        const chosenSpots = [];
+        const targetCount = Math.min(8 + Math.min(stageNum - 1, 2), state.currentTopic.targets.length);
+        const decoyCount = Math.min(6 + Math.min(stageNum - 1, 2), state.currentTopic.decoys.length);
+        const totalCards = targetCount + decoyCount;
+
+        for (let i = 0; i < shuffledSpots.length && chosenSpots.length < totalCards; i++) {
+          const cand = shuffledSpots[i];
+          const tooClose = chosenSpots.some(function (s) {
+            return Math.abs(s.col - cand.col) + Math.abs(s.row - cand.row) <= 1;
+          });
+          if (!tooClose) chosenSpots.push(cand);
+        }
+        // Fallback fill if spacing was too strict
+        for (let i = 0; i < shuffledSpots.length && chosenSpots.length < totalCards; i++) {
+          const cand = shuffledSpots[i];
+          const exists = chosenSpots.some(function (s) {
+            return s.col === cand.col && s.row === cand.row;
+          });
+          if (!exists) chosenSpots.push(cand);
+        }
+
+        const pickedTargets = shuffle(state.currentTopic.targets).slice(0, targetCount);
+        const pickedDecoys = shuffle(state.currentTopic.decoys).slice(0, decoyCount);
+
+        const cardItems = [];
+        pickedTargets.forEach(function (txt) {
+          cardItems.push({ text: txt, isTarget: true });
+        });
+        pickedDecoys.forEach(function (txt) {
+          cardItems.push({ text: txt, isTarget: false });
+        });
+
+        const shuffledItems = shuffle(cardItems);
+        state.cards = chosenSpots.slice(0, shuffledItems.length).map(function (pos, idx) {
+          return {
+            col: pos.col,
+            row: pos.row,
+            text: shuffledItems[idx].text,
+            isTarget: shuffledItems[idx].isTarget,
+            eaten: false,
+            shake: 0
+          };
+        });
+
+        // Remove mini-dots from tiles that hold cards
+        const cardSet = new Set(state.cards.map(function (k) { return k.col + ',' + k.row; }));
+        state.dots = allDots.filter(function (d) {
+          return !cardSet.has(d.col + ',' + d.row);
+        });
+
+        resetPositions();
+        state.mode = 'ready';
+        state.readyTimer = 1.4;
+        updateHUD();
+      }
+
+      function startNewGame() {
+        ensureAudio();
+        state.score = 0;
+        state.lives = 3;
+        state.combo = 0;
+        state.maxCombo = 0;
+        state.correctCount = 0;
+        state.ghostsDefeated = 0;
+        hideAllOverlays();
+        setupStage(1);
+      }
+
+      /* =========================================================
+         8. UI Synchronization
+         ========================================================= */
+      function hideAllOverlays() {
+        startOverlay.classList.add('hidden');
+        pauseOverlay.classList.add('hidden');
+        clearOverlay.classList.add('hidden');
+        gameOverOverlay.classList.add('hidden');
+      }
+
+      function getCurrentHighScore() {
+        return saveData.highScores[state.selectedCourse] || 0;
+      }
+
+      function updateHighScoreIfNeeded() {
+        const prev = getCurrentHighScore();
+        if (state.score > prev) {
+          saveData.highScores[state.selectedCourse] = state.score;
+          persistSave(saveData);
+          return true;
+        }
+        return false;
+      }
+
+      function remainingTargetCount() {
+        let count = 0;
+        for (let i = 0; i < state.cards.length; i++) {
+          if (state.cards[i].isTarget && !state.cards[i].eaten) count++;
+        }
+        return count;
+      }
+
+      function updateHUD() {
+        scoreVal.textContent = String(state.score);
+        highScoreVal.textContent = String(Math.max(state.score, getCurrentHighScore()));
+        livesVal.textContent = state.lives > 0 ? '❤️'.repeat(state.lives) : '🖤';
+
+        stageBadge.textContent = 'ステージ ' + state.stage;
+        topicText.textContent = 'おだい：' + state.currentTopic.banner;
+        remainBadge.textContent = 'のこり ' + remainingTargetCount() + ' まい';
+
+        if (state.powerTimer > 0) {
+          missionBar.classList.add('power-active');
+          powerLabel.textContent = '⚡ パワータイム！';
+          powerSlots.forEach(function (el) { el.style.display = 'none'; });
+          powerTimerBar.style.display = 'block';
+          const pct = Math.max(0, Math.min(100, (state.powerTimer / state.powerDuration) * 100));
+          powerTimerFill.style.width = pct + '%';
+        } else {
+          missionBar.classList.remove('power-active');
+          powerLabel.textContent = '⚡ れんぞく';
+          powerTimerBar.style.display = 'none';
+          const progress = state.combo % 3;
+          powerSlots.forEach(function (el, idx) {
+            el.style.display = 'inline-flex';
+            if (idx < progress) el.classList.add('filled');
+            else el.classList.remove('filled');
+          });
+        }
+      }
+
+      function updateReserveUI() {
+        const queued = state.player.nextDir;
+        const info = DIRS[queued] || DIRS.NONE;
+        reserveStatus.textContent = 'よやく：' + info.arrow + ' ' + info.name;
+        dpadCenter.textContent = info.arrow;
+
+        Object.keys(dpadButtons).forEach(function (k) {
+          if (k === queued) dpadButtons[k].classList.add('queued');
+          else dpadButtons[k].classList.remove('queued');
+        });
+      }
+
+      function updateMuteUI() {
+        muteBtn.textContent = saveData.muted ? '🔇 おとOFF' : '🔊 おとON';
+      }
+
+      /* =========================================================
+         9. Particles & Floating Popups
+         ========================================================= */
+      function spawnParticles(tileX, tileY, color, count) {
+        const px = tileX * TILE;
+        const py = tileY * TILE;
+        for (let i = 0; i < count; i++) {
+          const angle = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+          const speed = 60 + Math.random() * 140;
+          state.particles.push({
+            x: px,
+            y: py,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            color: color,
+            life: 0.45 + Math.random() * 0.25,
+            maxLife: 0.7,
+            size: 3 + Math.random() * 4
+          });
+        }
+      }
+
+      function spawnPopup(tileX, tileY, text, color) {
+        state.popups.push({
+          x: tileX * TILE,
+          y: tileY * TILE - 10,
+          text: text,
+          color: color || '#facc15',
+          life: 0.95,
+          maxLife: 0.95
+        });
+      }
+
+      /* =========================================================
+         10. Direction Reservation & Movement Logic
+         ========================================================= */
+      function queueDirection(dirKey) {
+        if (!DIRS[dirKey]) return;
+        if (state.mode !== 'playing' && state.mode !== 'ready') return;
+        ensureAudio();
+        if (state.player.nextDir !== dirKey) {
+          state.player.nextDir = dirKey;
+          SFX.turn();
+          updateReserveUI();
+        }
+      }
+
+      function isOpposite(d1, d2) {
+        return (d1 === 'LEFT' && d2 === 'RIGHT') ||
+               (d1 === 'RIGHT' && d2 === 'LEFT') ||
+               (d1 === 'UP' && d2 === 'DOWN') ||
+               (d1 === 'DOWN' && d2 === 'UP');
+      }
+
+      function updatePlayer(dt) {
+        const p = state.player;
+        const cfg = SPEED_CONFIG[state.selectedSpeed];
+        let speed = cfg.player;
+        if (state.powerTimer > 0) speed *= 1.15;
+        if (state.wrongSlowTimer > 0) speed *= 0.65;
+
+        const moveDist = speed * dt;
+
+        // Allow instant 180-degree reversal
+        if (p.nextDir !== p.dir && isOpposite(p.dir, p.nextDir)) {
+          p.dir = p.nextDir;
+        }
+
+        const curCol = Math.floor(p.x);
+        const curRow = Math.floor(p.y);
+        const centerX = curCol + 0.5;
+        const centerY = curRow + 0.5;
+
+        // Try turning into reserved direction near tile center
+        if (p.nextDir !== p.dir) {
+          const nd = DIRS[p.nextDir];
+          const targetCol = curCol + nd.dx;
+          const targetRow = curRow + nd.dy;
+          if (isWalkableForPlayer(targetCol, targetRow)) {
+            const distToCenter = Math.hypot(p.x - centerX, p.y - centerY);
+            if (distToCenter <= Math.max(0.22, moveDist * 1.15)) {
+              p.x = centerX;
+              p.y = centerY;
+              p.dir = p.nextDir;
+            }
+          }
+        }
+
+        const d = DIRS[p.dir];
+        const nextX = p.x + d.dx * moveDist;
+        const nextY = p.y + d.dy * moveDist;
+
+        // Check wall ahead when crossing tile center
+        const aheadCol = curCol + d.dx;
+        const aheadRow = curRow + d.dy;
+
+        if (!isWalkableForPlayer(aheadCol, aheadRow)) {
+          // Stop cleanly at center of current tile
+          if (d.dx > 0 && nextX > centerX) p.x = centerX;
+          else if (d.dx < 0 && nextX < centerX) p.x = centerX;
+          else p.x = nextX;
+
+          if (d.dy > 0 && nextY > centerY) p.y = centerY;
+          else if (d.dy < 0 && nextY < centerY) p.y = centerY;
+          else p.y = nextY;
+
+          // If stopped at a wall and nextDir is open, turn right away
+          if (p.nextDir !== p.dir) {
+            const nd = DIRS[p.nextDir];
+            if (isWalkableForPlayer(curCol + nd.dx, curRow + nd.dy)) {
+              p.x = centerX;
+              p.y = centerY;
+              p.dir = p.nextDir;
+            }
+          }
+        } else {
+          // Smoothly align orthogonal axis toward center while moving
+          if (d.dx !== 0) {
+            p.x = nextX;
+            p.y += (centerY - p.y) * Math.min(1, dt * 18);
+          } else if (d.dy !== 0) {
+            p.y = nextY;
+            p.x += (centerX - p.x) * Math.min(1, dt * 18);
+          }
+        }
+
+        // Warp tunnel on row 6
+        if (Math.floor(p.y) === 6) {
+          if (p.x < -0.3) p.x = COLS + 0.25;
+          else if (p.x > COLS + 0.3) p.x = -0.25;
+        }
+
+        p.mouthPhase += dt * 14;
+      }
+
+      /* =========================================================
+         11. Ghost AI (間違いおばけ)
+         ========================================================= */
+      function chooseGhostDir(g, targetCol, targetRow, flee) {
+        const col = Math.floor(g.x);
+        const row = Math.floor(g.y);
+        const dirs = ['UP', 'LEFT', 'DOWN', 'RIGHT'];
+        const allowHouse = (g.state === 'eaten');
+        const options = [];
+
+        for (let i = 0; i < dirs.length; i++) {
+          const dk = dirs[i];
+          if (isOpposite(g.dir, dk)) continue;
+          const d = DIRS[dk];
+          if (isWalkableForGhost(col + d.dx, row + d.dy, allowHouse)) {
+            options.push(dk);
+          }
+        }
+
+        if (options.length === 0) {
+          // Allow reverse only if dead-ended
+          for (let i = 0; i < dirs.length; i++) {
+            const dk = dirs[i];
+            const d = DIRS[dk];
+            if (isWalkableForGhost(col + d.dx, row + d.dy, allowHouse)) {
+              options.push(dk);
+            }
+          }
+        }
+        if (options.length === 0) return g.dir;
+
+        if (!flee && g.role === 'wander' && g.state === 'active' && Math.random() < 0.35) {
+          return options[Math.floor(Math.random() * options.length)];
+        }
+
+        let bestDir = options[0];
+        let bestScore = flee ? -Infinity : Infinity;
+
+        for (let i = 0; i < options.length; i++) {
+          const dk = options[i];
+          const d = DIRS[dk];
+          const nc = col + d.dx;
+          const nr = row + d.dy;
+          const dist = Math.hypot(nc - targetCol, nr - targetRow);
+          if (flee) {
+            if (dist > bestScore) {
+              bestScore = dist;
+              bestDir = dk;
+            }
+          } else {
+            if (dist < bestScore) {
+              bestScore = dist;
+              bestDir = dk;
+            }
+          }
+        }
+        return bestDir;
+      }
+
+      function updateGhosts(dt) {
+        const cfg = SPEED_CONFIG[state.selectedSpeed];
+        const stageBoost = 1 + Math.min(state.stage - 1, 5) * 0.05;
+        const scared = state.powerTimer > 0;
+
+        for (let i = 0; i < state.ghosts.length; i++) {
+          const g = state.ghosts[i];
+
+          if (g.state === 'house') {
+            g.releaseTimer -= dt;
+            // Gentle bob inside ghost house
+            g.y = g.homeY + Math.sin(state.elapsed * 5 + i) * 0.12;
+            if (g.releaseTimer <= 0) {
+              g.state = 'exiting';
+            }
+            continue;
+          }
+
+          if (g.state === 'exiting') {
+            // Move horizontally to col 7.5, then up to row 4.5
+            const exitSpeed = 2.6 * dt;
+            if (Math.abs(g.x - 7.5) > 0.08) {
+              g.x += Math.sign(7.5 - g.x) * Math.min(exitSpeed, Math.abs(7.5 - g.x));
+              g.dir = g.x < 7.5 ? 'RIGHT' : 'LEFT';
+            } else {
+              g.x = 7.5;
+              g.y -= exitSpeed;
+              g.dir = 'UP';
+              if (g.y <= 4.5) {
+                g.y = 4.5;
+                g.state = 'active';
+                g.dir = Math.random() < 0.5 ? 'LEFT' : 'RIGHT';
+              }
+            }
+            continue;
+          }
+
+          let speed = cfg.ghost * stageBoost;
+          if (g.state === 'eaten') speed = 6.2;
+          else if (scared) speed = cfg.scared;
+
+          const moveDist = speed * dt;
+          const prevCol = Math.floor(g.x);
+          const prevRow = Math.floor(g.y);
+          const centerX = prevCol + 0.5;
+          const centerY = prevRow + 0.5;
+
+          const d = DIRS[g.dir];
+          const nx = g.x + d.dx * moveDist;
+          const ny = g.y + d.dy * moveDist;
+
+          // Check if crossing tile center
+          const crossedX = (d.dx > 0 && g.x <= centerX && nx >= centerX) ||
+                           (d.dx < 0 && g.x >= centerX && nx <= centerX);
+          const crossedY = (d.dy > 0 && g.y <= centerY && ny >= centerY) ||
+                           (d.dy < 0 && g.y >= centerY && ny <= centerY);
+
+          if (crossedX || crossedY || (Math.hypot(g.x - centerX, g.y - centerY) < 0.05 && !isWalkableForGhost(prevCol + d.dx, prevRow + d.dy, g.state === 'eaten'))) {
+            g.x = centerX;
+            g.y = centerY;
+
+            // If eaten ghost returned above door (7,4), re-enter house and respawn
+            if (g.state === 'eaten' && prevCol === 7 && prevRow === 4) {
+              g.x = g.homeX;
+              g.y = g.homeY;
+              g.state = 'house';
+              g.releaseTimer = 2.0;
+              continue;
+            }
+
+            let targetCol = Math.floor(state.player.x);
+            let targetRow = Math.floor(state.player.y);
+
+            if (g.state === 'eaten') {
+              targetCol = 7;
+              targetRow = 4;
+            } else if (g.role === 'ambush') {
+              const pd = DIRS[state.player.dir];
+              targetCol += pd.dx * 3;
+              targetRow += pd.dy * 3;
+            }
+
+            g.dir = chooseGhostDir(g, targetCol, targetRow, scared && g.state === 'active');
+            const nd = DIRS[g.dir];
+            g.x += nd.dx * (moveDist * 0.5);
+            g.y += nd.dy * (moveDist * 0.5);
+          } else {
+            g.x = nx;
+            g.y = ny;
+          }
+
+          // Warp tunnel
+          if (Math.floor(g.y) === 6) {
+            if (g.x < -0.3) g.x = COLS + 0.25;
+            else if (g.x > COLS + 0.3) g.x = -0.25;
+          }
+        }
+      }
+
+      /* =========================================================
+         12. Collisions: Dots, Cards, & Ghosts
+         ========================================================= */
+      function checkPickupsAndCollisions() {
+        const px = state.player.x;
+        const py = state.player.y;
+
+        // 1. Mini-dots
+        for (let i = 0; i < state.dots.length; i++) {
+          const dot = state.dots[i];
+          if (dot.eaten) continue;
+          if (Math.hypot(px - (dot.col + 0.5), py - (dot.row + 0.5)) < 0.42) {
+            dot.eaten = true;
+            state.score += 10;
+            SFX.dot();
+            updateHighScoreIfNeeded();
+            updateHUD();
+          }
+        }
+
+        // 2. Learning Cards
+        for (let i = 0; i < state.cards.length; i++) {
+          const card = state.cards[i];
+          if (card.eaten) continue;
+          if (Math.hypot(px - (card.col + 0.5), py - (card.row + 0.5)) < 0.52) {
+            card.eaten = true;
+            if (card.isTarget) {
+              state.combo += 1;
+              state.correctCount += 1;
+              if (state.combo > state.maxCombo) state.maxCombo = state.combo;
+              const pts = 100 + Math.min(state.combo - 1, 5) * 20;
+              state.score += pts;
+              spawnParticles(card.col + 0.5, card.row + 0.5, '#4ade80', 14);
+              spawnPopup(card.col + 0.5, card.row + 0.5, 'せいかい！ +' + pts, '#4ade80');
+
+              if (state.combo % 3 === 0) {
+                // Trigger Power Mode!
+                state.powerTimer = state.powerDuration;
+                state.powerGhostChain = 0;
+                SFX.powerUp();
+                showToast('⚡ 3れんぞく！パワータイム！おばけを たおそう！', 'power');
+                spawnParticles(px, py, '#facc15', 22);
+              } else {
+                SFX.correct(state.combo);
+                const leftForPower = 3 - (state.combo % 3);
+                showToast('⭕ せいかい！「' + card.text + '」 あと' + leftForPower + 'こで パワー！', 'good');
+              }
+
+              updateHighScoreIfNeeded();
+              updateHUD();
+
+              // Check Stage Clear
+              if (remainingTargetCount() === 0) {
+                triggerStageClear();
+                return;
+              }
+            } else {
+              // Wrong card
+              state.combo = 0;
+              state.wrongSlowTimer = 1.1;
+              state.screenShake = 0.22;
+              SFX.wrong();
+              spawnParticles(card.col + 0.5, card.row + 0.5, '#fb7185', 12);
+              spawnPopup(card.col + 0.5, card.row + 0.5, 'おしい！', '#fb7185');
+              showToast('✖ おしい！「' + card.text + '」は ちがうよ（' + state.currentTopic.hint + '）', 'bad');
+              updateHUD();
+            }
+          }
+        }
+
+        // 3. Ghosts
+        for (let i = 0; i < state.ghosts.length; i++) {
+          const g = state.ghosts[i];
+          if (g.state !== 'active') continue;
+          const dist = Math.hypot(px - g.x, py - g.y);
+          if (dist < 0.62) {
+            if (state.powerTimer > 0) {
+              // Defeat ghost!
+              g.state = 'eaten';
+              state.ghostsDefeated += 1;
+              state.powerGhostChain += 1;
+              const bonus = 300 * state.powerGhostChain;
+              state.score += bonus;
+              state.screenShake = 0.16;
+              SFX.eatGhost();
+              spawnParticles(g.x, g.y, '#38bdf8', 20);
+              spawnPopup(g.x, g.y, 'たいあたり！ +' + bonus, '#facc15');
+              showToast('💥 まちがいおばけを たおした！ +' + bonus + 'てん', 'power');
+              updateHighScoreIfNeeded();
+              updateHUD();
+            } else if (state.player.invulnTimer <= 0) {
+              // Player hit
+              state.lives -= 1;
+              state.combo = 0;
+              state.screenShake = 0.35;
+              SFX.hit();
+              spawnParticles(px, py, '#fb7185', 22);
+              updateHUD();
+
+              if (state.lives <= 0) {
+                triggerGameOver();
+              } else {
+                showToast('💦 つかまった！ のこりライフ ' + state.lives, 'bad');
+                resetPositions();
+                state.mode = 'ready';
+                state.readyTimer = 1.3;
+              }
+              return;
+            }
+          }
+        }
+      }
+
+      function triggerStageClear() {
+        state.mode = 'clear';
+        const clearBonus = 200 + state.lives * 50;
+        state.score += clearBonus;
+        updateHighScoreIfNeeded();
+        updateHUD();
+        SFX.clear();
+
+        document.getElementById('clearDesc').textContent =
+          'ステージ ' + state.stage + ' クリア！ ボーナス +' + clearBonus + 'てん！';
+        document.getElementById('clearScore').textContent = String(state.score);
+        document.getElementById('clearCombo').textContent = String(state.maxCombo);
+        document.getElementById('clearGhosts').textContent = String(state.ghostsDefeated);
+        clearOverlay.classList.remove('hidden');
+      }
+
+      function triggerGameOver() {
+        state.mode = 'gameover';
+        const isRecord = updateHighScoreIfNeeded();
+        updateHUD();
+
+        document.getElementById('gameOverTitle').textContent =
+          isRecord ? '🏆 ハイスコア こうしん！' : 'ゲームオーバー';
+        document.getElementById('gameOverDesc').textContent =
+          'ステージ ' + state.stage + ' まで すすんだよ！ もういちど ちょうせんしよう！';
+        document.getElementById('overScore').textContent = String(state.score);
+        document.getElementById('overCorrect').textContent = String(state.correctCount);
+        document.getElementById('overGhosts').textContent = String(state.ghostsDefeated);
+        gameOverOverlay.classList.remove('hidden');
+      }
+
+      /* =========================================================
+         13. Rendering (High-DPI Responsive Canvas)
+         ========================================================= */
+      function resizeCanvas() {
+        const rect = canvasStage.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(rect.width * dpr));
+        canvas.height = Math.max(1, Math.round(rect.height * dpr));
+        render();
+      }
+
+      function drawRoundedRect(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.lineTo(x + w - r, y);
+        c.quadraticCurveTo(x + w, y, x + w, y + r);
+        c.lineTo(x + w, y + h - r);
+        c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        c.lineTo(x + r, y + h);
+        c.quadraticCurveTo(x, y + h, x, y + h - r);
+        c.lineTo(x, y + r);
+        c.quadraticCurveTo(x, y, x + r, y);
+        c.closePath();
+      }
+
+      function renderMaze() {
+        // Deep arcade floor
+        ctx.fillStyle = '#070b1e';
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        // Subtle grid lines for spatial clarity
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.05)';
+        ctx.lineWidth = 1;
+        for (let r = 0; r <= ROWS; r++) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * TILE);
+          ctx.lineTo(LOGICAL_W, r * TILE);
+          ctx.stroke();
+        }
+        for (let c = 0; c <= COLS; c++) {
+          ctx.beginPath();
+          ctx.moveTo(c * TILE, 0);
+          ctx.lineTo(c * TILE, LOGICAL_H);
+          ctx.stroke();
+        }
+
+        // Walls and Ghost House
+        for (let r = 0; r < ROWS; r++) {
+          for (let c = 0; c < COLS; c++) {
+            const ch = MAZE_TEMPLATE[r][c];
+            const x = c * TILE;
+            const y = r * TILE;
+
+            if (ch === '#') {
+              drawRoundedRect(ctx, x + 3, y + 3, TILE - 6, TILE - 6, 9);
+              ctx.fillStyle = '#172554';
+              ctx.fill();
+              ctx.lineWidth = 2.5;
+              ctx.strokeStyle = '#38bdf8';
+              ctx.stroke();
+            } else if (ch === 'G') {
+              ctx.fillStyle = 'rgba(30, 41, 82, 0.55)';
+              ctx.fillRect(x, y, TILE, TILE);
+            } else if (ch === 'D') {
+              ctx.fillStyle = '#f472b6';
+              drawRoundedRect(ctx, x + 4, y + TILE / 2 - 4, TILE - 8, 8, 4);
+              ctx.fill();
+            } else if (ch === 'T') {
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.14)';
+              ctx.fillRect(x, y, TILE, TILE);
+              ctx.fillStyle = 'rgba(56, 189, 248, 0.65)';
+              ctx.font = 'bold 16px sans-serif';
+              ctx.textAlign = 'center';
+              ctx.textBaseline = 'middle';
+              ctx.fillText(c === 0 ? '«' : '»', x + TILE / 2, y + TILE / 2);
+            }
+          }
+        }
+      }
+
+      function renderDotsAndCards() {
+        // Mini dots
+        ctx.fillStyle = 'rgba(254, 240, 138, 0.7)';
+        for (let i = 0; i < state.dots.length; i++) {
+          const d = state.dots[i];
+          if (d.eaten) continue;
+          ctx.beginPath();
+          ctx.arc((d.col + 0.5) * TILE, (d.row + 0.5) * TILE, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Learning Cards
+        for (let i = 0; i < state.cards.length; i++) {
+          const card = state.cards[i];
+          if (card.eaten) continue;
+          const cx = (card.col + 0.5) * TILE;
+          const cy = (card.row + 0.5) * TILE;
+          const pulse = Math.sin(state.elapsed * 3.5 + i) * 1.4;
+
+          const cardW = card.text.length >= 4 ? 48 : 42;
+          const cardH = 34;
+
+          ctx.save();
+          ctx.translate(cx, cy + pulse * 0.5);
+
+          // Card shadow
+          drawRoundedRect(ctx, -cardW / 2, -cardH / 2 + 2, cardW, cardH, 8);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+          ctx.fill();
+
+          // Uniform bright card body (student reads the text to judge!)
+          drawRoundedRect(ctx, -cardW / 2, -cardH / 2, cardW, cardH, 8);
+          ctx.fillStyle = '#fffbeb';
+          ctx.fill();
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#f59e0b';
+          ctx.stroke();
+
+          // Card label
+          ctx.fillStyle = '#0f172a';
+          const fontSize = card.text.length >= 4 ? 11 : (card.text.length === 3 ? 13 : 16);
+          ctx.font = '900 ' + fontSize + 'px "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(card.text, 0, 1);
+
+          ctx.restore();
+        }
+      }
+
+      function renderPlayer() {
+        const p = state.player;
+        const px = p.x * TILE;
+        const py = p.y * TILE;
+        const radius = 19;
+
+        // Draw queued turn indicator arrow when nextDir differs from dir
+        if (p.nextDir !== p.dir && DIRS[p.nextDir]) {
+          const nd = DIRS[p.nextDir];
+          const ax = px + nd.dx * 27;
+          const ay = py + nd.dy * 27;
+          ctx.save();
+          ctx.translate(ax, ay);
+          const angle = Math.atan2(nd.dy, nd.dx);
+          ctx.rotate(angle);
+          ctx.fillStyle = '#4ade80';
+          ctx.beginPath();
+          ctx.moveTo(7, 0);
+          ctx.lineTo(-5, -6);
+          ctx.lineTo(-5, 6);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Power aura
+        if (state.powerTimer > 0) {
+          ctx.save();
+          const auraR = radius + 6 + Math.sin(state.elapsed * 14) * 3;
+          const grad = ctx.createRadialGradient(px, py, radius * 0.5, px, py, auraR + 6);
+          grad.addColorStop(0, 'rgba(250, 204, 21, 0.75)');
+          grad.addColorStop(1, 'rgba(250, 204, 21, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(px, py, auraR + 6, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Facing angle
+        let facing = 0;
+        if (p.dir === 'LEFT') facing = Math.PI;
+        else if (p.dir === 'UP') facing = -Math.PI / 2;
+        else if (p.dir === 'DOWN') facing = Math.PI / 2;
+
+        const mouth = 0.08 + Math.abs(Math.sin(p.mouthPhase)) * 0.34;
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(facing);
+
+        ctx.fillStyle = state.powerTimer > 0 ? '#fde047' : '#facc15';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius, mouth * Math.PI, (2 - mouth) * Math.PI);
+        ctx.closePath();
+        ctx.fill();
+
+        // Cute eye
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(3, -9, 3, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      function renderGhosts() {
+        const scared = state.powerTimer > 0;
+        const flashing = scared && state.powerTimer < 2.2 && Math.floor(state.elapsed * 10) % 2 === 0;
+
+        for (let i = 0; i < state.ghosts.length; i++) {
+          const g = state.ghosts[i];
+          const gx = g.x * TILE;
+          const gy = g.y * TILE;
+          const r = 18;
+
+          ctx.save();
+          ctx.translate(gx, gy);
+
+          if (g.state !== 'eaten') {
+            // Ghost body
+            let bodyColor = g.color;
+            if (scared) {
+              bodyColor = flashing ? '#e2e8f0' : '#2563eb';
+            }
+
+            ctx.fillStyle = bodyColor;
+            ctx.beginPath();
+            ctx.arc(0, -3, r, Math.PI, 0, false);
+            ctx.lineTo(r, r - 2);
+
+            // Wavy skirt
+            const wave = Math.sin(state.elapsed * 10 + i) * 2;
+            const bumps = 3;
+            const step = (r * 2) / bumps;
+            for (let b = 0; b < bumps; b++) {
+              const bx = r - b * step;
+              ctx.quadraticCurveTo(bx - step / 2, r + 5 + (b % 2 === 0 ? wave : -wave), bx - step, r - 2);
+            }
+            ctx.closePath();
+            ctx.fill();
+
+            // Little "×" emblem on belly for 間違いおばけ
+            if (!scared) {
+              ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+              ctx.lineWidth = 2.2;
+              ctx.beginPath();
+              ctx.moveTo(-4, 5);
+              ctx.lineTo(4, 13);
+              ctx.moveTo(4, 5);
+              ctx.lineTo(-4, 13);
+              ctx.stroke();
+            } else {
+              // Scared squiggle mouth
+              ctx.strokeStyle = flashing ? '#1e3a8a' : '#fef08a';
+              ctx.lineWidth = 2;
+              ctx.beginPath();
+              ctx.moveTo(-9, 8);
+              ctx.lineTo(-4, 5);
+              ctx.lineTo(0, 8);
+              ctx.lineTo(4, 5);
+              ctx.lineTo(9, 8);
+              ctx.stroke();
+            }
+          }
+
+          // Eyes
+          const d = DIRS[g.dir] || DIRS.UP;
+          const eyeOffX = d.dx * 2.5;
+          const eyeOffY = d.dy * 2.5;
+
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(-6, -5, 4.5, 5.5, 0, 0, Math.PI * 2);
+          ctx.ellipse(6, -5, 4.5, 5.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = scared && g.state !== 'eaten' ? '#fde047' : '#0f172a';
+          ctx.beginPath();
+          ctx.arc(-6 + eyeOffX, -5 + eyeOffY, 2.4, 0, Math.PI * 2);
+          ctx.arc(6 + eyeOffX, -5 + eyeOffY, 2.4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      function renderEffects() {
+        for (let i = 0; i < state.particles.length; i++) {
+          const pt = state.particles[i];
+          const alpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.globalAlpha = alpha;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (let i = 0; i < state.popups.length; i++) {
+          const pop = state.popups[i];
+          const alpha = Math.max(0, pop.life / pop.maxLife);
+          ctx.save();
+          ctx.globalAlpha = alpha;
+          ctx.font = '900 18px "Hiragino Maru Gothic ProN", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = 'rgba(15, 23, 42, 0.9)';
+          ctx.strokeText(pop.text, pop.x, pop.y);
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          ctx.restore();
+        }
+      }
+
+      function renderReadyBanner() {
+        if (state.mode !== 'ready') return;
+        ctx.save();
+        drawRoundedRect(ctx, LOGICAL_W / 2 - 150, LOGICAL_H / 2 - 36, 300, 72, 16);
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.88)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = '#facc15';
+        ctx.stroke();
+
+        ctx.fillStyle = '#facc15';
+        ctx.font = '900 28px "Hiragino Maru Gothic ProN", sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('よーい、スタート！', LOGICAL_W / 2, LOGICAL_H / 2);
+        ctx.restore();
+      }
+
+      function render() {
+        const scaleX = canvas.width / LOGICAL_W;
+        const scaleY = canvas.height / LOGICAL_H;
+
+        ctx.save();
+        ctx.scale(scaleX, scaleY);
+
+        if (state.screenShake > 0) {
+          const mag = state.screenShake * 18;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        renderMaze();
+        renderDotsAndCards();
+        renderPlayer();
+        renderGhosts();
+        renderEffects();
+        renderReadyBanner();
+
+        ctx.restore();
+      }
+
+      /* =========================================================
+         14. Main Loop
+         ========================================================= */
+      let lastTime = 0;
+      let rafId = null;
+
+      function tick(now) {
+        if (!lastTime) lastTime = now;
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+        state.elapsed += dt;
+
+        if (state.screenShake > 0) {
+          state.screenShake = Math.max(0, state.screenShake - dt);
+        }
+
+        // Update particles & popups even during brief transitions
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) state.particles.splice(i, 1);
+        }
+        for (let i = state.popups.length - 1; i >= 0; i--) {
+          const pop = state.popups[i];
+          pop.y -= 34 * dt;
+          pop.life -= dt;
+          if (pop.life <= 0) state.popups.splice(i, 1);
+        }
+
+        if (state.mode === 'ready') {
+          state.readyTimer -= dt;
+          if (state.readyTimer <= 0) {
+            state.mode = 'playing';
+          }
+        } else if (state.mode === 'playing') {
+          if (state.wrongSlowTimer > 0) {
+            state.wrongSlowTimer = Math.max(0, state.wrongSlowTimer - dt);
+          }
+          if (state.player.invulnTimer > 0) {
+            state.player.invulnTimer = Math.max(0, state.player.invulnTimer - dt);
+          }
+          if (state.powerTimer > 0) {
+            state.powerTimer = Math.max(0, state.powerTimer - dt);
+            updateHUD();
+          }
+
+          updatePlayer(dt);
+          updateGhosts(dt);
+          checkPickupsAndCollisions();
+        }
+
+        render();
+        rafId = requestAnimationFrame(tick);
+      }
+
+      /* =========================================================
+         15. Input Handlers (Keyboard, Touch Swipe, Virtual D-Pad)
+         ========================================================= */
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') {
+          e.preventDefault();
+          queueDirection('UP');
+        } else if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') {
+          e.preventDefault();
+          queueDirection('DOWN');
+        } else if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
+          e.preventDefault();
+          queueDirection('LEFT');
+        } else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') {
+          e.preventDefault();
+          queueDirection('RIGHT');
+        } else if (e.key === ' ' || e.key === 'p' || e.key === 'P') {
+          if (state.mode === 'playing' || state.mode === 'paused') {
+            e.preventDefault();
+            togglePause();
+          }
+        }
+      });
+
+      // Swipe on canvas (continuous reservation without lifting finger!)
+      let swipeOrigin = null;
+      const SWIPE_THRESHOLD = 22;
+
+      function handleSwipeStart(x, y) {
+        swipeOrigin = { x: x, y: y };
+      }
+
+      function handleSwipeMove(x, y) {
+        if (!swipeOrigin) return;
+        const dx = x - swipeOrigin.x;
+        const dy = y - swipeOrigin.y;
+        if (Math.abs(dx) < SWIPE_THRESHOLD && Math.abs(dy) < SWIPE_THRESHOLD) return;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          queueDirection(dx > 0 ? 'RIGHT' : 'LEFT');
+        } else {
+          queueDirection(dy > 0 ? 'DOWN' : 'UP');
+        }
+        // Reset origin so player can chain turns in one drag
+        swipeOrigin = { x: x, y: y };
+      }
+
+      canvas.addEventListener('touchstart', function (e) {
+        if (e.touches.length > 0) {
+          handleSwipeStart(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener('touchmove', function (e) {
+        if (e.touches.length > 0) {
+          e.preventDefault();
+          handleSwipeMove(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: false });
+
+      canvas.addEventListener('touchend', function () {
+        swipeOrigin = null;
+      }, { passive: true });
+
+      canvas.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse') {
+          handleSwipeStart(e.clientX, e.clientY);
+        }
+      });
+
+      canvas.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'mouse' && e.buttons === 1) {
+          handleSwipeMove(e.clientX, e.clientY);
+        }
+      });
+
+      canvas.addEventListener('pointerup', function () {
+        swipeOrigin = null;
+      });
+
+      // Virtual D-Pad buttons
+      Object.keys(dpadButtons).forEach(function (dirKey) {
+        const btn = dpadButtons[dirKey];
+        btn.addEventListener('pointerdown', function (e) {
+          e.preventDefault();
+          queueDirection(dirKey);
+        });
+      });
+
+      /* =========================================================
+         16. Menu & Toolbar Wiring
+         ========================================================= */
+      function togglePause() {
+        if (state.mode === 'playing') {
+          state.mode = 'paused';
+          pauseOverlay.classList.remove('hidden');
+          pauseBtn.textContent = '▶ つづける';
+        } else if (state.mode === 'paused') {
+          state.mode = 'playing';
+          pauseOverlay.classList.add('hidden');
+          pauseBtn.textContent = '⏸ いちじていし';
+        }
+      }
+
+      function openMenu() {
+        state.mode = 'menu';
+        hideAllOverlays();
+        startOverlay.classList.remove('hidden');
+        pauseBtn.textContent = '⏸ いちじていし';
+        updateHUD();
+      }
+
+      pauseBtn.addEventListener('click', togglePause);
+
+      muteBtn.addEventListener('click', function () {
+        saveData.muted = !saveData.muted;
+        persistSave(saveData);
+        updateMuteUI();
+        if (!saveData.muted) ensureAudio();
+      });
+
+      menuBtn.addEventListener('click', openMenu);
+
+      // Course selection buttons
+      document.querySelectorAll('#courseGrid .course-btn').forEach(function (btn) {
+        if (btn.dataset.course === state.selectedCourse) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#courseGrid .course-btn').forEach(function (b) {
+            b.classList.remove('selected');
+          });
+          btn.classList.add('selected');
+          state.selectedCourse = btn.dataset.course;
+          saveData.course = state.selectedCourse;
+          persistSave(saveData);
+          state.currentTopic = pickTopicForStage(state.selectedCourse, 1);
+          updateHUD();
+        });
+      });
+
+      // Speed selection buttons
+      document.querySelectorAll('#speedRow .speed-btn').forEach(function (btn) {
+        if (btn.dataset.speed === state.selectedSpeed) {
+          btn.classList.add('selected');
+        } else {
+          btn.classList.remove('selected');
+        }
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('#speedRow .speed-btn').forEach(function (b) {
+            b.classList.remove('selected');
+          });
+          btn.classList.add('selected');
+          state.selectedSpeed = btn.dataset.speed;
+          saveData.speed = state.selectedSpeed;
+          persistSave(saveData);
+        });
+      });
+
+      document.getElementById('startGameBtn').addEventListener('click', startNewGame);
+      document.getElementById('resumeBtn').addEventListener('click', togglePause);
+      document.getElementById('restartFromPauseBtn').addEventListener('click', startNewGame);
+      document.getElementById('courseFromPauseBtn').addEventListener('click', openMenu);
+
+      document.getElementById('nextStageBtn').addEventListener('click', function () {
+        hideAllOverlays();
+        setupStage(state.stage + 1);
+      });
+
+      document.getElementById('retryBtn').addEventListener('click', startNewGame);
+      document.getElementById('backToMenuBtn').addEventListener('click', openMenu);
+
+      /* =========================================================
+         17. Boot on window.onload
+         ========================================================= */
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = function () {
+        updateMuteUI();
+        state.currentTopic = pickTopicForStage(state.selectedCourse, 1);
+        setupStage(1);
+        state.mode = 'menu';
+        startOverlay.classList.remove('hidden');
+        resizeCanvas();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(tick);
+      };
+    })();
+  </script>
+</body>
+</html>
