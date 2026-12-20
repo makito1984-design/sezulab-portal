@@ -114,8 +114,9 @@
 
     .hero-banner-img {
       width: 100%;
-      max-height: 270px;
+      max-height: 360px;
       object-fit: cover;
+      object-position: center;
       display: block;
     }
 
@@ -1172,9 +1173,9 @@
 
         <div class="header-controls">
           <div class="banner-style-switch" id="banner-style-switch" role="group" aria-label="バナーデザインの切り替え">
-            <button type="button" class="banner-style-btn is-active" data-banner-mode="clean_hero">🌈 4人集合</button>
-            <button type="button" class="banner-style-btn" data-banner-mode="ai">✨ 絵本風</button>
-            <button type="button" class="banner-style-btn" data-banner-mode="original">🎨 手描き</button>
+            <button type="button" class="banner-style-btn is-active" data-banner-mode="audience_auto">🌈 おすすめ</button>
+            <button type="button" class="banner-style-btn" data-banner-mode="entrance_gate">🚪 エントランス</button>
+            <button type="button" class="banner-style-btn" data-banner-mode="season_auto">✨ いまの季節</button>
             <button type="button" class="banner-style-btn" data-banner-mode="none">シンプル</button>
           </div>
 
@@ -1203,8 +1204,11 @@
         </div>
         <div class="meta-right-group">
           <span id="updated-at-label"></span>
+          <a class="corner-switch-btn" id="link-back-top" href="./index.html" style="text-decoration:none;">
+            🏠 トップへ
+          </a>
           <button type="button" class="corner-switch-btn" id="btn-back-selector" style="display:none;">
-            🚪 入り口にもどる
+            🚪 入り口選択
           </button>
         </div>
       </div>
@@ -1288,19 +1292,24 @@
         activeView: initialView,
         standaloneRoom: standaloneRoom,
         isEmbedCompact: isEmbedCompact,
-        bannerMode: isEmbedCompact || standaloneRoom ? "none" : "clean_hero",
+        bannerMode: isEmbedCompact || standaloneRoom ? "none" : "audience_auto",
         activeSpeaker: "mackey",
         mackeyExpIndex: 1,
         customSpeech: "",
-        searchText: "",
-        groupFilter: "all",
-        gradeFilter: "all",
+        searchText: queryParams.q || "",
+        groupFilter: queryParams.group || "all",
+        gradeFilter: queryParams.grade || "all",
         slideTargetFilter: standaloneRoom === "slides" ? "all" : "all",
         theaterSubjectFilter: "all",
         showAllAppsInTeacher: false,
         manifest: null,
         currentModalShareUrl: ""
       };
+
+      var backTopLinkEl = document.getElementById("link-back-top");
+      if (backTopLinkEl && state.isEmbedCompact) {
+        backTopLinkEl.href = "./index.html?embed=1";
+      }
 
       if (state.isEmbedCompact) {
         document.body.classList.add("is-embed");
@@ -1559,10 +1568,20 @@
         "415": "マッキー先生（いいね！）：「いいね！友だちや おうちの人と いっしょに たのしもう♪」"
       };
 
+      /** 現在の月に対応する季節画像キーを返す */
+      function getCurrentSeasonBannerKey() {
+        var m = new Date().getMonth() + 1;
+        if (m >= 3 && m <= 5) return "season_spring";
+        if (m >= 6 && m <= 8) return "season_summer";
+        if (m >= 9 && m <= 11) return "season_autumn";
+        return "season_winter";
+      }
+
       /** ヒーローバナーとキャラクター応援ステージを描画 */
       function renderCharacterStage() {
         var m = state.manifest;
         var chars = (m && m.characters) ? m.characters : null;
+        var pImgs = (m && m.portal_images) ? m.portal_images : {};
         if (!chars || !chars.avatars) return;
 
         var hideDecorations = state.isEmbedCompact || Boolean(state.standaloneRoom);
@@ -1570,13 +1589,29 @@
           bannerStyleSwitchEl.style.display = hideDecorations ? "none" : "inline-flex";
         }
 
-        var banners = chars.hero_banners || {};
         document.querySelectorAll("[data-banner-mode]").forEach(function (btn) {
           btn.classList.toggle("is-active", btn.getAttribute("data-banner-mode") === state.bannerMode);
         });
 
-        if (!hideDecorations && state.bannerMode !== "none" && banners[state.bannerMode] && heroBannerWrapEl && heroBannerImgEl) {
-          heroBannerImgEl.src = banners[state.bannerMode];
+        var resolvedBannerSrc = "";
+        if (state.bannerMode === "audience_auto") {
+          if (state.activeView === "selector") {
+            resolvedBannerSrc = pImgs.entrance_gate || pImgs.welcome_title || "";
+          } else if (state.audience === "parents") {
+            resolvedBannerSrc = pImgs.parents_corner || pImgs.entrance_gate || "";
+          } else if (state.audience === "teachers") {
+            resolvedBannerSrc = pImgs.teachers_corner || pImgs.entrance_gate || "";
+          } else {
+            resolvedBannerSrc = pImgs.room_apps || pImgs.entrance_gate || "";
+          }
+        } else if (state.bannerMode === "entrance_gate") {
+          resolvedBannerSrc = pImgs.entrance_gate || pImgs.welcome_title || "";
+        } else if (state.bannerMode === "season_auto") {
+          resolvedBannerSrc = pImgs[getCurrentSeasonBannerKey()] || pImgs.welcome_title || "";
+        }
+
+        if (!hideDecorations && state.bannerMode !== "none" && resolvedBannerSrc && heroBannerWrapEl && heroBannerImgEl) {
+          heroBannerImgEl.src = resolvedBannerSrc;
           heroBannerWrapEl.style.display = "block";
         } else if (heroBannerWrapEl) {
           heroBannerWrapEl.style.display = "none";
@@ -1817,11 +1852,10 @@
       /** 入り口選択ビュー（児童・保護者・教員の3カード） */
       function renderSelectorView() {
         var m = state.manifest;
-        var chars = (m && m.characters) ? m.characters : {};
-        var entryBanners = chars.entry_banners || {};
-        var kidsImg = entryBanners.kids || "";
-        var parentsImg = entryBanners.parents || "";
-        var teachersImg = entryBanners.teachers || "";
+        var pImgs = (m && m.portal_images) ? m.portal_images : {};
+        var kidsImg = pImgs.entry_kids || "";
+        var parentsImg = pImgs.entry_parents || "";
+        var teachersImg = pImgs.entry_teachers || "";
 
         var kidsCount = (m.apps || []).filter(function (x) { return matchesAudience(x, "kids"); }).length
           + (m.slides || []).filter(function (x) { return matchesAudience(x, "kids"); }).length
