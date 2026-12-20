@@ -1,0 +1,2619 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>1もんしゅうちゅう・よみあげプリント（UDL学習サポート）</title>
+  <style>
+    /* ==========================================================================
+       UDL 1問集中・音声よみあげプリントアプリ スタイル定義
+       配色・フォントは社内デザインシステムに準拠し、視覚過敏対策テーマを搭載
+       ========================================================================== */
+    :root {
+      --bg-page: #F7F9FF;
+      --bg-card: #FFFFFF;
+      --bg-soft: #EEF2FF;
+      --bg-ruler: #FFF3BF;
+      --border-ruler: #FFB547;
+      --text-main: #2B2D42;
+      --text-muted: #525870;
+      --primary: #4F7CFF;
+      --primary-dark: #365EDB;
+      --accent: #FFB547;
+      --accent-dark: #D98A16;
+      --correct: #2EBD85;
+      --correct-bg: #E7F9F1;
+      --incorrect: #FF6B6B;
+      --incorrect-bg: #FFF0F0;
+      --border-color: #D5DDF2;
+      --shadow: 0 8px 24px rgba(43, 45, 66, 0.09);
+
+      /* 児童が調整できる表示設定変数 */
+      --question-font-size: 24px;
+      --question-line-height: 1.75;
+      --question-letter-spacing: 0.04em;
+    }
+
+    /* 背景テーマ：クリーム */
+    body[data-theme="cream"] {
+      --bg-page: #FDF8E7;
+      --bg-card: #FFFDF7;
+      --bg-soft: #F7EED3;
+      --bg-ruler: #FFE8A3;
+      --border-color: #E5D9B6;
+      --text-main: #2E2920;
+      --text-muted: #5E5545;
+    }
+
+    /* 背景テーマ：ミント */
+    body[data-theme="mint"] {
+      --bg-page: #EEF9F3;
+      --bg-card: #FFFFFF;
+      --bg-soft: #DCF2E6;
+      --bg-ruler: #FFF3B0;
+      --border-color: #BDE2CE;
+      --text-main: #1F352B;
+      --text-muted: #456355;
+    }
+
+    /* 背景テーマ：ダーク（文字と背景のコントラスト4.5:1以上を確保） */
+    body[data-theme="dark"] {
+      --bg-page: #1E2430;
+      --bg-card: #283040;
+      --bg-soft: #333D52;
+      --bg-ruler: #4A3D17;
+      --border-ruler: #FFD166;
+      --border-color: #46536E;
+      --text-main: #F4F7FF;
+      --text-muted: #C8D2E8;
+      --primary: #6E95FF;
+      --primary-dark: #4F7CFF;
+      --correct: #3DD69A;
+      --correct-bg: #1B4234;
+      --incorrect: #FF8585;
+      --incorrect-bg: #4A252A;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* 共通ボタン仕様（最低 48x48px・角丸 12px・押しやすい反応） */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid transparent;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      border-color: var(--border-color);
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #2B2D42;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background-color: #F5A32E;
+    }
+
+    .btn-correct {
+      background-color: var(--correct);
+      color: #FFFFFF;
+      border-color: var(--correct);
+    }
+
+    .btn-soft {
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+
+    .btn-danger {
+      background-color: var(--incorrect-bg);
+      color: var(--incorrect);
+      border-color: var(--incorrect);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 6px 12px;
+      font-size: 14px;
+    }
+
+    .btn.is-active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* ヘッダー */
+    .app-header {
+      background-color: var(--bg-card);
+      border-bottom: 2px solid var(--border-color);
+      padding: 10px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 20px;
+      font-weight: 800;
+      margin: 0;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background-color: var(--primary);
+      color: #FFFFFF;
+      font-size: 22px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* メインコンテナ */
+    .app-container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* UDL 見え方・聞き方 カスタマイズバー */
+    .udl-bar {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .udl-bar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .udl-summary {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .udl-controls-grid {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-color);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .udl-group {
+      background-color: var(--bg-soft);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .udl-group-label {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .udl-btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .udl-btn-row .btn {
+      flex: 1 1 auto;
+      min-height: 44px;
+      padding: 6px 10px;
+      font-size: 14px;
+    }
+
+    .swatch-dot {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid rgba(0, 0, 0, 0.25);
+    }
+
+    /* プリント選択タブ */
+    .preset-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preset-tab {
+      flex: 0 0 auto;
+      min-height: 52px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      text-align: left;
+    }
+
+    .preset-tab.is-active {
+      border-color: var(--primary);
+      background-color: var(--bg-soft);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
+    .preset-tab-meta {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* 進捗表示 */
+    .progress-card {
+      background-color: var(--bg-card);
+      border-radius: 16px;
+      padding: 12px 18px;
+      border: 2px solid var(--border-color);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .step-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid var(--border-color);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      background-color: var(--bg-page);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .step-dot.is-current {
+      border-color: var(--primary);
+      background-color: var(--primary);
+      color: #FFFFFF;
+      transform: scale(1.1);
+    }
+
+    .step-dot.is-done {
+      border-color: var(--correct);
+      background-color: var(--correct-bg);
+      color: var(--correct);
+    }
+
+    /* メイン問題カード（1問集中） */
+    .focus-card {
+      background-color: var(--bg-card);
+      border-radius: 20px;
+      border: 3px solid var(--border-color);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .question-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .speech-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-speak-main {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+      font-size: 18px;
+      padding: 10px 20px;
+    }
+
+    /* 問題文エリア・よみガイド（リーディングルーラー） */
+    .question-text-box {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      font-size: var(--question-font-size);
+      line-height: var(--question-line-height);
+      letter-spacing: var(--question-letter-spacing);
+      font-weight: 700;
+    }
+
+    .reading-line {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border-left: 5px solid transparent;
+      transition: background-color 0.15s ease, opacity 0.15s ease;
+      cursor: pointer;
+    }
+
+    .ruler-enabled .reading-line {
+      opacity: 0.42;
+    }
+
+    .ruler-enabled .reading-line.is-focused {
+      opacity: 1;
+      background-color: var(--bg-ruler);
+      border-left-color: var(--border-ruler);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .ruler-nav {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: -10px;
+      margin-bottom: 16px;
+    }
+
+    .keyword-mark {
+      background-color: #FFE066;
+      color: #2B2D42;
+      padding: 2px 6px;
+      border-radius: 6px;
+      border-bottom: 3px solid #E69F00;
+    }
+
+    /* 2段階ヒントエリア */
+    .hint-area {
+      margin-bottom: 18px;
+    }
+
+    .hint-box {
+      margin-top: 10px;
+      background-color: var(--bg-soft);
+      border-left: 6px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    /* 選択肢エリア */
+    .choices-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      flex: 1 1 auto;
+      justify-content: flex-start;
+      text-align: left;
+      padding: 14px 18px;
+      min-height: 60px;
+      font-size: clamp(18px, 2.2vw, 24px);
+      background-color: var(--bg-card);
+      border: 3px solid var(--border-color);
+      border-radius: 14px;
+    }
+
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background-color: var(--bg-soft);
+    }
+
+    .choice-btn.is-correct-choice {
+      background-color: var(--correct-bg);
+      border-color: var(--correct);
+      color: var(--text-main);
+    }
+
+    .choice-btn.is-wrong-choice {
+      background-color: var(--incorrect-bg);
+      border-color: var(--incorrect);
+    }
+
+    .choice-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: var(--bg-soft);
+      border: 2px solid var(--border-color);
+      font-size: 16px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .choice-speak-btn {
+      flex: 0 0 56px;
+      min-height: 60px;
+      border-radius: 14px;
+      font-size: 20px;
+    }
+
+    /* テンキー入力エリア（算数向け切替） */
+    .numpad-panel {
+      background-color: var(--bg-page);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+
+    .numpad-display {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background-color: var(--bg-card);
+      border: 3px solid var(--primary);
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 12px;
+    }
+
+    .numpad-value {
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      min-height: 44px;
+    }
+
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    .numpad-key {
+      min-height: 56px;
+      font-size: 24px;
+      font-weight: 800;
+    }
+
+    /* フィードバック表示 */
+    .feedback-banner {
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    .feedback-banner.is-correct {
+      background-color: var(--correct-bg);
+      border: 3px solid var(--correct);
+    }
+
+    .feedback-banner.is-try-again {
+      background-color: var(--incorrect-bg);
+      border: 3px solid var(--incorrect);
+    }
+
+    /* 紙ふぶきアニメーション（0.45秒以内） */
+    .confetti-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      animation: confettiPop 0.45s ease-out forwards;
+    }
+
+    @keyframes confettiPop {
+      0% {
+        opacity: 1;
+        transform: translate(0, 0) rotate(0deg) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(var(--tx), var(--ty)) rotate(var(--rot)) scale(0.6);
+      }
+    }
+
+    /* がんばりメダル画面 */
+    .result-card {
+      background-color: var(--bg-card);
+      border-radius: 22px;
+      border: 3px solid var(--accent);
+      padding: 28px 22px;
+      text-align: center;
+      box-shadow: var(--shadow);
+    }
+
+    .medal-icon {
+      font-size: 72px;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: medalBounce 0.45s ease-out;
+    }
+
+    @keyframes medalBounce {
+      0% { transform: scale(0.5); }
+      70% { transform: scale(1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .certificate-box {
+      margin: 20px auto;
+      max-width: 640px;
+      border: 3px dashed var(--accent);
+      border-radius: 16px;
+      padding: 18px;
+      background-color: var(--bg-page);
+    }
+
+    .name-input {
+      min-height: 48px;
+      padding: 8px 14px;
+      font-size: 18px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      width: 100%;
+      max-width: 280px;
+    }
+
+    /* 先生モード（紙プリント → アプリ変換） */
+    .teacher-panel {
+      background-color: var(--bg-card);
+      border: 3px solid var(--primary);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .teacher-section {
+      margin-top: 18px;
+      padding-top: 18px;
+      border-top: 2px dashed var(--border-color);
+    }
+
+    .teacher-textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 15px;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .teacher-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      font-size: 15px;
+    }
+
+    .editor-question-card {
+      background-color: var(--bg-soft);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .grid-two {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 10px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .status-toast {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background-color: var(--correct-bg);
+      border: 2px solid var(--correct);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       A4 印刷レイアウト（がんばりカード / 先生用 紙プリント書き出し）
+       ========================================================================== */
+    .print-sheet {
+      display: none;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #111111 !important;
+      }
+
+      .app-header,
+      .udl-bar,
+      .preset-strip,
+      .progress-card,
+      .focus-card,
+      .result-card,
+      .teacher-panel {
+        display: none !important;
+      }
+
+      .print-sheet {
+        display: block !important;
+        width: 100%;
+        color: #111111;
+      }
+
+      .print-worksheet-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        border-bottom: 2px solid #111;
+        padding-bottom: 4mm;
+        margin-bottom: 5mm;
+      }
+
+      .print-question-item {
+        margin-bottom: 6mm;
+        page-break-inside: avoid;
+        border: 1px solid #888;
+        border-radius: 3mm;
+        padding: 3mm 4mm;
+      }
+
+      .print-choices {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6mm;
+        margin-top: 2mm;
+        font-size: 13pt;
+      }
+
+      .print-award-box {
+        border: 4px double #222;
+        border-radius: 6mm;
+        padding: 14mm;
+        text-align: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .focus-card {
+        padding: 16px;
+      }
+      .choice-speak-btn {
+        flex: 0 0 48px;
+      }
+    }
+  </style>
+</head>
+<body data-theme="standard">
+  <!-- 上部ヘッダー -->
+  <header class="app-header">
+    <div class="header-inner">
+      <h1 class="brand-title">
+        <span class="brand-badge" aria-hidden="true">🎧</span>
+        <span>1もんしゅうちゅう プリント</span>
+      </h1>
+      <div class="header-actions">
+        <button id="soundToggleBtn" type="button" class="btn btn-soft btn-sm" aria-pressed="true">
+          🔊 おと: オン
+        </button>
+        <button id="teacherModeBtn" type="button" class="btn btn-soft btn-sm">
+          👩‍🏫 せんせいモード
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-container">
+    <!-- UDL 見え方・聞き方 カスタマイズバー -->
+    <section class="udl-bar" aria-label="みえかた・ききかたの せってい">
+      <div class="udl-bar-top">
+        <div class="udl-summary">
+          <span>⚙️ じぶんに あわせて かえる</span>
+          <span id="udlStatusBadge" class="preset-tab-meta"></span>
+        </div>
+        <button id="toggleUdlDrawerBtn" type="button" class="btn btn-soft btn-sm" aria-expanded="true">
+          ▲ せっていを とじる
+        </button>
+      </div>
+
+      <div id="udlControlsGrid" class="udl-controls-grid">
+        <!-- 文字の大きさ -->
+        <div class="udl-group">
+          <span class="udl-group-label">もじの おおきさ</span>
+          <div class="udl-btn-row" role="group" aria-label="もじのおおきさ">
+            <button type="button" class="btn" data-setting="fontSize" data-value="18">ふつう</button>
+            <button type="button" class="btn" data-setting="fontSize" data-value="24">おおきめ</button>
+            <button type="button" class="btn" data-setting="fontSize" data-value="30">とくだい</button>
+          </div>
+        </div>
+
+        <!-- 背景色（視覚過敏対応） -->
+        <div class="udl-group">
+          <span class="udl-group-label">はいけいの いろ</span>
+          <div class="udl-btn-row" role="group" aria-label="はいけいのいろ">
+            <button type="button" class="btn" data-setting="theme" data-value="standard">
+              <span class="swatch-dot" style="background:#F7F9FF"></span>ふつう
+            </button>
+            <button type="button" class="btn" data-setting="theme" data-value="cream">
+              <span class="swatch-dot" style="background:#FDF8E7"></span>クリーム
+            </button>
+            <button type="button" class="btn" data-setting="theme" data-value="mint">
+              <span class="swatch-dot" style="background:#EEF9F3"></span>ミント
+            </button>
+            <button type="button" class="btn" data-setting="theme" data-value="dark">
+              <span class="swatch-dot" style="background:#1E2430"></span>ダーク
+            </button>
+          </div>
+        </div>
+
+        <!-- 行間・よみガイド -->
+        <div class="udl-group">
+          <span class="udl-group-label">よみやすさ・ガイド</span>
+          <div class="udl-btn-row">
+            <button type="button" class="btn" data-setting="spacing" data-value="normal">ぎょうかん: ふつう</button>
+            <button type="button" class="btn" data-setting="spacing" data-value="wide">ゆったり</button>
+            <button type="button" id="rulerToggleBtn" class="btn">📏 よみガイド</button>
+          </div>
+        </div>
+
+        <!-- 音声よみあげ設定 -->
+        <div class="udl-group">
+          <span class="udl-group-label">よみあげの はやさ・じどう</span>
+          <div class="udl-btn-row">
+            <button type="button" class="btn" data-setting="speechRate" data-value="0.75">ゆっくり</button>
+            <button type="button" class="btn" data-setting="speechRate" data-value="1.0">ふつう</button>
+            <button type="button" class="btn" data-setting="speechRate" data-value="1.2">はやめ</button>
+            <button type="button" id="autoSpeakToggleBtn" class="btn">🔁 じどう</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 学習プリント切り替えタブ -->
+    <nav id="presetStrip" class="preset-strip" aria-label="プリントを えらぶ"></nav>
+
+    <!-- 進捗表示 -->
+    <section id="progressCard" class="progress-card" aria-label="すすみぐあい">
+      <div>
+        <strong id="setTitleDisplay" style="font-size: 18px;"></strong>
+        <div id="setGoalDisplay" class="preset-tab-meta"></div>
+      </div>
+      <div id="progressDots" class="progress-dots"></div>
+    </section>
+
+    <!-- 1問集中チャレンジ画面 -->
+    <section id="focusCard" class="focus-card" aria-live="polite">
+      <div id="confettiLayer" class="confetti-layer"></div>
+
+      <div class="question-top-row">
+        <div class="question-badge">
+          <span id="questionNumberLabel">だい 1 もん</span>
+          <span id="questionTotalLabel">/ 5もん</span>
+        </div>
+
+        <div class="speech-toolbar">
+          <button id="speakQuestionBtn" type="button" class="btn btn-speak-main">
+            🔊 もんだいを よむ
+          </button>
+          <button id="stopSpeechBtn" type="button" class="btn btn-soft btn-sm">
+            ⏹ とめる
+          </button>
+          <button id="inputModeSwitchBtn" type="button" class="btn btn-soft btn-sm hidden">
+            🔢 テンキーでこたえる
+          </button>
+        </div>
+      </div>
+
+      <!-- 問題文（1行ずつハイライトできるよみガイド対応） -->
+      <div id="questionTextBox" class="question-text-box"></div>
+
+      <!-- よみガイド行移動コントロール -->
+      <div id="rulerNav" class="ruler-nav hidden">
+        <button id="rulerPrevBtn" type="button" class="btn btn-soft btn-sm">▲ まえの ぎょう</button>
+        <button id="rulerNextBtn" type="button" class="btn btn-soft btn-sm">▼ つぎの ぎょう</button>
+      </div>
+
+      <!-- 2段階ヒント -->
+      <div class="hint-area">
+        <button id="hintBtn" type="button" class="btn btn-accent">
+          💡 ヒントを みる（1/2）
+        </button>
+        <div id="hintBox1" class="hint-box hidden"></div>
+        <div id="hintBox2" class="hint-box hidden"></div>
+      </div>
+
+      <!-- 選択肢（4択・3択） -->
+      <div id="choicesList" class="choices-list"></div>
+
+      <!-- テンキー入力（算数用オプション） -->
+      <div id="numpadPanel" class="numpad-panel hidden">
+        <div class="numpad-display">
+          <span>こたえ：</span>
+          <span id="numpadValue" class="numpad-value">＿</span>
+          <button id="numpadClearBtn" type="button" class="btn btn-soft btn-sm">けす</button>
+        </div>
+        <div class="numpad-grid">
+          <button type="button" class="btn numpad-key" data-num="7">7</button>
+          <button type="button" class="btn numpad-key" data-num="8">8</button>
+          <button type="button" class="btn numpad-key" data-num="9">9</button>
+          <button type="button" class="btn numpad-key" data-num="4">4</button>
+          <button type="button" class="btn numpad-key" data-num="5">5</button>
+          <button type="button" class="btn numpad-key" data-num="6">6</button>
+          <button type="button" class="btn numpad-key" data-num="1">1</button>
+          <button type="button" class="btn numpad-key" data-num="2">2</button>
+          <button type="button" class="btn numpad-key" data-num="3">3</button>
+          <button type="button" class="btn numpad-key" data-num="0">0</button>
+          <button type="button" class="btn numpad-key" data-action="backspace">←</button>
+          <button type="button" class="btn btn-primary numpad-key" data-action="submit">こたえる</button>
+        </div>
+      </div>
+
+      <!-- ほめるフィードバック -->
+      <div id="feedbackBanner" class="feedback-banner hidden">
+        <span id="feedbackMessage"></span>
+        <button id="nextQuestionBtn" type="button" class="btn btn-primary hidden">
+          つぎの もんだいへ ▶
+        </button>
+      </div>
+    </section>
+
+    <!-- 全問クリア：がんばりメダル画面 -->
+    <section id="resultCard" class="result-card hidden">
+      <div class="medal-icon" aria-hidden="true">🏅</div>
+      <h2 id="resultHeadline" style="font-size: 28px; margin: 4px 0;">すごい！ ぜんぶ クリア！</h2>
+      <p id="resultSummaryText" style="font-size: 19px; font-weight: 700;"></p>
+
+      <div class="certificate-box">
+        <div style="font-weight: 800; font-size: 18px; margin-bottom: 10px;">
+          🌟 がんばりカード（いんさつ できます）
+        </div>
+        <label for="studentNameInput" style="display:block; margin-bottom: 6px; font-weight: 700;">
+          なまえを いれてね（パソコンの なかにだけ のこります）
+        </label>
+        <input id="studentNameInput" class="name-input" type="text" placeholder="れい：たろう">
+      </div>
+
+      <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 16px;">
+        <button id="printAwardBtn" type="button" class="btn btn-accent">
+          🖨️ がんばりカードを いんさつ
+        </button>
+        <button id="retrySetBtn" type="button" class="btn btn-primary">
+          🔄 もういちど チャレンジ
+        </button>
+      </div>
+    </section>
+
+    <!-- 先生用「紙プリント → アプリ変換」モード -->
+    <section id="teacherPanel" class="teacher-panel hidden" aria-label="先生用 プリント変換モード">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin:0; font-size:22px;">👩‍🏫 先生用：紙プリント → 1問集中アプリ変換</h2>
+          <p style="margin:4px 0 0; color:var(--text-muted); font-size:14px;">
+            手持ちのプリント文面を貼り付けるだけで、音声読み上げ・UDL対応の1問集中アプリに即時変換できます。
+          </p>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="printWorksheetBtn" type="button" class="btn btn-soft btn-sm">
+            🖨️ 今のセットをA4紙プリント印刷
+          </button>
+          <button id="closeTeacherBtn" type="button" class="btn btn-primary btn-sm">
+            ◀ 児童画面にもどる
+          </button>
+        </div>
+      </div>
+
+      <!-- ① テキスト一括変換 -->
+      <div class="teacher-section">
+        <h3 style="margin:0 0 8px;">① テキストから一括変換（コピペで即作成）</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+          <button id="loadBatchExampleBtn" type="button" class="btn btn-soft btn-sm">
+            📝 入力例を入れる
+          </button>
+          <button id="exportCurrentSetBtn" type="button" class="btn btn-soft btn-sm">
+            📤 今のセットをテキストに書き出す
+          </button>
+          <button id="copyAiPromptBtn" type="button" class="btn btn-soft btn-sm">
+            🤖 AI変換用プロンプトをコピー
+          </button>
+        </div>
+        <div class="grid-two" style="margin-bottom:10px;">
+          <div>
+            <label for="batchTitleInput" style="font-size:13px; font-weight:700;">セットのタイトル</label>
+            <input id="batchTitleInput" class="teacher-input" type="text" value="先生オリジナル プリント">
+          </div>
+          <div>
+            <label for="batchMetaInput" style="font-size:13px; font-weight:700;">学年・教科メモ</label>
+            <input id="batchMetaInput" class="teacher-input" type="text" value="全学年 ・ 自作問題">
+          </div>
+        </div>
+        <textarea id="batchTextArea" class="teacher-textarea" placeholder="Q: 問題文&#10;A: 正解の選択肢&#10;C: 他の選択肢1 | 他の選択肢2 | 他の選択肢3&#10;KW: 強調キーワード&#10;H1: ヒント1&#10;H2: ヒント2&#10;---"></textarea>
+        <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;">
+          <button id="convertBatchBtn" type="button" class="btn btn-accent">
+            ✨ アプリに変換して追加・スタート！
+          </button>
+        </div>
+        <div id="teacherToast" class="status-toast hidden"></div>
+      </div>
+
+      <!-- ② 1問ずつ編集・追加 -->
+      <div class="teacher-section">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <h3 style="margin:0;">② 現在の問題セットを1問ずつ編集</h3>
+          <button id="addOneQuestionBtn" type="button" class="btn btn-soft btn-sm">＋ 1問ついかする</button>
+        </div>
+        <div id="questionEditorList"></div>
+        <button id="saveEditorSetBtn" type="button" class="btn btn-primary">
+          💾 編集した内容を保存して使う
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- A4印刷専用エリア（がんばりカード／紙プリント共通） -->
+  <section id="printSheet" class="print-sheet" aria-hidden="true"></section>
+
+  <script>
+    /* ==========================================================================
+       Googleサイト iframe 等でも動作する安全ストレージラッパー
+       ========================================================================== */
+    function createSafeStorage() {
+      var memoryStore = {};
+      var canUseLocal = false;
+      try {
+        var testKey = "__udl_storage_test__";
+        window.localStorage.setItem(testKey, "1");
+        window.localStorage.removeItem(testKey);
+        canUseLocal = true;
+      } catch (error) {
+        canUseLocal = false;
+      }
+      return {
+        getItem: function (key) {
+          if (canUseLocal) {
+            try {
+              return window.localStorage.getItem(key);
+            } catch (error) {
+              return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+            }
+          }
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        },
+        setItem: function (key, value) {
+          var stringValue = String(value);
+          memoryStore[key] = stringValue;
+          if (canUseLocal) {
+            try {
+              window.localStorage.setItem(key, stringValue);
+            } catch (error) {
+              /* iframe制限時はメモリ保持にフォールバック */
+            }
+          }
+        },
+        removeItem: function (key) {
+          delete memoryStore[key];
+          if (canUseLocal) {
+            try {
+              window.localStorage.removeItem(key);
+            } catch (error) {
+              /* 何もしない */
+            }
+          }
+        }
+      };
+    }
+
+    /* ==========================================================================
+       問題文をよみガイド用に文・行単位へ分割する純粋関数
+       ========================================================================== */
+    function splitReadableLines(rawText) {
+      if (!rawText) {
+        return [""];
+      }
+      var normalized = String(rawText).replace(/\r\n/g, "\n").trim();
+      var manualLines = normalized.split("\n");
+      var result = [];
+      for (var i = 0; i < manualLines.length; i++) {
+        var line = manualLines[i].trim();
+        if (!line) {
+          continue;
+        }
+        /* 「。」の直後で改行分割して1行を短く保ち、読み飛ばしを防ぐ */
+        var sentences = line.split(/(?<=。)/);
+        for (var j = 0; j < sentences.length; j++) {
+          var part = sentences[j].trim();
+          if (part) {
+            result.push(part);
+          }
+        }
+      }
+      return result.length > 0 ? result : [normalized];
+    }
+
+    /* ==========================================================================
+       HTMLタグを除いて音声読み上げ用の素の日本語テキストを作る
+       ========================================================================== */
+    function stripHtmlForSpeech(htmlText) {
+      if (!htmlText) {
+        return "";
+      }
+      /* <rt>...</rt> や <rp>...</rp>（ふりがな）は二重読み上げを防ぐため先に除去 */
+      var cleaned = String(htmlText)
+        .replace(/<rt>[\s\S]*?<\/rt>/gi, "")
+        .replace(/<rp>[\s\S]*?<\/rp>/gi, "")
+        .replace(/<br\s*\/?>/gi, " ")
+        .replace(/<\/?(?:ruby|b|strong|span|em|i)[^>]*>/gi, "")
+        .replace(/<[^>]+>/g, " ");
+      return cleaned.replace(/\s+/g, " ").trim();
+    }
+
+    /* ==========================================================================
+       先生用一括変換テキストパーサー
+       ========================================================================== */
+    function parseBatchText(rawText, setTitle, setMeta) {
+      var normalized = String(rawText || "").replace(/\r\n/g, "\n").trim();
+      if (!normalized) {
+        return null;
+      }
+      var blocks = normalized.split(/\n\s*---+\s*\n/);
+      var parsedQuestions = [];
+
+      for (var i = 0; i < blocks.length; i++) {
+        var block = blocks[i].trim();
+        if (!block) {
+          continue;
+        }
+        var lines = block.split("\n");
+        var promptLines = [];
+        var answerText = "";
+        var distractors = [];
+        var keyword = "";
+        var hint1 = "";
+        var hint2 = "";
+        var modeOverride = "";
+        var speechOverride = "";
+
+        for (var j = 0; j < lines.length; j++) {
+          var line = lines[j].trim();
+          if (!line) {
+            continue;
+          }
+          if (/^(Q:|Q：|問:|問題:|もんだい:)/i.test(line)) {
+            promptLines.push(line.replace(/^(Q:|Q：|問:|問題:|もんだい:)\s*/i, ""));
+          } else if (/^(A:|A：|答:|答え:|こたえ:|正解:)/i.test(line)) {
+            answerText = line.replace(/^(A:|A：|答:|答え:|こたえ:|正解:)\s*/i, "").trim();
+          } else if (/^(C:|C：|選択肢:|ダミー:|ほか:)/i.test(line)) {
+            var rawChoices = line.replace(/^(C:|C：|選択肢:|ダミー:|ほか:)\s*/i, "");
+            var splitChoices = rawChoices.split(/[|｜,、]/);
+            for (var k = 0; k < splitChoices.length; k++) {
+              var trimmedChoice = splitChoices[k].trim();
+              if (trimmedChoice) {
+                distractors.push(trimmedChoice);
+              }
+            }
+          } else if (/^(KW:|キーワード:)/i.test(line)) {
+            keyword = line.replace(/^(KW:|キーワード:)\s*/i, "").trim();
+          } else if (/^(H1:|ヒント1:)/i.test(line)) {
+            hint1 = line.replace(/^(H1:|ヒント1:)\s*/i, "").trim();
+          } else if (/^(H2:|ヒント2:)/i.test(line)) {
+            hint2 = line.replace(/^(H2:|ヒント2:)\s*/i, "").trim();
+          } else if (/^(MODE:|入力:)/i.test(line)) {
+            var modeStr = line.replace(/^(MODE:|入力:)\s*/i, "").trim().toLowerCase();
+            if (modeStr === "numpad" || modeStr === "tenkey" || modeStr === "テンキー") {
+              modeOverride = "numpad";
+            } else if (modeStr === "choice" || modeStr === "4たく" || modeStr === "選択") {
+              modeOverride = "choice";
+            }
+          } else if (/^(READ:|よみ:)/i.test(line)) {
+            speechOverride = line.replace(/^(READ:|よみ:)\s*/i, "").trim();
+          } else {
+            promptLines.push(line);
+          }
+        }
+
+        if (promptLines.length > 0 && answerText) {
+          var isIntegerAnswer = /^\d+$/.test(answerText);
+          var allowNumpad = modeOverride === "numpad" || (modeOverride !== "choice" && isIntegerAnswer);
+          var choices = [answerText];
+          for (var d = 0; d < distractors.length; d++) {
+            if (choices.indexOf(distractors[d]) === -1) {
+              choices.push(distractors[d]);
+            }
+          }
+          /* 選択肢が1つしかない場合は算数なら近傍数、国語ならダミーを自動補完 */
+          if (choices.length === 1) {
+            var numericAnswer = Number(answerText);
+            if (!Number.isNaN(numericAnswer) && isIntegerAnswer) {
+              choices.push(String(numericAnswer + 1));
+              choices.push(String(Math.max(0, numericAnswer - 1)));
+              choices.push(String(numericAnswer + 2));
+              if (modeOverride !== "choice") {
+                allowNumpad = true;
+              }
+            } else {
+              choices.push("（ちがう こたえ 1）");
+              choices.push("（ちがう こたえ 2）");
+            }
+          }
+          /* 決定的なシャッフル（問題順に応じて正解位置を分散） */
+          var rotatedChoices = rotateChoicesBySeed(choices, i + 1);
+          parsedQuestions.push({
+            id: "custom-q-" + (i + 1),
+            promptHtml: promptLines.join("\n"),
+            speechText: speechOverride || stripHtmlForSpeech(promptLines.join(" ")),
+            choices: rotatedChoices,
+            correctAnswer: answerText,
+            keyword: keyword,
+            hint1: hint1 || (keyword ? "「" + keyword + "」の ところに ちゅうもく してみよう。" : "もんだいぶんを もういちど ゆっくり よんでみよう。"),
+            hint2: hint2 || "せんたくしを 1つずつ おとを ききながら くらべてみよう。",
+            allowNumpad: allowNumpad,
+            numericAnswer: isIntegerAnswer ? answerText : ""
+          });
+        }
+      }
+
+      if (parsedQuestions.length === 0) {
+        return null;
+      }
+
+      return {
+        id: "custom-" + Date.now(),
+        title: (setTitle || "先生オリジナル プリント").trim(),
+        meta: (setMeta || "自作問題 ・ " + parsedQuestions.length + "もん").trim(),
+        goal: "じぶんの ペースで 1もんずつ ていねいに とりくもう",
+        questions: parsedQuestions
+      };
+    }
+
+    function rotateChoicesBySeed(list, seed) {
+      var copy = list.slice();
+      if (copy.length <= 1) {
+        return copy;
+      }
+      var shift = seed % copy.length;
+      for (var i = 0; i < shift; i++) {
+        copy.push(copy.shift());
+      }
+      return copy;
+    }
+
+    function formatSetToBatchText(questionSet) {
+      if (!questionSet || !Array.isArray(questionSet.questions)) {
+        return "";
+      }
+      var blocks = [];
+      for (var i = 0; i < questionSet.questions.length; i++) {
+        var q = questionSet.questions[i];
+        var others = [];
+        for (var j = 0; j < q.choices.length; j++) {
+          if (q.choices[j] !== q.correctAnswer) {
+            others.push(q.choices[j]);
+          }
+        }
+        var lines = [
+          "Q: " + stripHtmlForSpeech(q.promptHtml).replace(/\s+/g, " "),
+          "A: " + q.correctAnswer,
+          "C: " + others.join(" | ")
+        ];
+        if (q.keyword) {
+          lines.push("KW: " + q.keyword);
+        }
+        if (q.hint1) {
+          lines.push("H1: " + q.hint1);
+        }
+        if (q.hint2) {
+          lines.push("H2: " + q.hint2);
+        }
+        if (q.allowNumpad) {
+          lines.push("MODE: numpad");
+        }
+        blocks.push(lines.join("\n"));
+      }
+      return blocks.join("\n---\n");
+    }
+
+    /* ==========================================================================
+       正誤判定純粋関数（選択肢・テンキー両対応）
+       ========================================================================== */
+    function checkQuestionAnswer(question, userInput) {
+      if (!question) {
+        return false;
+      }
+      var normalizedInput = String(userInput === undefined || userInput === null ? "" : userInput).trim();
+      var normalizedCorrect = String(question.correctAnswer || "").trim();
+      if (normalizedInput === normalizedCorrect) {
+        return true;
+      }
+      if (question.numericAnswer && normalizedInput === String(question.numericAnswer).trim()) {
+        return true;
+      }
+      return false;
+    }
+
+    /* ==========================================================================
+       オリジナル サンプルプリント 3種類プリセット（各5問）
+       ========================================================================== */
+    var SAMPLE_SETS = [
+      {
+        id: "preset-math-2",
+        title: "小2 算数「ぶんしょうだい」",
+        meta: "小2 算数 ・ 4たく / テンキー対応 ・ 5もん",
+        goal: "おおきな もじと よみあげで、しきと こたえを 1もんずつ かんがえよう",
+        questions: [
+          {
+            id: "m2-1",
+            promptHtml: "あかい おりがみが 14まい あります。\nあおい おりがみが 8まい あります。\nあわせて なんまい ありますか。",
+            speechText: "あかい おりがみが 14まい あります。あおい おりがみが 8まい あります。あわせて なんまい ありますか。",
+            choices: ["21まい", "22まい", "23まい", "6まい"],
+            correctAnswer: "22まい",
+            numericAnswer: "22",
+            allowNumpad: true,
+            keyword: "あわせて",
+            hint1: "「あわせて」と かいて あるから、たしざんかな？ ひきざんかな？",
+            hint2: "14 ＋ 8 を けいさん しよう。8を 6と 2に わけて 14＋6＝20、あと 2を たすと…"
+          },
+          {
+            id: "m2-2",
+            promptHtml: "こうえんに 子どもが 23人 いました。\n9人 かえりました。\nのこりは なんにん ですか。",
+            speechText: "こうえんに こどもが 23にん いました。9にん かえりました。のこりは なんにん ですか。",
+            choices: ["13にん", "14にん", "15にん", "32にん"],
+            correctAnswer: "14にん",
+            numericAnswer: "14",
+            allowNumpad: true,
+            keyword: "のこりは",
+            hint1: "9人 かえったので、へるね。「のこりは」は ひきざんだよ。",
+            hint2: "23 − 9 を けいさん しよう。20から 9を ひくと 11、それに 3を たすと…"
+          },
+          {
+            id: "m2-3",
+            promptHtml: "1はこに 4こ いりの プリンが あります。\n3はこ かうと、プリンは ぜんぶで なんこに なりますか。",
+            speechText: "ひとはこに 4こ いりの プリンが あります。3はこ かうと、プリンは ぜんぶで なんこに なりますか。",
+            choices: ["7こ", "10こ", "12こ", "16こ"],
+            correctAnswer: "12こ",
+            numericAnswer: "12",
+            allowNumpad: true,
+            keyword: "ぜんぶで",
+            hint1: "4こが 3はこぶん あるよ。4＋4＋4 でも 4×3 でも いいよ！",
+            hint2: "「しさん じゅうに」の 九九を おもいだして みよう。"
+          },
+          {
+            id: "m2-4",
+            promptHtml: "えんぴつが 18本 あります。\nきのう 7本 ともだちに あげました。\nいま のこっている えんぴつは なんぼん ですか。",
+            speechText: "えんぴつが 18ぽん あります。きのう 7ほん ともだちに あげました。いま のこっている えんぴつは なんぼん ですか。",
+            choices: ["10ぽん", "11ぽん", "12ぽん", "25ぽん"],
+            correctAnswer: "11ぽん",
+            numericAnswer: "11",
+            allowNumpad: true,
+            keyword: "あげました",
+            hint1: "あげたので 数は へるよ。18 から 7 を ひこう。",
+            hint2: "一のくらいの 8 − 7 ＝ 1。十のくらいの 10 と あわせると…"
+          },
+          {
+            id: "m2-5",
+            promptHtml: "シールを はじめに 15まい もっていました。\nきょう おうちの人から 9まい もらいました。\nシールは ぜんぶで なんまい ですか。",
+            speechText: "シールを はじめに 15まい もっていました。きょう おうちのひとから 9まい もらいました。シールは ぜんぶで なんまい ですか。",
+            choices: ["6まい", "23まい", "24まい", "25まい"],
+            correctAnswer: "24まい",
+            numericAnswer: "24",
+            allowNumpad: true,
+            keyword: "もらいました",
+            hint1: "もらったので ふえるね。15 ＋ 9 の しきに なるよ。",
+            hint2: "15 ＋ 10 ＝ 25 から 1 だけ ひくと かんたんに わかるよ！"
+          }
+        ]
+      },
+      {
+        id: "preset-japanese-4",
+        title: "小4 国語「かんじの つかい方」",
+        meta: "小4 国語 ・ ふりがな＆おと付き ・ 5もん",
+        goal: "おとを きいて、ぶんに あう 正しい かんじを えらぼう",
+        questions: [
+          {
+            id: "j4-1",
+            promptHtml: "【れいぶん】\n「<ruby>友<rt>とも</rt></ruby>だちと <b>きぼう</b> を 話した。」\n「きぼう」の 正しい かんじは どれですか。",
+            speechText: "れいぶん。ともだちと きぼう を はなした。きぼう の ただしい かんじは どれですか。",
+            choices: ["希望", "気望", "希方", "記望"],
+            correctAnswer: "希望",
+            allowNumpad: false,
+            keyword: "きぼう",
+            hint1: "「ねがう・こいねがう」という いみの「希」を つかうよ。",
+            hint2: "「希」＋「望（のぞむ）」で「希望」に なるよ。"
+          },
+          {
+            id: "j4-2",
+            promptHtml: "【れいぶん】\n「じぶんの <b>けっせき</b> を 先生に つたえた。」\n「けっせき（お休みすること）」の かんじは どれですか。",
+            speechText: "れいぶん。じぶんの けっせき を せんせいに つたえた。けっせき の かんじは どれですか。",
+            choices: ["決席", "欠席", "結席", "血席"],
+            correctAnswer: "欠席",
+            allowNumpad: false,
+            keyword: "けっせき",
+            hint1: "せきが「かける（いない）」という意味の かんじを えらぼう。",
+            hint2: "「欠（かける）」＋「席」で「欠席」だよ。"
+          },
+          {
+            id: "j4-3",
+            promptHtml: "【れいぶん】\n「きょうの <b>きおん</b> は 18ど です。」\n「きおん（くうきの あたたかさ）」は どれですか。",
+            speechText: "れいぶん。きょうの きおん は 18ど です。きおん は どれですか。",
+            choices: ["気音", "気温", "季温", "記温"],
+            correctAnswer: "気温",
+            allowNumpad: false,
+            keyword: "あたたかさ",
+            hint1: "あたたかさ（おんど）を あらわす「温」の 字が 入るよ。",
+            hint2: "くうきの「気」＋ おんどの「温」＝「気温」！"
+          },
+          {
+            id: "j4-4",
+            promptHtml: "【れいぶん】\n「<ruby>図書<rt>としょ</rt></ruby>しつで <ruby>動物<rt>どうぶつ</rt></ruby>の <b>かんさつ</b> を する。」\n「よく 見て しらべる」いみの かんじは どれですか。",
+            speechText: "れいぶん。としょしつで どうぶつの かんさつ を する。よく みて しらべる いみの かんじは どれですか。",
+            choices: ["間察", "観祭", "観察", "完察"],
+            correctAnswer: "観察",
+            allowNumpad: false,
+            keyword: "よく 見て しらべる",
+            hint1: "「見」が ついている「観（みる）」を つかうよ。",
+            hint2: "「観（みる）」＋「察（よくしらべる）」＝「観察」だよ。"
+          },
+          {
+            id: "j4-5",
+            promptHtml: "【れいぶん】\n「<ruby>理科<rt>りか</rt></ruby>の じゅぎょうで <b>じっけん</b> を する。」\n「じっけん」の 正しい かんじは どれですか。",
+            speechText: "れいぶん。りかの じゅぎょうで じっけん を する。じっけん の ただしい かんじは どれですか。",
+            choices: ["実験", "実見", "実検", "実研"],
+            correctAnswer: "実験",
+            allowNumpad: false,
+            keyword: "じっけん",
+            hint1: "「じっさいに ためす」という いみだよ。「テスト」の「験」を つかうよ。",
+            hint2: "「実」＋「験（ためす）」で「実験」！"
+          }
+        ]
+      },
+      {
+        id: "preset-science-4",
+        title: "小4 理科「電気のはたらき」",
+        meta: "小4 理科 ・ 2だんかいヒント付き ・ 5もん",
+        goal: "かん電池の つなぎ方と 電流の はたらきを 1もんずつ たしかめよう",
+        questions: [
+          {
+            id: "s4-1",
+            promptHtml: "かん電池 2こを、＋<ruby>極<rt>きょく</rt></ruby>と －<ruby>極<rt>きょく</rt></ruby>が 一列に なるように つなぎました。\nこの つなぎ方を 何と いいますか。",
+            speechText: "かんでんち 2こを、プラスきょくと マイナスきょくが いちれつに なるように つなぎました。この つなぎかたを なんと いいますか。",
+            choices: ["直列つなぎ", "へい列つなぎ", "さかさまつなぎ"],
+            correctAnswer: "直列つなぎ",
+            allowNumpad: false,
+            keyword: "一列に",
+            hint1: "でんちが まっすぐ「一列」に ならぶ イメージだよ。",
+            hint2: "まっすぐ「直」接「列」に つなぐから「直列つなぎ」だよ。"
+          },
+          {
+            id: "s4-2",
+            promptHtml: "かん電池 2こを「直列つなぎ」にすると、豆電球の 明るさは どうなりますか。",
+            speechText: "かんでんち 2こを ちょくれつつなぎにすると、まめでんきゅうの あかるさは どうなりますか。",
+            choices: ["かん電池 1このときより 明るくなる", "かん電池 1このときと おなじ", "消えて つかなくなる"],
+            correctAnswer: "かん電池 1このときより 明るくなる",
+            allowNumpad: false,
+            keyword: "直列つなぎ",
+            hint1: "でんち 2こぶんの 力が 1つの みちに あつまるよ！",
+            hint2: "電流が 大きく なるので、豆電球は つよく 明るく 光るよ。"
+          },
+          {
+            id: "s4-3",
+            promptHtml: "かん電池 2こを「へい列つなぎ（＋どうし、－どうし）」に しました。\nかん電池 1この ときと くらべた とくちょうは どれですか。",
+            speechText: "かんでんち 2こを へいれつつなぎに しました。かんでんち 1この ときと くらべた とくちょうは どれですか。",
+            choices: ["明るさは おなじだが、電池が 長持ちする", "とても 明るくなるが、すぐ 電池が きれる", "モーターが 反対に 回る"],
+            correctAnswer: "明るさは おなじだが、電池が 長持ちする",
+            allowNumpad: false,
+            keyword: "へい列つなぎ",
+            hint1: "2つの 電池が ならんで 力を わけあって いるよ。",
+            hint2: "流れる 電流の 大きさは 1こと おなじだから、明るさは おなじ。でも 2こで はたらくから 長持ちするよ！"
+          },
+          {
+            id: "s4-4",
+            promptHtml: "かん電池 2こを <b>＋と＋</b> を 向かい合わせにして 一列に つなぐと、豆電球は どうなりますか。",
+            speechText: "かんでんち 2こを プラスと プラスを むかいあわせにして いちれつに つなぐと、まめでんきゅうは どうなりますか。",
+            choices: ["2倍 明るくなる", "電流が 打ち消し合って つかない", "ふつうの 明るさで つく"],
+            correctAnswer: "電流が 打ち消し合って つかない",
+            allowNumpad: false,
+            keyword: "＋と＋",
+            hint1: "右に おす力と 左に おす力が ぶつかり合うよ！",
+            hint2: "同じ 強さで 反対向きに ながれようと するから、電流が 0 に なってしまうよ。"
+          },
+          {
+            id: "s4-5",
+            promptHtml: "かん電池の ＋<ruby>極<rt>きょく</rt></ruby>と －<ruby>極<rt>きょく</rt></ruby>の 向きを 反対にすると、プロペラつきモーターは どうなりますか。",
+            speechText: "かんでんちの プラスきょくと マイナスきょくの むきを はんたいにすると、プロペラつきモーターは どうなりますか。",
+            choices: ["反対向きに 回る", "回らなくなる", "2倍の 速さで 回る"],
+            correctAnswer: "反対向きに 回る",
+            allowNumpad: false,
+            keyword: "向きを 反対",
+            hint1: "豆電球は どちら向きでも 光るけど、モーターは…？",
+            hint2: "電流の 向きが 逆になると、モーターの 回る 向きも 逆になるよ！"
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       ブラウザUI制御（Node単体テスト読み込み時は実行しない）
+       ========================================================================== */
+    function initUdlFocusReaderApp() {
+      var safeStorage = createSafeStorage();
+      var SETTINGS_KEY = "udl_focus_reader_settings_v1";
+      var CUSTOM_SETS_KEY = "udl_focus_reader_custom_sets_v1";
+      var STUDENT_NAME_KEY = "udl_focus_reader_student_name_v1";
+
+      var state = {
+        allSets: SAMPLE_SETS.slice(),
+        activeSetId: SAMPLE_SETS[0].id,
+        currentIndex: 0,
+        solvedMap: {},
+        firstTryCorrectCount: 0,
+        hadMistakeOnCurrent: false,
+        hintLevel: 0,
+        inputMode: "choice",
+        numpadBuffer: "",
+        teacherConfirmPending: false,
+        isTeacherMode: false,
+        settings: {
+          soundOn: true,
+          fontSize: 24,
+          theme: "standard",
+          spacing: "normal",
+          rulerOn: false,
+          focusedLineIndex: 0,
+          speechRate: 1.0,
+          autoSpeak: false,
+          udlDrawerOpen: true
+        },
+        studentName: ""
+      };
+
+      /* 保存済み設定・自作セットを復元 */
+      try {
+        var savedSettings = safeStorage.getItem(SETTINGS_KEY);
+        if (savedSettings) {
+          var parsedSettings = JSON.parse(savedSettings);
+          for (var key in parsedSettings) {
+            if (Object.prototype.hasOwnProperty.call(parsedSettings, key)) {
+              state.settings[key] = parsedSettings[key];
+            }
+          }
+        }
+        var savedCustomSets = safeStorage.getItem(CUSTOM_SETS_KEY);
+        if (savedCustomSets) {
+          var parsedCustomSets = JSON.parse(savedCustomSets);
+          if (Array.isArray(parsedCustomSets)) {
+            state.allSets = SAMPLE_SETS.concat(parsedCustomSets);
+          }
+        }
+        var savedName = safeStorage.getItem(STUDENT_NAME_KEY);
+        if (savedName) {
+          state.studentName = savedName;
+        }
+      } catch (error) {
+        /* 破損データ時は初期値を利用 */
+      }
+
+      /* AudioContext（ユーザー操作時に遅延初期化） */
+      var audioContext = null;
+      function playTone(frequencies, durations) {
+        if (!state.settings.soundOn) {
+          return;
+        }
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) {
+            return;
+          }
+          if (!audioContext) {
+            audioContext = new AudioCtx();
+          }
+          if (audioContext.state === "suspended") {
+            audioContext.resume();
+          }
+          var startTime = audioContext.currentTime;
+          for (var i = 0; i < frequencies.length; i++) {
+            var osc = audioContext.createOscillator();
+            var gain = audioContext.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(frequencies[i], startTime);
+            gain.gain.setValueAtTime(0.001, startTime);
+            gain.gain.exponentialRampToValueAtTime(0.11, startTime + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, startTime + durations[i]);
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start(startTime);
+            osc.stop(startTime + durations[i] + 0.02);
+            startTime += durations[i] * 0.85;
+          }
+        } catch (error) {
+          /* 音声未対応端末は無視 */
+        }
+      }
+
+      function playCorrectSound() {
+        playTone([523.25, 659.25, 783.99], [0.11, 0.11, 0.22]);
+      }
+
+      function playGentleTrySound() {
+        playTone([349.23, 329.63], [0.12, 0.16]);
+      }
+
+      function playFinishFanfare() {
+        playTone([523.25, 659.25, 783.99, 1046.5], [0.12, 0.12, 0.12, 0.32]);
+      }
+
+      /* Web Speech API 安全な日本語音声読み上げ */
+      function stopSpeech() {
+        try {
+          if (window.speechSynthesis && typeof window.speechSynthesis.cancel === "function") {
+            window.speechSynthesis.cancel();
+          }
+        } catch (error) {
+          /* 何もしない */
+        }
+      }
+
+      function speakText(text) {
+        if (!text) {
+          return;
+        }
+        try {
+          if (!window.speechSynthesis || typeof window.SpeechSynthesisUtterance !== "function") {
+            return;
+          }
+          window.speechSynthesis.cancel();
+          var utterance = new window.SpeechSynthesisUtterance(text);
+          utterance.lang = "ja-JP";
+          utterance.rate = Number(state.settings.speechRate) || 1.0;
+          utterance.pitch = 1.05;
+          var voices = window.speechSynthesis.getVoices ? window.speechSynthesis.getVoices() : [];
+          for (var i = 0; i < voices.length; i++) {
+            if (voices[i].lang && voices[i].lang.toLowerCase().indexOf("ja") === 0) {
+              utterance.voice = voices[i];
+              break;
+            }
+          }
+          window.speechSynthesis.speak(utterance);
+        } catch (error) {
+          /* 読み上げ非対応環境では無音で継続 */
+        }
+      }
+
+      /* DOM要素参照 */
+      var el = {
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        teacherModeBtn: document.getElementById("teacherModeBtn"),
+        toggleUdlDrawerBtn: document.getElementById("toggleUdlDrawerBtn"),
+        udlControlsGrid: document.getElementById("udlControlsGrid"),
+        udlStatusBadge: document.getElementById("udlStatusBadge"),
+        rulerToggleBtn: document.getElementById("rulerToggleBtn"),
+        autoSpeakToggleBtn: document.getElementById("autoSpeakToggleBtn"),
+        presetStrip: document.getElementById("presetStrip"),
+        progressCard: document.getElementById("progressCard"),
+        setTitleDisplay: document.getElementById("setTitleDisplay"),
+        setGoalDisplay: document.getElementById("setGoalDisplay"),
+        progressDots: document.getElementById("progressDots"),
+        focusCard: document.getElementById("focusCard"),
+        confettiLayer: document.getElementById("confettiLayer"),
+        questionNumberLabel: document.getElementById("questionNumberLabel"),
+        questionTotalLabel: document.getElementById("questionTotalLabel"),
+        speakQuestionBtn: document.getElementById("speakQuestionBtn"),
+        stopSpeechBtn: document.getElementById("stopSpeechBtn"),
+        inputModeSwitchBtn: document.getElementById("inputModeSwitchBtn"),
+        questionTextBox: document.getElementById("questionTextBox"),
+        rulerNav: document.getElementById("rulerNav"),
+        rulerPrevBtn: document.getElementById("rulerPrevBtn"),
+        rulerNextBtn: document.getElementById("rulerNextBtn"),
+        hintBtn: document.getElementById("hintBtn"),
+        hintBox1: document.getElementById("hintBox1"),
+        hintBox2: document.getElementById("hintBox2"),
+        choicesList: document.getElementById("choicesList"),
+        numpadPanel: document.getElementById("numpadPanel"),
+        numpadValue: document.getElementById("numpadValue"),
+        numpadClearBtn: document.getElementById("numpadClearBtn"),
+        feedbackBanner: document.getElementById("feedbackBanner"),
+        feedbackMessage: document.getElementById("feedbackMessage"),
+        nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+        resultCard: document.getElementById("resultCard"),
+        resultHeadline: document.getElementById("resultHeadline"),
+        resultSummaryText: document.getElementById("resultSummaryText"),
+        studentNameInput: document.getElementById("studentNameInput"),
+        printAwardBtn: document.getElementById("printAwardBtn"),
+        retrySetBtn: document.getElementById("retrySetBtn"),
+        teacherPanel: document.getElementById("teacherPanel"),
+        printWorksheetBtn: document.getElementById("printWorksheetBtn"),
+        closeTeacherBtn: document.getElementById("closeTeacherBtn"),
+        loadBatchExampleBtn: document.getElementById("loadBatchExampleBtn"),
+        exportCurrentSetBtn: document.getElementById("exportCurrentSetBtn"),
+        copyAiPromptBtn: document.getElementById("copyAiPromptBtn"),
+        batchTitleInput: document.getElementById("batchTitleInput"),
+        batchMetaInput: document.getElementById("batchMetaInput"),
+        batchTextArea: document.getElementById("batchTextArea"),
+        convertBatchBtn: document.getElementById("convertBatchBtn"),
+        teacherToast: document.getElementById("teacherToast"),
+        questionEditorList: document.getElementById("questionEditorList"),
+        addOneQuestionBtn: document.getElementById("addOneQuestionBtn"),
+        saveEditorSetBtn: document.getElementById("saveEditorSetBtn"),
+        printSheet: document.getElementById("printSheet")
+      };
+
+      function getActiveSet() {
+        for (var i = 0; i < state.allSets.length; i++) {
+          if (state.allSets[i].id === state.activeSetId) {
+            return state.allSets[i];
+          }
+        }
+        return state.allSets[0];
+      }
+
+      function saveSettings() {
+        safeStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings));
+      }
+
+      function saveCustomSets() {
+        var customOnly = [];
+        for (var i = 0; i < state.allSets.length; i++) {
+          if (state.allSets[i].id.indexOf("preset-") !== 0) {
+            customOnly.push(state.allSets[i]);
+          }
+        }
+        safeStorage.setItem(CUSTOM_SETS_KEY, JSON.stringify(customOnly));
+      }
+
+      /* UDL設定を画面へ反映 */
+      function applyUdlSettings() {
+        var s = state.settings;
+        document.body.setAttribute("data-theme", s.theme);
+        document.documentElement.style.setProperty("--question-font-size", s.fontSize + "px");
+        document.documentElement.style.setProperty("--question-line-height", s.spacing === "wide" ? "2.15" : "1.75");
+        document.documentElement.style.setProperty("--question-letter-spacing", s.spacing === "wide" ? "0.09em" : "0.04em");
+
+        el.soundToggleBtn.textContent = s.soundOn ? "🔊 おと: オン" : "🔇 おと: オフ";
+        el.soundToggleBtn.setAttribute("aria-pressed", String(s.soundOn));
+
+        el.udlControlsGrid.classList.toggle("hidden", !s.udlDrawerOpen);
+        el.toggleUdlDrawerBtn.textContent = s.udlDrawerOpen ? "▲ せっていを とじる" : "▼ せっていを ひらく";
+        el.toggleUdlDrawerBtn.setAttribute("aria-expanded", String(s.udlDrawerOpen));
+
+        var themeLabels = { standard: "ふつう", cream: "クリーム", mint: "ミント", dark: "ダーク" };
+        el.udlStatusBadge.textContent = "もじ " + s.fontSize + "px / " + (themeLabels[s.theme] || "ふつう") + (s.rulerOn ? " / ガイドON" : "");
+
+        var settingButtons = document.querySelectorAll("[data-setting]");
+        for (var i = 0; i < settingButtons.length; i++) {
+          var btn = settingButtons[i];
+          var key = btn.getAttribute("data-setting");
+          var val = btn.getAttribute("data-value");
+          btn.classList.toggle("is-active", String(s[key]) === String(val));
+        }
+
+        el.rulerToggleBtn.classList.toggle("is-active", s.rulerOn);
+        el.rulerToggleBtn.textContent = s.rulerOn ? "📏 よみガイド: オン" : "📏 よみガイド: オフ";
+
+        el.autoSpeakToggleBtn.classList.toggle("is-active", s.autoSpeak);
+        el.autoSpeakToggleBtn.textContent = s.autoSpeak ? "🔁 じどう: オン" : "🔁 じどう: オフ";
+
+        el.questionTextBox.classList.toggle("ruler-enabled", s.rulerOn);
+        el.rulerNav.classList.toggle("hidden", !s.rulerOn);
+      }
+
+      /* プリントタブの描画 */
+      function renderPresetTabs() {
+        el.presetStrip.innerHTML = "";
+        for (var i = 0; i < state.allSets.length; i++) {
+          var item = state.allSets[i];
+          var tab = document.createElement("button");
+          tab.type = "button";
+          tab.className = "preset-tab" + (item.id === state.activeSetId ? " is-active" : "");
+          tab.setAttribute("data-set-id", item.id);
+
+          var titleSpan = document.createElement("span");
+          titleSpan.textContent = item.title;
+          var metaSpan = document.createElement("span");
+          metaSpan.className = "preset-tab-meta";
+          metaSpan.textContent = item.meta;
+
+          tab.appendChild(titleSpan);
+          tab.appendChild(metaSpan);
+          tab.addEventListener("click", (function (targetId) {
+            return function () {
+              selectSet(targetId);
+            };
+          })(item.id));
+          el.presetStrip.appendChild(tab);
+        }
+      }
+
+      function selectSet(setId) {
+        stopSpeech();
+        state.activeSetId = setId;
+        state.currentIndex = 0;
+        state.solvedMap = {};
+        state.firstTryCorrectCount = 0;
+        state.hadMistakeOnCurrent = false;
+        state.hintLevel = 0;
+        state.inputMode = "choice";
+        state.numpadBuffer = "";
+        state.settings.focusedLineIndex = 0;
+        state.isTeacherMode = false;
+        renderAll();
+        if (state.settings.autoSpeak) {
+          var q = getActiveSet().questions[0];
+          if (q) {
+            speakText(q.speechText);
+          }
+        }
+      }
+
+      /* 問題文をキーワード強調付きで行描画する */
+      function buildLineHtmlWithKeyword(lineText, keyword, highlightKeyword) {
+        if (!highlightKeyword || !keyword) {
+          return lineText;
+        }
+        /* ルビ等のタグがない素の文字列位置を優先してハイライト */
+        if (lineText.indexOf("<") === -1 && lineText.indexOf(keyword) !== -1) {
+          return lineText.split(keyword).join('<span class="keyword-mark">' + keyword + "</span>");
+        }
+        return lineText;
+      }
+
+      function renderProgress() {
+        var activeSet = getActiveSet();
+        el.setTitleDisplay.textContent = activeSet.title;
+        el.setGoalDisplay.textContent = "めあて：" + activeSet.goal;
+        el.progressDots.innerHTML = "";
+        for (var i = 0; i < activeSet.questions.length; i++) {
+          var dot = document.createElement("button");
+          dot.type = "button";
+          dot.className = "step-dot";
+          if (i === state.currentIndex && el.resultCard.classList.contains("hidden")) {
+            dot.classList.add("is-current");
+          } else if (state.solvedMap[i]) {
+            dot.classList.add("is-done");
+          }
+          dot.textContent = state.solvedMap[i] ? "〇" : String(i + 1);
+          dot.setAttribute("aria-label", "だい" + (i + 1) + "もんへ");
+          dot.addEventListener("click", (function (idx) {
+            return function () {
+              jumpToQuestion(idx);
+            };
+          })(i));
+          el.progressDots.appendChild(dot);
+        }
+      }
+
+      function jumpToQuestion(index) {
+        stopSpeech();
+        var activeSet = getActiveSet();
+        if (index < 0 || index >= activeSet.questions.length) {
+          return;
+        }
+        state.currentIndex = index;
+        state.hintLevel = 0;
+        state.hadMistakeOnCurrent = false;
+        state.numpadBuffer = "";
+        state.settings.focusedLineIndex = 0;
+        el.resultCard.classList.add("hidden");
+        el.focusCard.classList.remove("hidden");
+        renderQuestion();
+        renderProgress();
+        if (state.settings.autoSpeak) {
+          speakText(activeSet.questions[index].speechText);
+        }
+      }
+
+      /* 紙ふぶき生成（0.45秒以内） */
+      function triggerConfetti() {
+        el.confettiLayer.innerHTML = "";
+        var colors = ["#4F7CFF", "#FFB547", "#2EBD85", "#FF6B6B", "#9B5DE5"];
+        for (var i = 0; i < 18; i++) {
+          var piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.left = (20 + Math.random() * 60) + "%";
+          piece.style.top = (25 + Math.random() * 35) + "%";
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.setProperty("--tx", Math.round((Math.random() - 0.5) * 260) + "px");
+          piece.style.setProperty("--ty", Math.round(-60 - Math.random() * 140) + "px");
+          piece.style.setProperty("--rot", Math.round((Math.random() - 0.5) * 360) + "deg");
+          el.confettiLayer.appendChild(piece);
+        }
+        window.setTimeout(function () {
+          el.confettiLayer.innerHTML = "";
+        }, 480);
+      }
+
+      /* 現在の1問を描画 */
+      function renderQuestion() {
+        var activeSet = getActiveSet();
+        var question = activeSet.questions[state.currentIndex];
+        if (!question) {
+          return;
+        }
+
+        el.questionNumberLabel.textContent = "だい " + (state.currentIndex + 1) + " もん";
+        el.questionTotalLabel.textContent = "/ " + activeSet.questions.length + "もん";
+
+        /* テンキー切替ボタン（算数等 allowNumpad 時のみ表示） */
+        if (question.allowNumpad) {
+          el.inputModeSwitchBtn.classList.remove("hidden");
+          el.inputModeSwitchBtn.textContent = state.inputMode === "numpad" ? "👆 4たくで こたえる" : "🔢 テンキーで こたえる";
+        } else {
+          el.inputModeSwitchBtn.classList.add("hidden");
+          state.inputMode = "choice";
+        }
+
+        /* 問題文を行ごとに分割描画（よみガイド・ヒント1キーワード強調に対応） */
+        var lines = splitReadableLines(question.promptHtml);
+        if (state.settings.focusedLineIndex >= lines.length) {
+          state.settings.focusedLineIndex = 0;
+        }
+        el.questionTextBox.innerHTML = "";
+        for (var i = 0; i < lines.length; i++) {
+          var lineDiv = document.createElement("div");
+          lineDiv.className = "reading-line" + (i === state.settings.focusedLineIndex ? " is-focused" : "");
+          lineDiv.innerHTML = buildLineHtmlWithKeyword(lines[i], question.keyword, state.hintLevel >= 1);
+          lineDiv.addEventListener("click", (function (lineIdx, textForRead) {
+            return function () {
+              state.settings.focusedLineIndex = lineIdx;
+              renderQuestion();
+              if (state.settings.rulerOn) {
+                speakText(stripHtmlForSpeech(textForRead));
+              }
+            };
+          })(i, lines[i]));
+          el.questionTextBox.appendChild(lineDiv);
+        }
+
+        /* ヒント表示制御 */
+        if (state.hintLevel === 0) {
+          el.hintBtn.textContent = "💡 ヒントを みる（1/2）";
+          el.hintBtn.disabled = false;
+        } else if (state.hintLevel === 1) {
+          el.hintBtn.textContent = "💡 もう1つ ヒントを みる（2/2）";
+          el.hintBtn.disabled = false;
+        } else {
+          el.hintBtn.textContent = "💡 ヒントは ぜんぶ ひらいています";
+          el.hintBtn.disabled = true;
+        }
+
+        if (state.hintLevel >= 1) {
+          el.hintBox1.textContent = "ヒント1：" + question.hint1;
+          el.hintBox1.classList.remove("hidden");
+        } else {
+          el.hintBox1.classList.add("hidden");
+        }
+
+        if (state.hintLevel >= 2) {
+          el.hintBox2.textContent = "ヒント2：" + question.hint2;
+          el.hintBox2.classList.remove("hidden");
+        } else {
+          el.hintBox2.classList.add("hidden");
+        }
+
+        /* 選択肢 vs テンキー描画 */
+        var isSolved = Boolean(state.solvedMap[state.currentIndex]);
+        if (state.inputMode === "numpad" && question.allowNumpad) {
+          el.choicesList.classList.add("hidden");
+          el.numpadPanel.classList.remove("hidden");
+          el.numpadValue.textContent = state.numpadBuffer || "＿";
+        } else {
+          el.numpadPanel.classList.add("hidden");
+          el.choicesList.classList.remove("hidden");
+          el.choicesList.innerHTML = "";
+          var labels = ["ア", "イ", "ウ", "エ", "オ"];
+          for (var c = 0; c < question.choices.length; c++) {
+            var choiceText = question.choices[c];
+            var row = document.createElement("div");
+            row.className = "choice-row";
+
+            var choiceBtn = document.createElement("button");
+            choiceBtn.type = "button";
+            choiceBtn.className = "btn choice-btn";
+            if (isSolved && choiceText === question.correctAnswer) {
+              choiceBtn.classList.add("is-correct-choice");
+            }
+            choiceBtn.disabled = isSolved;
+
+            var numBadge = document.createElement("span");
+            numBadge.className = "choice-number";
+            numBadge.textContent = labels[c] || String(c + 1);
+            var labelSpan = document.createElement("span");
+            labelSpan.textContent = choiceText;
+
+            choiceBtn.appendChild(numBadge);
+            choiceBtn.appendChild(labelSpan);
+            choiceBtn.addEventListener("click", (function (selected, btnRef) {
+              return function () {
+                handleAnswerSubmit(selected, btnRef);
+              };
+            })(choiceText, choiceBtn));
+
+            var speakChoiceBtn = document.createElement("button");
+            speakChoiceBtn.type = "button";
+            speakChoiceBtn.className = "btn btn-soft choice-speak-btn";
+            speakChoiceBtn.textContent = "🔊";
+            speakChoiceBtn.setAttribute("aria-label", choiceText + " を よみあげる");
+            speakChoiceBtn.addEventListener("click", (function (textToSpeak) {
+              return function (event) {
+                event.stopPropagation();
+                speakText(textToSpeak);
+              };
+            })(choiceText));
+
+            row.appendChild(choiceBtn);
+            row.appendChild(speakChoiceBtn);
+            el.choicesList.appendChild(row);
+          }
+        }
+
+        /* すでに正解済みの問題なら次のボタンを表示 */
+        if (isSolved) {
+          el.feedbackBanner.className = "feedback-banner is-correct";
+          el.feedbackMessage.textContent = "〇 せいかい！ よく がんばったね！";
+          el.nextQuestionBtn.classList.remove("hidden");
+          el.nextQuestionBtn.textContent = (state.currentIndex + 1 >= activeSet.questions.length)
+            ? "🏅 けっかを みる ▶"
+            : "つぎの もんだいへ ▶";
+        } else {
+          el.feedbackBanner.className = "feedback-banner hidden";
+          el.nextQuestionBtn.classList.add("hidden");
+        }
+      }
+
+      function handleAnswerSubmit(userAnswer, clickedBtn) {
+        var activeSet = getActiveSet();
+        var question = activeSet.questions[state.currentIndex];
+        if (!question || state.solvedMap[state.currentIndex]) {
+          return;
+        }
+        var isCorrect = checkQuestionAnswer(question, userAnswer);
+        if (isCorrect) {
+          state.solvedMap[state.currentIndex] = true;
+          if (!state.hadMistakeOnCurrent) {
+            state.firstTryCorrectCount += 1;
+          }
+          playCorrectSound();
+          triggerConfetti();
+          renderQuestion();
+          renderProgress();
+          if (state.settings.autoSpeak) {
+            speakText("せいかい！よく がんばったね！");
+          }
+        } else {
+          state.hadMistakeOnCurrent = true;
+          playGentleTrySound();
+          if (clickedBtn) {
+            clickedBtn.classList.add("is-wrong-choice");
+          }
+          el.feedbackBanner.className = "feedback-banner is-try-again";
+          el.feedbackMessage.textContent = "× おしい！ ヒントを みて もういっかい やってみよう！";
+          el.nextQuestionBtn.classList.add("hidden");
+          if (state.settings.autoSpeak) {
+            speakText("おしい！ヒントを みて もういっかい やってみよう！");
+          }
+        }
+      }
+
+      function showResultScreen() {
+        stopSpeech();
+        playFinishFanfare();
+        var activeSet = getActiveSet();
+        var total = activeSet.questions.length;
+        el.focusCard.classList.add("hidden");
+        el.resultCard.classList.remove("hidden");
+        el.resultHeadline.textContent = "すごい！ " + total + "もん ぜんぶ クリア！";
+        el.resultSummaryText.textContent = "「" + activeSet.title + "」を さいごまで とりくみました！（1かいめで せいかい：" + state.firstTryCorrectCount + "もん）";
+        el.studentNameInput.value = state.studentName;
+        renderProgress();
+      }
+
+      function renderAll() {
+        applyUdlSettings();
+        renderPresetTabs();
+        if (state.isTeacherMode) {
+          el.presetStrip.classList.add("hidden");
+          el.progressCard.classList.add("hidden");
+          el.focusCard.classList.add("hidden");
+          el.resultCard.classList.add("hidden");
+          el.teacherPanel.classList.remove("hidden");
+          renderTeacherQuestionEditor();
+        } else {
+          el.teacherPanel.classList.add("hidden");
+          el.presetStrip.classList.remove("hidden");
+          el.progressCard.classList.remove("hidden");
+          el.resultCard.classList.add("hidden");
+          el.focusCard.classList.remove("hidden");
+          renderProgress();
+          renderQuestion();
+        }
+      }
+
+      /* ==========================================================================
+         先生モード：1問ずつ編集フォーム＆A4印刷生成
+         ========================================================================== */
+      function showTeacherToast(message) {
+        el.teacherToast.textContent = message;
+        el.teacherToast.classList.remove("hidden");
+        window.setTimeout(function () {
+          el.teacherToast.classList.add("hidden");
+        }, 4000);
+      }
+
+      function renderTeacherQuestionEditor() {
+        var activeSet = getActiveSet();
+        el.questionEditorList.innerHTML = "";
+        for (var i = 0; i < activeSet.questions.length; i++) {
+          var q = activeSet.questions[i];
+          var card = document.createElement("div");
+          card.className = "editor-question-card";
+          card.setAttribute("data-editor-idx", String(i));
+
+          var others = [];
+          for (var j = 0; j < q.choices.length; j++) {
+            if (q.choices[j] !== q.correctAnswer) {
+              others.push(q.choices[j]);
+            }
+          }
+
+          card.innerHTML =
+            '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">' +
+              '<strong>第' + (i + 1) + '問</strong>' +
+              '<button type="button" class="btn btn-danger btn-sm editor-delete-btn" data-idx="' + i + '">🗑 削除</button>' +
+            '</div>' +
+            '<label style="font-size:13px; font-weight:700;">問題文（改行・HTMLルビ可）</label>' +
+            '<textarea class="teacher-input editor-prompt" style="min-height:68px; margin-bottom:8px;">' + escapeHtml(q.promptHtml) + '</textarea>' +
+            '<div class="grid-two">' +
+              '<div>' +
+                '<label style="font-size:13px; font-weight:700;">正解</label>' +
+                '<input type="text" class="teacher-input editor-answer" value="' + escapeAttr(q.correctAnswer) + '">' +
+              '</div>' +
+              '<div>' +
+                '<label style="font-size:13px; font-weight:700;">他の選択肢（ | で区切る）</label>' +
+                '<input type="text" class="teacher-input editor-others" value="' + escapeAttr(others.join(" | ")) + '">' +
+              '</div>' +
+              '<div>' +
+                '<label style="font-size:13px; font-weight:700;">ヒント1</label>' +
+                '<input type="text" class="teacher-input editor-hint1" value="' + escapeAttr(q.hint1) + '">' +
+              '</div>' +
+              '<div>' +
+                '<label style="font-size:13px; font-weight:700;">ヒント2</label>' +
+                '<input type="text" class="teacher-input editor-hint2" value="' + escapeAttr(q.hint2) + '">' +
+              '</div>' +
+            '</div>';
+
+          el.questionEditorList.appendChild(card);
+        }
+
+        var delButtons = el.questionEditorList.querySelectorAll(".editor-delete-btn");
+        for (var d = 0; d < delButtons.length; d++) {
+          delButtons[d].addEventListener("click", function () {
+            var idx = Number(this.getAttribute("data-idx"));
+            var set = getActiveSet();
+            if (set.questions.length <= 1) {
+              showTeacherToast("最低1問は残してください。");
+              return;
+            }
+            set.questions.splice(idx, 1);
+            saveCustomSets();
+            renderTeacherQuestionEditor();
+            showTeacherToast("問題を1問削除しました。");
+          });
+        }
+      }
+
+      function escapeHtml(text) {
+        return String(text || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
+
+      function escapeAttr(text) {
+        return escapeHtml(text).replace(/"/g, "&quot;");
+      }
+
+      function buildAwardPrintHtml() {
+        var activeSet = getActiveSet();
+        var name = (el.studentNameInput.value || state.studentName || "がんばった あなた").trim();
+        var today = new Date();
+        var dateText = today.getFullYear() + "年" + (today.getMonth() + 1) + "月" + today.getDate() + "日";
+        return (
+          '<div class="print-award-box">' +
+            '<div style="font-size:28pt; font-weight:800; margin-bottom:6mm;">🏅 がんばり しょうじょう</div>' +
+            '<div style="font-size:20pt; font-weight:700; margin-bottom:8mm;">' + escapeHtml(name) + ' さん</div>' +
+            '<p style="font-size:14pt; line-height:1.8;">' +
+              'あなたは 「' + escapeHtml(activeSet.title) + '」の もんだい ' +
+              activeSet.questions.length + 'もんを さいごまで やりとげました。<br>' +
+              '1もんずつ ていねいに 考えた どりょくを たたえます！' +
+            '</p>' +
+            '<div style="margin-top:12mm; font-size:13pt;">' + dateText + '　／　1もんしゅうちゅう プリント</div>' +
+          '</div>'
+        );
+      }
+
+      function buildWorksheetPrintHtml() {
+        var activeSet = getActiveSet();
+        var html =
+          '<div class="print-worksheet-header">' +
+            '<div>' +
+              '<h1 style="margin:0; font-size:18pt;">' + escapeHtml(activeSet.title) + '</h1>' +
+              '<div style="font-size:10pt;">' + escapeHtml(activeSet.meta) + ' ／ めあて：' + escapeHtml(activeSet.goal) + '</div>' +
+            '</div>' +
+            '<div style="font-size:11pt; white-space:nowrap;">年　組　番　名前（　　　　　　　　）</div>' +
+          '</div>';
+        for (var i = 0; i < activeSet.questions.length; i++) {
+          var q = activeSet.questions[i];
+          var labels = ["ア", "イ", "ウ", "エ", "オ"];
+          var choicesHtml = "";
+          for (var j = 0; j < q.choices.length; j++) {
+            choicesHtml += "<span>□ " + (labels[j] || "") + ". " + escapeHtml(q.choices[j]) + "</span>";
+          }
+          html +=
+            '<div class="print-question-item">' +
+              '<div style="font-weight:700; font-size:13pt;">（' + (i + 1) + '）' + q.promptHtml.replace(/\n/g, "<br>") + '</div>' +
+              '<div class="print-choices">' + choicesHtml + '</div>' +
+            '</div>';
+        }
+        return html;
+      }
+
+      /* ==========================================================================
+         イベント登録
+         ========================================================================== */
+      el.soundToggleBtn.addEventListener("click", function () {
+        state.settings.soundOn = !state.settings.soundOn;
+        saveSettings();
+        applyUdlSettings();
+      });
+
+      el.toggleUdlDrawerBtn.addEventListener("click", function () {
+        state.settings.udlDrawerOpen = !state.settings.udlDrawerOpen;
+        saveSettings();
+        applyUdlSettings();
+      });
+
+      var settingBtns = document.querySelectorAll("[data-setting]");
+      for (var sIdx = 0; sIdx < settingBtns.length; sIdx++) {
+        settingBtns[sIdx].addEventListener("click", function () {
+          var key = this.getAttribute("data-setting");
+          var val = this.getAttribute("data-value");
+          if (key === "fontSize" || key === "speechRate") {
+            state.settings[key] = Number(val);
+          } else {
+            state.settings[key] = val;
+          }
+          saveSettings();
+          applyUdlSettings();
+        });
+      }
+
+      el.rulerToggleBtn.addEventListener("click", function () {
+        state.settings.rulerOn = !state.settings.rulerOn;
+        saveSettings();
+        applyUdlSettings();
+        renderQuestion();
+      });
+
+      el.autoSpeakToggleBtn.addEventListener("click", function () {
+        state.settings.autoSpeak = !state.settings.autoSpeak;
+        saveSettings();
+        applyUdlSettings();
+      });
+
+      el.rulerPrevBtn.addEventListener("click", function () {
+        var q = getActiveSet().questions[state.currentIndex];
+        var lines = splitReadableLines(q.promptHtml);
+        state.settings.focusedLineIndex = (state.settings.focusedLineIndex - 1 + lines.length) % lines.length;
+        renderQuestion();
+      });
+
+      el.rulerNextBtn.addEventListener("click", function () {
+        var q = getActiveSet().questions[state.currentIndex];
+        var lines = splitReadableLines(q.promptHtml);
+        state.settings.focusedLineIndex = (state.settings.focusedLineIndex + 1) % lines.length;
+        renderQuestion();
+      });
+
+      el.speakQuestionBtn.addEventListener("click", function () {
+        var q = getActiveSet().questions[state.currentIndex];
+        if (q) {
+          speakText(q.speechText);
+        }
+      });
+
+      el.stopSpeechBtn.addEventListener("click", stopSpeech);
+
+      el.inputModeSwitchBtn.addEventListener("click", function () {
+        state.inputMode = state.inputMode === "numpad" ? "choice" : "numpad";
+        state.numpadBuffer = "";
+        renderQuestion();
+      });
+
+      el.hintBtn.addEventListener("click", function () {
+        if (state.hintLevel < 2) {
+          state.hintLevel += 1;
+          renderQuestion();
+          var q = getActiveSet().questions[state.currentIndex];
+          if (state.settings.autoSpeak && q) {
+            speakText(state.hintLevel === 1 ? q.hint1 : q.hint2);
+          }
+        }
+      });
+
+      /* テンキー入力イベント */
+      var numKeys = document.querySelectorAll(".numpad-key");
+      for (var kIdx = 0; kIdx < numKeys.length; kIdx++) {
+        numKeys[kIdx].addEventListener("click", function () {
+          var num = this.getAttribute("data-num");
+          var action = this.getAttribute("data-action");
+          if (num !== null) {
+            if (state.numpadBuffer.length < 4) {
+              state.numpadBuffer += num;
+              el.numpadValue.textContent = state.numpadBuffer;
+            }
+          } else if (action === "backspace") {
+            state.numpadBuffer = state.numpadBuffer.slice(0, -1);
+            el.numpadValue.textContent = state.numpadBuffer || "＿";
+          } else if (action === "submit") {
+            if (state.numpadBuffer) {
+              handleAnswerSubmit(state.numpadBuffer, null);
+            }
+          }
+        });
+      }
+
+      el.numpadClearBtn.addEventListener("click", function () {
+        state.numpadBuffer = "";
+        el.numpadValue.textContent = "＿";
+      });
+
+      el.nextQuestionBtn.addEventListener("click", function () {
+        var activeSet = getActiveSet();
+        if (state.currentIndex + 1 >= activeSet.questions.length) {
+          showResultScreen();
+        } else {
+          jumpToQuestion(state.currentIndex + 1);
+        }
+      });
+
+      el.studentNameInput.addEventListener("input", function () {
+        state.studentName = el.studentNameInput.value;
+        safeStorage.setItem(STUDENT_NAME_KEY, state.studentName);
+      });
+
+      el.printAwardBtn.addEventListener("click", function () {
+        el.printSheet.innerHTML = buildAwardPrintHtml();
+        window.print();
+      });
+
+      el.retrySetBtn.addEventListener("click", function () {
+        selectSet(state.activeSetId);
+      });
+
+      /* 先生モード切替（児童の誤操作を防ぐ2タップ確認） */
+      el.teacherModeBtn.addEventListener("click", function () {
+        if (state.isTeacherMode) {
+          state.isTeacherMode = false;
+          state.teacherConfirmPending = false;
+          el.teacherModeBtn.textContent = "👩‍🏫 せんせいモード";
+          renderAll();
+          return;
+        }
+        if (!state.teacherConfirmPending) {
+          state.teacherConfirmPending = true;
+          el.teacherModeBtn.textContent = "🔑 もう1かい おすと ひらく";
+          window.setTimeout(function () {
+            if (!state.isTeacherMode) {
+              state.teacherConfirmPending = false;
+              el.teacherModeBtn.textContent = "👩‍🏫 せんせいモード";
+            }
+          }, 4000);
+        } else {
+          state.teacherConfirmPending = false;
+          state.isTeacherMode = true;
+          el.teacherModeBtn.textContent = "◀ もどる";
+          renderAll();
+        }
+      });
+
+      el.closeTeacherBtn.addEventListener("click", function () {
+        state.isTeacherMode = false;
+        el.teacherModeBtn.textContent = "👩‍🏫 せんせいモード";
+        renderAll();
+      });
+
+      el.printWorksheetBtn.addEventListener("click", function () {
+        el.printSheet.innerHTML = buildWorksheetPrintHtml();
+        window.print();
+      });
+
+      el.loadBatchExampleBtn.addEventListener("click", function () {
+        el.batchTitleInput.value = "小3 算数「あまりのある わりざん」";
+        el.batchMetaInput.value = "小3 算数 ・ 自作変換例";
+        el.batchTextArea.value =
+          "Q: 23この りんごを 1ふくろに 4こずつ いれます。ふくろは いくつ できて、なんこ あまりますか。\n" +
+          "A: 5ふくろ できて 3こ あまる\n" +
+          "C: 4ふくろ できて 7こ あまる | 6ふくろ できて 1こ あまる | 5ふくろ できて 2こ あまる\n" +
+          "KW: 4こずつ\n" +
+          "H1: 4のだんの 九九で 23より 小さくて いちばん ちかい こたえを さがそう。\n" +
+          "H2: 4×5＝20。23−20＝3 だから…\n" +
+          "---\n" +
+          "Q: 30まいの おりがみを 7人で おなじ数ずつ わけると、1人 なんまいずつで なんまい あまりますか。\n" +
+          "A: 4まいずつで 2まい あまる\n" +
+          "C: 3まいずつで 9まい あまる | 4まいずつで 3まい あまる | 5まいずつで 5まい あまる\n" +
+          "KW: 7人で\n" +
+          "H1: 7のだんの 九九を おもいだそう（しちし 28）。\n" +
+          "H2: 30 − 28 ＝ 2 まい あまるね！";
+        showTeacherToast("入力例をセットしました。「アプリに変換」を押してみてください。");
+      });
+
+      el.exportCurrentSetBtn.addEventListener("click", function () {
+        var activeSet = getActiveSet();
+        el.batchTitleInput.value = activeSet.title;
+        el.batchMetaInput.value = activeSet.meta;
+        el.batchTextArea.value = formatSetToBatchText(activeSet);
+        showTeacherToast("現在のセットをテキスト形式に書き出しました。コピーして保存できます。");
+      });
+
+      el.copyAiPromptBtn.addEventListener("click", function () {
+        var promptText =
+          "次のプリント問題を、UDLアプリ取り込み用の形式に変換してください。\n" +
+          "各問題の間は「---」で区切り、未習漢字はひらがなにするか短い文にしてください。\n" +
+          "形式：\nQ: 問題文\nA: 正解\nC: 他の選択肢1 | 他の選択肢2 | 他の選択肢3\nKW: 強調キーワード\nH1: ヒント1（着眼点）\nH2: ヒント2（解き方のコツ）\n---\n【ここに元のプリント文面を貼る】";
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(promptText).then(function () {
+            showTeacherToast("AI変換用プロンプトをクリップボードにコピーしました！");
+          }, function () {
+            el.batchTextArea.value = promptText;
+            showTeacherToast("クリップボードが使えないため下の枠に貼り付けました。");
+          });
+        } else {
+          el.batchTextArea.value = promptText;
+          showTeacherToast("下の枠にAI変換用プロンプトを表示しました。コピーして使ってください。");
+        }
+      });
+
+      el.convertBatchBtn.addEventListener("click", function () {
+        var newSet = parseBatchText(
+          el.batchTextArea.value,
+          el.batchTitleInput.value,
+          el.batchMetaInput.value
+        );
+        if (!newSet) {
+          showTeacherToast("変換できる問題が見つかりませんでした。「Q:」「A:」の形式で入力してください。");
+          return;
+        }
+        state.allSets.push(newSet);
+        saveCustomSets();
+        selectSet(newSet.id);
+      });
+
+      el.addOneQuestionBtn.addEventListener("click", function () {
+        var activeSet = getActiveSet();
+        activeSet.questions.push({
+          id: "q-" + Date.now(),
+          promptHtml: "あたらしい もんだいを ここに かきます。",
+          speechText: "あたらしい もんだいを ここに かきます。",
+          choices: ["せいかい", "ちがうこたえ1", "ちがうこたえ2"],
+          correctAnswer: "せいかい",
+          keyword: "",
+          hint1: "ヒント1を かきます。",
+          hint2: "ヒント2を かきます。",
+          allowNumpad: false,
+          numericAnswer: ""
+        });
+        renderTeacherQuestionEditor();
+      });
+
+      el.saveEditorSetBtn.addEventListener("click", function () {
+        var activeSet = getActiveSet();
+        var cards = el.questionEditorList.querySelectorAll(".editor-question-card");
+        var updatedQuestions = [];
+        for (var i = 0; i < cards.length; i++) {
+          var card = cards[i];
+          var promptVal = card.querySelector(".editor-prompt").value.trim();
+          var answerVal = card.querySelector(".editor-answer").value.trim();
+          var othersRaw = card.querySelector(".editor-others").value.trim();
+          var hint1Val = card.querySelector(".editor-hint1").value.trim();
+          var hint2Val = card.querySelector(".editor-hint2").value.trim();
+          var othersList = othersRaw ? othersRaw.split(/[|｜,、]/).map(function (s) { return s.trim(); }).filter(Boolean) : [];
+          var mergedChoices = [answerVal];
+          for (var j = 0; j < othersList.length; j++) {
+            if (mergedChoices.indexOf(othersList[j]) === -1) {
+              mergedChoices.push(othersList[j]);
+            }
+          }
+          var orig = activeSet.questions[i] || {};
+          updatedQuestions.push({
+            id: orig.id || ("edited-" + i),
+            promptHtml: promptVal || "もんだい",
+            speechText: stripHtmlForSpeech(promptVal || "もんだい"),
+            choices: mergedChoices,
+            correctAnswer: answerVal || mergedChoices[0],
+            keyword: orig.keyword || "",
+            hint1: hint1Val || "もんだいぶんを ゆっくり よもう。",
+            hint2: hint2Val || "1つずつ くらべて みよう。",
+            allowNumpad: Boolean(orig.allowNumpad),
+            numericAnswer: orig.numericAnswer || (/^\d+$/.test(answerVal) ? answerVal : "")
+          });
+        }
+        activeSet.questions = updatedQuestions;
+        saveCustomSets();
+        showTeacherToast("編集した内容を保存しました！「児童画面にもどる」ですぐ使えます。");
+      });
+
+      /* 初回描画 */
+      renderAll();
+    }
+
+    if (typeof window !== "undefined" && typeof document !== "undefined") {
+      document.addEventListener("DOMContentLoaded", initUdlFocusReaderApp);
+    }
+
+    if (typeof module !== "undefined" && module.exports) {
+      module.exports = {
+        createSafeStorage: createSafeStorage,
+        splitReadableLines: splitReadableLines,
+        stripHtmlForSpeech: stripHtmlForSpeech,
+        parseBatchText: parseBatchText,
+        formatSetToBatchText: formatSetToBatchText,
+        checkQuestionAnswer: checkQuestionAnswer,
+        SAMPLE_SETS: SAMPLE_SETS
+      };
+    }
+  </script>
+</body>
+</html>

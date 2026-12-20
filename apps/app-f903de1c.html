@@ -1,0 +1,3157 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>📔 まいにち日記帳（キッズ・ダイアリー）</title>
+  <style>
+    /* ==========================================================================
+       基本デザインシステム＆カラー変数
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #355FE0;
+      --color-primary-light: #EAF0FF;
+      --color-accent: #FFB547;
+      --color-accent-light: #FFF6E5;
+      --color-success: #2EBD85;
+      --color-success-light: #E8FAF2;
+      --color-danger: #FF6B6B;
+      --color-danger-light: #FFF0F0;
+      --color-bg: #F7F9FF;
+      --color-paper: #FFFDF7;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-muted: #64748B;
+      --color-border: #D9E2F5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.08);
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 16px;
+      line-height: 1.6;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+    }
+
+    /* ボタン共通仕様（最低48px・角丸12px・押下アニメ） */
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      user-select: none;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      min-height: 48px;
+      padding: 10px 18px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 16px;
+      box-shadow: 0 3px 0 var(--color-primary-dark);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #406EF5;
+    }
+
+    .btn-success {
+      min-height: 48px;
+      padding: 10px 18px;
+      background: var(--color-success);
+      color: #FFFFFF;
+      font-size: 16px;
+      box-shadow: 0 3px 0 #1E9466;
+    }
+
+    .btn-accent {
+      min-height: 48px;
+      padding: 10px 18px;
+      background: var(--color-accent);
+      color: #2B2D42;
+      font-size: 16px;
+      box-shadow: 0 3px 0 #D98E1F;
+    }
+
+    .btn-danger {
+      min-height: 48px;
+      padding: 10px 16px;
+      background: var(--color-danger);
+      color: #FFFFFF;
+      font-size: 15px;
+      box-shadow: 0 3px 0 #D64545;
+    }
+
+    .btn-ghost {
+      min-height: 48px;
+      padding: 8px 14px;
+      background: #F4F7FF;
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+      font-size: 15px;
+    }
+    .btn-ghost.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary-dark);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      font-family: var(--font-sans);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-text);
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 48px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.18);
+    }
+
+    /* ==========================================================================
+       ヘッダー＆メインナビゲーション
+       ========================================================================== */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F0F5FF 100%);
+    }
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--color-primary-light);
+      border: 2px solid #BFD0FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: clamp(20px, 3vw, 26px);
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+    .brand-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-text-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #F1F5F9;
+      color: #475569;
+      border: 1.5px solid #CBD5E1;
+    }
+    .sync-pill.connected {
+      background: var(--color-success-light);
+      color: #167A52;
+      border-color: #86EFAC;
+    }
+
+    .grade-toggle-group {
+      display: inline-flex;
+      background: #EEF2FF;
+      border: 2px solid var(--color-border);
+      border-radius: 14px;
+      padding: 3px;
+      gap: 4px;
+    }
+    .grade-btn {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--color-text-muted);
+      font-size: 14px;
+    }
+    .grade-btn.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(79, 124, 255, 0.3);
+    }
+
+    .main-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .nav-tab-btn {
+      min-height: 54px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      color: var(--color-text);
+      font-size: 15px;
+      box-shadow: 0 2px 6px rgba(43, 45, 66, 0.05);
+    }
+    .nav-tab-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 124, 255, 0.25);
+    }
+
+    .screen-panel {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .screen-panel.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       1. きょうの日記をかく画面
+       ========================================================================== */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .field-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .choice-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .stamp-choice-btn {
+      min-height: 48px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      background: #FAFBFD;
+      border: 2px solid var(--color-border);
+      color: var(--color-text);
+      font-size: 15px;
+    }
+    .stamp-choice-btn.active {
+      background: var(--color-accent-light);
+      border-color: var(--color-accent);
+      box-shadow: 0 0 0 2px rgba(255, 181, 71, 0.35);
+      transform: translateY(-1px);
+    }
+
+    /* お助けヒント（話題ガチャ） */
+    .hint-box {
+      background: linear-gradient(135deg, #FFFDF2 0%, #FFF7DB 100%);
+      border: 2px solid #FDE68A;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .hint-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .hint-card-display {
+      background: #FFFFFF;
+      border: 2px dashed #F59E0B;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: transform 0.2s ease;
+    }
+    .hint-card-display.rolling {
+      transform: scale(0.98);
+      background: #FFFBEB;
+    }
+    .hint-question {
+      font-size: 17px;
+      font-weight: 800;
+      color: #92400E;
+    }
+    .hint-starter {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text);
+      background: #F8FAFC;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border-left: 4px solid var(--color-accent);
+    }
+
+    /* ノート本体（横書き ＆ 原稿用紙切替・文字数カウンター） */
+    .paper-card {
+      background: var(--color-paper);
+      border: 2px solid #D6D3C4;
+    }
+    .paper-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 1.5px dashed #E2DFD0;
+      margin-bottom: 12px;
+    }
+
+    .diary-textarea {
+      width: 100%;
+      min-height: 220px;
+      padding: 12px 16px;
+      font-family: var(--font-sans);
+      font-size: 19px;
+      font-weight: 700;
+      line-height: 36px;
+      color: var(--color-text);
+      background-color: #FFFFFF;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 35px,
+        #E2E8F0 35px,
+        #E2E8F0 36px
+      );
+      background-attachment: local;
+      border: 2px solid var(--color-border);
+      border-radius: 14px;
+      resize: vertical;
+    }
+    .diary-textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+    }
+    .grade-lower .diary-textarea {
+      font-size: 21px;
+    }
+
+    /* 原稿用紙（マス目）プレビュー */
+    .genkoyoshi-wrap {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .genkoyoshi-wrap.visible {
+      display: flex;
+    }
+    .genkoyoshi-sheet {
+      background: #FFFFFF;
+      border: 2px solid #16A34A;
+      border-radius: 10px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    .genkoyoshi-row {
+      display: grid;
+      grid-template-columns: repeat(20, minmax(22px, 1fr));
+      border-top: 1px solid #86EFAC;
+      border-left: 1px solid #86EFAC;
+    }
+    .genkoyoshi-row:last-child {
+      border-bottom: 1px solid #86EFAC;
+    }
+    .genkoyoshi-cell {
+      aspect-ratio: 1 / 1;
+      border-right: 1px solid #86EFAC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-text);
+      min-width: 22px;
+      background: #FFFFFF;
+    }
+    .genkoyoshi-cell.filled {
+      background: #F0FDF4;
+    }
+
+    /* 文字数カウンター＆目標バッジ */
+    .char-meter-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+    }
+    .char-count-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+    .goal-badges-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .goal-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      background: #F1F5F9;
+      color: #94A3B8;
+      border: 1.5px solid #E2E8F0;
+    }
+    .goal-pill.achieved {
+      background: var(--color-success-light);
+      color: #167A52;
+      border-color: #6EE7B7;
+      box-shadow: 0 2px 6px rgba(46, 189, 133, 0.2);
+    }
+
+    /* 絵日記お絵かきキャンバス */
+    .drawing-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .paint-color-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #CBD5E1;
+      padding: 0;
+    }
+    .paint-color-btn.active {
+      border-color: #2B2D42;
+      transform: scale(1.15);
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-primary);
+    }
+    .canvas-frame {
+      display: flex;
+      justify-content: center;
+      background: #F1F5F9;
+      border-radius: 14px;
+      padding: 10px;
+      border: 2px dashed var(--color-border);
+    }
+    canvas#drawingCanvas {
+      width: 100%;
+      max-width: 560px;
+      height: auto;
+      aspect-ratio: 480 / 270;
+      background: #FFFFFF;
+      border-radius: 10px;
+      border: 2px solid #CBD5E1;
+      touch-action: none;
+      cursor: crosshair;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    /* ==========================================================================
+       2. これまで＆ごほうびスタンプ帳画面
+       ========================================================================== */
+    .stats-hero-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .stat-tile {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+    .stat-tile-value {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+    .stat-tile-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--color-text-muted);
+    }
+
+    .stamp-card-board {
+      background: linear-gradient(135deg, #FFFDF7 0%, #FFF7ED 100%);
+      border: 3px solid #FDBA74;
+      border-radius: 18px;
+      padding: 14px;
+    }
+    .stamp-grid-20 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .stamp-slot {
+      min-height: 76px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px dashed #FED7AA;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+      position: relative;
+      text-align: center;
+    }
+    .stamp-slot.filled {
+      background: #FFFFFF;
+      border: 2px solid #FB923C;
+      box-shadow: 0 3px 8px rgba(251, 146, 60, 0.18);
+    }
+    .stamp-slot.teacher-gold {
+      background: #FFFBEB;
+      border: 2.5px solid #F59E0B;
+      box-shadow: 0 3px 12px rgba(245, 158, 11, 0.28);
+    }
+    .stamp-slot-no {
+      position: absolute;
+      top: 3px;
+      left: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #94A3B8;
+    }
+    .stamp-slot-icon {
+      font-size: 26px;
+      line-height: 1.1;
+    }
+    .stamp-slot-date {
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+    }
+    .stamp-slot-hanamaru {
+      position: absolute;
+      top: 2px;
+      right: 4px;
+      font-size: 14px;
+    }
+
+    /* 月間カレンダー */
+    .calendar-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+    }
+    .cal-weekday {
+      text-align: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--color-text-muted);
+      padding: 4px 0;
+    }
+    .cal-day-cell {
+      min-height: 54px;
+      border-radius: 10px;
+      background: #FAFCFF;
+      border: 1.5px solid var(--color-border);
+      padding: 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .cal-day-cell.has-entry {
+      background: var(--color-success-light);
+      border-color: #6EE7B7;
+    }
+    .cal-day-cell.has-feedback {
+      background: #FFFBEB;
+      border-color: #FBBF24;
+    }
+    .cal-day-cell.today {
+      box-shadow: inset 0 0 0 2px var(--color-primary);
+    }
+
+    /* 日記カード（振り返り ＆ 先生返信表示） */
+    .diary-list-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .diary-entry-card {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .diary-entry-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      border-bottom: 1.5px dashed var(--color-border);
+      padding-bottom: 8px;
+    }
+    .diary-entry-badges {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .mini-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      background: #F1F5F9;
+      color: var(--color-text);
+    }
+    .diary-entry-body {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: start;
+    }
+    .diary-entry-img {
+      width: 220px;
+      max-width: 100%;
+      border-radius: 10px;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+    }
+    .teacher-reply-box {
+      background: #FFF5F5;
+      border: 2px solid #FCA5A5;
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .teacher-stamp-seal {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 84px;
+      padding: 6px 10px;
+      border-radius: 14px;
+      border: 2.5px solid #EF4444;
+      background: #FFFFFF;
+      color: #DC2626;
+      font-weight: 900;
+      transform: rotate(-3deg);
+    }
+
+    /* ==========================================================================
+       3. 先生モード（提出チェックマップ＆赤ペンコメント）
+       ========================================================================== */
+    .student-status-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 6px;
+    }
+    .student-tile {
+      min-height: 54px;
+      border-radius: 10px;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      padding: 4px;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .student-tile.submitted {
+      background: var(--color-success-light);
+      border-color: var(--color-success);
+      color: #167A52;
+    }
+    .student-tile.feedbacked {
+      background: #FFFBEB;
+      border-color: #F59E0B;
+      color: #92400E;
+    }
+
+    .teacher-feedback-form {
+      background: #F8FAFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .praise-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .praise-chip-btn {
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      font-size: 12px;
+      color: var(--color-text);
+    }
+
+    /* トースト通知 */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 1200;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+
+    /* 印刷・PDF出力専用スタイル */
+    #printSheetArea {
+      display: none;
+    }
+
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .app-shell, .toast {
+        display: none !important;
+      }
+      #printSheetArea {
+        display: block !important;
+        padding: 10mm 12mm;
+        color: #111827;
+        font-family: var(--font-sans);
+      }
+      .print-box {
+        border: 2px solid #334155;
+        border-radius: 10px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .print-img {
+        max-width: 100%;
+        max-height: 75mm;
+        object-fit: contain;
+        border: 1px solid #94A3B8;
+        border-radius: 6px;
+      }
+      .print-teacher-box {
+        border: 2px dashed #DC2626;
+        border-radius: 8px;
+        padding: 10px;
+        background: #FFF5F5;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .main-tabs {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .diary-entry-body {
+        grid-template-columns: 1fr;
+      }
+      .stamp-grid-20 {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell" id="appRoot">
+    <!-- ヘッダー ＆ 全学年ひらがな／漢字切替 -->
+    <header class="card top-header">
+      <div class="brand-area">
+        <div class="brand-icon">📔</div>
+        <div>
+          <h1 class="brand-title" id="appTitleText">まいにち日記帳</h1>
+          <div class="brand-sub" id="appSubText">きもち・イラスト・先生との交換日記</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <span class="sync-pill" id="syncStatusPill">💾 端末保存モード</span>
+
+        <div class="grade-toggle-group" role="group" aria-label="学年の表示切替">
+          <button type="button" class="grade-btn" id="gradeLowerBtn" data-grade="lower">🌱 1・2ねん（ひらがな）</button>
+          <button type="button" class="grade-btn active" id="gradeUpperBtn" data-grade="upper">🏫 3〜6年（漢字）</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- メイン画面切り替えタブ -->
+    <nav class="main-tabs" aria-label="メインメニュー">
+      <button type="button" class="nav-tab-btn active" data-tab="write" id="tabWriteBtn">✏️ きょうの日記</button>
+      <button type="button" class="nav-tab-btn" data-tab="history" id="tabHistoryBtn">📅 これまで＆スタンプ帳</button>
+      <button type="button" class="nav-tab-btn" data-tab="teacher" id="tabTeacherBtn">👩‍🏫 先生モード</button>
+      <button type="button" class="nav-tab-btn" data-tab="settings" id="tabSettingsBtn">☁️ 連携・印刷</button>
+    </nav>
+
+    <!-- =====================================================================
+         画面1：きょうの日記をかく
+         ===================================================================== -->
+    <section class="screen-panel active" id="panelWrite">
+      <!-- 児童・日付・天気・気分 -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 14px;">
+        <div class="meta-grid">
+          <div>
+            <label class="field-label" for="studentSelect" id="lblSelectStudent">👤 だれの日記？</label>
+            <select id="studentSelect" class="form-select" style="width: 100%;"></select>
+          </div>
+          <div>
+            <label class="field-label" for="diaryDateInput" id="lblSelectDate">📆 いつの日記？</label>
+            <input type="date" id="diaryDateInput" class="form-input" style="width: 100%;">
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-ghost" id="loadTodayDraftBtn" style="min-height: 48px;">🔄 よみこみなおす</button>
+          </div>
+        </div>
+
+        <div>
+          <span class="field-label" id="lblWeather">🌤️ きょうのてんき</span>
+          <div class="choice-pills" id="weatherChoices"></div>
+        </div>
+
+        <div>
+          <span class="field-label" id="lblMood">😊 きょうのきぶん</span>
+          <div class="choice-pills" id="moodChoices"></div>
+        </div>
+      </div>
+
+      <!-- お助けヒント（話題ガチャ＆書き出し挿入） -->
+      <div class="hint-box">
+        <div class="hint-header">
+          <div style="font-size: 17px; font-weight: 900; color: #92400E;" id="lblHintTitle">
+            💡 なにを書こうかな？ お助けヒント
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <select id="hintCategorySelect" class="form-select" style="min-height: 44px; font-size: 14px;">
+              <option value="all">すべての話題</option>
+              <option value="school">🏫 べんきょう・学校</option>
+              <option value="friends">🤝 休み時間・ともだち</option>
+              <option value="life">🍱 きゅうしょく・おうち</option>
+              <option value="challenge">🔥 がんばった・みつけた</option>
+            </select>
+            <button type="button" class="btn-accent" id="rollTopicBtn" style="min-height: 44px;">🎲 話題ガチャをまわす</button>
+          </div>
+        </div>
+
+        <div class="hint-card-display" id="hintCardDisplay">
+          <div class="hint-question" id="hintQuestionText">🎲 ガチャをおすと、かくヒントがでるよ！</div>
+          <div class="hint-starter" id="hintStarterText">かきだし例：きょう、いちばん こころに のこったのは……</div>
+          <div style="display: flex; justify-content: flex-end;">
+            <button type="button" class="btn-primary" id="insertStarterBtn" style="min-height: 44px; font-size: 14px;">
+              ✏️ この書き出しを本文に入れる
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 日記タイトル ＆ 本文（横書き・原稿用紙切替＆文字数） -->
+      <div class="card paper-card">
+        <div class="paper-toolbar">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <span style="font-weight: 900; font-size: 15px;" id="lblPaperStyle">📄 ノートの種類:</span>
+            <button type="button" class="btn-ghost active" id="styleLinedBtn" style="min-height: 42px;">📝 よこがき</button>
+            <button type="button" class="btn-ghost" id="styleGridBtn" style="min-height: 42px;">🟩 げんこうようし（マス目）</button>
+          </div>
+          <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);" id="existingFeedbackNotice"></div>
+        </div>
+
+        <div style="margin-bottom: 12px;">
+          <label class="field-label" for="diaryTitleInput" id="lblDiaryTitle">📌 だいめい（タイトル）</label>
+          <input type="text" id="diaryTitleInput" class="form-input" style="width: 100%; font-size: 18px;" placeholder="例：ドッジボールで かつやくしたよ！">
+        </div>
+
+        <div>
+          <label class="field-label" for="diaryContentInput" id="lblDiaryContent">✏️ 日記のほんぶん</label>
+          <textarea id="diaryContentInput" class="diary-textarea" placeholder="きょう あったこと、うれしかったこと、がんばったことを かいてみよう！"></textarea>
+        </div>
+
+        <!-- 原稿用紙マス目リアルタイム表示 -->
+        <div class="genkoyoshi-wrap" id="genkoyoshiWrap">
+          <div style="font-size: 13px; font-weight: 800; color: #166534;" id="lblGenkoPreview">
+            🟩 げんこうようしプレビュー（1ぎょう 20マス）：上の入力らんに文字をうつと マス目にうつるよ！
+          </div>
+          <div class="genkoyoshi-sheet" id="genkoyoshiSheet"></div>
+        </div>
+
+        <!-- 文字数カウント＆目標達成バッジ -->
+        <div class="char-meter-bar">
+          <div>
+            <span style="font-weight: 800; font-size: 15px;" id="lblCharPrefix">いま </span>
+            <span class="char-count-num" id="charCountValue">0</span>
+            <span style="font-weight: 800; font-size: 15px;" id="lblCharSuffix"> もじ</span>
+          </div>
+          <div class="goal-badges-row" id="charGoalBadges"></div>
+        </div>
+      </div>
+
+      <!-- お絵かき＆写真貼り付け枠 -->
+      <div class="card">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 10px;">
+          <h2 style="margin: 0; font-size: 19px;" id="lblDrawingHeader">🎨 きょうのえ日記・しゃしん（かきたい人だけ）</h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-ghost" id="toggleDrawingAreaBtn" style="min-height: 42px;">▼ とじる</button>
+          </div>
+        </div>
+
+        <div id="drawingAreaBody">
+          <div class="drawing-toolbar">
+            <div style="display: flex; gap: 6px; align-items: center;" id="paintColorPalette">
+              <button type="button" class="paint-color-btn active" data-paint-color="#1E293B" style="background: #1E293B;" aria-label="くろ"></button>
+              <button type="button" class="paint-color-btn" data-paint-color="#EF4444" style="background: #EF4444;" aria-label="あか"></button>
+              <button type="button" class="paint-color-btn" data-paint-color="#3B82F6" style="background: #3B82F6;" aria-label="あお"></button>
+              <button type="button" class="paint-color-btn" data-paint-color="#10B981" style="background: #10B981;" aria-label="みどり"></button>
+              <button type="button" class="paint-color-btn" data-paint-color="#FACC15" style="background: #FACC15;" aria-label="きいろ"></button>
+              <button type="button" class="paint-color-btn" data-paint-color="#F97316" style="background: #F97316;" aria-label="オレンジ"></button>
+              <button type="button" class="paint-color-btn" data-paint-color="#EC4899" style="background: #EC4899;" aria-label="ピンク"></button>
+              <button type="button" class="paint-color-btn" data-paint-color="#8B5A2B" style="background: #8B5A2B;" aria-label="ちゃいろ"></button>
+            </div>
+
+            <select id="brushSizeSelect" class="form-select" style="min-height: 42px; font-size: 14px;">
+              <option value="3">ほそい</option>
+              <option value="6" selected>ふつう</option>
+              <option value="12">ふとい</option>
+            </select>
+
+            <button type="button" class="btn-ghost" id="eraserToolBtn" style="min-height: 42px;">🧼 けしゴム</button>
+            <button type="button" class="btn-ghost" id="undoDrawBtn" style="min-height: 42px;">↩ 1つもどす</button>
+            <button type="button" class="btn-ghost" id="clearDrawBtn" style="min-height: 42px;">🗑 ぜんぶけす</button>
+
+            <button type="button" class="btn-accent" id="photoUploadBtn" style="min-height: 42px;">📷 しゃしんをはる</button>
+            <input type="file" id="photoFileInput" accept="image/*" style="display: none;">
+          </div>
+
+          <div class="canvas-frame">
+            <canvas id="drawingCanvas" width="480" height="270"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 先生へ提出ボタンバー -->
+      <div class="card" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; background: linear-gradient(135deg, #EFF6FF 0%, #FFFFFF 100%);">
+        <div style="font-size: 14px; font-weight: 800; color: var(--color-text-muted);" id="lblSubmitGuide">
+          かけたら「先生へていしゅつ！」をおして、スタンプをもらおう！
+        </div>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn-ghost" id="printDraftBtn">🖨️ いまの日記を印刷/PDF</button>
+          <button type="button" class="btn-success" id="submitDiaryBtn" style="min-width: 220px; font-size: 18px;">
+            📮 先生へていしゅつ！
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         画面2：これまでのかきこみ＆スタンプ帳
+         ===================================================================== -->
+    <section class="screen-panel" id="panelHistory">
+      <div class="card" style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <span class="field-label" style="margin: 0;" id="lblHistoryStudent">👤 みる人の名前:</span>
+          <select id="historyStudentSelect" class="form-select"></select>
+        </div>
+        <button type="button" class="btn-ghost" id="syncFromHistoryBtn">🔄 スプレッドシートと同期</button>
+      </div>
+
+      <!-- 連続記録＆累計統計 -->
+      <div class="stats-hero-grid" id="streakStatsGrid"></div>
+
+      <!-- ごほうびスタンプカード（20マス） -->
+      <div class="stamp-card-board">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;">
+          <h2 style="margin: 0; font-size: 20px; color: #9A3412;" id="lblStampCardTitle">🌟 まいにち ごほうびスタンプカード</h2>
+          <div style="display: flex; gap: 6px; align-items: center;">
+            <button type="button" class="btn-ghost" id="prevStampSheetBtn" style="min-height: 40px;">◀ まえ</button>
+            <span id="stampSheetLabel" style="font-weight: 900; font-size: 14px;">1枚目（1〜20日）</span>
+            <button type="button" class="btn-ghost" id="nextStampSheetBtn" style="min-height: 40px;">つぎ ▶</button>
+          </div>
+        </div>
+        <div class="stamp-grid-20" id="stampCardGrid"></div>
+      </div>
+
+      <!-- カレンダー ＆ 日記カード一覧 -->
+      <div class="card">
+        <div class="calendar-header">
+          <button type="button" class="btn-ghost" id="calPrevMonthBtn" style="min-height: 42px;">◀ まえの月</button>
+          <h3 style="margin: 0; font-size: 18px;" id="calMonthTitle">2026年 11月</h3>
+          <button type="button" class="btn-ghost" id="calNextMonthBtn" style="min-height: 42px;">つぎの月 ▶</button>
+        </div>
+        <div class="calendar-grid" id="historyCalendarGrid"></div>
+      </div>
+
+      <div class="card">
+        <h2 style="margin: 0 0 12px 0; font-size: 19px;" id="lblPastDiariesTitle">📖 これまで書いた日記 ＆ 先生からのへんじ</h2>
+        <div class="diary-list-stack" id="studentHistoryList"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         画面3：先生モード（提出確認・花丸スタンプ＆コメント返信）
+         ===================================================================== -->
+    <section class="screen-panel" id="panelTeacher">
+      <!-- 先生ログイン枠 -->
+      <div class="card" id="teacherLoginCard">
+        <h2 style="margin: 0 0 8px 0; font-size: 20px;">👩‍🏫 先生モード ログイン</h2>
+        <p style="margin: 0 0 12px 0; font-size: 14px; color: var(--color-text-muted); font-weight: 700;">
+          クラス全員の日記の提出状況の確認、花丸スタンプ・コメント返信ができます。（初期パスワード: <code>teacher123</code>）
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+          <input type="password" id="teacherPasswordInput" class="form-input" placeholder="先生パスワード" style="width: 220px;">
+          <button type="button" class="btn-primary" id="teacherLoginBtn">🔓 ログインする</button>
+          <button type="button" class="btn-ghost" id="teacherDemoFillBtn">✨ デモ用パスを入力</button>
+        </div>
+      </div>
+
+      <!-- 先生ダッシュボード本体 -->
+      <div id="teacherDashboardBody" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;">
+            <h2 style="margin: 0; font-size: 20px;">📋 クラスの提出状況＆先生コメント返信</h2>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn-primary" id="teacherSyncBtn" style="min-height: 44px;">🔄 最新の日記を読み込む</button>
+              <button type="button" class="btn-ghost" id="toggleTeacherConfigBtn" style="min-height: 44px;">⚙️ 名簿・パスワード設定</button>
+              <button type="button" class="btn-ghost" id="teacherLogoutBtn" style="min-height: 44px;">🔒 ロックする</button>
+            </div>
+          </div>
+
+          <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end;">
+            <div>
+              <label class="field-label" for="teacherFilterDate">📅 チェックする日（出席マップ）</label>
+              <input type="date" id="teacherFilterDate" class="form-input">
+            </div>
+            <div>
+              <label class="field-label" for="teacherFilterMode">🔍 一覧のしぼりこみ</label>
+              <select id="teacherFilterMode" class="form-select">
+                <option value="selectedDate">選んだ日の提出のみ</option>
+                <option value="unreplied">まだ返事をしていない日記（全日）</option>
+                <option value="all">すべての提出日記</option>
+              </select>
+            </div>
+            <div>
+              <label class="field-label" for="teacherFilterStudent">👤 児童でしぼる</label>
+              <select id="teacherFilterStudent" class="form-select"></select>
+            </div>
+          </div>
+
+          <!-- 名簿・パスワード設定（折りたたみ） -->
+          <div id="teacherConfigPanel" style="display: none; border-top: 2px dashed var(--color-border); padding-top: 12px; flex-direction: column; gap: 12px;">
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; align-items: end;">
+              <div>
+                <label class="field-label" for="configStudentCount">クラスの人数</label>
+                <input type="number" id="configStudentCount" class="form-input" min="1" max="45" value="35" style="width: 110px;">
+              </div>
+              <div>
+                <label class="field-label" for="configNewPasscode">新しい先生パスワード</label>
+                <input type="text" id="configNewPasscode" class="form-input" placeholder="空欄なら変更しない" style="width: 200px;">
+              </div>
+              <button type="button" class="btn-success" id="saveTeacherConfigBtn">💾 名簿と設定を保存</button>
+            </div>
+            <div>
+              <div class="field-label">児童名の編集（出席番号ごとの表示名）</div>
+              <div id="rosterEditGrid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 指定日の提出チェックマップ（1〜35番） -->
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+            <h3 style="margin: 0; font-size: 17px;" id="teacherMapHeading">提出チェックマップ</h3>
+            <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+              💮 返信済み ／ 🟢 提出済み ／ ⚪ 未提出（タップでその子を表示）
+            </div>
+          </div>
+          <div class="student-status-grid" id="teacherStudentStatusGrid"></div>
+        </div>
+
+        <!-- 提出された日記＆返事送信カード群 -->
+        <div class="diary-list-stack" id="teacherEntriesList"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         画面4：スプレッドシート連携・印刷・データ管理
+         ===================================================================== -->
+    <section class="screen-panel" id="panelSettings">
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+        <h2 style="margin: 0; font-size: 20px;">☁️ Googleスプレッドシート（GAS）連携設定</h2>
+        <p style="margin: 0; font-size: 14px; color: var(--color-text-muted); font-weight: 700;">
+          同梱の <code>Code.gs</code> をデプロイしたウェブアプリURLを登録すると、児童全員のiPadから先生の画面へ日記が集まり、スタンプ・コメントも双方向で同期できます。（未登録でも端末内保存＆デモデータですぐ使えます）
+        </p>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center;">
+          <input type="url" id="gasUrlInput" class="form-input" style="flex: 1; min-width: 260px;" placeholder="https://script.google.com/macros/s/.../exec">
+          <button type="button" class="btn-primary" id="saveGasUrlBtn">💾 URLを保存して接続テスト</button>
+          <button type="button" class="btn-ghost" id="clearGasUrlBtn">端末保存モードに戻す</button>
+        </div>
+        <div id="gasTestResultBox" style="font-size: 14px; font-weight: 800;"></div>
+      </div>
+
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+        <h2 style="margin: 0; font-size: 20px;">💾 バックアップ ＆ データ管理</h2>
+        <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+          <button type="button" class="btn-primary" id="exportBackupJsonBtn">📥 全データをJSON書き出し</button>
+          <button type="button" class="btn-ghost" id="importBackupJsonBtn">📂 JSONから復元</button>
+          <input type="file" id="importBackupFileInput" accept=".json,application/json" style="display: none;">
+          <button type="button" class="btn-danger" id="clearAllLocalBtn">🗑 サンプル・端末データを初期化</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- A4印刷 / PDF出力用コンテナ（画面通常時は非表示） -->
+  <div id="printSheetArea"></div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 定数・設定・安全なストレージ操作（Googleサイトiframe対応）
+         ======================================================================== */
+      // 全クラス共有で使う場合、ここにデプロイ済みのGASウェブアプリURLを直接記入できます
+      const DEFAULT_GAS_WEB_APP_URL = "";
+      const STORAGE_KEY_STATE = "daily_diary_kids_app_v1";
+
+      const memoryStorage = {};
+      function safeGetStorage(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memoryStorage, key) ? memoryStorage[key] : null;
+        }
+      }
+      function safeSetStorage(key, val) {
+        memoryStorage[key] = String(val);
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (err) {}
+      }
+
+      /**
+       * 今日の日付を YYYY-MM-DD 文字列で返す
+       */
+      function getTodayDateString() {
+        const d = new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      /**
+       * YYYY-MM-DD 文字列に日数を加算・減算する
+       */
+      function addDaysToDateKey(dateKey, deltaDays) {
+        const parts = String(dateKey).split("-");
+        if (parts.length !== 3) return dateKey;
+        const dt = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        dt.setDate(dt.getDate() + deltaDays);
+        return dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* ========================================================================
+         2. 全学年表記・マスター定義・純粋ロジック関数（単体検証対象）
+         ======================================================================== */
+      const LOCALIZED_TEXT_MAP = {
+        appTitle: { lower: "まいにち にっきちょう", upper: "まいにち日記帳" },
+        appSub: { lower: "きもち・おえかき・せんせいとの こうかんにっき", upper: "きもち・イラスト・先生との交換日記" },
+        tabWrite: { lower: "✏️ きょうの にっき", upper: "✏️ きょうの日記" },
+        tabHistory: { lower: "📅 これまで＆スタンプ帳", upper: "📅 これまで＆スタンプ帳" },
+        tabTeacher: { lower: "👩‍🏫 せんせいモード", upper: "👩‍🏫 先生モード" },
+        tabSettings: { lower: "☁️ れんけい・いんさつ", upper: "☁️ 連携・印刷" },
+        lblSelectStudent: { lower: "👤 だれの にっき？", upper: "👤 だれの日記？" },
+        lblSelectDate: { lower: "📆 いつの にっき？", upper: "📆 いつの日記？" },
+        lblWeather: { lower: "🌤️ きょうの てんき", upper: "🌤️ きょうの天気" },
+        lblMood: { lower: "😊 きょうの きぶん", upper: "😊 きょうの気分" },
+        lblHintTitle: { lower: "💡 なにを かこうかな？ おたすけヒント", upper: "💡 なにを書こうかな？ お助けヒント" },
+        rollTopicBtn: { lower: "🎲 わだいガチャを まわす", upper: "🎲 話題ガチャをまわす" },
+        insertStarterBtn: { lower: "✏️ この かきだしを いれる", upper: "✏️ この書き出しを本文に入れる" },
+        lblPaperStyle: { lower: "📄 ノートの しゅるい:", upper: "📄 ノートの種類:" },
+        styleLinedBtn: { lower: "📝 よこがき", upper: "📝 横書きノート" },
+        styleGridBtn: { lower: "🟩 げんこうようし", upper: "🟩 原稿用紙（マス目）" },
+        lblDiaryTitle: { lower: "📌 だいめい（タイトル）", upper: "📌 題名（タイトル）" },
+        titlePlaceholder: { lower: "れい：ドッジボールで かったよ！", upper: "例：ドッジボールで活躍したよ！" },
+        lblDiaryContent: { lower: "✏️ にっきの ほんぶん", upper: "✏️ 日記の本文" },
+        contentPlaceholder: { lower: "きょう あったこと、うれしかったこと、がんばったことを かいてみよう！", upper: "今日あったこと、うれしかったこと、がんばったことや感じたことを書いてみよう！" },
+        lblDrawingHeader: { lower: "🎨 きょうの えにっき・しゃしん（かきたい人だけ）", upper: "🎨 きょうの絵日記・写真（描きたい人だけ）" },
+        lblSubmitGuide: { lower: "かけたら「せんせいへ ていしゅつ！」を おしてね！", upper: "書けたら「先生へ提出！」を押して、スタンプをもらおう！" },
+        printDraftBtn: { lower: "🖨️ いんさつ / PDF", upper: "🖨️ いまの日記を印刷/PDF" },
+        submitBtn: { lower: "📮 せんせいへ ていしゅつ！", upper: "📮 先生へ提出！" },
+        lblStampCardTitle: { lower: "🌟 まいにち ごほうびスタンプカード", upper: "🌟 毎日ごほうびスタンプカード" },
+        lblPastDiariesTitle: { lower: "📖 これまで かいた にっき ＆ せんせいの へんじ", upper: "📖 これまで書いた日記 ＆ 先生からの返事" }
+      };
+
+      /**
+       * 学年モード（lower: 低学年ひらがな / upper: 中高学年漢字）に応じたテキストを返す
+       */
+      function getLocalizedText(key, gradeMode) {
+        const entry = LOCALIZED_TEXT_MAP[key];
+        if (!entry) return "";
+        return gradeMode === "lower" ? entry.lower : entry.upper;
+      }
+
+      /**
+       * 5種類の天気スタンプ定義を返す
+       */
+      function getWeatherDefinitions() {
+        return [
+          { id: "sunny", icon: "☀️", lower: "はれ", upper: "はれ" },
+          { id: "cloudy", icon: "⛅", lower: "くもり", upper: "くもり" },
+          { id: "rainy", icon: "☔", lower: "あめ", upper: "あめ" },
+          { id: "snowy", icon: "❄️", lower: "ゆき", upper: "ゆき" },
+          { id: "thunder", icon: "⚡", lower: "かみなり", upper: "かみなり" }
+        ];
+      }
+
+      /**
+       * 6種類の気分顔スタンプ定義を返す
+       */
+      function getMoodDefinitions() {
+        return [
+          { id: "great", icon: "😆", lower: "さいこう！", upper: "最高！" },
+          { id: "happy", icon: "😊", lower: "うれしい", upper: "うれしい" },
+          { id: "calm", icon: "😌", lower: "のんびり", upper: "のんびり" },
+          { id: "surprised", icon: "😮", lower: "びっくり", upper: "びっくり" },
+          { id: "sad", icon: "😢", lower: "かなしい", upper: "かなしい" },
+          { id: "trying", icon: "😤", lower: "がんばった！", upper: "がんばった！" }
+        ];
+      }
+
+      /**
+       * 6種類の先生花丸スタンプ定義を返す
+       */
+      function getTeacherStampDefinitions() {
+        return [
+          { id: "hanamaru_gold", icon: "💮", label: "たいへんよくできました！", shortLabel: "はなまる" },
+          { id: "star_great", icon: "🌟", label: "すばらしい！", shortLabel: "きらり賞" },
+          { id: "good_job", icon: "👍", label: "いいね！", shortLabel: "いいね！" },
+          { id: "heart_warm", icon: "💖", label: "こころがポカポカ", shortLabel: "ポカポカ" },
+          { id: "clap_effort", icon: "👏", label: "よくがんばったね！", shortLabel: "拍手！" },
+          { id: "rocket_wow", icon: "🚀", label: "おどろき＆はっけん！", shortLabel: "大発見！" }
+        ];
+      }
+
+      /**
+       * お助け話題ヒント（18種・低学年ひらがな＆中高学年漢字＆書き出しテンプレート）を返す
+       */
+      function getTopicHintDefinitions() {
+        return [
+          {
+            id: "h01", category: "school",
+            qLower: "きょうの べんきょうで「なるほど！」と おもったことは なあに？",
+            qUpper: "きょうの授業で「なるほど！」と思ったことや分かったことは何ですか？",
+            sLower: "きょうの べんきょうで、いちばん「なるほど！」と おもったことは、",
+            sUpper: "きょうの授業で、いちばん「なるほど！」と思ったことは、"
+          },
+          {
+            id: "h02", category: "school",
+            qLower: "たいいく や ずこう など、からだや てを つかって たのしかったことは？",
+            qUpper: "体育・図工・音楽などの実技の時間で、楽しかったことや工夫したことは？",
+            sLower: "きょうの たいいく（ずこう）では、〇〇を がんばりました。",
+            sUpper: "きょうの体育（図工）の時間に工夫したことは、"
+          },
+          {
+            id: "h03", category: "school",
+            qLower: "あさの かいで はっぴょうしたこと や きいて うれしかったことは？",
+            qUpper: "朝の会や帰りの会で、印象に残った友だちの話や出来事は何ですか？",
+            sLower: "あさの かいで 〇〇さんが いっていたことで、",
+            sUpper: "きょうの話し合いで印象に残ったことは、"
+          },
+          {
+            id: "h04", category: "school",
+            qLower: "としょしつ や ほんよみで であった おもしろい ほんは ある？",
+            qUpper: "最近読んだ本や物語の中で、心に残った場面やセリフはありますか？",
+            sLower: "わたし（ぼく）が よんだ ほんの なかで、おもしろかったのは",
+            sUpper: "きょう読んだ本の中で心に残った場面は、"
+          },
+          {
+            id: "h05", category: "friends",
+            qLower: "やすみじかんに ともだちと なにをして あそんだかな？",
+            qUpper: "休み時間に友だちとどんな遊びや話をして過ごしましたか？",
+            sLower: "やすみじかんに、〇〇さんたちと 一緒に",
+            sUpper: "きょうの休み時間に、友だちと"
+          },
+          {
+            id: "h06", category: "friends",
+            qLower: "ともだちに されて うれしかったこと や 「すごいな」と おもったことは？",
+            qUpper: "きょう友だちの優しさやがんばりを感じて、うれしい・すごいと思った瞬間は？",
+            sLower: "きょう、〇〇さんが してくれて うれしかったことは、",
+            sUpper: "きょう、友だちの素敵なところを見つけたのは、"
+          },
+          {
+            id: "h07", category: "friends",
+            qLower: "だれかに「ありがとう」を つたえたい ことは あるかな？",
+            qUpper: "きょう「ありがとう」と伝えたい出来事はありましたか？",
+            sLower: "きょう、〇〇さんに「ありがとう」を いいたいです。わけは、",
+            sUpper: "きょう「ありがとう」と思ったのは、"
+          },
+          {
+            id: "h08", category: "friends",
+            qLower: "おそうじ や きょうしつの かかりで きょうりょく できたことは？",
+            qUpper: "係活動やそうじの時間で、みんなと協力してできたことは何ですか？",
+            sLower: "きょう、かかり（おそうじ）の じかんに みんなで",
+            sUpper: "係活動（そうじ）の時間にみんなで協力したことは、"
+          },
+          {
+            id: "h09", category: "life",
+            qLower: "きょうの きゅうしょくで いちばん おいしかったものは なあに？",
+            qUpper: "きょうの給食でいちばん好きだったメニューや、味わった感想は？",
+            sLower: "きょうの きゅうしょくの なかで、いちばん おいしかったのは",
+            sUpper: "きょうの給食でいちばん心に残ったメニューは、"
+          },
+          {
+            id: "h10", category: "life",
+            qLower: "おうちへ かえってから、どんな じかんを すごした？",
+            qUpper: "放課後や家で過ごした時間で、楽しかったことやのんびりできたことは？",
+            sLower: "きのう（きょう） おうちで、〇〇をして すこし びっくりしました。",
+            sUpper: "放課後、家で過ごしていて楽しかったことは、"
+          },
+          {
+            id: "h11", category: "life",
+            qLower: "おうちの 人と はなしたこと や おてつだい したことは あるかな？",
+            qUpper: "家の人との会話やお手伝いの中で、喜ばれたことや発見したことは？",
+            sLower: "おうちで 〇〇のおてつだいを したら、",
+            sUpper: "きょう家でお手伝いをしてみて感じたことは、"
+          },
+          {
+            id: "h12", category: "life",
+            qLower: "あしたの きょうしつ や 放課後で たのしみなことは なあに？",
+            qUpper: "明日や今週、いちばん楽しみにしている予定やチャレンジしたいことは？",
+            sLower: "あした、わたし（ぼく）が いちばん たのしみに していることは、",
+            sUpper: "明日いちばん楽しみにしていることは、"
+          },
+          {
+            id: "h13", category: "challenge",
+            qLower: "さいしょは むずかしかったけれど、れんしゅうして できるように なったことは？",
+            qUpper: "最初は難しかったけれど、あきらめずに挑戦してできるようになったことは？",
+            sLower: "きょう、さいしょは むずかしかったけれど がんばってみたら、",
+            sUpper: "最初は難しかったけれど、粘り強くチャレンジしたことは、"
+          },
+          {
+            id: "h14", category: "challenge",
+            qLower: "きょう みつけた ちいさな「ふしぎ」や しぜん（そら・はっぱ・むし）は？",
+            qUpper: "登下校や校庭で見つけた自然の変化や、「なぜだろう？」と思った疑問は？",
+            sLower: "学校へ いく とちゅうで みつけた ふしぎな ことは、",
+            sUpper: "登下校や校庭で見つけた季節の変化（ふしぎ）は、"
+          },
+          {
+            id: "h15", category: "challenge",
+            qLower: "ちょっと しっぱい したけれど、つぎに いきたいと おもったことは？",
+            qUpper: "うまくいかなかった経験から「次はこうしよう」と考えたことはありますか？",
+            sLower: "きょう 〇〇が うまくいかなかったけれど、つぎは",
+            sUpper: "きょう少し失敗してしまったけれど、次に活かしたいと思ったのは、"
+          },
+          {
+            id: "h16", category: "challenge",
+            qLower: "じぶんの すきな こと・とくいな ことを ひとつ しょうかい しよう！",
+            qUpper: "自分が今ハマっていることや、友だちにすすめたい魅力を紹介しましょう！",
+            sLower: "いま わたし（ぼく）が だいすきで むちゅうに なっているのは、",
+            sUpper: "今わたしが夢中になって取り組んでいることは、"
+          },
+          {
+            id: "h17", category: "school",
+            qLower: "きゅうしょくとうばん や 日直などで じぶんなりに がんばったことは？",
+            qUpper: "給食当番や日直など、自分の役割をやりきって感じたことは？",
+            sLower: "きょう、わたし（ぼく）は 当番の しごとで",
+            sUpper: "自分の役割や当番をやりきって感じたことは、"
+          },
+          {
+            id: "h18", category: "life",
+            qLower: "きょうの きぶんを いろ や おと に たとえると どんな かんじ？",
+            qUpper: "きょう一日の気分を色や食べ物にたとえると、何色・どんな味ですか？",
+            sLower: "きょうの わたし（ぼく）の きぶんは、まるで 〇〇いろ みたいです。なぜなら、",
+            sUpper: "きょうの自分の気分を色にたとえると〇〇色です。理由は、"
+          }
+        ];
+      }
+
+      /**
+       * 本文の改行を除いた文字数を集計する
+       */
+      function countDiaryChars(text) {
+        return String(text || "").replace(/[\r\n]/g, "").length;
+      }
+
+      /**
+       * 本文を指定列数（デフォルト20マス）の原稿用紙マス目配列に変換する
+       */
+      function buildGenkoyoshiCells(text, colsPerRow) {
+        const cols = colsPerRow > 0 ? colsPerRow : 20;
+        const normalized = String(text || "").replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+        const lines = normalized.split("\n");
+        const rows = [];
+
+        lines.forEach(function (line) {
+          const chars = Array.from(line);
+          if (chars.length === 0) {
+            rows.push(new Array(cols).fill(""));
+            return;
+          }
+          for (let i = 0; i < chars.length; i += cols) {
+            const slice = chars.slice(i, i + cols);
+            while (slice.length < cols) {
+              slice.push("");
+            }
+            rows.push(slice);
+          }
+        });
+
+        while (rows.length < 5) {
+          rows.push(new Array(cols).fill(""));
+        }
+
+        return {
+          colsPerRow: cols,
+          totalRows: rows.length,
+          rows: rows
+        };
+      }
+
+      /**
+       * 児童の日記履歴から累計日数・連続記録（ストリーク）・先生スタンプ数・称号を計算する
+       */
+      function calculateDiaryStreakAndStats(entries, studentNo, todayDateStr) {
+        const targetNo = Number(studentNo);
+        const list = Array.isArray(entries)
+          ? entries.filter(function (e) { return Number(e.studentNo) === targetNo && e.dateKey; })
+          : [];
+
+        const dateSet = new Set();
+        let teacherStampedCount = 0;
+        let totalChars = 0;
+
+        list.forEach(function (e) {
+          dateSet.add(String(e.dateKey));
+          if (e.teacherStamp) teacherStampedCount += 1;
+          totalChars += countDiaryChars(e.content);
+        });
+
+        const uniqueDatesDesc = Array.from(dateSet).sort().reverse();
+        const totalDays = uniqueDatesDesc.length;
+
+        // 今日または昨日から遡って連続記録日数を算出する
+        let currentStreak = 0;
+        const today = todayDateStr || getTodayDateString();
+        const yesterday = addDaysToDateKey(today, -1);
+
+        let checkDate = null;
+        if (dateSet.has(today)) {
+          checkDate = today;
+        } else if (dateSet.has(yesterday)) {
+          checkDate = yesterday;
+        }
+
+        while (checkDate && dateSet.has(checkDate)) {
+          currentStreak += 1;
+          checkDate = addDaysToDateKey(checkDate, -1);
+        }
+
+        const ranks = [
+          { minDays: 30, badge: "👑 日記大王", nextAt: null },
+          { minDays: 14, badge: "🚀 2週間レジェンド", nextAt: 30 },
+          { minDays: 7, badge: "🌟 1週間マスター", nextAt: 14 },
+          { minDays: 5, badge: "🌸 5日達成！", nextAt: 7 },
+          { minDays: 3, badge: "🐣 3日達成！", nextAt: 5 },
+          { minDays: 1, badge: "🌱 はじめての日記", nextAt: 3 },
+          { minDays: 0, badge: "📝 さあ書こう！", nextAt: 1 }
+        ];
+        let rankInfo = ranks[ranks.length - 1];
+        for (let i = 0; i < ranks.length; i++) {
+          if (totalDays >= ranks[i].minDays) {
+            rankInfo = ranks[i];
+            break;
+          }
+        }
+
+        return {
+          totalDays: totalDays,
+          currentStreak: currentStreak,
+          teacherStampedCount: teacherStampedCount,
+          totalChars: totalChars,
+          rankBadge: rankInfo.badge,
+          nextRankDays: rankInfo.nextAt,
+          uniqueDatesAsc: uniqueDatesDesc.slice().reverse()
+        };
+      }
+
+      /* ========================================================================
+         3. アプリ状態初期化 ＆ 初期デモデータ生成
+         ======================================================================== */
+      const WEATHERS = getWeatherDefinitions();
+      const MOODS = getMoodDefinitions();
+      const TEACHER_STAMPS = getTeacherStampDefinitions();
+      const TOPIC_HINTS = getTopicHintDefinitions();
+
+      function createDefaultStudents(count) {
+        const arr = [];
+        for (let i = 1; i <= (count || 35); i++) {
+          arr.push({ no: i, name: i + "ばん" });
+        }
+        return arr;
+      }
+
+      /**
+       * 初回起動ですぐ体験できるよう、過去3日分のサンプル日記データを生成する
+       */
+      function createInitialDemoEntries() {
+        const today = getTodayDateString();
+        const d1 = addDaysToDateKey(today, -2);
+        const d2 = addDaysToDateKey(today, -1);
+        return [
+          {
+            entryId: d1 + "_s1",
+            dateKey: d1,
+            studentNo: 1,
+            studentName: "1ばん",
+            weather: "sunny",
+            mood: "great",
+            title: "たいいくで ドッジボールをしたよ",
+            content: "きょうの 体育の時間に、みんなで ドッジボールを しました。さいごまで のこれて とても うれしかったです。つぎは パスも じょうずに だしたいです。",
+            paperStyle: "lined",
+            charCount: 74,
+            drawingDataUrl: "",
+            teacherStamp: "hanamaru_gold",
+            teacherComment: "さいごまで あきらめずに よくがんばりましたね！ チームワークも すてきです。",
+            feedbackAt: d1 + "T16:10:00",
+            updatedAt: d1 + "T15:30:00"
+          },
+          {
+            entryId: d2 + "_s1",
+            dateKey: d2,
+            studentNo: 1,
+            studentName: "1ばん",
+            weather: "cloudy",
+            mood: "happy",
+            title: "きゅうしょくの カレーライス",
+            content: "きょうの きゅうしょくは 大すきな カレーでした。にんじんが 星のかたちになっていて びっくりしました。みんなで おいしく 食べました。",
+            paperStyle: "grid",
+            charCount: 66,
+            drawingDataUrl: "",
+            teacherStamp: "star_great",
+            teacherComment: "星の形の にんじん、すてきな 大発見ですね！ 様子がよく伝わってきます。",
+            feedbackAt: d2 + "T16:20:00",
+            updatedAt: d2 + "T15:40:00"
+          },
+          {
+            entryId: d2 + "_s2",
+            dateKey: d2,
+            studentNo: 2,
+            studentName: "2ばん",
+            weather: "cloudy",
+            mood: "trying",
+            title: "算数の まとめプリントを がんばった",
+            content: "さいしょは むずかしい問題で まちがえてしまったけれど、図をかいて 考えたら 正解できました。明日も コツコツ チャレンジします。",
+            paperStyle: "lined",
+            charCount: 65,
+            drawingDataUrl: "",
+            teacherStamp: "",
+            teacherComment: "",
+            feedbackAt: "",
+            updatedAt: d2 + "T15:45:00"
+          }
+        ];
+      }
+
+      let appData = {
+        gasUrl: DEFAULT_GAS_WEB_APP_URL,
+        gradeMode: "upper",
+        selectedStudentNo: 1,
+        teacherPasscode: "teacher123",
+        students: createDefaultStudents(35),
+        entries: createInitialDemoEntries()
+      };
+
+      function loadAppData() {
+        try {
+          const raw = safeGetStorage(STORAGE_KEY_STATE);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              if (typeof parsed.gasUrl === "string") appData.gasUrl = parsed.gasUrl;
+              if (parsed.gradeMode === "lower" || parsed.gradeMode === "upper") appData.gradeMode = parsed.gradeMode;
+              if (Number(parsed.selectedStudentNo) > 0) appData.selectedStudentNo = Number(parsed.selectedStudentNo);
+              if (typeof parsed.teacherPasscode === "string" && parsed.teacherPasscode) appData.teacherPasscode = parsed.teacherPasscode;
+              if (Array.isArray(parsed.students) && parsed.students.length > 0) appData.students = parsed.students;
+              if (Array.isArray(parsed.entries)) appData.entries = parsed.entries;
+            }
+          }
+        } catch (err) {}
+      }
+
+      function saveAppData() {
+        try {
+          safeSetStorage(STORAGE_KEY_STATE, JSON.stringify(appData));
+        } catch (err) {}
+      }
+
+      loadAppData();
+
+      const uiState = {
+        activeTab: "write",
+        currentWeather: "sunny",
+        currentMood: "happy",
+        currentPaperStyle: "lined",
+        currentHint: TOPIC_HINTS[0],
+        drawingOpen: true,
+        isDrawing: false,
+        paintColor: "#1E293B",
+        isEraser: false,
+        hasDrawnCanvas: false,
+        drawHistory: [],
+        historyStudentNo: appData.selectedStudentNo || 1,
+        stampSheetIndex: 0,
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth(),
+        isTeacherLoggedIn: false,
+        teacherConfigOpen: false
+      };
+
+      /* ========================================================================
+         4. DOM参照 ＆ 共通UIヘルパー
+         ======================================================================== */
+      const el = {
+        appRoot: document.getElementById("appRoot"),
+        appTitleText: document.getElementById("appTitleText"),
+        appSubText: document.getElementById("appSubText"),
+        syncStatusPill: document.getElementById("syncStatusPill"),
+        gradeLowerBtn: document.getElementById("gradeLowerBtn"),
+        gradeUpperBtn: document.getElementById("gradeUpperBtn"),
+        tabWriteBtn: document.getElementById("tabWriteBtn"),
+        tabHistoryBtn: document.getElementById("tabHistoryBtn"),
+        tabTeacherBtn: document.getElementById("tabTeacherBtn"),
+        tabSettingsBtn: document.getElementById("tabSettingsBtn"),
+        panelWrite: document.getElementById("panelWrite"),
+        panelHistory: document.getElementById("panelHistory"),
+        panelTeacher: document.getElementById("panelTeacher"),
+        panelSettings: document.getElementById("panelSettings"),
+        lblSelectStudent: document.getElementById("lblSelectStudent"),
+        studentSelect: document.getElementById("studentSelect"),
+        lblSelectDate: document.getElementById("lblSelectDate"),
+        diaryDateInput: document.getElementById("diaryDateInput"),
+        loadTodayDraftBtn: document.getElementById("loadTodayDraftBtn"),
+        lblWeather: document.getElementById("lblWeather"),
+        weatherChoices: document.getElementById("weatherChoices"),
+        lblMood: document.getElementById("lblMood"),
+        moodChoices: document.getElementById("moodChoices"),
+        lblHintTitle: document.getElementById("lblHintTitle"),
+        hintCategorySelect: document.getElementById("hintCategorySelect"),
+        rollTopicBtn: document.getElementById("rollTopicBtn"),
+        hintCardDisplay: document.getElementById("hintCardDisplay"),
+        hintQuestionText: document.getElementById("hintQuestionText"),
+        hintStarterText: document.getElementById("hintStarterText"),
+        insertStarterBtn: document.getElementById("insertStarterBtn"),
+        lblPaperStyle: document.getElementById("lblPaperStyle"),
+        styleLinedBtn: document.getElementById("styleLinedBtn"),
+        styleGridBtn: document.getElementById("styleGridBtn"),
+        existingFeedbackNotice: document.getElementById("existingFeedbackNotice"),
+        lblDiaryTitle: document.getElementById("lblDiaryTitle"),
+        diaryTitleInput: document.getElementById("diaryTitleInput"),
+        lblDiaryContent: document.getElementById("lblDiaryContent"),
+        diaryContentInput: document.getElementById("diaryContentInput"),
+        genkoyoshiWrap: document.getElementById("genkoyoshiWrap"),
+        genkoyoshiSheet: document.getElementById("genkoyoshiSheet"),
+        charCountValue: document.getElementById("charCountValue"),
+        charGoalBadges: document.getElementById("charGoalBadges"),
+        lblDrawingHeader: document.getElementById("lblDrawingHeader"),
+        toggleDrawingAreaBtn: document.getElementById("toggleDrawingAreaBtn"),
+        drawingAreaBody: document.getElementById("drawingAreaBody"),
+        paintColorPalette: document.getElementById("paintColorPalette"),
+        brushSizeSelect: document.getElementById("brushSizeSelect"),
+        eraserToolBtn: document.getElementById("eraserToolBtn"),
+        undoDrawBtn: document.getElementById("undoDrawBtn"),
+        clearDrawBtn: document.getElementById("clearDrawBtn"),
+        photoUploadBtn: document.getElementById("photoUploadBtn"),
+        photoFileInput: document.getElementById("photoFileInput"),
+        drawingCanvas: document.getElementById("drawingCanvas"),
+        lblSubmitGuide: document.getElementById("lblSubmitGuide"),
+        printDraftBtn: document.getElementById("printDraftBtn"),
+        submitDiaryBtn: document.getElementById("submitDiaryBtn"),
+        historyStudentSelect: document.getElementById("historyStudentSelect"),
+        syncFromHistoryBtn: document.getElementById("syncFromHistoryBtn"),
+        streakStatsGrid: document.getElementById("streakStatsGrid"),
+        lblStampCardTitle: document.getElementById("lblStampCardTitle"),
+        prevStampSheetBtn: document.getElementById("prevStampSheetBtn"),
+        stampSheetLabel: document.getElementById("stampSheetLabel"),
+        nextStampSheetBtn: document.getElementById("nextStampSheetBtn"),
+        stampCardGrid: document.getElementById("stampCardGrid"),
+        calPrevMonthBtn: document.getElementById("calPrevMonthBtn"),
+        calMonthTitle: document.getElementById("calMonthTitle"),
+        calNextMonthBtn: document.getElementById("calNextMonthBtn"),
+        historyCalendarGrid: document.getElementById("historyCalendarGrid"),
+        lblPastDiariesTitle: document.getElementById("lblPastDiariesTitle"),
+        studentHistoryList: document.getElementById("studentHistoryList"),
+        teacherLoginCard: document.getElementById("teacherLoginCard"),
+        teacherPasswordInput: document.getElementById("teacherPasswordInput"),
+        teacherLoginBtn: document.getElementById("teacherLoginBtn"),
+        teacherDemoFillBtn: document.getElementById("teacherDemoFillBtn"),
+        teacherDashboardBody: document.getElementById("teacherDashboardBody"),
+        teacherSyncBtn: document.getElementById("teacherSyncBtn"),
+        toggleTeacherConfigBtn: document.getElementById("toggleTeacherConfigBtn"),
+        teacherLogoutBtn: document.getElementById("teacherLogoutBtn"),
+        teacherFilterDate: document.getElementById("teacherFilterDate"),
+        teacherFilterMode: document.getElementById("teacherFilterMode"),
+        teacherFilterStudent: document.getElementById("teacherFilterStudent"),
+        teacherConfigPanel: document.getElementById("teacherConfigPanel"),
+        configStudentCount: document.getElementById("configStudentCount"),
+        configNewPasscode: document.getElementById("configNewPasscode"),
+        saveTeacherConfigBtn: document.getElementById("saveTeacherConfigBtn"),
+        rosterEditGrid: document.getElementById("rosterEditGrid"),
+        teacherMapHeading: document.getElementById("teacherMapHeading"),
+        teacherStudentStatusGrid: document.getElementById("teacherStudentStatusGrid"),
+        teacherEntriesList: document.getElementById("teacherEntriesList"),
+        gasUrlInput: document.getElementById("gasUrlInput"),
+        saveGasUrlBtn: document.getElementById("saveGasUrlBtn"),
+        clearGasUrlBtn: document.getElementById("clearGasUrlBtn"),
+        gasTestResultBox: document.getElementById("gasTestResultBox"),
+        exportBackupJsonBtn: document.getElementById("exportBackupJsonBtn"),
+        importBackupJsonBtn: document.getElementById("importBackupJsonBtn"),
+        importBackupFileInput: document.getElementById("importBackupFileInput"),
+        clearAllLocalBtn: document.getElementById("clearAllLocalBtn"),
+        printSheetArea: document.getElementById("printSheetArea"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      const drawCtx = el.drawingCanvas.getContext("2d");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastBox.textContent = msg;
+        el.toastBox.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toastBox.classList.remove("visible");
+        }, 2800);
+      }
+
+      function findStudentName(no) {
+        const hit = appData.students.find(function (s) { return Number(s.no) === Number(no); });
+        return hit ? hit.name : (no + "ばん");
+      }
+
+      /* ========================================================================
+         5. 学年モード適用（低学年ひらがな ⇔ 中高学年漢字）
+         ======================================================================== */
+      function applyGradeLocalization() {
+        const g = appData.gradeMode;
+        el.gradeLowerBtn.classList.toggle("active", g === "lower");
+        el.gradeUpperBtn.classList.toggle("active", g === "upper");
+        el.appRoot.classList.toggle("grade-lower", g === "lower");
+
+        el.appTitleText.textContent = getLocalizedText("appTitle", g);
+        el.appSubText.textContent = getLocalizedText("appSub", g);
+        el.tabWriteBtn.textContent = getLocalizedText("tabWrite", g);
+        el.tabHistoryBtn.textContent = getLocalizedText("tabHistory", g);
+        el.tabTeacherBtn.textContent = getLocalizedText("tabTeacher", g);
+        el.tabSettingsBtn.textContent = getLocalizedText("tabSettings", g);
+        el.lblSelectStudent.textContent = getLocalizedText("lblSelectStudent", g);
+        el.lblSelectDate.textContent = getLocalizedText("lblSelectDate", g);
+        el.lblWeather.textContent = getLocalizedText("lblWeather", g);
+        el.lblMood.textContent = getLocalizedText("lblMood", g);
+        el.lblHintTitle.textContent = getLocalizedText("lblHintTitle", g);
+        el.rollTopicBtn.textContent = getLocalizedText("rollTopicBtn", g);
+        el.insertStarterBtn.textContent = getLocalizedText("insertStarterBtn", g);
+        el.lblPaperStyle.textContent = getLocalizedText("lblPaperStyle", g);
+        el.styleLinedBtn.textContent = getLocalizedText("styleLinedBtn", g);
+        el.styleGridBtn.textContent = getLocalizedText("styleGridBtn", g);
+        el.lblDiaryTitle.textContent = getLocalizedText("lblDiaryTitle", g);
+        el.diaryTitleInput.placeholder = getLocalizedText("titlePlaceholder", g);
+        el.lblDiaryContent.textContent = getLocalizedText("lblDiaryContent", g);
+        el.diaryContentInput.placeholder = getLocalizedText("contentPlaceholder", g);
+        el.lblDrawingHeader.textContent = getLocalizedText("lblDrawingHeader", g);
+        el.lblSubmitGuide.textContent = getLocalizedText("lblSubmitGuide", g);
+        el.printDraftBtn.textContent = getLocalizedText("printDraftBtn", g);
+        el.submitDiaryBtn.textContent = getLocalizedText("submitBtn", g);
+        el.lblStampCardTitle.textContent = getLocalizedText("lblStampCardTitle", g);
+        el.lblPastDiariesTitle.textContent = getLocalizedText("lblPastDiariesTitle", g);
+
+        renderWeatherAndMoodButtons();
+        renderCurrentHintCard();
+        renderCharCounterAndBadges();
+        if (uiState.activeTab === "history") {
+          renderHistoryAndStampView();
+        }
+      }
+
+      function renderSyncBadge() {
+        if (appData.gasUrl && appData.gasUrl.trim()) {
+          el.syncStatusPill.textContent = "☁️ スプレッドシート連携中";
+          el.syncStatusPill.classList.add("connected");
+        } else {
+          el.syncStatusPill.textContent = "💾 端末保存モード";
+          el.syncStatusPill.classList.remove("connected");
+        }
+      }
+
+      function populateStudentSelects() {
+        const selects = [el.studentSelect, el.historyStudentSelect];
+        selects.forEach(function (sel, idx) {
+          const prev = idx === 0 ? appData.selectedStudentNo : uiState.historyStudentNo;
+          sel.innerHTML = "";
+          appData.students.forEach(function (stu) {
+            const opt = document.createElement("option");
+            opt.value = stu.no;
+            opt.textContent = stu.name === (stu.no + "ばん") ? (stu.no + "ばん") : (stu.no + "ばん：" + stu.name);
+            if (Number(stu.no) === Number(prev)) opt.selected = true;
+            sel.appendChild(opt);
+          });
+        });
+
+        // 先生画面用の児童フィルタ
+        const prevFilter = el.teacherFilterStudent.value || "all";
+        el.teacherFilterStudent.innerHTML = '<option value="all">すべての児童</option>';
+        appData.students.forEach(function (stu) {
+          const opt = document.createElement("option");
+          opt.value = stu.no;
+          opt.textContent = stu.no + "ばん：" + stu.name;
+          if (String(stu.no) === String(prevFilter)) opt.selected = true;
+          el.teacherFilterStudent.appendChild(opt);
+        });
+      }
+
+      /* ========================================================================
+         6. きょうの日記画面（天気・気分・ヒントガチャ・原稿用紙・お絵かき）
+         ======================================================================== */
+      function renderWeatherAndMoodButtons() {
+        const g = appData.gradeMode;
+        el.weatherChoices.innerHTML = "";
+        WEATHERS.forEach(function (w) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "stamp-choice-btn" + (uiState.currentWeather === w.id ? " active" : "");
+          btn.textContent = w.icon + " " + (g === "lower" ? w.lower : w.upper);
+          btn.addEventListener("click", function () {
+            uiState.currentWeather = w.id;
+            renderWeatherAndMoodButtons();
+          });
+          el.weatherChoices.appendChild(btn);
+        });
+
+        el.moodChoices.innerHTML = "";
+        MOODS.forEach(function (m) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "stamp-choice-btn" + (uiState.currentMood === m.id ? " active" : "");
+          btn.textContent = m.icon + " " + (g === "lower" ? m.lower : m.upper);
+          btn.addEventListener("click", function () {
+            uiState.currentMood = m.id;
+            renderWeatherAndMoodButtons();
+          });
+          el.moodChoices.appendChild(btn);
+        });
+      }
+
+      function renderCurrentHintCard() {
+        const hint = uiState.currentHint || TOPIC_HINTS[0];
+        const g = appData.gradeMode;
+        el.hintQuestionText.textContent = g === "lower" ? hint.qLower : hint.qUpper;
+        el.hintStarterText.textContent = (g === "lower" ? "かきだし例：" : "書き出し例：") + (g === "lower" ? hint.sLower : hint.sUpper);
+      }
+
+      function rollTopicGacha() {
+        const cat = el.hintCategorySelect.value;
+        const pool = cat === "all"
+          ? TOPIC_HINTS
+          : TOPIC_HINTS.filter(function (h) { return h.category === cat; });
+        const candidates = pool.length > 0 ? pool : TOPIC_HINTS;
+
+        el.hintCardDisplay.classList.add("rolling");
+        let ticks = 0;
+        const timer = setInterval(function () {
+          ticks += 1;
+          const pick = candidates[Math.floor(Math.random() * candidates.length)];
+          uiState.currentHint = pick;
+          renderCurrentHintCard();
+          if (ticks >= 5) {
+            clearInterval(timer);
+            el.hintCardDisplay.classList.remove("rolling");
+          }
+        }, 70);
+      }
+
+      function updatePaperStyleAndGrid() {
+        el.styleLinedBtn.classList.toggle("active", uiState.currentPaperStyle === "lined");
+        el.styleGridBtn.classList.toggle("active", uiState.currentPaperStyle === "grid");
+
+        if (uiState.currentPaperStyle === "grid") {
+          el.genkoyoshiWrap.classList.add("visible");
+          const gridData = buildGenkoyoshiCells(el.diaryContentInput.value, 20);
+          el.genkoyoshiSheet.innerHTML = "";
+          gridData.rows.forEach(function (rowChars) {
+            const rowEl = document.createElement("div");
+            rowEl.className = "genkoyoshi-row";
+            rowChars.forEach(function (ch) {
+              const cell = document.createElement("div");
+              cell.className = "genkoyoshi-cell" + (ch ? " filled" : "");
+              cell.textContent = ch;
+              rowEl.appendChild(cell);
+            });
+            el.genkoyoshiSheet.appendChild(rowEl);
+          });
+        } else {
+          el.genkoyoshiWrap.classList.remove("visible");
+        }
+      }
+
+      function renderCharCounterAndBadges() {
+        const count = countDiaryChars(el.diaryContentInput.value);
+        el.charCountValue.textContent = count;
+
+        const g = appData.gradeMode;
+        const goals = [
+          { min: 30, label: g === "lower" ? "🌱 30もじ かけた！" : "🌱 30文字" },
+          { min: 60, label: g === "lower" ? "🌸 60もじ すてき！" : "🌸 60文字" },
+          { min: 100, label: g === "lower" ? "🏅 100もじ たっせい！" : "🏅 100文字達成" },
+          { min: 150, label: g === "lower" ? "👑 150もじ めいじん！" : "👑 150文字名人" }
+        ];
+        el.charGoalBadges.innerHTML = "";
+        goals.forEach(function (goal) {
+          const span = document.createElement("span");
+          span.className = "goal-pill" + (count >= goal.min ? " achieved" : "");
+          span.textContent = goal.label;
+          el.charGoalBadges.appendChild(span);
+        });
+      }
+
+      /* ========================================================================
+         7. お絵かきキャンバス ＆ 写真貼り付け ＆ GASセル容量最適化
+         ======================================================================== */
+      function clearDrawingCanvasWhite(recordHistory) {
+        drawCtx.fillStyle = "#FFFFFF";
+        drawCtx.fillRect(0, 0, el.drawingCanvas.width, el.drawingCanvas.height);
+        uiState.hasDrawnCanvas = false;
+        if (recordHistory) {
+          pushCanvasHistory();
+        }
+      }
+
+      function pushCanvasHistory() {
+        try {
+          const snapshot = el.drawingCanvas.toDataURL("image/png");
+          uiState.drawHistory.push({ dataUrl: snapshot, hasDrawn: uiState.hasDrawnCanvas });
+          if (uiState.drawHistory.length > 15) {
+            uiState.drawHistory.shift();
+          }
+        } catch (err) {}
+      }
+
+      function restoreCanvasFromDataUrl(dataUrl) {
+        clearDrawingCanvasWhite(false);
+        uiState.drawHistory = [];
+        if (!dataUrl) {
+          pushCanvasHistory();
+          return;
+        }
+        const img = new Image();
+        img.onload = function () {
+          drawCtx.fillStyle = "#FFFFFF";
+          drawCtx.fillRect(0, 0, el.drawingCanvas.width, el.drawingCanvas.height);
+          drawCtx.drawImage(img, 0, 0, el.drawingCanvas.width, el.drawingCanvas.height);
+          uiState.hasDrawnCanvas = true;
+          pushCanvasHistory();
+        };
+        img.src = dataUrl;
+      }
+
+      function getCanvasPoint(e) {
+        const rect = el.drawingCanvas.getBoundingClientRect();
+        return {
+          x: ((e.clientX - rect.left) / rect.width) * el.drawingCanvas.width,
+          y: ((e.clientY - rect.top) / rect.height) * el.drawingCanvas.height
+        };
+      }
+
+      /**
+       * スプレッドシートの1セル上限（50,000文字）に収まるよう絵日記画像をJPEG最適化出力する
+       */
+      function exportCanvasForDiary() {
+        if (!uiState.hasDrawnCanvas) return "";
+        try {
+          const qualities = [0.76, 0.56, 0.38];
+          for (let i = 0; i < qualities.length; i++) {
+            const url = el.drawingCanvas.toDataURL("image/jpeg", qualities[i]);
+            if (url.length <= 46000) return url;
+          }
+          // 極めて細かい写真等の場合は320x180にリサイズして確実にセル上限内に収める
+          const off = document.createElement("canvas");
+          off.width = 320;
+          off.height = 180;
+          const octx = off.getContext("2d");
+          octx.fillStyle = "#FFFFFF";
+          octx.fillRect(0, 0, 320, 180);
+          octx.drawImage(el.drawingCanvas, 0, 0, 320, 180);
+          return off.toDataURL("image/jpeg", 0.55);
+        } catch (err) {
+          return "";
+        }
+      }
+
+      /* ========================================================================
+         8. 記事の読み込み・提出（ローカル＋GAS）
+         ======================================================================== */
+      function loadDiaryIntoEditor() {
+        const studentNo = Number(el.studentSelect.value || 1);
+        const dateKey = el.diaryDateInput.value || getTodayDateString();
+        appData.selectedStudentNo = studentNo;
+        saveAppData();
+
+        const existing = appData.entries.find(function (e) {
+          return Number(e.studentNo) === studentNo && String(e.dateKey) === String(dateKey);
+        });
+
+        if (existing) {
+          uiState.currentWeather = existing.weather || "sunny";
+          uiState.currentMood = existing.mood || "happy";
+          uiState.currentPaperStyle = existing.paperStyle || "lined";
+          el.diaryTitleInput.value = existing.title || "";
+          el.diaryContentInput.value = existing.content || "";
+          restoreCanvasFromDataUrl(existing.drawingDataUrl || "");
+
+          if (existing.teacherStamp || existing.teacherComment) {
+            el.existingFeedbackNotice.textContent = "💮 先生からのへんじが とどいています！（これまでタブで確認できます）";
+          } else {
+            el.existingFeedbackNotice.textContent = "✅ ていしゅつ済み（かきなおして再提出できます）";
+          }
+        } else {
+          uiState.currentWeather = "sunny";
+          uiState.currentMood = "happy";
+          el.diaryTitleInput.value = "";
+          el.diaryContentInput.value = "";
+          clearDrawingCanvasWhite(false);
+          uiState.drawHistory = [];
+          pushCanvasHistory();
+          el.existingFeedbackNotice.textContent = "";
+        }
+
+        renderWeatherAndMoodButtons();
+        updatePaperStyleAndGrid();
+        renderCharCounterAndBadges();
+      }
+
+      async function postToGasApi(payload) {
+        const url = (appData.gasUrl || "").trim();
+        if (!url) return null;
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) {
+          throw new Error("通信エラー (" + res.status + ")");
+        }
+        return await res.json();
+      }
+
+      function upsertLocalEntry(entry) {
+        const idx = appData.entries.findIndex(function (item) {
+          return (
+            (item.entryId && entry.entryId && item.entryId === entry.entryId) ||
+            (Number(item.studentNo) === Number(entry.studentNo) && String(item.dateKey) === String(entry.dateKey))
+          );
+        });
+        if (idx >= 0) {
+          // 既存の先生返事を保護
+          if (!entry.teacherStamp && appData.entries[idx].teacherStamp) {
+            entry.teacherStamp = appData.entries[idx].teacherStamp;
+            entry.teacherComment = appData.entries[idx].teacherComment;
+            entry.feedbackAt = appData.entries[idx].feedbackAt;
+          }
+          appData.entries[idx] = entry;
+        } else {
+          appData.entries.push(entry);
+        }
+        saveAppData();
+      }
+
+      async function syncWithGas(silent) {
+        if (!(appData.gasUrl || "").trim()) {
+          if (!silent) showToast("端末保存モードで動いています（連携タブでGASを設定できます）");
+          return false;
+        }
+        try {
+          if (!silent) showToast("☁️ スプレッドシートから最新データを受信しています…");
+          const data = await postToGasApi({ action: "fetchEntries" });
+          if (data && data.ok) {
+            if (Array.isArray(data.students) && data.students.length > 0) {
+              appData.students = data.students;
+              populateStudentSelects();
+            }
+            if (typeof data.teacherPasscode === "string" && data.teacherPasscode) {
+              appData.teacherPasscode = data.teacherPasscode;
+            }
+            if (Array.isArray(data.entries)) {
+              appData.entries = data.entries;
+            }
+            saveAppData();
+            if (!silent) showToast("✅ スプレッドシートと同期しました！");
+            return true;
+          }
+        } catch (err) {
+          if (!silent) showToast("⚠️ 同期に失敗しました：" + err.message);
+        }
+        return false;
+      }
+
+      async function handleSubmitDiary() {
+        const studentNo = Number(el.studentSelect.value || 1);
+        const dateKey = el.diaryDateInput.value || getTodayDateString();
+        const title = el.diaryTitleInput.value.trim();
+        const content = el.diaryContentInput.value.trim();
+
+        if (!content) {
+          showToast("✏️ 日記の本文を書いてから提出しよう！");
+          el.diaryContentInput.focus();
+          return;
+        }
+
+        const entryId = dateKey + "_s" + studentNo;
+        const entry = {
+          entryId: entryId,
+          dateKey: dateKey,
+          studentNo: studentNo,
+          studentName: findStudentName(studentNo),
+          weather: uiState.currentWeather,
+          mood: uiState.currentMood,
+          title: title || (dateKey + " の日記"),
+          content: content,
+          paperStyle: uiState.currentPaperStyle,
+          charCount: countDiaryChars(content),
+          drawingDataUrl: exportCanvasForDiary(),
+          teacherStamp: "",
+          teacherComment: "",
+          feedbackAt: "",
+          updatedAt: new Date().toISOString()
+        };
+
+        upsertLocalEntry(entry);
+
+        if ((appData.gasUrl || "").trim()) {
+          el.submitDiaryBtn.disabled = true;
+          try {
+            const resp = await postToGasApi({ action: "submitDiary", entry: entry });
+            if (resp && resp.ok && resp.entry) {
+              upsertLocalEntry(resp.entry);
+              showToast("🎉 先生のスプレッドシートへ提出しました！");
+            } else {
+              showToast("⚠️ 端末に保存しましたが、GAS送信エラー：" + (resp && resp.error ? resp.error : "不明"));
+            }
+          } catch (err) {
+            showToast("⚠️ 端末に保存しましたが、通信エラーで送信できませんでした");
+          } finally {
+            el.submitDiaryBtn.disabled = false;
+          }
+        } else {
+          showToast("🎉 日記を提出・保存しました！（スタンプ帳が増えたよ）");
+        }
+
+        el.existingFeedbackNotice.textContent = "✅ ていしゅつ済み！";
+        uiState.historyStudentNo = studentNo;
+        populateStudentSelects();
+      }
+
+      /* ========================================================================
+         9. これまで＆スタンプ帳 ＆ 月間カレンダー ＆ A4印刷
+         ======================================================================== */
+      function renderHistoryAndStampView() {
+        const studentNo = Number(uiState.historyStudentNo || 1);
+        const today = getTodayDateString();
+        const stats = calculateDiaryStreakAndStats(appData.entries, studentNo, today);
+        const isLower = appData.gradeMode === "lower";
+
+        // 統計カード
+        const nextMsg = stats.nextRankDays !== null
+          ? ((isLower ? "つぎの しょうごうまで あと " : "つぎの称号まで あと ") + Math.max(1, stats.nextRankDays - stats.totalDays) + (isLower ? "にち" : "日"))
+          : (isLower ? "さいこう ランク たっせい！" : "さいこうランク達成！");
+
+        const totalLbl = isLower ? "📖 かいた にちすう" : "📖 書いた日数（累計）";
+        const streakLbl = isLower ? "🔥 れんぞく きろく" : "🔥 連続きろく（ストリーク）";
+        const stampLbl = isLower ? "💮 せんせいの スタンプ" : "💮 先生からもらったスタンプ";
+        const dayUnit = isLower ? "にち" : "日";
+
+        el.streakStatsGrid.innerHTML =
+          '<div class="stat-tile"><div class="stat-tile-value">' + stats.totalDays + dayUnit + '</div><div class="stat-tile-label">' + totalLbl + '</div></div>' +
+          '<div class="stat-tile"><div class="stat-tile-value">🔥 ' + stats.currentStreak + dayUnit + '</div><div class="stat-tile-label">' + streakLbl + '</div></div>' +
+          '<div class="stat-tile"><div class="stat-tile-value">💮 ' + stats.teacherStampedCount + 'こ</div><div class="stat-tile-label">' + stampLbl + '</div></div>' +
+          '<div class="stat-tile"><div class="stat-tile-value" style="font-size: 21px;">' + escapeHtml(stats.rankBadge) + '</div><div class="stat-tile-label">' + escapeHtml(nextMsg) + '</div></div>';
+
+        // 20マス ごほうびスタンプカード
+        const sheetStart = uiState.stampSheetIndex * 20;
+        el.stampSheetLabel.textContent = (uiState.stampSheetIndex + 1) + "枚目（" + (sheetStart + 1) + "〜" + (sheetStart + 20) + "日）";
+        el.prevStampSheetBtn.disabled = uiState.stampSheetIndex === 0;
+
+        const stickerIcons = ["🌸", "⭐", "🍎", "🐣", "🐬", "🌈", "🚀", "🍉", "🎵", "👑"];
+        const stuEntriesByDate = {};
+        appData.entries.forEach(function (e) {
+          if (Number(e.studentNo) === studentNo) {
+            stuEntriesByDate[e.dateKey] = e;
+          }
+        });
+
+        el.stampCardGrid.innerHTML = "";
+        for (let i = 0; i < 20; i++) {
+          const globalIdx = sheetStart + i;
+          const dateKey = stats.uniqueDatesAsc[globalIdx] || null;
+          const entry = dateKey ? stuEntriesByDate[dateKey] : null;
+          const slot = document.createElement("div");
+          const hasTeacherStamp = Boolean(entry && entry.teacherStamp);
+
+          slot.className = "stamp-slot" + (entry ? " filled" : "") + (hasTeacherStamp ? " teacher-gold" : "");
+          if (entry) {
+            const sticker = stickerIcons[globalIdx % stickerIcons.length];
+            const shortDate = dateKey.slice(5).replace("-", "/");
+            slot.innerHTML =
+              '<span class="stamp-slot-no">' + (globalIdx + 1) + '</span>' +
+              (hasTeacherStamp ? '<span class="stamp-slot-hanamaru" title="先生のはなまる付き">💮</span>' : "") +
+              '<span class="stamp-slot-icon">' + sticker + '</span>' +
+              '<span class="stamp-slot-date">' + escapeHtml(shortDate) + '</span>';
+          } else {
+            slot.innerHTML =
+              '<span class="stamp-slot-no">' + (globalIdx + 1) + '</span>' +
+              '<span style="color: #CBD5E1; font-size: 18px; font-weight: 900;">○</span>';
+          }
+          el.stampCardGrid.appendChild(slot);
+        }
+
+        // 月間カレンダー
+        renderHistoryCalendar(stuEntriesByDate, today);
+
+        // 過去日記一覧（新しい日付順）
+        const stuEntries = appData.entries
+          .filter(function (e) { return Number(e.studentNo) === studentNo; })
+          .slice()
+          .sort(function (a, b) { return String(b.dateKey).localeCompare(String(a.dateKey)); });
+
+        el.studentHistoryList.innerHTML = "";
+        if (stuEntries.length === 0) {
+          el.studentHistoryList.innerHTML = '<div style="padding: 16px; color: var(--color-text-muted); font-weight: 700;">まだ日記がありません。「✏️ きょうの日記」から書いてみよう！</div>';
+          return;
+        }
+
+        stuEntries.forEach(function (entry) {
+          el.studentHistoryList.appendChild(buildStudentDiaryCard(entry));
+        });
+      }
+
+      function renderHistoryCalendar(stuEntriesByDate, today) {
+        const y = uiState.calYear;
+        const m = uiState.calMonth;
+        el.calMonthTitle.textContent = y + "年 " + (m + 1) + "月";
+
+        const weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+        el.historyCalendarGrid.innerHTML = "";
+        weekdays.forEach(function (w, idx) {
+          const head = document.createElement("div");
+          head.className = "cal-weekday";
+          if (idx === 0) head.style.color = "#EF4444";
+          if (idx === 6) head.style.color = "#2563EB";
+          head.textContent = w;
+          el.historyCalendarGrid.appendChild(head);
+        });
+
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+
+        for (let blank = 0; blank < firstDay; blank++) {
+          const div = document.createElement("div");
+          el.historyCalendarGrid.appendChild(div);
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const key = y + "-" + String(m + 1).padStart(2, "0") + "-" + String(d).padStart(2, "0");
+          const entry = stuEntriesByDate[key];
+          const cell = document.createElement("button");
+          cell.type = "button";
+          cell.className = "cal-day-cell" +
+            (entry ? " has-entry" : "") +
+            (entry && entry.teacherStamp ? " has-feedback" : "") +
+            (key === today ? " today" : "");
+
+          let badge = '<span style="font-size: 11px; color: #CBD5E1;">・</span>';
+          if (entry && entry.teacherStamp) badge = '<span style="font-size: 16px;">💮</span>';
+          else if (entry) badge = '<span style="font-size: 15px;">✅</span>';
+
+          cell.innerHTML = '<span>' + d + '</span>' + badge;
+          cell.addEventListener("click", function () {
+            el.studentSelect.value = String(uiState.historyStudentNo);
+            el.diaryDateInput.value = key;
+            switchMainTab("write");
+            loadDiaryIntoEditor();
+          });
+          el.historyCalendarGrid.appendChild(cell);
+        }
+      }
+
+      function getWeatherObj(id) {
+        return WEATHERS.find(function (w) { return w.id === id; }) || WEATHERS[0];
+      }
+      function getMoodObj(id) {
+        return MOODS.find(function (m) { return m.id === id; }) || MOODS[1];
+      }
+      function getTeacherStampObj(id) {
+        return TEACHER_STAMPS.find(function (s) { return s.id === id; }) || null;
+      }
+
+      function buildStudentDiaryCard(entry) {
+        const w = getWeatherObj(entry.weather);
+        const m = getMoodObj(entry.mood);
+        const tStamp = getTeacherStampObj(entry.teacherStamp);
+
+        const card = document.createElement("article");
+        card.className = "diary-entry-card";
+
+        let feedbackHtml = "";
+        if (tStamp || entry.teacherComment) {
+          feedbackHtml =
+            '<div class="teacher-reply-box">' +
+              (tStamp
+                ? '<div class="teacher-stamp-seal"><span style="font-size: 28px;">' + tStamp.icon + '</span><span style="font-size: 11px;">' + escapeHtml(tStamp.shortLabel) + '</span></div>'
+                : '') +
+              '<div style="flex: 1; min-width: 180px;">' +
+                '<div style="font-size: 12px; font-weight: 800; color: #B91C1C;">👩‍🏫 先生からの赤ペンメッセージ</div>' +
+                '<div style="font-size: 16px; font-weight: 800; color: #991B1B; margin-top: 2px;">' + escapeHtml(entry.teacherComment || (tStamp ? tStamp.label : "")) + '</div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          feedbackHtml = '<div style="font-size: 13px; color: var(--color-text-muted); font-weight: 700;">⏳ 先生のチェック待ち</div>';
+        }
+
+        card.innerHTML =
+          '<div class="diary-entry-top">' +
+            '<div class="diary-entry-badges">' +
+              '<span class="mini-badge" style="background: var(--color-primary-light); color: var(--color-primary-dark);">📆 ' + escapeHtml(entry.dateKey) + '</span>' +
+              '<span class="mini-badge">' + w.icon + ' ' + escapeHtml(w.upper) + '</span>' +
+              '<span class="mini-badge">' + m.icon + ' ' + escapeHtml(m.upper) + '</span>' +
+              '<span class="mini-badge">✏️ ' + Number(entry.charCount || countDiaryChars(entry.content)) + '文字</span>' +
+            '</div>' +
+            '<div style="display: flex; gap: 6px; flex-wrap: wrap;">' +
+              '<button type="button" class="btn-ghost edit-entry-btn" style="min-height: 38px; font-size: 13px;">✏️ なおす</button>' +
+              '<button type="button" class="btn-ghost print-entry-btn" style="min-height: 38px; font-size: 13px;">🖨️ 印刷/PDF</button>' +
+            '</div>' +
+          '</div>' +
+          '<h3 style="margin: 0; font-size: 19px; color: var(--color-text);">' + escapeHtml(entry.title || "無題の日記") + '</h3>' +
+          '<div class="diary-entry-body">' +
+            '<div style="white-space: pre-wrap; font-size: 16px; font-weight: 700; line-height: 1.75; background: #FFFDF7; padding: 10px 12px; border-radius: 10px; border: 1.5px solid #E5E7EB;">' + escapeHtml(entry.content) + '</div>' +
+            (entry.drawingDataUrl ? '<img class="diary-entry-img" src="' + entry.drawingDataUrl + '" alt="絵日記のイラスト">' : '') +
+          '</div>' +
+          feedbackHtml;
+
+        card.querySelector(".edit-entry-btn").addEventListener("click", function () {
+          el.studentSelect.value = String(entry.studentNo);
+          el.diaryDateInput.value = entry.dateKey;
+          switchMainTab("write");
+          loadDiaryIntoEditor();
+        });
+        card.querySelector(".print-entry-btn").addEventListener("click", function () {
+          printDiaryEntry(entry);
+        });
+        return card;
+      }
+
+      /**
+       * 指定した日記1件をA4用紙レイアウトにして印刷／PDF出力を開く
+       */
+      function printDiaryEntry(entry) {
+        const w = getWeatherObj(entry.weather);
+        const m = getMoodObj(entry.mood);
+        const tStamp = getTeacherStampObj(entry.teacherStamp);
+
+        let bodyHtml = '<div style="white-space: pre-wrap; font-size: 15pt; line-height: 1.85; padding: 8px 0;">' + escapeHtml(entry.content) + '</div>';
+        if (entry.paperStyle === "grid") {
+          const grid = buildGenkoyoshiCells(entry.content, 20);
+          bodyHtml = '<div class="genkoyoshi-sheet" style="margin-top: 6px;">';
+          grid.rows.forEach(function (row) {
+            bodyHtml += '<div class="genkoyoshi-row">';
+            row.forEach(function (ch) {
+              bodyHtml += '<div class="genkoyoshi-cell">' + escapeHtml(ch) + '</div>';
+            });
+            bodyHtml += '</div>';
+          });
+          bodyHtml += '</div>';
+        }
+
+        el.printSheetArea.innerHTML =
+          '<div class="print-box">' +
+            '<div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #334155; padding-bottom: 8px;">' +
+              '<div style="font-size: 18pt; font-weight: 900;">📔 まいにち日記帳</div>' +
+              '<div style="font-size: 12pt; font-weight: 800;">' + escapeHtml(entry.dateKey) + ' ／ ' + escapeHtml(entry.studentName || (entry.studentNo + "ばん")) + '</div>' +
+            '</div>' +
+            '<div style="display: flex; gap: 14px; font-size: 12pt; font-weight: 800;">' +
+              '<span>天気：' + w.icon + ' ' + escapeHtml(w.upper) + '</span>' +
+              '<span>気分：' + m.icon + ' ' + escapeHtml(m.upper) + '</span>' +
+              '<span>文字数：' + Number(entry.charCount || countDiaryChars(entry.content)) + '文字</span>' +
+            '</div>' +
+            '<div style="font-size: 16pt; font-weight: 900;">【' + escapeHtml(entry.title) + '】</div>' +
+            (entry.drawingDataUrl ? '<div style="text-align: center;"><img class="print-img" src="' + entry.drawingDataUrl + '" alt="イラスト"></div>' : '') +
+            bodyHtml +
+            ((tStamp || entry.teacherComment)
+              ? '<div class="print-teacher-box">' +
+                  '<div style="font-weight: 900; color: #B91C1C; margin-bottom: 4px;">👩‍🏫 先生からのメッセージ ' + (tStamp ? tStamp.icon + " " + escapeHtml(tStamp.label) : "") + '</div>' +
+                  '<div style="font-size: 12pt; font-weight: 800; color: #991B1B;">' + escapeHtml(entry.teacherComment || "") + '</div>' +
+                '</div>'
+              : '') +
+          '</div>';
+
+        window.print();
+      }
+
+      /* ========================================================================
+         10. 先生モード（提出一覧・花丸スタンプ＆コメント返信・名簿設定）
+         ======================================================================== */
+      function renderTeacherDashboard() {
+        el.teacherLoginCard.style.display = uiState.isTeacherLoggedIn ? "none" : "block";
+        el.teacherDashboardBody.style.display = uiState.isTeacherLoggedIn ? "flex" : "none";
+        if (!uiState.isTeacherLoggedIn) return;
+
+        const targetDate = el.teacherFilterDate.value || getTodayDateString();
+        el.teacherMapHeading.textContent = "📋 " + targetDate + " の提出チェックマップ（" + appData.students.length + "人）";
+
+        // 日付別の提出マップ構築
+        const dateEntriesByStu = {};
+        appData.entries.forEach(function (e) {
+          if (String(e.dateKey) === String(targetDate)) {
+            dateEntriesByStu[Number(e.studentNo)] = e;
+          }
+        });
+
+        el.teacherStudentStatusGrid.innerHTML = "";
+        appData.students.forEach(function (stu) {
+          const entry = dateEntriesByStu[Number(stu.no)];
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "student-tile" +
+            (entry && entry.teacherStamp ? " feedbacked" : entry ? " submitted" : "");
+          const icon = entry && entry.teacherStamp ? "💮" : entry ? "🟢" : "⚪";
+          tile.innerHTML = '<span style="font-size: 16px;">' + icon + '</span><span>' + escapeHtml(stu.name) + '</span>';
+          tile.addEventListener("click", function () {
+            el.teacherFilterMode.value = "all";
+            el.teacherFilterStudent.value = String(stu.no);
+            renderTeacherEntriesList();
+          });
+          el.teacherStudentStatusGrid.appendChild(tile);
+        });
+
+        renderTeacherEntriesList();
+      }
+
+      function renderTeacherEntriesList() {
+        const filterMode = el.teacherFilterMode.value;
+        const targetDate = el.teacherFilterDate.value || getTodayDateString();
+        const targetStu = el.teacherFilterStudent.value;
+
+        let filtered = appData.entries.slice();
+        if (filterMode === "selectedDate") {
+          filtered = filtered.filter(function (e) { return String(e.dateKey) === String(targetDate); });
+        } else if (filterMode === "unreplied") {
+          filtered = filtered.filter(function (e) { return !e.teacherStamp && !e.teacherComment; });
+        }
+        if (targetStu && targetStu !== "all") {
+          filtered = filtered.filter(function (e) { return Number(e.studentNo) === Number(targetStu); });
+        }
+
+        filtered.sort(function (a, b) {
+          const dCmp = String(b.dateKey).localeCompare(String(a.dateKey));
+          if (dCmp !== 0) return dCmp;
+          return Number(a.studentNo) - Number(b.studentNo);
+        });
+
+        el.teacherEntriesList.innerHTML = "";
+        if (filtered.length === 0) {
+          el.teacherEntriesList.innerHTML = '<div class="card" style="font-weight: 800; color: var(--color-text-muted);">条件に合う日記がありません。フィルタや日付を切り替えてみてください。</div>';
+          return;
+        }
+
+        const praisePresets = [
+          "よく書けていますね！",
+          "その時の気持ちがよく伝わってきました！",
+          "ていねいに振り返られていてえらいです！",
+          "イラストもじょうずですね！",
+          "明日も楽しみにしています！"
+        ];
+
+        filtered.forEach(function (entry) {
+          const w = getWeatherObj(entry.weather);
+          const m = getMoodObj(entry.mood);
+          let pickedStamp = entry.teacherStamp || "hanamaru_gold";
+
+          const card = document.createElement("article");
+          card.className = "diary-entry-card";
+          card.innerHTML =
+            '<div class="diary-entry-top">' +
+              '<div class="diary-entry-badges">' +
+                '<span class="mini-badge" style="background: var(--color-primary); color: #FFFFFF;">👤 ' + escapeHtml(findStudentName(entry.studentNo)) + '</span>' +
+                '<span class="mini-badge">📆 ' + escapeHtml(entry.dateKey) + '</span>' +
+                '<span class="mini-badge">' + w.icon + ' ' + escapeHtml(w.upper) + '</span>' +
+                '<span class="mini-badge">' + m.icon + ' ' + escapeHtml(m.upper) + '</span>' +
+                '<span class="mini-badge">✏️ ' + Number(entry.charCount || countDiaryChars(entry.content)) + '文字</span>' +
+                (entry.teacherStamp ? '<span class="mini-badge" style="background: #FEF3C7; color: #92400E;">💮 返信済み</span>' : '<span class="mini-badge" style="background: #FEE2E2; color: #B91C1C;">📩 未返信</span>') +
+              '</div>' +
+            '</div>' +
+            '<h3 style="margin: 0; font-size: 18px;">' + escapeHtml(entry.title) + '</h3>' +
+            '<div class="diary-entry-body">' +
+              '<div style="white-space: pre-wrap; font-size: 16px; font-weight: 700; line-height: 1.7; background: #FFFDF7; padding: 10px; border-radius: 10px; border: 1.5px solid #E5E7EB;">' + escapeHtml(entry.content) + '</div>' +
+              (entry.drawingDataUrl ? '<img class="diary-entry-img" src="' + entry.drawingDataUrl + '" alt="絵日記イラスト">' : '') +
+            '</div>' +
+            '<div class="teacher-feedback-form">' +
+              '<div style="font-size: 14px; font-weight: 900; color: #991B1B;">💮 スタンプをえらぶ：</div>' +
+              '<div class="choice-pills stamp-pickers"></div>' +
+              '<div class="praise-chips"></div>' +
+              '<div style="display: flex; gap: 8px; flex-wrap: wrap;">' +
+                '<input type="text" class="form-input comment-input" style="flex: 1; min-width: 240px;" placeholder="先生からの温かいコメントを入力…" value="' + escapeHtml(entry.teacherComment || "") + '">' +
+                '<button type="button" class="btn-success send-feedback-btn">💌 スタンプと返事を送る</button>' +
+              '</div>' +
+            '</div>';
+
+          const stampBox = card.querySelector(".stamp-pickers");
+          function renderStamps() {
+            stampBox.innerHTML = "";
+            TEACHER_STAMPS.forEach(function (st) {
+              const sbtn = document.createElement("button");
+              sbtn.type = "button";
+              sbtn.className = "stamp-choice-btn" + (pickedStamp === st.id ? " active" : "");
+              sbtn.style.minHeight = "42px";
+              sbtn.style.fontSize = "13px";
+              sbtn.textContent = st.icon + " " + st.shortLabel;
+              sbtn.addEventListener("click", function () {
+                pickedStamp = st.id;
+                renderStamps();
+              });
+              stampBox.appendChild(sbtn);
+            });
+          }
+          renderStamps();
+
+          const praiseBox = card.querySelector(".praise-chips");
+          const commentInput = card.querySelector(".comment-input");
+          praisePresets.forEach(function (phrase) {
+            const pbtn = document.createElement("button");
+            pbtn.type = "button";
+            pbtn.className = "praise-chip-btn";
+            pbtn.textContent = "＋ " + phrase;
+            pbtn.addEventListener("click", function () {
+              const cur = commentInput.value.trim();
+              commentInput.value = cur ? (cur + " " + phrase) : phrase;
+            });
+            praiseBox.appendChild(pbtn);
+          });
+
+          const sendBtn = card.querySelector(".send-feedback-btn");
+          sendBtn.addEventListener("click", async function () {
+            const commentText = commentInput.value.trim();
+            entry.teacherStamp = pickedStamp;
+            entry.teacherComment = commentText || (getTeacherStampObj(pickedStamp) ? getTeacherStampObj(pickedStamp).label : "よくがんばりました！");
+            entry.feedbackAt = new Date().toISOString();
+            entry.updatedAt = entry.feedbackAt;
+            saveAppData();
+
+            if ((appData.gasUrl || "").trim()) {
+              sendBtn.disabled = true;
+              try {
+                const resp = await postToGasApi({
+                  action: "saveTeacherFeedback",
+                  entryId: entry.entryId,
+                  dateKey: entry.dateKey,
+                  studentNo: entry.studentNo,
+                  teacherStamp: entry.teacherStamp,
+                  teacherComment: entry.teacherComment
+                });
+                if (resp && resp.ok) {
+                  showToast("💌 スプレッドシートへスタンプと返事を保存しました！");
+                } else {
+                  showToast("⚠️ 端末保存しましたがGAS送信エラー：" + (resp && resp.error ? resp.error : "不明"));
+                }
+              } catch (err) {
+                showToast("⚠️ 端末に保存しましたが通信に失敗しました");
+              } finally {
+                sendBtn.disabled = false;
+              }
+            } else {
+              showToast("💮 スタンプと返事を保存しました！");
+            }
+            renderTeacherDashboard();
+          });
+
+          el.teacherEntriesList.appendChild(card);
+        });
+      }
+
+      function renderRosterEditor() {
+        el.configStudentCount.value = appData.students.length;
+        el.rosterEditGrid.innerHTML = "";
+        appData.students.forEach(function (stu) {
+          const wrap = document.createElement("div");
+          wrap.style.display = "flex";
+          wrap.style.alignItems = "center";
+          wrap.style.gap = "4px";
+          wrap.innerHTML =
+            '<span style="font-size: 12px; font-weight: 800; width: 38px;">' + stu.no + '番</span>' +
+            '<input type="text" class="form-input roster-name-input" data-no="' + stu.no + '" value="' + escapeHtml(stu.name) + '" style="min-height: 36px; padding: 4px 8px; font-size: 13px; width: 100%;">';
+          el.rosterEditGrid.appendChild(wrap);
+        });
+      }
+
+      /* ========================================================================
+         11. 画面切り替え＆全イベント配線
+         ======================================================================== */
+      function switchMainTab(tabName) {
+        uiState.activeTab = tabName;
+        const tabMap = {
+          write: { btn: el.tabWriteBtn, panel: el.panelWrite },
+          history: { btn: el.tabHistoryBtn, panel: el.panelHistory },
+          teacher: { btn: el.tabTeacherBtn, panel: el.panelTeacher },
+          settings: { btn: el.tabSettingsBtn, panel: el.panelSettings }
+        };
+        Object.keys(tabMap).forEach(function (k) {
+          tabMap[k].btn.classList.toggle("active", k === tabName);
+          tabMap[k].panel.classList.toggle("active", k === tabName);
+        });
+
+        if (tabName === "history") {
+          uiState.historyStudentNo = Number(el.studentSelect.value || uiState.historyStudentNo || 1);
+          el.historyStudentSelect.value = String(uiState.historyStudentNo);
+          renderHistoryAndStampView();
+        } else if (tabName === "teacher") {
+          renderTeacherDashboard();
+        } else if (tabName === "settings") {
+          el.gasUrlInput.value = appData.gasUrl || "";
+        }
+      }
+
+      // 学年切替
+      el.gradeLowerBtn.addEventListener("click", function () {
+        appData.gradeMode = "lower";
+        saveAppData();
+        applyGradeLocalization();
+      });
+      el.gradeUpperBtn.addEventListener("click", function () {
+        appData.gradeMode = "upper";
+        saveAppData();
+        applyGradeLocalization();
+      });
+
+      // メインタブ
+      [el.tabWriteBtn, el.tabHistoryBtn, el.tabTeacherBtn, el.tabSettingsBtn].forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchMainTab(btn.getAttribute("data-tab"));
+        });
+      });
+
+      // 児童・日付変更
+      el.studentSelect.addEventListener("change", loadDiaryIntoEditor);
+      el.diaryDateInput.addEventListener("change", loadDiaryIntoEditor);
+      el.loadTodayDraftBtn.addEventListener("click", async function () {
+        await syncWithGas(true);
+        loadDiaryIntoEditor();
+        showToast("🔄 最新の状態を読み込みました");
+      });
+
+      // 話題ガチャ・書き出し挿入
+      el.rollTopicBtn.addEventListener("click", rollTopicGacha);
+      el.insertStarterBtn.addEventListener("click", function () {
+        const hint = uiState.currentHint || TOPIC_HINTS[0];
+        const starter = appData.gradeMode === "lower" ? hint.sLower : hint.sUpper;
+        const cur = el.diaryContentInput.value;
+        el.diaryContentInput.value = cur.trim() ? (cur + "\n" + starter) : starter;
+        updatePaperStyleAndGrid();
+        renderCharCounterAndBadges();
+        el.diaryContentInput.focus();
+      });
+
+      // 原稿用紙・横書き切替 ＆ 本文入力
+      el.styleLinedBtn.addEventListener("click", function () {
+        uiState.currentPaperStyle = "lined";
+        updatePaperStyleAndGrid();
+      });
+      el.styleGridBtn.addEventListener("click", function () {
+        uiState.currentPaperStyle = "grid";
+        updatePaperStyleAndGrid();
+      });
+      el.diaryContentInput.addEventListener("input", function () {
+        updatePaperStyleAndGrid();
+        renderCharCounterAndBadges();
+      });
+
+      // お絵かき折りたたみ
+      el.toggleDrawingAreaBtn.addEventListener("click", function () {
+        uiState.drawingOpen = !uiState.drawingOpen;
+        el.drawingAreaBody.style.display = uiState.drawingOpen ? "block" : "none";
+        el.toggleDrawingAreaBtn.textContent = uiState.drawingOpen ? "▼ とじる" : "▶ ひらく（絵をかく・写真をはる）";
+      });
+
+      // パレット・消しゴム・Undo・全消し・写真
+      el.paintColorPalette.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-paint-color]");
+        if (!btn) return;
+        uiState.paintColor = btn.getAttribute("data-paint-color");
+        uiState.isEraser = false;
+        el.eraserToolBtn.classList.remove("active");
+        Array.from(el.paintColorPalette.querySelectorAll(".paint-color-btn")).forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+      });
+
+      el.eraserToolBtn.addEventListener("click", function () {
+        uiState.isEraser = !uiState.isEraser;
+        el.eraserToolBtn.classList.toggle("active", uiState.isEraser);
+      });
+
+      el.undoDrawBtn.addEventListener("click", function () {
+        if (uiState.drawHistory.length <= 1) {
+          clearDrawingCanvasWhite(false);
+          return;
+        }
+        uiState.drawHistory.pop();
+        const prev = uiState.drawHistory[uiState.drawHistory.length - 1];
+        const img = new Image();
+        img.onload = function () {
+          drawCtx.fillStyle = "#FFFFFF";
+          drawCtx.fillRect(0, 0, el.drawingCanvas.width, el.drawingCanvas.height);
+          drawCtx.drawImage(img, 0, 0, el.drawingCanvas.width, el.drawingCanvas.height);
+          uiState.hasDrawnCanvas = Boolean(prev.hasDrawn);
+        };
+        img.src = prev.dataUrl;
+      });
+
+      el.clearDrawBtn.addEventListener("click", function () {
+        clearDrawingCanvasWhite(true);
+      });
+
+      el.photoUploadBtn.addEventListener("click", function () {
+        el.photoFileInput.click();
+      });
+
+      el.photoFileInput.addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const img = new Image();
+          img.onload = function () {
+            const cw = el.drawingCanvas.width;
+            const ch = el.drawingCanvas.height;
+            const scale = Math.min(cw / img.width, ch / img.height);
+            const dw = img.width * scale;
+            const dh = img.height * scale;
+            const dx = (cw - dw) / 2;
+            const dy = (ch - dh) / 2;
+            drawCtx.fillStyle = "#FFFFFF";
+            drawCtx.fillRect(0, 0, cw, ch);
+            drawCtx.drawImage(img, dx, dy, dw, dh);
+            uiState.hasDrawnCanvas = true;
+            pushCanvasHistory();
+            showToast("📷 しゃしんをはりました！上から絵や文字もかけるよ");
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        e.target.value = "";
+      });
+
+      // Canvas ポインター描画
+      let lastDrawPt = null;
+      el.drawingCanvas.addEventListener("pointerdown", function (e) {
+        el.drawingCanvas.setPointerCapture(e.pointerId);
+        uiState.isDrawing = true;
+        lastDrawPt = getCanvasPoint(e);
+        drawCtx.beginPath();
+        drawCtx.arc(lastDrawPt.x, lastDrawPt.y, (uiState.isEraser ? 16 : Number(el.brushSizeSelect.value)) / 2, 0, Math.PI * 2);
+        drawCtx.fillStyle = uiState.isEraser ? "#FFFFFF" : uiState.paintColor;
+        drawCtx.fill();
+        uiState.hasDrawnCanvas = true;
+      });
+
+      el.drawingCanvas.addEventListener("pointermove", function (e) {
+        if (!uiState.isDrawing || !lastDrawPt) return;
+        const pt = getCanvasPoint(e);
+        drawCtx.beginPath();
+        drawCtx.moveTo(lastDrawPt.x, lastDrawPt.y);
+        drawCtx.lineTo(pt.x, pt.y);
+        drawCtx.lineCap = "round";
+        drawCtx.lineJoin = "round";
+        drawCtx.lineWidth = uiState.isEraser ? 18 : Number(el.brushSizeSelect.value);
+        drawCtx.strokeStyle = uiState.isEraser ? "#FFFFFF" : uiState.paintColor;
+        drawCtx.stroke();
+        lastDrawPt = pt;
+      });
+
+      function finishCanvasStroke() {
+        if (!uiState.isDrawing) return;
+        uiState.isDrawing = false;
+        lastDrawPt = null;
+        pushCanvasHistory();
+      }
+      el.drawingCanvas.addEventListener("pointerup", finishCanvasStroke);
+      el.drawingCanvas.addEventListener("pointercancel", finishCanvasStroke);
+
+      // 提出＆印刷
+      el.submitDiaryBtn.addEventListener("click", handleSubmitDiary);
+      el.printDraftBtn.addEventListener("click", function () {
+        const studentNo = Number(el.studentSelect.value || 1);
+        const dateKey = el.diaryDateInput.value || getTodayDateString();
+        const saved = appData.entries.find(function (e) {
+          return Number(e.studentNo) === studentNo && String(e.dateKey) === String(dateKey);
+        });
+        printDiaryEntry({
+          dateKey: dateKey,
+          studentNo: studentNo,
+          studentName: findStudentName(studentNo),
+          weather: uiState.currentWeather,
+          mood: uiState.currentMood,
+          title: el.diaryTitleInput.value.trim() || (dateKey + " の日記"),
+          content: el.diaryContentInput.value,
+          paperStyle: uiState.currentPaperStyle,
+          charCount: countDiaryChars(el.diaryContentInput.value),
+          drawingDataUrl: exportCanvasForDiary(),
+          teacherStamp: saved ? saved.teacherStamp : "",
+          teacherComment: saved ? saved.teacherComment : ""
+        });
+      });
+
+      // これまで・スタンプ帳イベント
+      el.historyStudentSelect.addEventListener("change", function () {
+        uiState.historyStudentNo = Number(el.historyStudentSelect.value || 1);
+        uiState.stampSheetIndex = 0;
+        renderHistoryAndStampView();
+      });
+      el.syncFromHistoryBtn.addEventListener("click", async function () {
+        await syncWithGas(false);
+        renderHistoryAndStampView();
+      });
+      el.prevStampSheetBtn.addEventListener("click", function () {
+        if (uiState.stampSheetIndex > 0) {
+          uiState.stampSheetIndex -= 1;
+          renderHistoryAndStampView();
+        }
+      });
+      el.nextStampSheetBtn.addEventListener("click", function () {
+        uiState.stampSheetIndex += 1;
+        renderHistoryAndStampView();
+      });
+      el.calPrevMonthBtn.addEventListener("click", function () {
+        uiState.calMonth -= 1;
+        if (uiState.calMonth < 0) {
+          uiState.calMonth = 11;
+          uiState.calYear -= 1;
+        }
+        renderHistoryAndStampView();
+      });
+      el.calNextMonthBtn.addEventListener("click", function () {
+        uiState.calMonth += 1;
+        if (uiState.calMonth > 11) {
+          uiState.calMonth = 0;
+          uiState.calYear += 1;
+        }
+        renderHistoryAndStampView();
+      });
+
+      // 先生モードイベント
+      el.teacherDemoFillBtn.addEventListener("click", function () {
+        el.teacherPasswordInput.value = appData.teacherPasscode || "teacher123";
+      });
+      el.teacherLoginBtn.addEventListener("click", async function () {
+        const inputPass = el.teacherPasswordInput.value;
+        if (inputPass === (appData.teacherPasscode || "teacher123")) {
+          uiState.isTeacherLoggedIn = true;
+          el.teacherPasswordInput.value = "";
+          await syncWithGas(true);
+          renderTeacherDashboard();
+          showToast("👩‍🏫 先生モードにログインしました");
+        } else {
+          showToast("❌ パスワードが違います");
+        }
+      });
+      el.teacherLogoutBtn.addEventListener("click", function () {
+        uiState.isTeacherLoggedIn = false;
+        renderTeacherDashboard();
+      });
+      el.teacherSyncBtn.addEventListener("click", async function () {
+        await syncWithGas(false);
+        renderTeacherDashboard();
+      });
+      el.teacherFilterDate.addEventListener("change", renderTeacherDashboard);
+      el.teacherFilterMode.addEventListener("change", renderTeacherEntriesList);
+      el.teacherFilterStudent.addEventListener("change", renderTeacherEntriesList);
+
+      el.toggleTeacherConfigBtn.addEventListener("click", function () {
+        uiState.teacherConfigOpen = !uiState.teacherConfigOpen;
+        el.teacherConfigPanel.style.display = uiState.teacherConfigOpen ? "flex" : "none";
+        if (uiState.teacherConfigOpen) renderRosterEditor();
+      });
+
+      el.configStudentCount.addEventListener("change", function () {
+        const count = Math.max(1, Math.min(45, Number(el.configStudentCount.value) || 35));
+        const nextList = [];
+        for (let i = 1; i <= count; i++) {
+          const old = appData.students.find(function (s) { return Number(s.no) === i; });
+          nextList.push({ no: i, name: old ? old.name : (i + "ばん") });
+        }
+        appData.students = nextList;
+        renderRosterEditor();
+      });
+
+      el.saveTeacherConfigBtn.addEventListener("click", async function () {
+        const inputs = el.rosterEditGrid.querySelectorAll(".roster-name-input");
+        const updatedStudents = [];
+        inputs.forEach(function (inp) {
+          const no = Number(inp.getAttribute("data-no"));
+          const name = inp.value.trim() || (no + "ばん");
+          updatedStudents.push({ no: no, name: name });
+        });
+        appData.students = updatedStudents;
+
+        const newPass = el.configNewPasscode.value.trim();
+        if (newPass) {
+          appData.teacherPasscode = newPass;
+          el.configNewPasscode.value = "";
+        }
+        saveAppData();
+        populateStudentSelects();
+
+        if ((appData.gasUrl || "").trim()) {
+          try {
+            await postToGasApi({
+              action: "saveConfig",
+              students: appData.students,
+              teacherPasscode: appData.teacherPasscode
+            });
+            showToast("✅ 名簿と設定をスプレッドシートへ保存しました！");
+          } catch (err) {
+            showToast("⚠️ 端末に保存しましたがGAS通信エラーが発生しました");
+          }
+        } else {
+          showToast("✅ 名簿と設定を保存しました！");
+        }
+        renderTeacherDashboard();
+      });
+
+      // 連携・バックアップ設定イベント
+      el.saveGasUrlBtn.addEventListener("click", async function () {
+        const url = el.gasUrlInput.value.trim();
+        if (!url) {
+          showToast("URLを入力してください");
+          return;
+        }
+        appData.gasUrl = url;
+        saveAppData();
+        renderSyncBadge();
+        el.gasTestResultBox.textContent = "接続テスト中…";
+        const ok = await syncWithGas(false);
+        el.gasTestResultBox.textContent = ok
+          ? "✅ 接続成功！スプレッドシートと正常に同期しました。"
+          : "❌ 接続に失敗しました。デプロイURL・アクセス権限（「全員」）を確認してください。";
+      });
+
+      el.clearGasUrlBtn.addEventListener("click", function () {
+        appData.gasUrl = "";
+        el.gasUrlInput.value = "";
+        saveAppData();
+        renderSyncBadge();
+        el.gasTestResultBox.textContent = "💾 端末保存モードに切り替えました。";
+      });
+
+      el.exportBackupJsonBtn.addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(appData, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "daily_diary_backup_" + getTodayDateString() + ".json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        showToast("📥 バックアップJSONを保存しました");
+      });
+
+      el.importBackupJsonBtn.addEventListener("click", function () {
+        el.importBackupFileInput.click();
+      });
+
+      el.importBackupFileInput.addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && Array.isArray(parsed.entries) && Array.isArray(parsed.students)) {
+              appData = parsed;
+              saveAppData();
+              populateStudentSelects();
+              applyGradeLocalization();
+              renderSyncBadge();
+              loadDiaryIntoEditor();
+              showToast("✅ JSONからデータを復元しました！");
+            } else {
+              showToast("読み込めないファイル形式です");
+            }
+          } catch (err) {
+            showToast("読み込みに失敗しました");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      let clearArmed = false;
+      let clearArmTimer = null;
+      el.clearAllLocalBtn.addEventListener("click", function () {
+        if (!clearArmed) {
+          clearArmed = true;
+          el.clearAllLocalBtn.textContent = "⚠️ 本当に消すなら もう一度押す（5秒以内）";
+          clearArmTimer = setTimeout(function () {
+            clearArmed = false;
+            el.clearAllLocalBtn.textContent = "🗑 サンプル・端末データを初期化";
+          }, 5000);
+          return;
+        }
+        clearTimeout(clearArmTimer);
+        clearArmed = false;
+        el.clearAllLocalBtn.textContent = "🗑 サンプル・端末データを初期化";
+        appData.entries = [];
+        appData.students = createDefaultStudents(35);
+        saveAppData();
+        populateStudentSelects();
+        loadDiaryIntoEditor();
+        showToast("🗑 サンプル・端末データを空にしました");
+      });
+
+      // 初期起動処理
+      const todayStr = getTodayDateString();
+      el.diaryDateInput.value = todayStr;
+      el.teacherFilterDate.value = todayStr;
+      clearDrawingCanvasWhite(true);
+      populateStudentSelects();
+      renderSyncBadge();
+      applyGradeLocalization();
+      loadDiaryIntoEditor();
+
+      if ((appData.gasUrl || "").trim()) {
+        syncWithGas(true).then(function (ok) {
+          if (ok) loadDiaryIntoEditor();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

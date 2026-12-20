@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>その情報、ほんとう？小・中学生のための「ファクトチェック」入門｜実際のフェイクニュースと確かめ方</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（教育AIカンパニー標準・小中学生向けUD設計）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    ruby rt {
+      font-size: 0.58em;
+      font-weight: 700;
+      color: var(--color-text-sub);
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #24345A 0%, #141B2D 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.08) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .section-pill.red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27.5px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 13px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.red {
+      background: linear-gradient(90deg, #FFEEEE 0%, #FFF9F9 100%);
+      border-color: var(--color-danger);
+      color: #B71C1C;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+    }
+
+    .key-banner.red .banner-badge {
+      background: var(--color-danger);
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: #F8FAFF;
+      border: 1px dashed #B8CAFF;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.orange {
+      background: #FFF9F0;
+      border-color: #F6C376;
+      color: #8A4600;
+    }
+
+    .example-box.green {
+      background: #F2FBF7;
+      border-color: #8CE0BD;
+      color: #0F5E3E;
+    }
+
+    .example-box.red {
+      background: #FFF5F5;
+      border-color: #FEB2B2;
+      color: #9B2C2C;
+    }
+
+    .example-box.purple {
+      background: #F8F5FF;
+      border-color: #C3B2FF;
+      color: #4326B8;
+    }
+
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* 表紙スタイル */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF3FF 52%, #FFF5E5 100%);
+      padding: 36px 50px 24px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.14fr 1.06fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 40px;
+      line-height: 1.25;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-word {
+      color: #D97706;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 18px 0;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14px;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-primary);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #3B68F0;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：その情報、ほんとう？小・中学生のためのファクトチェック入門"
+        data-notes="みなさん、こんにちは。インターネットやSNS、そして生成AIはとても便利ですが、中には『本物そっくりのウソ（フェイクニュースや誤情報）』も混ざっています。今日は実際に日本で起きたフェイクニュースの例を見ながら、どうすればウソを見抜いて正しい情報を確かめられるのか、情報探偵のワザ『ファクトチェック』をいっしょに学びましょう！"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">🔍 小・中学生のための情報モラル＆メディアリテラシー授業</div>
+            <h1 class="cover-title">
+              その情報、ほんとう？<br>
+              ウソを見抜く探偵ワザ<br>
+              <span class="accent-word">「ファクトチェック」</span>入門
+            </h1>
+            <p class="cover-subtitle">
+              実際にあったフェイクニュースの事件簿（じけんぼ）から、<br>
+              だまされない理由と「正しい確かめ方」を身につけよう！
+            </p>
+            <div class="cover-meta">
+              <div>🦁 <strong>実例で学ぶ</strong>：実際に日本で起きた4つのフェイクニュース・AIのウソ</div>
+              <div>🕵️ <strong>やり方を学ぶ</strong>：今日からできるファクトチェック「5つのステップ」と調査ワザ</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div style="font-size: 16.5px; font-weight: 800; color: #1E3A8A; text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #DCE4F5;">
+              📌 今日の授業でわかる 4つのこと
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <div style="display: flex; align-items: center; gap: 12px; background: #EEF3FF; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #C9D8FF;">
+                <span style="font-size: 24px;">❓</span>
+                <div>
+                  <strong style="font-size: 15px; color: #1E3A8A;">① なぜ「ファクトチェック」が大切なの？</strong>
+                  <div style="font-size: 12.5px; color: #52607A;">SNSと生成AIの時代に、だまされない・広めない理由</div>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; background: #FFEEEE; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #FEB2B2;">
+                <span style="font-size: 24px;">🦁</span>
+                <div>
+                  <strong style="font-size: 15px; color: #B71C1C;">② 実際にあった「フェイクニュース」事件簿</strong>
+                  <div style="font-size: 12.5px; color: #52607A;">逃げたライオン？AIの水没写真？消えたトイレットペーパー？</div>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; background: #E9F9F2; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #8CE0BD;">
+                <span style="font-size: 24px;">🕵️</span>
+                <div>
+                  <strong style="font-size: 15px; color: #146E4B;">③ どうやってファクトチェックするの？（実践ワザ）</strong>
+                  <div style="font-size: 12.5px; color: #52607A;">一次情報の探し方・横並び検索・Googleレンズ画像検索</div>
+                </div>
+              </div>
+              <div style="display: flex; align-items: center; gap: 12px; background: #FFF5E6; padding: 10px 14px; border-radius: 12px; border: 1.5px solid #F6C376;">
+                <span style="font-size: 24px;">🤝</span>
+                <div>
+                  <strong style="font-size: 15px; color: #9A4E00;">④ 探偵トレーニング ＆「た・し・か・め・る」の約束</strong>
+                  <div style="font-size: 12.5px; color: #52607A;">あやしい情報に出会ったとき、あなたならどう調べる？</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 小・中学生向け「ファクトチェックの大切さとやり方」</span>
+          <span class="page-number">1 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：そもそも「ファクトチェック」ってなに？なぜ大切なの？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="01：そもそもファクトチェックってなに？なぜ大切なの？"
+        data-notes="最初に言葉の意味です。『ファクト（Fact）』は事実、『チェック（Check）』は確かめること。つまり『その情報が本当に事実かどうか、証拠を調べて確かめること』をファクトチェックといいます。なぜ今これが大切かというと、自分自身がだまされないためだけでなく、ウソを友だちに広めてしまう『加害者』にならないためです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ ファクトチェックってなに？</span>
+          <h2 class="slide-title">そもそも「ファクトチェック」ってなに？なぜ今そんなに大切なの？</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 言葉の意味 -->
+          <div style="background: var(--color-primary-dark); color: #FFFFFF; border-radius: 14px; padding: 12px 22px; display: flex; align-items: center; justify-content: center; gap: 18px; font-size: 18px; font-weight: 800;">
+            <span style="background: rgba(255,255,255,0.16); padding: 5px 14px; border-radius: 8px;">Fact（ファクト）＝ 事実・ほんとうのこと</span>
+            <span>＋</span>
+            <span style="background: rgba(255,255,255,0.16); padding: 5px 14px; border-radius: 8px;">Check（チェック）＝ 確かめる</span>
+            <span>➡</span>
+            <span style="color: #FFB547;">「ほんとうに事実かどうか証拠で確かめること！」</span>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 理由1 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">📱</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">大切な理由①</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">だれでも「本物そっくりのウソ」を作れる時代だから</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52;">
+                昔はニュースを流せるのはテレビや新聞だけでしたが、今はSNSや<strong><ruby>生成<rt>せいせい</rt></ruby>AI</strong>を使って、だれでも数秒で<strong>「本物そっくりのニセ写真やウソの記事」</strong>を作れてしまいます。
+              </p>
+              <div class="example-box">
+                💡「写真や動画があるから本物だ！」とは限らない時代になっています。
+              </div>
+            </div>
+
+            <!-- 理由2 -->
+            <div class="card" style="border-top: 5px solid var(--color-danger);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-danger-soft); color: #B71C1C;">⚡</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #B71C1C;">大切な理由②</div>
+                  <h3 class="card-title" style="font-size: 17.5px; color: #B71C1C;">ウソの情報ほど「すごい速さ」で広がるから</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52;">
+                「えっ、大変！」「ひどい！」と<strong>人の心をびっくりさせるウソのニュース（フェイクニュース）は、普通のニュースの何倍もの速さ</strong>でSNSや口コミで広がってしまいます。
+              </p>
+              <div class="example-box red">
+                ⚠️ パニックが起きてお店から物が消えたり、救急や警察の仕事が止まったりすることも！
+              </div>
+            </div>
+
+            <!-- 理由3 -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-success-soft); color: #146E4B;">🛡️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #146E4B;">大切な理由③</div>
+                  <h3 class="card-title" style="font-size: 17.5px; color: #146E4B;">自分が「ウソを広める人」にならないため</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52;">
+                もし確かめずにウソの情報を友だちに教えたり、SNSで拡散（シェア）したりすると、悪気がなくても<strong>あなた自身が「ウソで人を困らせる側」</strong>になってしまいます。
+              </p>
+              <div class="example-box green">
+                🌟 ファクトチェックは<strong>「自分」と「周りの友だち・社会」を守る盾（たて）</strong>です！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ ファクトチェックってなに？なぜ大切なの？</span>
+          <span class="page-number">2 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：【実際のフェイクニュース例①】熊本地震「ライオン脱走デマ」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="実例①：熊本地震「動物園からライオンが逃げた！」（2016年）"
+        data-notes="ここからは、実際に日本で起きた有名なフェイクニュースの例を3つ見ていきます。1つ目は2016年の熊本地震のときに起きた『動物園からライオンが逃げた』というSNS投稿です。本物そっくりのライオンの写真がついていたため、2万回以上も拡散され、動物園に電話が殺到して大変な迷惑がかかりました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">02 ｜ 実際のフェイクニュース事件簿①（災害時のSNSデマ）</span>
+          <h2 class="slide-title">実例① 地震の夜に「動物園からライオンが逃げた！」（2016年 熊本地震）</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：どんなフェイクニュースだったか -->
+            <div class="card" style="border: 2px solid var(--color-danger); background: linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 38%);">
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: var(--color-danger); color: #FFFFFF; font-size: 13px; font-weight: 800; width: fit-content;">
+                🚨 実際に拡散されたウソの投稿
+              </div>
+              <h3 class="card-title" style="color: #B71C1C;">「おいふざけんな、地震のせいでうちの近くの動物園からライオン放たれたんだが 熊本」</h3>
+              <div style="background: #FFFFFF; border: 1.5px solid #FEB2B2; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 14px;">
+                <div style="font-size: 46px; line-height: 1;">🦁🏙️</div>
+                <div style="font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                  夜の街の道路を<strong>本物のライオンが歩いている写真</strong>がセットで投稿され、わずか数時間で<strong>2万回以上も拡散（リポスト）</strong>されました。
+                </div>
+              </div>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-red">💥</span>
+                  <div><strong>起きた被害①</strong>：避難しようとしていた住民が「外にライオンがいるなら危なくて出られない！」と恐怖に陥った。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-red">💥</span>
+                  <div><strong>起きた被害②</strong>：熊本市動植物園に確認の電話が100件以上殺到し、被災対応や安全確認の仕事が止まってしまった。</div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 右：真相とファクトチェックの方法 -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: var(--color-success); color: #FFFFFF; font-size: 13px; font-weight: 800; width: fit-content;">
+                🕵️ 真相と「見抜くためのファクトチェック」
+              </div>
+              <h3 class="card-title" style="color: #146E4B;">写真は海外の映画撮影！動物園からは1頭も逃げていなかった</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5;">
+                実はこの写真、熊本ではなく<strong>南アフリカのヨハネスブルグで映画の撮影中に撮られた昔の写真</strong>を、いたずら目的で無断使用しただけでした（投稿者はのちに逮捕されました）。
+              </p>
+
+              <div style="background: #F2FBF7; border: 1.5px solid #8CE0BD; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; margin-top: auto;">
+                <div style="font-size: 14px; font-weight: 800; color: #0F5E3E;">🔍 こうやってファクトチェックすれば見抜けた！</div>
+                <div style="font-size: 13.5px; line-height: 1.5; color: #1E293B;">
+                  <strong>① 公式サイト（一次情報）を見る</strong>：熊本市動植物園や熊本県警、テレビ・新聞の公式ニュースにそんな発表があるか確認する。<br>
+                  <strong>② 画像検索にかける</strong>：ライオンの写真をGoogle画像検索にかけると「海外のニュースサイトの写真だ！」とすぐわかる。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner red">
+            <span class="banner-badge">教訓①</span>
+            <span>災害や事件のときは<strong>「みんなを助けなきゃ！」と焦って拡散しがち</strong>。写真がついていても、まず公式発表を確かめよう！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 実際のフェイクニュース事件簿①（熊本地震・ライオン脱走デマ）</span>
+          <span class="page-number">3 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：【実際のフェイクニュース例②】生成AIで作られた「ニセの水没写真」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="実例②：台風被害「生成AIで作られたニセの水没写真」（2022年）"
+        data-notes="2つ目の実例は、生成AIを使ったフェイクニュースです。2022年9月に静岡県を台風15号が襲い、実際に大きな浸水被害が出ました。その最中に、画像生成AIで作った『泥水に沈んだ街』のニセ写真が投稿され、何万人もの人が本物の被災写真だと信じてしまいました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">03 ｜ 実際のフェイクニュース事件簿②（生成AIによるフェイク画像）</span>
+          <h2 class="slide-title">実例② 台風の日に拡散された「AIが作ったニセの水没写真」（2022年 静岡県）</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：何が起きたか -->
+            <div class="card" style="border: 2px solid var(--color-danger); background: linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 38%);">
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: var(--color-danger); color: #FFFFFF; font-size: 13px; font-weight: 800; width: fit-content;">
+                🚨 実際に拡散されたAIフェイク画像
+              </div>
+              <h3 class="card-title" style="color: #B71C1C;">「本当にやばい 静岡市」という言葉とリアルな冠水写真</h3>
+              <div style="background: #FFFFFF; border: 1.5px solid #FEB2B2; border-radius: 12px; padding: 12px 14px; display: flex; align-items: center; gap: 14px;">
+                <div style="font-size: 44px; line-height: 1;">🌊🚗🤖</div>
+                <div style="font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                  茶色い泥水が家の1階まで押し寄せ、車が浮いている上空からのリアルな写真がSNSに投稿され、<strong>「なんてひどい被害だ…」と何万回も拡散</strong>されました。
+                </div>
+              </div>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-red">💥</span>
+                  <div><strong>なぜだまされた？</strong>：実際に静岡県で台風の浸水被害が起きていたため、<strong>「本物のニュース」の中に「AIのウソ写真」が混ざっていて</strong>信じやすかった。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-red">💥</span>
+                  <div><strong>起きた問題</strong>：本当に救助が必要な場所の情報と、AIのニセ画像がごちゃ混ぜになり、現場が大混乱した。</div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 右：どうやって見抜かれたか -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 13px; font-weight: 800; width: fit-content;">
+                🕵️ 真相と「AIフェイクを見抜いたポイント」
+              </div>
+              <h3 class="card-title">画像生成AIで作られた「実在しない街」の写真だった！</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5;">
+                ネット上の人や報道機関が写真をくわしく調べた結果、実際の静岡市の風景ではなく、<strong>画像生成AIで作られた架空（かくう）の画像</strong>だと判明しました。
+              </p>
+
+              <div style="background: #EEF3FF; border: 1.5px solid #B8CAFF; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; margin-top: auto;">
+                <div style="font-size: 14px; font-weight: 800; color: #1E3A8A;">🔍 こうやってファクトチェックすれば見抜けた！</div>
+                <div style="font-size: 13.5px; line-height: 1.5; color: #1E293B;">
+                  <strong>① 写真の細部を拡大して見る</strong>：屋根の形がぐにゃりと歪んでいたり、電柱と電線が空中で途切れていた。<br>
+                  <strong>② 発信者のアカウントを見る</strong>：誰かもわからない匿名のアカウントで、「静岡市の何町なのか」具体的な場所が書かれていなかった。<br>
+                  <strong>③ 報道機関のニュースと比べる</strong>：NHKや新聞社の実際の被災地映像と見比べると風景がまったく違っていた。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">教訓②</span>
+            <span>生成AIの進化で「写真＝証拠」ではなくなりました。<strong>「どこの誰が撮ったのか」「他のニュースでも報じられているか」</strong>を必ず見よう！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 実際のフェイクニュース事件簿②（生成AIによるフェイク水没画像）</span>
+          <span class="page-number">4 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：【実際のフェイクニュース例③】トイレットペーパー買い占め＆AIのウソ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="実例③：コロナ禍「トイレットペーパー品切れデマ」と生成AIのウソ"
+        data-notes="3つ目の実例は、2020年に日本中で起きた『トイレットペーパーがお店からなくなる』というデマです。実はこれ、悪意のある人だけでなく『家族や友だちに早く教えてあげなきゃ！』という親切心（善意）で広がったため、本当に日本中のスーパーの棚が空っぽになってしまいました。また4つ目として、調べ学習での生成AIのウソ（ハルシネーション）も身近な要注意例です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">04 ｜ 実際のフェイクニュース事件簿③（パニックを引き起こした噂・AIのウソ）</span>
+          <h2 class="slide-title">実例③「トイレットペーパーが消える！」デマ（2020年）と生成AIのウソ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：トイレットペーパー騒動 -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45D00;">🧻</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">2020年 日本中で起きた買い占めパニック</div>
+                  <h3 class="card-title" style="font-size: 18px; color: #9A4E00;">「マスクと同じ原料だから品切れになる」というウソ</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                「トイレットペーパーはマスクと同じ原料で海外から輸入しているから、もうすぐお店からなくなるらしい」という根拠のないウワサがSNSやメッセージで広がりました。
+              </p>
+              <div style="background: #FFF9F0; border: 1px solid #F6C376; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.48;">
+                <strong>🔴 何が起きた？</strong>：信じた人たちが一斉にお店へ走って買い占めたため、<strong>ウソだったはずなのに、本当に日本中のお店からトイレットペーパーが消えてしまった！</strong><br>
+                <strong>🟢 真相は？</strong>：日本のトイレットペーパーは<strong>ほぼ100%が国内の工場（古紙など）</strong>で作られており、マスクとは原料もまったく別。工場には山のように在庫がありました。
+              </div>
+              <div class="example-box orange">
+                💡 <strong>ここが怖い</strong>：「家族に教えてあげなきゃ！」という<strong>親切心（善意）</strong>がデマを広げてしまいました。
+              </div>
+            </div>
+
+            <!-- 右：生成AIのハルシネーション -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #4C2EC9;">🤖</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">学校の調べ学習でも実際に起きている例</div>
+                  <h3 class="card-title" style="font-size: 18px; color: #4C2EC9;">生成AIが「実在しない本や歴史」を答える（ハルシネーション）</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                宿題の調べ学習で生成AIに質問したとき、AIが悪気なく<strong>「もっともらしいウソ」</strong>を答えてしまうケースが全国で起きています。
+              </p>
+              <div style="background: #F8F5FF; border: 1px solid #C3B2FF; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.48;">
+                <strong>🔴 実際に起きる例</strong>：「自分の町の有名な歴史や参考になる本を教えて」とAIに聞くと、<strong>実在しない本のタイトルや、別の町の出来事を混ぜたニセの年号</strong>をスラスラと答えることがある。<br>
+                <strong>🟢 なぜ起きる？</strong>：生成AIは事実を調べているのではなく、「次に来そうな言葉」を確率でつなげているだけだから。
+              </div>
+              <div class="example-box purple">
+                💡 <strong>対策</strong>：AIが教えてくれた「本の題名・人名・年号・数字」は、<strong>必ず検索エンジンや教科書で実在するか確かめる（裏取り）</strong>！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 実際のフェイクニュース事件簿③（買い占めデマと生成AIのウソ）</span>
+          <span class="page-number">5 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：なぜフェイクニュースは作られ、広がるのか？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="05：なぜフェイクニュースは作られ、広がってしまうの？"
+        data-notes="ここで一度考えてみましょう。そもそも、なぜそんなウソの情報を作る人がいて、なぜ広がってしまうのでしょうか？理由は大きく3つあります。『お金や注目を集めたい』『不安や怒りであおりたい』、そして一番多いのが『信じた人が善意で友だちに広めてしまう』ことです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">05 ｜ フェイクニュースが生まれる理由</span>
+          <h2 class="slide-title">どうしてウソのニュースが作られ、広がってしまうの？（3つの理由）</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            ウソの情報が広がる背景には、<strong>「作る人の下心」</strong>と、それを見てしまった<strong>「私たちの心のスキ」</strong>があります。
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 理由1 -->
+            <div class="card" style="border-top: 5px solid var(--color-danger);">
+              <div style="font-size: 12px; font-weight: 800; color: #B71C1C;">理由① ｜ 作る人の目的</div>
+              <h3 class="card-title" style="color: #B71C1C;">注目されたい・再生数やお金を稼ぎたい</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52;">
+                SNSや動画サイトでは、たくさんの人に見られると広告収入（お金）が入る仕組みがあります。そのため、<strong>わざと大げさなウソや衝撃的なAI画像を作って再生数を稼ごうとする人</strong>（インプレゾンビなど）がいます。
+              </p>
+              <div class="example-box red">
+                👀「【衝撃】〇〇が崩壊！」「絶対に見て！」のような大げさなタイトルには要注意！
+              </div>
+            </div>
+
+            <!-- 理由2 -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">理由② ｜ 作る人の目的</div>
+              <h3 class="card-title" style="color: #9A4E00;">誰かを攻撃したい・いたずらで騒ぎたい</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52;">
+                特定の人やお店の評判を落とすために悪いウワサを流したり、熊本地震のライオンデマのように「みんながびっくりする様子を見ておもしろがりたい」という身勝手ないたずらで作られることもあります。
+              </p>
+              <div class="example-box orange">
+                😠「あいつは悪者だ！」と怒りをあおる情報ほど、片方だけの言い分になっていないか注意！
+              </div>
+            </div>
+
+            <!-- 理由3 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">理由③ ｜ 広まる一番の原因</div>
+              <h3 class="card-title">信じた人の「親切心（善意）」と「思いこみ」</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52;">
+                ウソを広めてしまう人のほとんどは、悪人ではありません。<strong>「大変なことだ！友だちや家族にも早く教えてあげなきゃ！」という優しさや正義感</strong>から、確かめずに拡散してしまうのです。
+              </p>
+              <div class="example-box">
+                💓 <strong>「早く誰かに教えたい！」とドキドキした瞬間</strong>が、ファクトチェックを始める合図です！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ここがポイント</span>
+            <span>「自分はだまされない」と思っている人ほど危険！<strong>「人間はびっくりすると信じやすくなる生き物だ」</strong>と知っておこう。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ フェイクニュースが生まれる3つの理由</span>
+          <span class="page-number">6 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：【実践編①】どうやってファクトチェックするの？5つのステップ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="06：どうやってファクトチェックするの？基本の5ステップ"
+        data-notes="では、ここからがいちばん大切な『どうやってファクトチェックするか』の具体的な方法です。怪しい情報やびっくりするニュースに出会ったら、この5つのステップを順番に行います。特に『誰が言っているか（一次情報）』と『他のサイトでも言っているか』の2つがカギです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">06 ｜ ファクトチェックのやり方①（基本の5ステップ）</span>
+          <h2 class="slide-title">どうやってファクトチェックするの？情報探偵の「5つのステップ」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; flex: 1;">
+            <!-- STEP 1 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-danger);">
+              <div style="font-size: 12px; font-weight: 800; color: #B71C1C;">STEP 1 ｜ 心を落ち着ける</div>
+              <div style="font-size: 32px; text-align: center;">🛑</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #B71C1C; text-align: center;">すぐ拡散せず<br>「3秒ストップ！」</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                「えっ、すごい！」「怖すぎる！」「許せない！」と<strong>感情が大きく動いたときほど、シェアボタンを押す指を3秒止めて</strong>深呼吸します。
+              </p>
+              <div class="example-box red" style="font-size: 12px; padding: 6px 8px;">
+                合言葉：「びっくりしたら、まずストップ！」
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">STEP 2 ｜ 発信元をたどる</div>
+              <div style="font-size: 32px; text-align: center;">🏛️</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #1E3A8A; text-align: center;">「だれが言ったか」<br>（<ruby>一次情報<rt>いちじじょうほう</rt></ruby>）を見る</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                「誰かのSNS」「まとめサイト」ではなく、<strong>一番もとの発表者（役所・気象庁・警察・研究機関・当事者の公式HP）</strong>までたどって確認します。
+              </p>
+              <div class="example-box" style="font-size: 12px; padding: 6px 8px;">
+                「〜らしいよ」という又聞きは信憑性（しんぴょうせい）が低い！
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-success);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">STEP 3 ｜ 複数で比べる</div>
+              <div style="font-size: 32px; text-align: center;">🔍</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #146E4B; text-align: center;">別のタブを開いて<br>「横並び検索」する</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                その画面だけを見続けず、検索エンジンで<strong>複数の新聞社やテレビ局のニュースでも同じことが報じられているか</strong>見比べます。
+              </p>
+              <div class="example-box green" style="font-size: 12px; padding: 6px 8px;">
+                本当に重大なニュースなら必ず複数の報道機関が報じます！
+              </div>
+            </div>
+
+            <!-- STEP 4 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">STEP 4 ｜ 画像と日付を見る</div>
+              <div style="font-size: 32px; text-align: center;">🖼️</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #4C2EC9; text-align: center;">写真や動画が<br>「いつの物か」調べる</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                「何年も前の古いニュース」や「海外の無関係な写真」「生成AIで作った画像」が使われていないか、<strong>日付や画像検索</strong>でチェックします。
+              </p>
+              <div class="example-box purple" style="font-size: 12px; padding: 6px 8px;">
+                看板の文字や電線、指の形が不自然ならAI画像の可能性も！
+              </div>
+            </div>
+
+            <!-- STEP 5 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">STEP 5 ｜ 切り分ける</div>
+              <div style="font-size: 32px; text-align: center;">⚖️</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #9A4E00; text-align: center;">「事実」と「意見」を<br>分けて考える</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                証拠がある<strong>「事実（〜が起きた）」</strong>と、書いた人の<strong>「意見・予想（〜に違いない、〜は最悪だ）」</strong>が混ざっていないか切り分けます。
+              </p>
+              <div class="example-box orange" style="font-size: 12px; padding: 6px 8px;">
+                反対側の意見や公式の反論もあわせて読むと偏らない！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner green">
+            <span class="banner-badge">最重要ルール</span>
+            <span><strong>「1つのサイト・1人の投稿・1回のAIの回答」だけで絶対に決めつけない！</strong>最低でも2つ以上の信頼できる情報源で確かめよう。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ ファクトチェックのやり方①（基本の5ステップ）</span>
+          <span class="page-number">7 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：【実践編②】プロも使っている！「3つの調べ方テクニック」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="07：パソコンやタブレットで今すぐ使える「3つの調べ方テクニック」"
+        data-notes="学校のChromebookやiPad、お家のスマホで実際にどうやって操作してファクトチェックするのか、3つの具体的なテクニックを紹介します。1つ目は『横並び検索（ラテラル・リーディング）』、2つ目はURL（アドレス）の末尾で見分ける方法、3つ目は『Googleレンズ（画像検索）』です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">07 ｜ ファクトチェックのやり方②（具体的なパソコン・タブレット操作ワザ）</span>
+          <h2 class="slide-title">今日から使える！情報探偵の「3つの調べ方テクニック」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <!-- テクニック1：横並び検索 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">テクニック① ｜ 検索のコツ</div>
+              <h3 class="card-title" style="font-size: 17.5px;">別タブで「横並び検索」<br><span style="font-size: 12.5px; color: #52607A;">（ラテラル・リーディング）</span></h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                怪しいページをいくらじっくり読んでもウソは見抜けません。<strong>すぐにブラウザの「＋（新しいタブ）」を開いて、キーワードで検索</strong>します。
+              </p>
+              <div style="background: #F4F7FF; border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.5; color: #1E3A8A;">
+                <strong>🔎 検索キーワードの入れ方例</strong><br>
+                ● <code>［ニュースの言葉］ 公式発表</code><br>
+                ● <code>［ニュースの言葉］ デマ 本当</code><br>
+                ● <code>［AIが出した本の題名］ 著者</code>
+              </div>
+              <div class="example-box">
+                💡 ファクトチェック専門機関（日本ファクトチェックセンター等）の記事が見つかることも！
+              </div>
+            </div>
+
+            <!-- テクニック2：URLの末尾チェック -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">テクニック② ｜ 信頼できるサイトの見分け方</div>
+              <h3 class="card-title" style="font-size: 17.5px; color: #146E4B;">アドレス（URL）の後ろを見て<br>「公的機関（一次情報）」を探す</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                画面の上にあるアドレス（URL）を見ると、<strong>誰でも勝手に作れるサイトなのか、国や学校・市役所の公式サイトなのか</strong>が一目でわかります！
+              </p>
+              <div style="background: #F2FBF7; border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.55; color: #0F5E3E;">
+                <strong>🏛️ 信頼度が高い公式アドレスの例</strong><br>
+                ● <code>.go.jp</code> ：日本の国の機関（気象庁・文部科学省など）<br>
+                ● <code>.lg.jp</code> ：都道府県や市町村の役所<br>
+                ● <code>.ac.jp</code> / <code>.ed.jp</code> ：大学・研究機関・学校
+              </div>
+              <div class="example-box green">
+                💡 調べ学習で数字や事実を確かめるときは、まずこれらの公式サイトを探そう！
+              </div>
+            </div>
+
+            <!-- テクニック3：Googleレンズ画像検索 -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">テクニック③ ｜ ニセ写真の見抜き方</div>
+              <h3 class="card-title" style="font-size: 17.5px; color: #4C2EC9;">「Googleレンズ（画像検索）」で<br>写真の元ネタ・撮影日を調べる</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                「この写真、ほんとうに今の日本の写真かな？」と思ったら、<strong>写真そのものを検索にかけて一番最初に使われた場所</strong>を探せます。
+              </p>
+              <div style="background: #F8F5FF; border-radius: 10px; padding: 9px 12px; font-size: 13px; line-height: 1.5; color: #4326B8;">
+                <strong>🖱️ かんたん操作手順（Chrome）</strong><br>
+                1. 調べたい画像の上で<strong>右クリック（タブレットは長押し）</strong><br>
+                2. <strong>「Google レンズで画像を検索」</strong>を押す<br>
+                3. 同じ画像が過去に海外や別のニュースで使われていないか一覧で出る！
+              </div>
+              <div class="example-box purple">
+                💡 熊本地震のライオン写真も、この方法で「海外の古い写真だ」とすぐ見抜かれました！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ ファクトチェックのやり方②（3つの調べ方テクニック）</span>
+          <span class="page-number">8 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 9：【ワーク】あなたならどうファクトチェックする？（3問）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="08：実践ワーク！あなたならどうファクトチェックする？"
+        data-notes="それではみなさんで練習してみましょう！日常や学校生活でよくある3つの場面です。『あなたならどうやってファクトチェックするか』を隣の人やグループで話し合ってみましょう。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">08 ｜ 情報探偵トレーニング（教室で考えてみよう！）</span>
+          <h2 class="slide-title">あなたならどう調べる？3つの場面でファクトチェックしてみよう！</h2>
+        </header>
+
+        <div class="slide-body">
+          <div style="display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center;">
+            <!-- ケース1 -->
+            <div class="card" style="padding: 13px 18px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 16px; color: #B71C1C;">❓ ケース①：大雨の日、友だちからメッセージで回ってきたウワサ</strong>
+                <span style="background: var(--color-danger-soft); color: #B71C1C; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">SNS・メッセージの噂</span>
+              </div>
+              <div class="grid-2" style="margin-top: 4px;">
+                <div style="background: #FFF5F5; border-radius: 10px; padding: 10px 14px; font-size: 14px;">
+                  💬「隣のクラスの〇〇くんのお兄ちゃんから聞いたんだけど、<strong>大雨で近くの川がもうすぐあふれて、明日は学校が休校になるらしいよ！</strong>みんなにも転送して！」
+                </div>
+                <div style="background: #F2FBF7; border-left: 5px solid var(--color-success); border-radius: 10px; padding: 10px 14px; font-size: 13.8px;">
+                  <strong style="color: #146E4B;">🕵️ 正しいファクトチェックの方法：</strong><br>
+                  ● まず友だちへの<strong>転送をストップ</strong>する！<br>
+                  ● 川の状況は<strong>「市役所の防災サイト・気象庁（一次情報）」</strong>を確認し、休校かどうかは<strong>「学校からの公式連絡アプリやプリント」</strong>だけを信じる。
+                </div>
+              </div>
+            </div>
+
+            <!-- ケース2 -->
+            <div class="card" style="padding: 13px 18px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 16px; color: #1E3A8A;">❓ ケース②：総合的な学習の時間の「調べ学習」で生成AIを使ったとき</strong>
+                <span style="background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">生成AIの裏取り</span>
+              </div>
+              <div class="grid-2" style="margin-top: 4px;">
+                <div style="background: #F4F7FF; border-radius: 10px; padding: 10px 14px; font-size: 14px;">
+                  🤖 AIに「日本の食品ロスの量を教えて」と聞いたら、<strong>「日本では毎年約1,200万トンの食品ロスが出ており、〇〇研究所の2025年調査で判明しました」</strong>と詳しい数字が出た。
+                </div>
+                <div style="background: #F2FBF7; border-left: 5px solid var(--color-success); border-radius: 10px; padding: 10px 14px; font-size: 13.8px;">
+                  <strong style="color: #146E4B;">🕵️ 正しいファクトチェックの方法：</strong><br>
+                  ● AIは数字や研究所の名前をもっともらしく作ることがある（ハルシネーション）。<br>
+                  ● 新しいタブを開いて<strong>「食品ロス 量 農林水産省（または環境省）」で横並び検索</strong>し、国の公式データ（<code>.go.jp</code>）の最新の数字と合っているか確かめる！
+                </div>
+              </div>
+            </div>
+
+            <!-- ケース3 -->
+            <div class="card" style="padding: 13px 18px;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <strong style="font-size: 16px; color: #9A4E00;">❓ ケース③：動画サイトで見た「これを食べるだけで身長が10cm伸びる！」広告</strong>
+                <span style="background: var(--color-accent-soft); color: #9A4E00; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">ネット広告・健康情報</span>
+              </div>
+              <div class="grid-2" style="margin-top: 4px;">
+                <div style="background: #FFF9F0; border-radius: 10px; padding: 10px 14px; font-size: 14px;">
+                  📺 ショート動画で、白衣を着たお医者さんのような人が<strong>「有名なスポーツ選手も絶賛！このサプリを飲むだけで1か月で身長が10cm伸びます！」</strong>と紹介していた。
+                </div>
+                <div style="background: #F2FBF7; border-left: 5px solid var(--color-success); border-radius: 10px; padding: 10px 14px; font-size: 13.8px;">
+                  <strong style="color: #146E4B;">🕵️ 正しいファクトチェックの方法：</strong><br>
+                  ● 「誰が何の目的で発信しているか」を見ると、<strong>商品を売りたい広告</strong>だとわかる（有名人や医師のAIニセ動画も多い）。<br>
+                  ● 病院や厚生労働省などの公的機関にそんな医学的根拠があるか調べ、お家の人や保健の先生に相談する。
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>08 ｜ 情報探偵トレーニング（3つのケーススタディ）</span>
+          <span class="page-number">9 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 10：まとめ｜ファクトチェックの合言葉「た・し・か・め・る」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="09：まとめ｜ファクトチェックの合言葉「た・し・か・め・る」"
+        data-notes="最後のまとめです。今日学んだファクトチェックのやり方を、いつでも思い出せるように5文字の合言葉『た・し・か・め・る』にまとめました。あやしい情報やびっくりするニュースに出会ったら、まず立ち止まり、出典をたどり、複数の情報で確認しましょう！"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">09 ｜ まとめ ＆ 今日からの合言葉</span>
+          <h2 class="slide-title">まとめ：情報を信じたり広めたりする前の合言葉「た・し・か・め・る」</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <!-- た・し・か・め・る 5カード -->
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; flex: 1;">
+            <div class="card" style="padding: 14px; border-top: 6px solid var(--color-danger); text-align: center;">
+              <div style="width: 46px; height: 46px; border-radius: 50%; background: var(--color-danger-soft); color: #B71C1C; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">た</div>
+              <h3 style="margin: 4px 0 0; font-size: 17px; color: #B71C1C;">たちどまる<br>（3秒ストップ）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; text-align: left; color: var(--color-text);">
+                びっくりしたり怒ったりしたときほど、すぐ信じたり拡散したりせず3秒深呼吸！
+              </p>
+            </div>
+
+            <div class="card" style="padding: 14px; border-top: 6px solid var(--color-primary); text-align: center;">
+              <div style="width: 46px; height: 46px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">し</div>
+              <h3 style="margin: 4px 0 0; font-size: 17px; color: #1E3A8A;"><ruby>出典<rt>しゅってん</rt></ruby>をたどる<br>（<ruby>一次情報<rt>いちじじょうほう</rt></ruby>）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; text-align: left; color: var(--color-text);">
+                「だれが一番最初に発信したのか」をたどり、役所や研究所などの公式発表を見る！
+              </p>
+            </div>
+
+            <div class="card" style="padding: 14px; border-top: 6px solid var(--color-success); text-align: center;">
+              <div style="width: 46px; height: 46px; border-radius: 50%; background: var(--color-success-soft); color: #146E4B; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">か</div>
+              <h3 style="margin: 4px 0 0; font-size: 17px; color: #146E4B;">かくにんする<br>（横並び検索）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; text-align: left; color: var(--color-text);">
+                別タブを開いて検索し、複数の新聞・テレビ・本でも同じことが言われているか比べる！
+              </p>
+            </div>
+
+            <div class="card" style="padding: 14px; border-top: 6px solid var(--color-purple); text-align: center;">
+              <div style="width: 46px; height: 46px; border-radius: 50%; background: var(--color-purple-soft); color: #4C2EC9; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">め</div>
+              <h3 style="margin: 4px 0 0; font-size: 17px; color: #4C2EC9;">めで見て調べる<br>（画像と日付）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; text-align: left; color: var(--color-text);">
+                古い写真や海外の写真、生成AIのニセ画像ではないか、Googleレンズや日付で確かめる！
+              </p>
+            </div>
+
+            <div class="card" style="padding: 14px; border-top: 6px solid var(--color-accent); text-align: center;">
+              <div style="width: 46px; height: 46px; border-radius: 50%; background: var(--color-accent-soft); color: #9A4E00; font-size: 24px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">る</div>
+              <h3 style="margin: 4px 0 0; font-size: 17px; color: #9A4E00;">ルールを守る<br>（うかつに広めない）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; text-align: left; color: var(--color-text);">
+                「本当かどうかわからない情報」は絶対に人に転送・拡散しない！自分の手でデマを止めよう。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 18px; padding: 12px 24px;">
+            <span>🌟 あなたの「ほんとかな？と確かめる力」が、あなた自身と周りの人たちを守ります！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>09 ｜ まとめ ＆ 合言葉「た・し・か・め・る」</span>
+          <span class="page-number">10 / 10</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ まえへ</button>
+    <span class="slide-counter" id="slideCounter">1 / 10</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">つぎへ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        updateStageScale();
+      });
+
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

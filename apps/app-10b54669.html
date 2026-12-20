@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>漢字パーツ組み立てパズル｜小2〜6 国語</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.96); }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #E65C40, var(--color-accent));
+    color: #FFFFFF;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title { margin: 0; font-size: 27px; }
+  .brand-sub { margin: 2px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+  .btn-primary { background: var(--color-primary); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-primary-dark); }
+  .btn-accent { background: var(--color-accent); color: var(--color-text); box-shadow: 0 3px 0 var(--color-accent-dark); }
+  .btn-success { background: var(--color-success); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-success-dark); }
+  .btn-outline { background: var(--color-surface); border: 2px solid var(--color-border); }
+  .btn-soft { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 2px solid #CFDDFC; }
+  .btn-soft.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn { background: var(--color-surface); border: 2px solid var(--color-border); font-size: 19px; padding: 12px; }
+  .tab-btn.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .radical-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .radical-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+    padding: 10px 14px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 14px;
+  }
+
+  .radical-btn.is-active {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(79, 124, 255, 0.2);
+  }
+
+  .fusion-stage {
+    background: linear-gradient(135deg, #EEF3FF, #FFF9EC);
+    border: 2px solid #C2D4FA;
+    border-radius: 16px;
+    padding: 16px 20px;
+    margin-bottom: 16px;
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .fusion-slots-row {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .part-tile {
+    width: 86px;
+    height: 86px;
+    border-radius: 16px;
+    background: #FFFFFF;
+    border: 3px solid var(--color-primary);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 800;
+  }
+
+  .result-kanji-tile {
+    width: 106px;
+    height: 106px;
+    border-radius: 18px;
+    background: #FFFFFF;
+    border: 4px solid var(--color-success);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 58px;
+    font-weight: 800;
+    color: var(--color-text);
+    box-shadow: 0 6px 16px rgba(46, 189, 133, 0.2);
+  }
+
+  .kanji-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 12px;
+  }
+
+  .kanji-detail-card {
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .kanji-detail-card.is-selected {
+    background: #FFFFFF;
+    border-color: var(--color-primary);
+    box-shadow: 0 4px 12px rgba(79, 124, 255, 0.15);
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .choice-btn {
+    background: var(--color-bg);
+    border: 2px solid var(--color-primary);
+    font-size: 21px;
+    padding: 14px;
+  }
+
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .feedback-box.is-ok { background: var(--color-success-soft); border: 2px solid var(--color-success); color: #115E3E; }
+  .feedback-box.is-ng { background: var(--color-danger-soft); border: 2px solid var(--color-danger); color: #8E2424; }
+
+  .progress-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .q-pill {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+  .q-pill.is-current { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+  .q-pill.is-cleared { background: var(--color-success-soft); border-color: var(--color-success); color: #116242; }
+
+  .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+
+  @media (max-width: 820px) {
+    .fusion-stage { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">🧩</div>
+      <div>
+        <h1 class="brand-title">漢字パーツ組み立てパズル</h1>
+        <p class="brand-sub">「へん・つくり・かんむり・にょう」を合体させて、漢字の意味と成り立ちを発見！（小2〜6 国語）</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="scoreBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800;">★ クリア 0 / 10</span>
+      <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 音 オン</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="モード切替">
+    <button type="button" id="tabExploreBtn" class="tab-btn is-active">🧩 さわって合体ラボ＆部首図鑑</button>
+    <button type="button" id="tabChallengeBtn" class="tab-btn">🏆 チャレンジ問題（10問）</button>
+  </nav>
+
+  <!-- さわって合体ラボ＆部首図鑑 -->
+  <section id="panelExplore" class="card">
+    <h2 style="margin:0 0 10px; font-size:21px;">1. 部首（ぶしゅ）をえらぼう（8つのグループ・24字）</h2>
+    <div class="radical-grid" id="radicalSelectorGrid"></div>
+
+    <!-- 合体ステージ -->
+    <div class="fusion-stage" id="fusionStageBox"></div>
+
+    <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px;">
+      <h3 style="margin:0; font-size:19px;" id="partnerSectionHeading">2. 合体させるパーツ（つくり等）をえらぼう：</h3>
+      <div id="partnerButtonsBar" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+
+    <div class="kanji-cards-grid" id="kanjiCardsGrid"></div>
+  </section>
+
+  <!-- チャレンジ問題モード -->
+  <section id="panelChallenge" class="card" style="display:none;">
+    <div class="progress-pills" id="questionPills"></div>
+    <div style="background:var(--color-primary-soft); border:2px solid #CFDDFC; border-radius:14px; padding:14px 16px;">
+      <div id="challengeCategoryBadge" style="font-size:15px; font-weight:800; color:var(--color-primary-dark); margin-bottom:4px;"></div>
+      <h2 id="challengePromptText" style="margin:0; font-size:22px;"></h2>
+    </div>
+    <div id="challengeChoicesBox" class="choice-grid"></div>
+    <div id="challengeFeedbackBox" class="feedback-box" style="display:none;"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" id="challengeHintBtn" class="btn-accent">💡 ヒント</button>
+      <button type="button" id="nextChallengeBtn" class="btn-success">つぎの問題 ▶</button>
+    </div>
+  </section>
+</div>
+
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 安全なストレージラッパーを作成する
+ * @param {Storage|null} storageBackend localStorage
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__kanji_parts_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') storageBackend.removeItem('__kanji_parts_probe__');
+      canUseBackend = true;
+    } catch (err) { canUseBackend = false; }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+/**
+ * 主要8部首カテゴリ定義
+ */
+const RADICAL_CATEGORIES = [
+  { key: 'water', symbol: '氵', name: 'さんずい', positionType: 'へん（左）', meaning: '水・川・海に関係する' },
+  { key: 'tree', symbol: '木', name: 'きへん', positionType: 'へん（左）', meaning: '木や植物に関係する' },
+  { key: 'speech', symbol: '言', name: 'ごんべん', positionType: 'へん（左）', meaning: '言葉・話すことに関係する' },
+  { key: 'person', symbol: '亻', name: 'にんべん', positionType: 'へん（左）', meaning: '人の動きや様子に関係する' },
+  { key: 'hand', symbol: '扌', name: 'てへん', positionType: 'へん（左）', meaning: '手の動きに関係する' },
+  { key: 'grass', symbol: '艹', name: 'くさかんむり', positionType: 'かんむり（上）', meaning: '草や花・植物に関係する' },
+  { key: 'roof', symbol: '宀', name: 'うかんむり', positionType: 'かんむり（上）', meaning: '家や屋根・建物に関係する' },
+  { key: 'road', symbol: '辶', name: 'しんにょう', positionType: 'にょう（左下）', meaning: '道・歩く・進むことに関係する' }
+];
+
+/**
+ * 漢字パーツ合体バンク（8部首 × 3字 ＝ 全24字）
+ */
+const KANJI_PARTS_BANK = [
+  { id: 'kp_1', radicalKey: 'water', radicalPart: '氵', partnerPart: '毎', kanji: '海', grade: 2, reading: 'うみ ／ カイ', originHint: 'いつでも（毎）水をたたえている広い「うみ」', example: '海（うみ）で 元気に およぐ。' },
+  { id: 'kp_2', radicalKey: 'water', radicalPart: '氵', partnerPart: '也', kanji: '池', grade: 2, reading: 'いけ ／ チ', originHint: '水（氵）がたまった「いけ」', example: '公園の 池（いけ）に コイがいる。' },
+  { id: 'kp_3', radicalKey: 'water', radicalPart: '氵', partnerPart: '青', kanji: '清', grade: 4, reading: 'きよ（い） ／ セイ', originHint: '青くすんだ水のように「きよい」', example: '清（きよ）らかな 川の流れ。' },
+
+  { id: 'kp_4', radicalKey: 'tree', radicalPart: '木', partnerPart: '木', kanji: '林', grade: 1, reading: 'はやし ／ リン', originHint: '木と木が並んで「はやし」になる', example: '林（はやし）の 中を 歩く。' },
+  { id: 'kp_5', radicalKey: 'tree', radicalPart: '木', partnerPart: '交', kanji: '校', grade: 1, reading: 'コウ', originHint: '木で組んだ建物、友だちが交わる「学校」', example: '朝、学校（がっこう）へ 行く。' },
+  { id: 'kp_6', radicalKey: 'tree', radicalPart: '木', partnerPart: '直', kanji: '植', grade: 3, reading: 'う（える） ／ ショク', originHint: '木や苗をまっすぐ（直）土に「うえる」', example: '花だんに チューリップを 植（う）える。' },
+
+  { id: 'kp_7', radicalKey: 'speech', radicalPart: '言', partnerPart: '十', kanji: '計', grade: 2, reading: 'はか（る） ／ ケイ', originHint: '十まで言葉で数えて、まとめる・「はかる」', example: '時計（とけい）を見て 計画（けいかく）を立てる。' },
+  { id: 'kp_8', radicalKey: 'speech', radicalPart: '言', partnerPart: '舌', kanji: '話', grade: 2, reading: 'はな（す）・はなし ／ ワ', originHint: '口の中の舌（した）を動かして言葉を「はなす」', example: '友だちと 楽しく 話（はな）す。' },
+  { id: 'kp_9', radicalKey: 'speech', radicalPart: '言', partnerPart: '吾', kanji: '語', grade: 2, reading: 'かた（る） ／ ゴ', originHint: '自分の思いを言葉で「かたる」', example: '国語（こくご）の 物語（ものがたり）を読む。' },
+
+  { id: 'kp_10', radicalKey: 'person', radicalPart: '亻', partnerPart: '木', kanji: '休', grade: 1, reading: 'やす（む） ／ キュウ', originHint: '人（亻）が 木のかげに立って「やすむ」', example: '昼休（ひるやす）みに 外で あそぶ。' },
+  { id: 'kp_11', radicalKey: 'person', radicalPart: '亻', partnerPart: '本', kanji: '体', grade: 2, reading: 'からだ ／ タイ', originHint: '人（亻）のもと（本）になる「からだ」', example: '体（からだ）を 動かして 体操（たいそう）する。' },
+  { id: 'kp_12', radicalKey: 'person', radicalPart: '亻', partnerPart: '乍', kanji: '作', grade: 2, reading: 'つく（る） ／ サク', originHint: '人（亻）が手を動かしてものを「つくる」', example: '図工で 作品（さくひん）を 作（つく）る。' },
+
+  { id: 'kp_13', radicalKey: 'hand', radicalPart: '扌', partnerPart: '殳', kanji: '投', grade: 3, reading: 'な（げる） ／ トウ', originHint: '手（扌）を振って遠くへ「なげる」', example: 'ボールを 遠くへ 投（な）げる。' },
+  { id: 'kp_14', radicalKey: 'hand', radicalPart: '扌', partnerPart: '合', kanji: '拾', grade: 3, reading: 'ひろ（う） ／ シュウ', originHint: '手（扌）を合わせて落ちているものを「ひろう」', example: '秋に どんぐりを 拾（ひろ）う。' },
+  { id: 'kp_15', radicalKey: 'hand', radicalPart: '扌', partnerPart: '旨', kanji: '指', grade: 3, reading: 'ゆび・さ（す） ／ シ', originHint: '手（扌）の「ゆび」で目的のものをさし示す', example: '地図を 指（ゆび）で さす。' },
+
+  { id: 'kp_16', radicalKey: 'grass', radicalPart: '艹', partnerPart: '化', kanji: '花', grade: 1, reading: 'はな ／ カ', originHint: '草（艹）が美しく変化（化）してさく「はな」', example: '春に きれいな 花（はな）が さく。' },
+  { id: 'kp_17', radicalKey: 'grass', radicalPart: '艹', partnerPart: '早', kanji: '草', grade: 1, reading: 'くさ ／ ソウ', originHint: '朝早く（早）から元気にはえる「くさ」', example: '原っぱの 草（くさ）が のびる。' },
+  { id: 'kp_18', radicalKey: 'grass', radicalPart: '艹', partnerPart: '余', kanji: '茶', grade: 2, reading: 'チャ ・ サ', originHint: '草木の若葉からつくる「お茶」', example: 'あたたかい お茶（ちゃ）を 飲む。' },
+
+  { id: 'kp_19', radicalKey: 'roof', radicalPart: '宀', partnerPart: '女', kanji: '安', grade: 3, reading: 'やす（い） ／ アン', originHint: '屋根（宀）の下で落ち着いて「安心」する', example: '安全（あんぜん）に 気をつけて 安心（あんしん）する。' },
+  { id: 'kp_20', radicalKey: 'roof', radicalPart: '宀', partnerPart: '至', kanji: '室', grade: 2, reading: 'むろ ／ シツ', originHint: '屋根（宀）の下に行き着く（至）「へや」', example: '教室（きょうしつ）で 勉強する。' },
+  { id: 'kp_21', radicalKey: 'roof', radicalPart: '宀', partnerPart: '豕', kanji: '家', grade: 2, reading: 'いえ・や ／ カ', originHint: '大きな屋根（宀）のある「いえ」', example: '家族（かぞく）が待つ 家（いえ）に帰る。' },
+
+  { id: 'kp_22', radicalKey: 'road', radicalPart: '辶', partnerPart: '斤', kanji: '近', grade: 2, reading: 'ちか（い） ／ キン', originHint: '道（辶）のすぐそばで「ちかい」', example: '近（ちか）くの 図書館へ 行く。' },
+  { id: 'kp_23', radicalKey: 'road', radicalPart: '辶', partnerPart: '首', kanji: '道', grade: 2, reading: 'みち ／ ドウ', originHint: '顔を向けて歩いて進む（辶）「みち」', example: 'まっすぐな 道（みち）を 歩く。' },
+  { id: 'kp_24', radicalKey: 'road', radicalPart: '辶', partnerPart: '隹', kanji: '進', grade: 3, reading: 'すす（む） ／ シン', originHint: '鳥（隹）が前に飛ぶように道を「すすむ」', example: '一歩ずつ 前へ 進（すす）む。' }
+];
+
+/**
+ * 部首キーと相方パーツから漢字を合成検索する
+ * @param {string} radicalKey 部首キー
+ * @param {string} partnerPart 相方パーツ文字
+ * @returns {Object|null} 一致した漢字オブジェクト（なければnull）
+ */
+function combineKanjiParts(radicalKey, partnerPart) {
+  return KANJI_PARTS_BANK.find(function (item) {
+    return item.radicalKey === radicalKey && item.partnerPart === partnerPart;
+  }) || null;
+}
+
+/**
+ * 指定された部首キーに属する漢字一覧を取得する
+ * @param {string} radicalKey 部首キー
+ * @returns {Array} 該当漢字配列
+ */
+function getKanjiByRadical(radicalKey) {
+  if (!radicalKey || radicalKey === 'all') {
+    return KANJI_PARTS_BANK.slice();
+  }
+  return KANJI_PARTS_BANK.filter(function (item) {
+    return item.radicalKey === radicalKey;
+  });
+}
+
+/**
+ * チャレンジ問題バンク（全10問）
+ */
+const KANJI_CHALLENGES = [
+  {
+    id: 'kc_q1',
+    category: 'パーツ合体クイズ①',
+    prompt: '「氵（さんずい）」と「毎」を合体させると、どの漢字になる？',
+    choices: ['海（うみ）', '池（いけ）', '清（きよい）', '梅（うめ）'],
+    correctIndex: 0,
+    hint: 'さんずい（水）＋ 毎 ＝「海（うみ）」になるよ！'
+  },
+  {
+    id: 'kc_q2',
+    category: 'パーツ合体クイズ②',
+    prompt: '「言（ごんべん）」と「舌（した）」を合体させると、どの漢字になる？',
+    choices: ['計（はかる）', '話（はなす）', '語（かたる）', '読（よむ）'],
+    correctIndex: 1,
+    hint: '口の中の舌を動かして言葉を「話（はな）す」という漢字になるよ！'
+  },
+  {
+    id: 'kc_q3',
+    category: 'パーツ合体クイズ③',
+    prompt: '人を表す「亻（にんべん）」と「木」を合体させると、どの漢字になる？',
+    choices: ['体（からだ）', '休（やすむ）', '林（はやし）', '校（がっこう）'],
+    correctIndex: 1,
+    hint: '人が木のそばで「休（やす）む」という漢字だよ！'
+  },
+  {
+    id: 'kc_q4',
+    category: '部首の意味クイズ①',
+    prompt: '「海・池・清・泳」に共通する部首「氵（さんずい）」は、何に関係する漢字につく？',
+    choices: ['水や川・海', '木や植物', '言葉や話すこと', '家や屋根'],
+    correctIndex: 0,
+    hint: 'さんずいは「水」が形を変えた部首なので、水や川・海に関係する漢字につくよ！'
+  },
+  {
+    id: 'kc_q5',
+    category: '部首の意味クイズ②',
+    prompt: '「投・拾・指・持」に共通する左側の部首「扌（てへん）」は、何に関係する？',
+    choices: ['足の動き', '手の動き', '草や花', '道を進むこと'],
+    correctIndex: 1,
+    hint: '投げる・拾う・指さす・持つは、すべて「手の動き」を表すので「てへん」がつくよ！'
+  },
+  {
+    id: 'kc_q6',
+    category: 'パーツ合体クイズ④',
+    prompt: '屋根を表す「宀（うかんむり）」の下に「至（いたる）」を入れると、どの漢字になる？',
+    choices: ['家（いえ）', '安（あんしん）', '室（きょうしつ）', '空（そら）'],
+    correctIndex: 2,
+    hint: '屋根の下に人が集まるへや、「教室（きょうしつ）」の「室」になるよ！'
+  },
+  {
+    id: 'kc_q7',
+    category: 'パーツ合体クイズ⑤',
+    prompt: '道を表す「辶（しんにょう）」に「隹（とり）」を合体させると、どの漢字になる？',
+    choices: ['近（ちかい）', '道（みち）', '進（すすむ）', '遠（とおい）'],
+    correctIndex: 2,
+    hint: '鳥が前へ飛ぶように道を行く「進（すす）む」になるよ！'
+  },
+  {
+    id: 'kc_q8',
+    category: '部首の場所クイズ',
+    prompt: '「花・草・茶」の上についている「艹（くさかんむり）」のように、漢字の「上」につく部首を何と呼ぶ？',
+    choices: ['へん', 'つくり', 'かんむり', 'にょう'],
+    correctIndex: 2,
+    hint: '頭に「かんむり」をかぶるように、漢字の上につく部首を「かんむり」と呼ぶよ！'
+  },
+  {
+    id: 'kc_q9',
+    category: '仲間さがしクイズ',
+    prompt: 'つぎの4つのうち、「木（きへん）」が部首の漢字はどれ？',
+    choices: ['植（うえる）', '休（やすむ）', '茶（ちゃ）', '清（きよい）'],
+    correctIndex: 0,
+    hint: '「休」はにんべん、「茶」はくさかんむり、「清」はさんずい。「植」がきへんだよ！'
+  },
+  {
+    id: 'kc_q10',
+    category: '同じパーツで変身クイズ',
+    prompt: '「青」というパーツに「氵（さんずい）」をつけると「清」になります。では「日（ひへん）」をつけると何になる？',
+    choices: ['晴（はれ）', '語（かたる）', '植（うえる）', '近（ちかい）'],
+    correctIndex: 0,
+    hint: '太陽（日）が出て青空になる「晴（はれ）」になるよ！同じ「青（セイ）」の音をもつ仲間だね。'
+  }
+];
+
+/**
+ * 漢字パーツチャレンジ問題の正誤を判定する
+ * @param {Object} question 問題オブジェクト
+ * @param {number} selectedIndex 回答インデックス
+ * @returns {{ isCorrect: boolean, message: string }}
+ */
+function evaluateKanjiChallenge(question, selectedIndex) {
+  if (!question) return { isCorrect: false, message: '' };
+  const isCorrect = selectedIndex === question.correctIndex;
+  return {
+    isCorrect: isCorrect,
+    message: isCorrect
+      ? '〇 大せいかい！「' + question.choices[question.correctIndex] + '」で バッチリ！'
+      : '× おしい！ ヒント：' + question.hint
+  };
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initKanjiPartsApp() {
+  if (typeof document === 'undefined' || !document.getElementById('radicalSelectorGrid')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+  const STORAGE_KEY_CLEARED = 'kanji_parts_puzzle_cleared_v1';
+  const STORAGE_KEY_SOUND = 'kanji_parts_puzzle_sound_v1';
+
+  const state = {
+    activeRadicalKey: 'water',
+    activePartnerPart: '毎',
+    soundEnabled: safeStorage.getItem(STORAGE_KEY_SOUND) !== 'false',
+    currentQuestionIndex: 0,
+    clearedIds: []
+  };
+
+  try {
+    const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY_CLEARED) || '[]');
+    if (Array.isArray(saved)) state.clearedIds = saved;
+  } catch (err) { state.clearedIds = []; }
+
+  let audioCtx = null;
+  function playTone(freq, duration) {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.1));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.1));
+    } catch (err) {}
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function renderExplore() {
+    // 部首セレクター
+    const radGrid = document.getElementById('radicalSelectorGrid');
+    radGrid.innerHTML = '';
+    RADICAL_CATEGORIES.forEach(function (rad) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'radical-btn' + (rad.key === state.activeRadicalKey ? ' is-active' : '');
+      btn.innerHTML =
+        '<div style="display:flex; justify-content:space-between; width:100%; align-items:center;">' +
+          '<strong style="font-size:22px; color:var(--color-primary-dark);">' + rad.symbol + '（' + rad.name + '）</strong>' +
+          '<span style="font-size:13px; background:#FFFFFF; padding:2px 8px; border-radius:999px; border:1px solid var(--color-border);">' + rad.positionType + '</span>' +
+        '</div>' +
+        '<div style="font-size:14px; color:var(--color-text-muted); margin-top:2px;">💡 ' + rad.meaning + '</div>';
+      btn.addEventListener('click', function () {
+        state.activeRadicalKey = rad.key;
+        const list = getKanjiByRadical(rad.key);
+        if (list.length > 0) {
+          state.activePartnerPart = list[0].partnerPart;
+        }
+        playTone(540, 0.06);
+        renderExplore();
+      });
+      radGrid.appendChild(btn);
+    });
+
+    const activeRad = RADICAL_CATEGORIES.find(function (r) { return r.key === state.activeRadicalKey; }) || RADICAL_CATEGORIES[0];
+    const items = getKanjiByRadical(state.activeRadicalKey);
+    const matched = combineKanjiParts(state.activeRadicalKey, state.activePartnerPart) || items[0];
+
+    // 相方パーツ選択ボタン
+    const partnerBar = document.getElementById('partnerButtonsBar');
+    partnerBar.innerHTML = '';
+    items.forEach(function (entry) {
+      const pBtn = document.createElement('button');
+      pBtn.type = 'button';
+      pBtn.className = 'btn-soft' + (entry.partnerPart === matched.partnerPart ? ' is-active' : '');
+      pBtn.textContent = '「' + entry.partnerPart + '」と合体 → ' + entry.kanji;
+      pBtn.addEventListener('click', function () {
+        state.activePartnerPart = entry.partnerPart;
+        playTone(620, 0.07);
+        renderExplore();
+      });
+      partnerBar.appendChild(pBtn);
+    });
+
+    // 合体ステージ描画
+    document.getElementById('fusionStageBox').innerHTML =
+      '<div class="fusion-slots-row">' +
+        '<div class="part-tile" title="部首">' +
+          '<span>' + matched.radicalPart + '</span>' +
+          '<span style="font-size:12px; color:var(--color-primary-dark);">' + activeRad.name + '</span>' +
+        '</div>' +
+        '<span style="font-size:28px; font-weight:800;">＋</span>' +
+        '<div class="part-tile" style="border-color:var(--color-accent-dark);">' +
+          '<span>' + matched.partnerPart + '</span>' +
+          '<span style="font-size:12px; color:#8A5600;">パーツ</span>' +
+        '</div>' +
+        '<span style="font-size:28px; font-weight:800;">＝</span>' +
+        '<div class="result-kanji-tile">' + matched.kanji + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div style="display:flex; gap:8px; align-items:center; margin-bottom:4px;">' +
+          '<span style="background:var(--color-success); color:#FFF; padding:2px 10px; border-radius:999px; font-size:14px; font-weight:800;">✨ 合体完成！（小' + matched.grade + '）</span>' +
+          '<strong style="font-size:20px;">よみ：' + matched.reading + '</strong>' +
+        '</div>' +
+        '<div style="font-size:18px; font-weight:700; color:var(--color-primary-dark); margin-bottom:4px;">💡 成り立ちヒント：' + matched.originHint + '</div>' +
+        '<div style="font-size:17px; background:#FFFFFF; padding:8px 12px; border-radius:10px; border:1px solid var(--color-border);">📝 例文：' + matched.example + '</div>' +
+      '</div>';
+
+    // 部首内の3漢字カード一覧
+    const cardsGrid = document.getElementById('kanjiCardsGrid');
+    cardsGrid.innerHTML = '';
+    items.forEach(function (entry) {
+      const card = document.createElement('div');
+      card.className = 'kanji-detail-card' + (entry.id === matched.id ? ' is-selected' : '');
+      card.innerHTML =
+        '<div style="font-size:44px; font-weight:800; min-width:64px; height:64px; background:#FFFFFF; border:2px solid var(--color-primary); border-radius:12px; display:flex; align-items:center; justify-content:center;">' + entry.kanji + '</div>' +
+        '<div>' +
+          '<div style="font-weight:800; font-size:18px;">' + entry.radicalPart + ' ＋ ' + entry.partnerPart + ' ＝ ' + entry.kanji + '（小' + entry.grade + '）</div>' +
+          '<div style="font-size:15px; color:var(--color-text-muted);">' + entry.reading + '</div>' +
+          '<div style="font-size:15px; margin-top:2px;">' + entry.originHint + '</div>' +
+        '</div>';
+      card.addEventListener('click', function () {
+        state.activePartnerPart = entry.partnerPart;
+        playTone(580, 0.06);
+        renderExplore();
+      });
+      cardsGrid.appendChild(card);
+    });
+
+    document.getElementById('scoreBadge').textContent =
+      '★ クリア ' + state.clearedIds.length + ' / ' + KANJI_CHALLENGES.length;
+  }
+
+  function renderChallenge() {
+    const q = KANJI_CHALLENGES[state.currentQuestionIndex];
+    const pillsEl = document.getElementById('questionPills');
+    pillsEl.innerHTML = '';
+    KANJI_CHALLENGES.forEach(function (item, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = state.clearedIds.indexOf(item.id) !== -1;
+      btn.className = 'q-pill' + (idx === state.currentQuestionIndex ? ' is-current' : '') + (isCleared ? ' is-cleared' : '');
+      btn.textContent = (isCleared ? '★' : '') + '第' + (idx + 1) + '問';
+      btn.addEventListener('click', function () {
+        playTone(520, 0.06);
+        state.currentQuestionIndex = idx;
+        renderChallenge();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    document.getElementById('challengeCategoryBadge').textContent = q.category;
+    document.getElementById('challengePromptText').textContent = q.prompt;
+    document.getElementById('challengeFeedbackBox').style.display = 'none';
+
+    const choicesBox = document.getElementById('challengeChoicesBox');
+    choicesBox.innerHTML = '';
+    q.choices.forEach(function (choiceText, cIdx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = choiceText;
+      btn.addEventListener('click', function () {
+        const res = evaluateKanjiChallenge(q, cIdx);
+        const fb = document.getElementById('challengeFeedbackBox');
+        fb.style.display = 'block';
+        fb.className = 'feedback-box ' + (res.isCorrect ? 'is-ok' : 'is-ng');
+        fb.textContent = res.message;
+        if (res.isCorrect) {
+          playTone(660, 0.12);
+          setTimeout(function () { playTone(880, 0.18); }, 110);
+          triggerConfetti();
+          if (state.clearedIds.indexOf(q.id) === -1) {
+            state.clearedIds.push(q.id);
+            safeStorage.setItem(STORAGE_KEY_CLEARED, JSON.stringify(state.clearedIds));
+          }
+          renderExplore();
+        } else {
+          playTone(330, 0.16);
+        }
+      });
+      choicesBox.appendChild(btn);
+    });
+  }
+
+  document.getElementById('tabExploreBtn').addEventListener('click', function () {
+    document.getElementById('tabExploreBtn').classList.add('is-active');
+    document.getElementById('tabChallengeBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'block';
+    document.getElementById('panelChallenge').style.display = 'none';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabChallengeBtn').addEventListener('click', function () {
+    document.getElementById('tabChallengeBtn').classList.add('is-active');
+    document.getElementById('tabExploreBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'none';
+    document.getElementById('panelChallenge').style.display = 'block';
+    playTone(520, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('challengeHintBtn').addEventListener('click', function () {
+    const q = KANJI_CHALLENGES[state.currentQuestionIndex];
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box is-ok';
+    fb.textContent = '💡 ヒント：' + q.hint;
+    playTone(600, 0.06);
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', function () {
+    state.currentQuestionIndex = (state.currentQuestionIndex + 1) % KANJI_CHALLENGES.length;
+    playTone(560, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function (e) {
+    state.soundEnabled = !state.soundEnabled;
+    safeStorage.setItem(STORAGE_KEY_SOUND, state.soundEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.soundEnabled ? '🔊 音 オン' : '🔇 音 オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  });
+
+  renderExplore();
+})();
+</script>
+</body>
+</html>

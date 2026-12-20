@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>割合・％ショッピングラボ｜小5〜6 算数</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  button, input { font-family: inherit; font-size: 18px; }
+
+  button {
+    font-weight: 700;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.96); }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #FF6B6B, var(--color-accent));
+    color: #FFFFFF;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title { margin: 0; font-size: 27px; }
+  .brand-sub { margin: 2px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+  .btn-primary { background: var(--color-primary); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-primary-dark); }
+  .btn-accent { background: var(--color-accent); color: var(--color-text); box-shadow: 0 3px 0 var(--color-accent-dark); }
+  .btn-success { background: var(--color-success); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-success-dark); }
+  .btn-outline { background: var(--color-surface); border: 2px solid var(--color-border); }
+  .btn-soft { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 2px solid #CFDDFC; }
+  .btn-soft.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn { background: var(--color-surface); border: 2px solid var(--color-border); font-size: 19px; padding: 12px; }
+  .tab-btn.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .price-tag-banner {
+    background: linear-gradient(135deg, #FFF5F5, #FFF9EB);
+    border: 3px solid var(--color-danger);
+    border-radius: 16px;
+    padding: 16px 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .gauge-track {
+    position: relative;
+    height: 42px;
+    background: #E9EEF8;
+    border: 2px solid #555B75;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+  }
+
+  .gauge-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+    transition: width 0.2s ease;
+  }
+
+  .conversion-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+
+  .conv-card {
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    text-align: center;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .choice-btn {
+    background: var(--color-bg);
+    border: 2px solid var(--color-primary);
+    font-size: 20px;
+    padding: 14px;
+  }
+
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .feedback-box.is-ok { background: var(--color-success-soft); border: 2px solid var(--color-success); color: #115E3E; }
+  .feedback-box.is-ng { background: var(--color-danger-soft); border: 2px solid var(--color-danger); color: #8E2424; }
+
+  .progress-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .q-pill {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+  .q-pill.is-current { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+  .q-pill.is-cleared { background: var(--color-success-soft); border-color: var(--color-success); color: #116242; }
+
+  .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">🏪</div>
+      <div>
+        <h1 class="brand-title">割合・％ショッピングラボ</h1>
+        <p class="brand-sub">値札と100%ゲージで「〇％引き・〇割・もとにする量」を直感マスター！（小5〜6 算数）</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="scoreBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800;">★ クリア 0 / 8</span>
+      <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 音 オン</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="モード切替">
+    <button type="button" id="tabExploreBtn" class="tab-btn is-active">🛒 さわって実験モード</button>
+    <button type="button" id="tabChallengeBtn" class="tab-btn">🏆 チャレンジ問題（8問）</button>
+  </nav>
+
+  <!-- さわって実験モード -->
+  <section id="panelExplore" class="card">
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px;">
+      <strong style="font-size:17px;">1. 商品（もとにする量＝100%）をえらぶ：</strong>
+      <div id="itemPresetBar" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      <label style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">
+        自由入力：
+        <input type="number" id="basePriceInput" min="100" max="50000" step="100" value="2000" style="width:110px; padding:8px; border-radius:10px; border:2px solid var(--color-border);"> 円
+      </label>
+    </div>
+
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px;">
+      <strong style="font-size:17px;">2. 値札のタイプ：</strong>
+      <button type="button" class="btn-soft is-active" data-mode="discount">🏷️ 〇％引き（割引セール）</button>
+      <button type="button" class="btn-soft" data-mode="direct_ratio">📊 もとにする量の 〇％</button>
+      <button type="button" class="btn-soft" data-mode="increase">⬆️ 〇％増量・消費税プラス</button>
+    </div>
+
+    <div style="background:var(--color-bg); border:2px solid var(--color-border); border-radius:14px; padding:14px 16px; margin-bottom:14px;">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:8px;">
+        <label for="percentRangeInput" style="font-weight:800; font-size:20px;" id="sliderTitleLabel">割引率：30％引き（3割引き）</label>
+        <div style="display:flex; flex-wrap:wrap; gap:6px;">
+          <button type="button" class="btn-outline" data-pct="10">10%（1割）</button>
+          <button type="button" class="btn-outline" data-pct="20">20%（2割）</button>
+          <button type="button" class="btn-outline" data-pct="30">30%（3割）</button>
+          <button type="button" class="btn-outline" data-pct="50">50%（半額）</button>
+        </div>
+      </div>
+      <input type="range" id="percentRangeInput" min="0" max="90" step="5" value="30" style="width:100%; height:32px; cursor:pointer;">
+    </div>
+
+    <!-- 値札・結果バナー -->
+    <div class="price-tag-banner" id="priceTagBanner"></div>
+
+    <!-- 3つの表し方（小数・百分率・歩合） -->
+    <div class="conversion-grid" id="conversionGrid"></div>
+
+    <!-- 帯ゲージ＆ダブル数直線SVG -->
+    <div id="ratioDiagramContainer" style="background:#FFFFFF; border:2px solid #9AB0DF; border-radius:14px; padding:14px;"></div>
+  </section>
+
+  <!-- チャレンジ問題モード -->
+  <section id="panelChallenge" class="card" style="display:none;">
+    <div class="progress-pills" id="questionPills"></div>
+    <div style="background:var(--color-primary-soft); border:2px solid #CFDDFC; border-radius:14px; padding:14px 16px;">
+      <div id="challengeCategoryBadge" style="font-size:15px; font-weight:800; color:var(--color-primary-dark); margin-bottom:4px;"></div>
+      <h2 id="challengePromptText" style="margin:0; font-size:22px;"></h2>
+    </div>
+    <div id="challengeChoicesBox" class="choice-grid"></div>
+    <div id="challengeFeedbackBox" class="feedback-box" style="display:none;"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" id="challengeHintBtn" class="btn-accent">💡 ヒント</button>
+      <button type="button" id="nextChallengeBtn" class="btn-success">つぎの問題 ▶</button>
+    </div>
+  </section>
+</div>
+
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 安全なストレージラッパーを作成する
+ * @param {Storage|null} storageBackend localStorage
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__ratio_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') storageBackend.removeItem('__ratio_probe__');
+      canUseBackend = true;
+    } catch (err) { canUseBackend = false; }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+/**
+ * 商品プリセット一覧
+ */
+const ITEM_PRESETS = [
+  { id: 'sneakers', label: '👟 スニーカー (2,000円)', price: 2000 },
+  { id: 'comic', label: '📕 まんが本 (600円)', price: 600 },
+  { id: 'backpack', label: '🎒 リュック (3,500円)', price: 3500 },
+  { id: 'game', label: '🎮 ボードゲーム (1,500円)', price: 1500 }
+];
+
+/**
+ * 百分率（%）を小数・歩合（〇割〇分）に変換する
+ * @param {number} percentage 百分率（例: 30, 75, 100）
+ * @returns {{ percentage: number, decimal: number, wariText: string }}
+ */
+function convertRatioRepresentations(percentage) {
+  const pct = Math.max(0, Math.round(Number(percentage) || 0));
+  const decimal = Number((pct / 100).toFixed(2));
+  let wariText = '';
+  if (pct === 0) {
+    wariText = '0割';
+  } else if (pct === 100) {
+    wariText = '10割（もとにする量そのまま）';
+  } else {
+    const wari = Math.floor(pct / 10);
+    const bu = pct % 10;
+    if (wari > 0 && bu > 0) {
+      wariText = wari + '割 ' + bu + '分';
+    } else if (wari > 0) {
+      wariText = wari + '割';
+    } else {
+      wariText = bu + '分';
+    }
+  }
+  return {
+    percentage: pct,
+    decimal: decimal,
+    wariText: wariText
+  };
+}
+
+/**
+ * もとにする金額・モード・％から支払額と式を計算する
+ * @param {number} basePrice もとにする金額
+ * @param {string} modeKey 'discount' | 'direct_ratio' | 'increase'
+ * @param {number} percentValue 操作スライダーの％値
+ * @returns {Object} 計算結果
+ */
+function calculateShoppingPrice(basePrice, modeKey, percentValue) {
+  const base = Math.max(0, Math.round(Number(basePrice) || 0));
+  const pct = Math.max(0, Math.round(Number(percentValue) || 0));
+  let effectivePercentage = pct;
+  let deltaAmount = Math.round((base * pct) / 100);
+  let finalAmount = deltaAmount;
+  let equationText = '';
+
+  if (modeKey === 'discount') {
+    effectivePercentage = Math.max(0, 100 - pct);
+    finalAmount = Math.round((base * effectivePercentage) / 100);
+    deltaAmount = base - finalAmount;
+    const dec = (effectivePercentage / 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    equationText = base + ' × (1 ー ' + (pct / 100) + ') ＝ ' + base + ' × ' + dec + ' ＝ ' + finalAmount + '円';
+  } else if (modeKey === 'increase') {
+    effectivePercentage = 100 + pct;
+    finalAmount = Math.round((base * effectivePercentage) / 100);
+    deltaAmount = finalAmount - base;
+    const dec = (effectivePercentage / 100).toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    equationText = base + ' × (1 ＋ ' + (pct / 100) + ') ＝ ' + base + ' × ' + dec + ' ＝ ' + finalAmount + '円';
+  } else {
+    effectivePercentage = pct;
+    finalAmount = Math.round((base * pct) / 100);
+    deltaAmount = finalAmount;
+    equationText = base + ' × ' + (pct / 100) + ' ＝ ' + finalAmount + '円';
+  }
+
+  return {
+    basePrice: base,
+    modeKey: modeKey,
+    percentValue: pct,
+    effectivePercentage: effectivePercentage,
+    effectiveDecimal: Number((effectivePercentage / 100).toFixed(2)),
+    deltaAmount: deltaAmount,
+    finalAmount: finalAmount,
+    equationText: equationText
+  };
+}
+
+/**
+ * 2つのお店の割引条件を比較する
+ * @param {{ basePrice: number, discountPercent: number }} shopA お店Aの条件
+ * @param {{ basePrice: number, discountPercent: number }} shopB お店Bの条件
+ * @returns {{ priceA: number, priceB: number, cheaperShop: string, difference: number }}
+ */
+function compareTwoShops(shopA, shopB) {
+  const resA = calculateShoppingPrice(shopA.basePrice, 'discount', shopA.discountPercent);
+  const resB = calculateShoppingPrice(shopB.basePrice, 'discount', shopB.discountPercent);
+  let cheaperShop = 'same';
+  if (resA.finalAmount < resB.finalAmount) cheaperShop = 'A';
+  if (resB.finalAmount < resA.finalAmount) cheaperShop = 'B';
+  return {
+    priceA: resA.finalAmount,
+    priceB: resB.finalAmount,
+    cheaperShop: cheaperShop,
+    difference: Math.abs(resA.finalAmount - resB.finalAmount)
+  };
+}
+
+/**
+ * チャレンジ問題バンク（全8問）
+ */
+const RATIO_CHALLENGES = [
+  {
+    id: 'ratio_q1',
+    category: '小5・百分率と小数',
+    prompt: '割合の「30％」を 小数で表すと どれになる？',
+    choices: ['3.0', '0.3', '0.03', '30'],
+    correctIndex: 1,
+    hint: '100％＝1 なので、10％＝0.1、30％＝0.3 になるよ！'
+  },
+  {
+    id: 'ratio_q2',
+    category: '小5・歩合（割・分）と％',
+    prompt: 'お店でよく見る「2割引き」は、何％引きのこと？',
+    choices: ['2％引き', '12％引き', '20％引き', '80％引き'],
+    correctIndex: 2,
+    hint: '1割＝10％ なので、2割引き＝20％引き のことだよ！'
+  },
+  {
+    id: 'ratio_q3',
+    category: '小5・くらべる量をもとめる',
+    prompt: '600円の まんが本の「10％」は いくら？',
+    choices: ['6円', '60円', '100円', '540円'],
+    correctIndex: 1,
+    hint: '600 × 0.1 ＝ 60円！（10％は 10等分した1つ分と考えると暗算できるね）'
+  },
+  {
+    id: 'ratio_q4',
+    category: '小5・割引後のねだん',
+    prompt: '1,000円の帽子が「30％引き（3割引き）」で売っています。はらうお金は いくら？',
+    choices: ['300円', '700円', '970円', '1,300円'],
+    correctIndex: 1,
+    hint: '30％安くなるので、残りの 70％（0.7）をはらいます。1000 × 0.7 ＝ 700円！'
+  },
+  {
+    id: 'ratio_q5',
+    category: '小5・歩合の割引',
+    prompt: '2,000円のスニーカーが「2割引き」です。はらうお金は いくら？',
+    choices: ['400円', '1,600円', '1,800円', '1,200円'],
+    correctIndex: 1,
+    hint: '2割引き＝20％引き（残りの80％＝0.8をはらう）なので、2000 × 0.8 ＝ 1,600円！'
+  },
+  {
+    id: 'ratio_q6',
+    category: '小5・増量（100％をこえる割合）',
+    prompt: '500mLのジュースが「20％増量（ぞうりょう）」になりました。全部で何mL入っている？',
+    choices: ['520 mL', '600 mL', '550 mL', '700 mL'],
+    correctIndex: 1,
+    hint: 'もとの100％＋20％＝120％（1.2倍）になるので、500 × 1.2 ＝ 600mL だよ！'
+  },
+  {
+    id: 'ratio_q7',
+    category: '小5〜6・どっちのお店がお得？',
+    prompt: 'A店「1,000円の20％引き」と、B店「900円の10％引き」、はらうお金が安いのはどっち？',
+    choices: ['A店（800円）のほうが安い', 'B店（810円）のほうが安い', 'どちらも同じ値段'],
+    correctIndex: 0,
+    hint: 'A店は 1000×0.8＝800円、B店は 900×0.9＝810円。A店のほうが10円お得！'
+  },
+  {
+    id: 'ratio_q8',
+    category: '小5〜6・もとにする量をもとめる',
+    prompt: 'あるシャツが「20％引き」で 800円 でした。もとの定価（100％）は いくらだった？',
+    choices: ['960円', '1,000円', '1,200円', '820円'],
+    correctIndex: 1,
+    hint: 'もとの値段の 80％（0.8）が 800円 なので、800 ÷ 0.8 ＝ 1,000円 だよ！'
+  }
+];
+
+/**
+ * 割合チャレンジ問題の正誤を判定する
+ * @param {Object} question 問題オブジェクト
+ * @param {number} selectedIndex 選択インデックス
+ * @returns {{ isCorrect: boolean, message: string }}
+ */
+function evaluateRatioChallenge(question, selectedIndex) {
+  if (!question) return { isCorrect: false, message: '' };
+  const isCorrect = selectedIndex === question.correctIndex;
+  return {
+    isCorrect: isCorrect,
+    message: isCorrect
+      ? '〇 大せいかい！「' + question.choices[question.correctIndex] + '」で バッチリ！'
+      : '× おしい！ ヒント：' + question.hint
+  };
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initRatioApp() {
+  if (typeof document === 'undefined' || !document.getElementById('priceTagBanner')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+  const STORAGE_KEY_CLEARED = 'ratio_shopping_lab_cleared_v1';
+  const STORAGE_KEY_SOUND = 'ratio_shopping_lab_sound_v1';
+
+  const state = {
+    basePrice: 2000,
+    modeKey: 'discount',
+    percentValue: 30,
+    soundEnabled: safeStorage.getItem(STORAGE_KEY_SOUND) !== 'false',
+    currentQuestionIndex: 0,
+    clearedIds: []
+  };
+
+  try {
+    const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY_CLEARED) || '[]');
+    if (Array.isArray(saved)) state.clearedIds = saved;
+  } catch (err) { state.clearedIds = []; }
+
+  let audioCtx = null;
+  function playTone(freq, duration) {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.1));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.1));
+    } catch (err) {}
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function renderItemPresets() {
+    const bar = document.getElementById('itemPresetBar');
+    bar.innerHTML = '';
+    ITEM_PRESETS.forEach(function (item) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-soft' + (state.basePrice === item.price ? ' is-active' : '');
+      btn.textContent = item.label;
+      btn.addEventListener('click', function () {
+        state.basePrice = item.price;
+        document.getElementById('basePriceInput').value = String(item.price);
+        playTone(540, 0.06);
+        renderExplore();
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  function renderExplore() {
+    renderItemPresets();
+
+    document.querySelectorAll('[data-mode]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.mode === state.modeKey);
+    });
+
+    const calc = calculateShoppingPrice(state.basePrice, state.modeKey, state.percentValue);
+    const repInput = convertRatioRepresentations(state.percentValue);
+    const repEffective = convertRatioRepresentations(calc.effectivePercentage);
+
+    let sliderTitle = '';
+    if (state.modeKey === 'discount') {
+      sliderTitle = '割引率：' + state.percentValue + '％引き（' + repInput.wariText + '引き）→ 残りの ' + calc.effectivePercentage + '％をはらう';
+    } else if (state.modeKey === 'increase') {
+      sliderTitle = 'プラス率：＋' + state.percentValue + '％（合計 ' + calc.effectivePercentage + '％）';
+    } else {
+      sliderTitle = '割合：もとにする量の ' + state.percentValue + '％（' + repInput.wariText + '）';
+    }
+    document.getElementById('sliderTitleLabel').textContent = sliderTitle;
+
+    const banner = document.getElementById('priceTagBanner');
+    const actionTitle = state.modeKey === 'discount' ? 'はらう金額（くらべる量）' : (state.modeKey === 'increase' ? '増量・税込後の金額' : 'くらべる量');
+    const subDetail = state.modeKey === 'discount'
+      ? '（もとの値段 ' + calc.basePrice + '円 から ' + calc.deltaAmount + '円 お得！）'
+      : (state.modeKey === 'increase' ? '（もとの ' + calc.basePrice + '円 に ＋' + calc.deltaAmount + '円）' : '（もとにする量 ' + calc.basePrice + '円）');
+
+    banner.innerHTML =
+      '<div>' +
+        '<div style="font-size:15px; font-weight:700; color:var(--color-text-muted);">' + actionTitle + '</div>' +
+        '<div style="font-size:36px; font-weight:800; color:var(--color-danger-dark);">' + calc.finalAmount.toLocaleString() + ' 円</div>' +
+        '<div style="font-size:16px; font-weight:700;">' + subDetail + '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div style="font-size:15px; font-weight:700; color:var(--color-text-muted);">立式（もとにする量 × 割合 ＝ くらべる量）</div>' +
+        '<div style="font-size:21px; font-weight:800; color:var(--color-primary-dark); margin-top:4px;">' + calc.equationText + '</div>' +
+      '</div>';
+
+    document.getElementById('conversionGrid').innerHTML =
+      '<div class="conv-card"><div style="font-size:14px; color:var(--color-text-muted);">百分率（パーセント）</div><strong style="font-size:24px; color:var(--color-primary-dark);">' + repEffective.percentage + ' ％</strong></div>' +
+      '<div class="conv-card"><div style="font-size:14px; color:var(--color-text-muted);">小数（式に使う数）</div><strong style="font-size:24px; color:#136B49;">' + repEffective.decimal + '</strong></div>' +
+      '<div class="conv-card"><div style="font-size:14px; color:var(--color-text-muted);">歩合（割・分）</div><strong style="font-size:24px; color:#B76E00;">' + repEffective.wariText + '</strong></div>';
+
+    // 帯ゲージ＆ダブル数直線
+    const fillPct = Math.min(100, (calc.effectivePercentage / 150) * 100);
+    const baseMarkPct = (100 / 150) * 100;
+    document.getElementById('ratioDiagramContainer').innerHTML =
+      '<div style="font-weight:700; margin-bottom:6px;">📊 ダブル数直線・割合ゲージ（100% ＝ ' + calc.basePrice + '円）</div>' +
+      '<div class="gauge-track">' +
+        '<div class="gauge-fill" style="width:' + fillPct.toFixed(1) + '%;"></div>' +
+        '<div style="position:absolute; top:0; bottom:0; left:' + baseMarkPct.toFixed(1) + '%; width:3px; background:#FF6B6B;" title="100%ライン"></div>' +
+      '</div>' +
+      '<div style="display:flex; justify-content:space-between; font-size:15px; font-weight:700;">' +
+        '<span>0円 (0 / 0%)</span>' +
+        '<span style="color:var(--color-primary-dark);">現在：' + calc.finalAmount + '円 (' + repEffective.decimal + ' / ' + calc.effectivePercentage + '%)</span>' +
+        '<span style="color:#D94848;">基準：' + calc.basePrice + '円 (1 / 100%)</span>' +
+        '<span>1.5倍 (150%)</span>' +
+      '</div>';
+
+    document.getElementById('scoreBadge').textContent =
+      '★ クリア ' + state.clearedIds.length + ' / ' + RATIO_CHALLENGES.length;
+  }
+
+  function renderChallenge() {
+    const q = RATIO_CHALLENGES[state.currentQuestionIndex];
+    const pillsEl = document.getElementById('questionPills');
+    pillsEl.innerHTML = '';
+    RATIO_CHALLENGES.forEach(function (item, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = state.clearedIds.indexOf(item.id) !== -1;
+      btn.className = 'q-pill' + (idx === state.currentQuestionIndex ? ' is-current' : '') + (isCleared ? ' is-cleared' : '');
+      btn.textContent = (isCleared ? '★' : '') + '第' + (idx + 1) + '問';
+      btn.addEventListener('click', function () {
+        playTone(520, 0.06);
+        state.currentQuestionIndex = idx;
+        renderChallenge();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    document.getElementById('challengeCategoryBadge').textContent = q.category;
+    document.getElementById('challengePromptText').textContent = q.prompt;
+    document.getElementById('challengeFeedbackBox').style.display = 'none';
+
+    const choicesBox = document.getElementById('challengeChoicesBox');
+    choicesBox.innerHTML = '';
+    q.choices.forEach(function (choiceText, cIdx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = choiceText;
+      btn.addEventListener('click', function () {
+        const res = evaluateRatioChallenge(q, cIdx);
+        const fb = document.getElementById('challengeFeedbackBox');
+        fb.style.display = 'block';
+        fb.className = 'feedback-box ' + (res.isCorrect ? 'is-ok' : 'is-ng');
+        fb.textContent = res.message;
+        if (res.isCorrect) {
+          playTone(660, 0.12);
+          setTimeout(function () { playTone(880, 0.18); }, 110);
+          triggerConfetti();
+          if (state.clearedIds.indexOf(q.id) === -1) {
+            state.clearedIds.push(q.id);
+            safeStorage.setItem(STORAGE_KEY_CLEARED, JSON.stringify(state.clearedIds));
+          }
+          renderExplore();
+        } else {
+          playTone(330, 0.16);
+        }
+      });
+      choicesBox.appendChild(btn);
+    });
+  }
+
+  document.getElementById('basePriceInput').addEventListener('input', function (e) {
+    state.basePrice = Math.max(10, Math.min(100000, Number(e.target.value) || 1000));
+    renderExplore();
+  });
+
+  document.querySelectorAll('[data-mode]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.modeKey = btn.dataset.mode;
+      playTone(540, 0.06);
+      renderExplore();
+    });
+  });
+
+  document.getElementById('percentRangeInput').addEventListener('input', function (e) {
+    state.percentValue = Number(e.target.value) || 0;
+    playTone(460 + state.percentValue * 3, 0.03);
+    renderExplore();
+  });
+
+  document.querySelectorAll('[data-pct]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.percentValue = Number(btn.dataset.pct) || 0;
+      document.getElementById('percentRangeInput').value = String(state.percentValue);
+      playTone(580, 0.06);
+      renderExplore();
+    });
+  });
+
+  document.getElementById('tabExploreBtn').addEventListener('click', function () {
+    document.getElementById('tabExploreBtn').classList.add('is-active');
+    document.getElementById('tabChallengeBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'block';
+    document.getElementById('panelChallenge').style.display = 'none';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabChallengeBtn').addEventListener('click', function () {
+    document.getElementById('tabChallengeBtn').classList.add('is-active');
+    document.getElementById('tabExploreBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'none';
+    document.getElementById('panelChallenge').style.display = 'block';
+    playTone(520, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('challengeHintBtn').addEventListener('click', function () {
+    const q = RATIO_CHALLENGES[state.currentQuestionIndex];
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box is-ok';
+    fb.textContent = '💡 ヒント：' + q.hint;
+    playTone(600, 0.06);
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', function () {
+    state.currentQuestionIndex = (state.currentQuestionIndex + 1) % RATIO_CHALLENGES.length;
+    playTone(560, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function (e) {
+    state.soundEnabled = !state.soundEnabled;
+    safeStorage.setItem(STORAGE_KEY_SOUND, state.soundEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.soundEnabled ? '🔊 音 オン' : '🔇 音 オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  });
+
+  renderExplore();
+})();
+</script>
+</body>
+</html>

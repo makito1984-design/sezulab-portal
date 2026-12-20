@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>ことわざ・慣用句・四字熟語 絵あわせカルタ＆クイズ｜小3〜6 国語</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.96); }
+
+  .app-shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #2EBD85, var(--color-primary));
+    color: #FFFFFF;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title { margin: 0; font-size: 26px; }
+  .brand-sub { margin: 2px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+  .btn-primary { background: var(--color-primary); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-primary-dark); }
+  .btn-accent { background: var(--color-accent); color: var(--color-text); box-shadow: 0 3px 0 var(--color-accent-dark); }
+  .btn-success { background: var(--color-success); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-success-dark); }
+  .btn-outline { background: var(--color-surface); border: 2px solid var(--color-border); }
+  .btn-soft { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 2px solid #CFDDFC; }
+  .btn-soft.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn { background: var(--color-surface); border: 2px solid var(--color-border); font-size: 19px; padding: 12px; }
+  .tab-btn.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .karuta-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 14px;
+  }
+
+  .karuta-card {
+    background: #FFFFFF;
+    border: 2px solid var(--color-border);
+    border-radius: 16px;
+    padding: 14px 16px;
+    box-shadow: 0 3px 10px rgba(43, 45, 66, 0.05);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .karuta-top {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .secret-mask-btn {
+    width: 100%;
+    background: var(--color-accent-soft);
+    border: 2px dashed var(--color-accent-dark);
+    color: #7D4B00;
+    padding: 10px;
+    border-radius: 10px;
+    font-size: 16px;
+  }
+
+  .yomifuda-box {
+    background: linear-gradient(135deg, #FFF8E7, #EEF3FF);
+    border: 3px solid var(--color-accent-dark);
+    border-radius: 16px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .choice-btn {
+    background: var(--color-bg);
+    border: 2px solid var(--color-primary);
+    font-size: 19px;
+    padding: 14px;
+    text-align: left;
+    justify-content: flex-start;
+  }
+
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .feedback-box.is-ok { background: var(--color-success-soft); border: 2px solid var(--color-success); color: #115E3E; }
+  .feedback-box.is-ng { background: var(--color-danger-soft); border: 2px solid var(--color-danger); color: #8E2424; }
+
+  .progress-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .q-pill {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+  .q-pill.is-current { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+  .q-pill.is-cleared { background: var(--color-success-soft); border-color: var(--color-success); color: #116242; }
+
+  .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">🃏</div>
+      <div>
+        <h1 class="brand-title">ことわざ・慣用句・四字熟語 絵あわせカルタ</h1>
+        <p class="brand-sub">イラスト絵札と例文で、大切な24のことばを楽しくマスター！（小3〜6 国語）</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="scoreBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800;">★ クリア 0 / 10</span>
+      <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 音 オン</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="モード切替">
+    <button type="button" id="tabExploreBtn" class="tab-btn is-active">🃏 さわって絵札図鑑（24語）</button>
+    <button type="button" id="tabChallengeBtn" class="tab-btn">🏆 カルタ＆穴埋めクイズ（10問）</button>
+  </nav>
+
+  <!-- さわって絵札図鑑モード -->
+  <section id="panelExplore" class="card">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:14px;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button type="button" class="btn-soft is-active" data-cat="all">すべて (24)</button>
+        <button type="button" class="btn-soft" data-cat="proverb">📜 ことわざ (8)</button>
+        <button type="button" class="btn-soft" data-cat="idiom">🖐️ 慣用句 (8)</button>
+        <button type="button" class="btn-soft" data-cat="yojijukugo">🀄 四字熟語 (8)</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button type="button" id="hideNoneBtn" class="btn-outline">👀 ぜんぶ見る</button>
+        <button type="button" id="hideMeaningBtn" class="btn-accent">🙈 意味をかくして暗記</button>
+        <button type="button" id="hidePhraseBtn" class="btn-accent">🙈 ことばをかくしてカルタ練習</button>
+      </div>
+    </div>
+
+    <div class="karuta-grid" id="karutaCatalogGrid"></div>
+  </section>
+
+  <!-- カルタ＆穴埋めクイズモード -->
+  <section id="panelChallenge" class="card" style="display:none;">
+    <div class="progress-pills" id="questionPills"></div>
+
+    <div class="yomifuda-box">
+      <div id="challengeCategoryBadge" style="font-size:15px; font-weight:800; color:#8A5600; margin-bottom:4px;"></div>
+      <h2 id="challengePromptText" style="margin:0; font-size:22px;"></h2>
+    </div>
+
+    <div id="challengeChoicesBox" class="choice-grid"></div>
+    <div id="challengeFeedbackBox" class="feedback-box" style="display:none;"></div>
+
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" id="challengeHintBtn" class="btn-accent">💡 ヒント</button>
+      <button type="button" id="nextChallengeBtn" class="btn-success">つぎの問題 ▶</button>
+    </div>
+  </section>
+</div>
+
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 安全なストレージラッパーを作成する
+ * @param {Storage|null} storageBackend localStorage
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__karuta_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') storageBackend.removeItem('__karuta_probe__');
+      canUseBackend = true;
+    } catch (err) { canUseBackend = false; }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+/**
+ * ことわざ・慣用句・四字熟語バンク（3ジャンル × 8語 ＝ 全24語）
+ */
+const EXPRESSION_BANK = [
+  // ことわざ（8語）
+  { id: 'exp_1', category: 'proverb', categoryLabel: 'ことわざ', phrase: '猿も木から落ちる', reading: 'さるも きから おちる', iconText: '🐒🌳', bgColor: '#FFE8D6', meaning: '木登りが得意な猿でも落ちることがあるように、どんなに上手な人でもときには失敗することがあるというたとえ。', example: '計算が得意な兄でも間違えるなんて、猿も木から落ちるだね。' },
+  { id: 'exp_2', category: 'proverb', categoryLabel: 'ことわざ', phrase: '石の上にも三年', reading: 'いしの うえにも さんねん', iconText: '🪨⏳', bgColor: '#E2EAFC', meaning: '冷たい石の上でも3年座り続ければ温まるように、がまんして長く続ければ必ず良い結果が出るということ。', example: '毎日練習して鉄棒の逆上がりができた。石の上にも三年だね。' },
+  { id: 'exp_3', category: 'proverb', categoryLabel: 'ことわざ', phrase: '犬も歩けば棒に当たる', reading: 'いぬも あるけば ぼうに あたる', iconText: '🐕🦯', bgColor: '#FFF3C4', meaning: '自分から進んで行動すると、思いがけない幸運に出会う（または災難にあう）ということ。', example: '図書室を歩いていたら探していた本を見つけた。犬も歩けば棒に当たるだね。' },
+  { id: 'exp_4', category: 'proverb', categoryLabel: 'ことわざ', phrase: '塵も積もれば山となる', reading: 'ちりも つもれば やまと なる', iconText: '⛰️✨', bgColor: '#D8F3DC', meaning: 'ほんの小さなものでも、コツコツ積み重ねていけばやがて大きなものになるというたとえ。', example: '毎日5分ずつ漢字を練習したら100字おぼえられた。塵も積もれば山となるだ。' },
+  { id: 'exp_5', category: 'proverb', categoryLabel: 'ことわざ', phrase: '百聞は一見にしかず', reading: 'ひゃくぶんは いっけんに しかず', iconText: '👀🔍', bgColor: '#E0F4FF', meaning: '人から100回聞くよりも、自分の目で1回じっさいに見るほうがよくわかるということ。', example: '理科の実験を自分の目で見たら一発でわかった。百聞は一見にしかずだね。' },
+  { id: 'exp_6', category: 'proverb', categoryLabel: 'ことわざ', phrase: '早起きは三文の徳', reading: 'はやおきは さんもんの とく', iconText: '🌅☀️', bgColor: '#FFE5EC', meaning: '朝早く起きると、健康によかったり何か良いことがあったりして得をするということ。', example: '早起きしたらきれいな朝焼けが見られた。早起きは三文の徳だね。' },
+  { id: 'exp_7', category: 'proverb', categoryLabel: 'ことわざ', phrase: '転ばぬ先の杖', reading: 'ころばぬ さきの つえ', iconText: '☂️🦯', bgColor: '#EDE0D4', meaning: '失敗してからあわてないように、前もってしっかり準備や用心をしておくこと。', example: '雨がふりそうだから、転ばぬ先の杖で折りたたみ傘を持っていこう。' },
+  { id: 'exp_8', category: 'proverb', categoryLabel: 'ことわざ', phrase: '急がば回れ', reading: 'いそがば まわれ', iconText: '🛣️🐢', bgColor: '#D8F3DC', meaning: '急ぐときほど、危険な近道よりも安全で確実な道を通るほうが結局は早く着くということ。', example: 'あわてて暗算するより、急がば回れでていねいに筆算しよう。' },
+
+  // 慣用句（8語）
+  { id: 'exp_9', category: 'idiom', categoryLabel: '慣用句', phrase: '頭をひねる', reading: 'あたまを ひねる', iconText: '🤔💡', bgColor: '#FFF3C4', meaning: 'どうすればよいか、いっしょうけんめい工夫して考えること。', example: 'むずかしい算数のパズルに頭をひねる。' },
+  { id: 'exp_10', category: 'idiom', categoryLabel: '慣用句', phrase: '猫の手も借りたい', reading: 'ねこの ても かりたい', iconText: '🐱🐾', bgColor: '#FFE8D6', meaning: 'とてもいそがしくて、だれでもいいから手伝ってほしい様子。', example: 'お祭りの準備がいそがしくて、猫の手も借りたいほどだ。' },
+  { id: 'exp_11', category: 'idiom', categoryLabel: '慣用句', phrase: '目を丸くする', reading: 'めを まるく する', iconText: '😲👀', bgColor: '#E0F4FF', meaning: '思いがけないことを見て、とてもおどろく様子。', example: '手品でハトが飛び出して、みんな目を丸くした。' },
+  { id: 'exp_12', category: 'idiom', categoryLabel: '慣用句', phrase: '胸をなでおろす', reading: 'むねを なでおろす', iconText: '😌💚', bgColor: '#D8F3DC', meaning: '心配していたことが無事にすんで、ほっと安心すること。', example: 'なくしたと思った水筒が見つかって、胸をなでおろした。' },
+  { id: 'exp_13', category: 'idiom', categoryLabel: '慣用句', phrase: '耳をかたむける', reading: 'みみを かたむける', iconText: '👂🎵', bgColor: '#E2EAFC', meaning: '人の話を集中して熱心に聞くこと。', example: '友だちの発表にしっかり耳をかたむける。' },
+  { id: 'exp_14', category: 'idiom', categoryLabel: '慣用句', phrase: '手を貸す', reading: 'てを かす', iconText: '🤝✨', bgColor: '#FFE5EC', meaning: '困っている人やいそがしい人の手伝いをすること。', example: '重い荷物を運んでいる友だちに手を貸す。' },
+  { id: 'exp_15', category: 'idiom', categoryLabel: '慣用句', phrase: '足が出る', reading: 'あしが でる', iconText: '👛🦶', bgColor: '#EDE0D4', meaning: '予定していたお金（予算）よりも多く使いすぎてしまうこと。', example: '遠足のおやつを買いすぎて、30円ほど足が出た。' },
+  { id: 'exp_16', category: 'idiom', categoryLabel: '慣用句', phrase: '首を長くする', reading: 'くびを ながく する', iconText: '🦒⛺', bgColor: '#FFF3C4', meaning: '楽しいことや待ち遠しいことを、今か今かと楽しみに待つ様子。', example: '夏休みのキャンプを首を長くして待っている。' },
+
+  // 四字熟語（8語）
+  { id: 'exp_17', category: 'yojijukugo', categoryLabel: '四字熟語', phrase: '一石二鳥', reading: 'いっせき にちょう', iconText: '🪨🐦', bgColor: '#E0F4FF', meaning: '1つの石を投げて2羽の鳥を得るように、1つのことをして2つの良いことを同時に得ること。', example: '歩いて買い物に行けば、運動にもなって一石二鳥だ。' },
+  { id: 'exp_18', category: 'yojijukugo', categoryLabel: '四字熟語', phrase: '一生懸命', reading: 'いっしょう けんめい', iconText: '🏃🔥', bgColor: '#FFE5EC', meaning: '全力を出して、真剣に物事に取り組むこと。', example: '運動会のリレーで一生懸命に走る。' },
+  { id: 'exp_19', category: 'yojijukugo', categoryLabel: '四字熟語', phrase: '十人十色', reading: 'じゅうにん といろ', iconText: '🎨👥', bgColor: '#FFF3C4', meaning: '10人いれば10通りの色があるように、好みや考え方は人それぞれみんな違うということ。', example: '好きな給食のメニューも十人十色でおもしろい。' },
+  { id: 'exp_20', category: 'yojijukugo', categoryLabel: '四字熟語', phrase: '以心伝心', reading: 'いしん でんしん', iconText: '💓📡', bgColor: '#FFE8D6', meaning: '言葉に出さなくても、心と心で気持ちや考えが通じ合うこと。', example: '仲良しの友だちとは、目を見れば以心伝心でわかる。' },
+  { id: 'exp_21', category: 'yojijukugo', categoryLabel: '四字熟語', phrase: '悪戦苦闘', reading: 'あくせん くとう', iconText: '💦⛺', bgColor: '#E2EAFC', meaning: '強い相手やむずかしい問題に、苦しみながらも必死に立ち向かうこと。', example: '大きなテントを建てるのにみんなで悪戦苦闘した。' },
+  { id: 'exp_22', category: 'yojijukugo', categoryLabel: '四字熟語', phrase: '春夏秋冬', reading: 'しゅんか しゅうとう', iconText: '🌸⛄', bgColor: '#D8F3DC', meaning: '春・夏・秋・冬の4つの季節（一年中）のこと。', example: '日本には春夏秋冬の美しい景色がある。' },
+  { id: 'exp_23', category: 'yojijukugo', categoryLabel: '四字熟語', phrase: '適材適所', reading: 'てきざい てきしょ', iconText: '🧩🎯', bgColor: '#E0F4FF', meaning: 'その人の得意なことや能力に合った役割・場所につくこと。', example: '絵が得意な子と字が得意な子で、適材適所でポスターを作った。' },
+  { id: 'exp_24', category: 'yojijukugo', categoryLabel: '四字熟語', phrase: '試行錯誤', reading: 'しこう さくご', iconText: '✈️🔬', bgColor: '#EDE0D4', meaning: 'いろいろな方法を試して、失敗しながらも良い解決法を見つけ出すこと。', example: '紙ひこうきが遠くまで飛ぶように試行錯誤して折り方を工夫した。' }
+];
+
+/**
+ * カテゴリで語彙リストを絞り込む
+ * @param {string} categoryKey 'all' | 'proverb' | 'idiom' | 'yojijukugo'
+ * @returns {Array} 絞り込み後の配列
+ */
+function filterExpressionsByCategory(categoryKey) {
+  if (!categoryKey || categoryKey === 'all') {
+    return EXPRESSION_BANK.slice();
+  }
+  return EXPRESSION_BANK.filter(function (item) {
+    return item.category === categoryKey;
+  });
+}
+
+/**
+ * 絵札用SVGアイコンバッジを生成する
+ * @param {Object} entry 語彙オブジェクト
+ * @returns {string} SVG文字列
+ */
+function buildKarutaBadgeSvg(entry) {
+  const bg = (entry && entry.bgColor) || '#EEF3FF';
+  const icon = (entry && entry.iconText) || '🃏';
+  const kanaHead = (entry && entry.reading) ? entry.reading.charAt(0) : 'あ';
+  return (
+    '<svg viewBox="0 0 88 88" style="width:74px; height:74px; flex-shrink:0;">' +
+      '<rect x="3" y="3" width="82" height="82" rx="16" fill="' + bg + '" stroke="#2B2D42" stroke-width="3"/>' +
+      '<circle cx="20" cy="20" r="13" fill="#FFFFFF" stroke="#2B2D42" stroke-width="2"/>' +
+      '<text x="20" y="25" text-anchor="middle" font-size="15" font-weight="800" fill="#2B2D42">' + kanaHead + '</text>' +
+      '<text x="48" y="60" text-anchor="middle" font-size="30">' + icon + '</text>' +
+    '</svg>'
+  );
+}
+
+/**
+ * カルタ＆穴埋めチャレンジ問題バンク（全10問）
+ */
+const KARUTA_CHALLENGES = [
+  {
+    id: 'kr_q1',
+    category: 'カルタ読み札クイズ①（ことわざ）',
+    prompt: '【読み札】「どんなに上手な人でも、ときには失敗することがある」というたとえのことわざはどれ？',
+    choices: ['🐒 猿も木から落ちる', '🪨 石の上にも三年', '🐕 犬も歩けば棒に当たる', '⛰️ 塵も積もれば山となる'],
+    correctIndex: 0,
+    hint: '木登りがじょうずな動物でも落ちることがある…「猿も木から落ちる」だよ！'
+  },
+  {
+    id: 'kr_q2',
+    category: 'カルタ読み札クイズ②（ことわざ）',
+    prompt: '【読み札】「人から何度も聞くより、自分の目で1回見るほうがよくわかる」という意味のことわざはどれ？',
+    choices: ['🌅 早起きは三文の徳', '👀 百聞は一見にしかず', '🛣️ 急がば回れ', '☂️ 転ばぬ先の杖'],
+    correctIndex: 1,
+    hint: '100回聞く（百聞）よりも1回見る（一見）！'
+  },
+  {
+    id: 'kr_q3',
+    category: '体の部分が入る慣用句①',
+    prompt: '「むずかしい問題を解くために、いっしょうけんめい工夫して考える」ことを「（　　）をひねる」という。何が入る？',
+    choices: ['頭（あたま）', '目（め）', '耳（みみ）', '足（あし）'],
+    correctIndex: 0,
+    hint: '考えるときに使う体の部分、「頭（あたま）をひねる」だよ！'
+  },
+  {
+    id: 'kr_q4',
+    category: '体の部分が入る慣用句②',
+    prompt: '「心配していたことが無事にすんで、ほっと安心する」ことを「（　　）をなでおろす」という。何が入る？',
+    choices: ['手（て）', '首（くび）', '胸（むね）', '足（あし）'],
+    correctIndex: 2,
+    hint: 'ドキドキしていた心臓のあたり、「胸（むね）をなでおろす」だよ！'
+  },
+  {
+    id: 'kr_q5',
+    category: 'カルタ読み札クイズ③（慣用句）',
+    prompt: '【読み札】「とてもいそがしくて、だれでもいいから手伝ってほしい」という意味の慣用句はどれ？',
+    choices: ['🐱 猫の手も借りたい', '🦒 首を長くする', '😲 目を丸くする', '👛 足が出る'],
+    correctIndex: 0,
+    hint: 'どんなに身近な動物の手でも借りたいくらい忙しい＝「猫の手も借りたい」！'
+  },
+  {
+    id: 'kr_q6',
+    category: '数字が入る四字熟語①',
+    prompt: '「1つのことをして、2つの良いことを同時に得る」という意味の四字熟語はどれ？',
+    choices: ['一石二鳥（いっせきにちょう）', '十人十色（じゅうにんといろ）', '一生懸命（いっしょうけんめい）', '春夏秋冬（しゅんかしゅうとう）'],
+    correctIndex: 0,
+    hint: '1つの石で2羽の鳥＝「一石二鳥」だよ！'
+  },
+  {
+    id: 'kr_q7',
+    category: '数字が入る四字熟語②',
+    prompt: '「好みや考え方は、人それぞれみんな違う」という意味の四字熟語はどれ？',
+    choices: ['一石二鳥（いっせきにちょう）', '十人十色（じゅうにんといろ）', '以心伝心（いしんでんしん）', '悪戦苦闘（あくせんくとう）'],
+    correctIndex: 1,
+    hint: '10人いれば10通りの色がある＝「十人十色」だよ！'
+  },
+  {
+    id: 'kr_q8',
+    category: '使う場面クイズ①（ことわざ）',
+    prompt: '毎日少しずつ本を読んで、1年間で100冊読めたときにぴったりなことわざはどれ？',
+    choices: ['⛰️ 塵も積もれば山となる', '☂️ 転ばぬ先の杖', '🐒 猿も木から落ちる', '🛣️ 急がば回れ'],
+    correctIndex: 0,
+    hint: '小さなことでもコツコツ積み重ねれば大きな成果になる＝「塵も積もれば山となる」！'
+  },
+  {
+    id: 'kr_q9',
+    category: '使う場面クイズ②（四字熟語）',
+    prompt: 'いろいろな方法を試して、失敗しながらも良い解決法を見つけ出すことを表す四字熟語はどれ？',
+    choices: ['✈️ 試行錯誤（しこうさくご）', '💓 以心伝心（いしんでんしん）', '🌸 春夏秋冬（しゅんかしゅうとう）', '🎨 十人十色（じゅうにんといろ）'],
+    correctIndex: 0,
+    hint: '試して（試行）間違えながら工夫する（錯誤）＝「試行錯誤」だよ！'
+  },
+  {
+    id: 'kr_q10',
+    category: '使う場面クイズ③（慣用句）',
+    prompt: '遠足のおやつを買いすぎて、予算の300円をオーバーしてしまったときに使う慣用句はどれ？',
+    choices: ['👛 足が出る', '🤝 手を貸す', '👂 耳をかたむける', '🦒 首を長くする'],
+    correctIndex: 0,
+    hint: '予算よりもお金を使いすぎてしまうことを「足が出る」というよ！'
+  }
+];
+
+/**
+ * カルタチャレンジの正誤を判定する
+ * @param {Object} question 問題オブジェクト
+ * @param {number} selectedIndex 選択インデックス
+ * @returns {{ isCorrect: boolean, message: string }}
+ */
+function evaluateKarutaChallenge(question, selectedIndex) {
+  if (!question) return { isCorrect: false, message: '' };
+  const isCorrect = selectedIndex === question.correctIndex;
+  return {
+    isCorrect: isCorrect,
+    message: isCorrect
+      ? '〇 大せいかい！「' + question.choices[question.correctIndex] + '」を取れたね！'
+      : '× おしい！ ヒント：' + question.hint
+  };
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initKarutaApp() {
+  if (typeof document === 'undefined' || !document.getElementById('karutaCatalogGrid')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+  const STORAGE_KEY_CLEARED = 'proverb_idiom_karuta_cleared_v1';
+  const STORAGE_KEY_SOUND = 'proverb_idiom_karuta_sound_v1';
+
+  const state = {
+    categoryFilter: 'all',
+    hideMode: 'none', // 'none' | 'meaning' | 'phrase'
+    revealedIds: {},
+    soundEnabled: safeStorage.getItem(STORAGE_KEY_SOUND) !== 'false',
+    currentQuestionIndex: 0,
+    clearedIds: []
+  };
+
+  try {
+    const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY_CLEARED) || '[]');
+    if (Array.isArray(saved)) state.clearedIds = saved;
+  } catch (err) { state.clearedIds = []; }
+
+  let audioCtx = null;
+  function playTone(freq, duration) {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.1));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.1));
+    } catch (err) {}
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function renderExplore() {
+    document.querySelectorAll('[data-cat]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.cat === state.categoryFilter);
+    });
+
+    const items = filterExpressionsByCategory(state.categoryFilter);
+    const grid = document.getElementById('karutaCatalogGrid');
+    grid.innerHTML = '';
+
+    items.forEach(function (entry) {
+      const card = document.createElement('article');
+      card.className = 'karuta-card';
+      const isRevealed = Boolean(state.revealedIds[entry.id]);
+      const hidePhrase = state.hideMode === 'phrase' && !isRevealed;
+      const hideMeaning = state.hideMode === 'meaning' && !isRevealed;
+
+      let phraseHtml = '';
+      if (hidePhrase) {
+        phraseHtml = '<button type="button" class="secret-mask-btn" data-reveal="' + entry.id + '">🙈 タップして ことばを見る</button>';
+      } else {
+        phraseHtml =
+          '<div style="font-size:13px; font-weight:800; color:var(--color-primary-dark);">' + entry.categoryLabel + ' ｜ ' + entry.reading + '</div>' +
+          '<h3 style="margin:2px 0 0; font-size:21px;">' + entry.phrase + '</h3>';
+      }
+
+      let meaningHtml = '';
+      if (hideMeaning) {
+        meaningHtml = '<button type="button" class="secret-mask-btn" data-reveal="' + entry.id + '">🙈 タップして 意味と例文を見る</button>';
+      } else {
+        meaningHtml =
+          '<div style="font-size:16px; font-weight:700;">💡 意味：' + entry.meaning + '</div>' +
+          '<div style="font-size:15px; background:var(--color-bg); padding:8px 10px; border-radius:10px; color:var(--color-text-muted);">📝 例文：' + entry.example + '</div>';
+      }
+
+      card.innerHTML =
+        '<div class="karuta-top">' +
+          buildKarutaBadgeSvg(entry) +
+          '<div style="flex:1;">' + phraseHtml + '</div>' +
+        '</div>' +
+        meaningHtml;
+
+      card.querySelectorAll('[data-reveal]').forEach(function (rBtn) {
+        rBtn.addEventListener('click', function () {
+          state.revealedIds[entry.id] = true;
+          playTone(620, 0.06);
+          renderExplore();
+        });
+      });
+
+      grid.appendChild(card);
+    });
+
+    document.getElementById('scoreBadge').textContent =
+      '★ クリア ' + state.clearedIds.length + ' / ' + KARUTA_CHALLENGES.length;
+  }
+
+  function renderChallenge() {
+    const q = KARUTA_CHALLENGES[state.currentQuestionIndex];
+    const pillsEl = document.getElementById('questionPills');
+    pillsEl.innerHTML = '';
+    KARUTA_CHALLENGES.forEach(function (item, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = state.clearedIds.indexOf(item.id) !== -1;
+      btn.className = 'q-pill' + (idx === state.currentQuestionIndex ? ' is-current' : '') + (isCleared ? ' is-cleared' : '');
+      btn.textContent = (isCleared ? '★' : '') + '第' + (idx + 1) + '問';
+      btn.addEventListener('click', function () {
+        playTone(520, 0.06);
+        state.currentQuestionIndex = idx;
+        renderChallenge();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    document.getElementById('challengeCategoryBadge').textContent = q.category;
+    document.getElementById('challengePromptText').textContent = q.prompt;
+    document.getElementById('challengeFeedbackBox').style.display = 'none';
+
+    const choicesBox = document.getElementById('challengeChoicesBox');
+    choicesBox.innerHTML = '';
+    q.choices.forEach(function (choiceText, cIdx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = choiceText;
+      btn.addEventListener('click', function () {
+        const res = evaluateKarutaChallenge(q, cIdx);
+        const fb = document.getElementById('challengeFeedbackBox');
+        fb.style.display = 'block';
+        fb.className = 'feedback-box ' + (res.isCorrect ? 'is-ok' : 'is-ng');
+        fb.textContent = res.message;
+        if (res.isCorrect) {
+          playTone(660, 0.12);
+          setTimeout(function () { playTone(880, 0.18); }, 110);
+          triggerConfetti();
+          if (state.clearedIds.indexOf(q.id) === -1) {
+            state.clearedIds.push(q.id);
+            safeStorage.setItem(STORAGE_KEY_CLEARED, JSON.stringify(state.clearedIds));
+          }
+          renderExplore();
+        } else {
+          playTone(330, 0.16);
+        }
+      });
+      choicesBox.appendChild(btn);
+    });
+  }
+
+  document.querySelectorAll('[data-cat]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.categoryFilter = btn.dataset.cat;
+      playTone(540, 0.06);
+      renderExplore();
+    });
+  });
+
+  document.getElementById('hideNoneBtn').addEventListener('click', function () {
+    state.hideMode = 'none';
+    state.revealedIds = {};
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('hideMeaningBtn').addEventListener('click', function () {
+    state.hideMode = 'meaning';
+    state.revealedIds = {};
+    playTone(560, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('hidePhraseBtn').addEventListener('click', function () {
+    state.hideMode = 'phrase';
+    state.revealedIds = {};
+    playTone(560, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabExploreBtn').addEventListener('click', function () {
+    document.getElementById('tabExploreBtn').classList.add('is-active');
+    document.getElementById('tabChallengeBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'block';
+    document.getElementById('panelChallenge').style.display = 'none';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabChallengeBtn').addEventListener('click', function () {
+    document.getElementById('tabChallengeBtn').classList.add('is-active');
+    document.getElementById('tabExploreBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'none';
+    document.getElementById('panelChallenge').style.display = 'block';
+    playTone(520, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('challengeHintBtn').addEventListener('click', function () {
+    const q = KARUTA_CHALLENGES[state.currentQuestionIndex];
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box is-ok';
+    fb.textContent = '💡 ヒント：' + q.hint;
+    playTone(600, 0.06);
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', function () {
+    state.currentQuestionIndex = (state.currentQuestionIndex + 1) % KARUTA_CHALLENGES.length;
+    playTone(560, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function (e) {
+    state.soundEnabled = !state.soundEnabled;
+    safeStorage.setItem(STORAGE_KEY_SOUND, state.soundEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.soundEnabled ? '🔊 音 オン' : '🔇 音 オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  });
+
+  renderExplore();
+})();
+</script>
+</body>
+</html>

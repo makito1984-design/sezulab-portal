@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>さくらんぼ けいさん パズル</title>
+  <style>
+    /* ==========================================================================
+       基本スタイル・デザインシステム変数
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #3861DB;
+      --color-primary-light: #E8EFFF;
+      --color-accent: #FFB547;
+      --color-accent-dark: #E59824;
+      --color-accent-light: #FFF4E2;
+      --color-success: #2EBD85;
+      --color-success-light: #E5F9F0;
+      --color-danger: #FF6B6B;
+      --color-danger-light: #FFEBEB;
+      --color-bg: #F7F9FF;
+      --color-card: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-muted: #5C627D;
+      --color-border: #D9E2F5;
+      --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 6px 20px rgba(43, 45, 66, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-main);
+      font-size: 20px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    /* アプリ全体のコンテナ（Googleサイトのiframe内でも中央にすっきり収める） */
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 14px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    /* 共通カード・ボタン */
+    .card {
+      background: var(--color-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+      border: 2px solid #EDF1FA;
+    }
+
+    button {
+      font-family: var(--font-main);
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 22px;
+      font-weight: 700;
+      min-height: 54px;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 0 var(--color-primary-dark);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #4270F5;
+    }
+
+    .btn-accent {
+      background: var(--color-accent);
+      color: #2B2D42;
+      font-size: 22px;
+      font-weight: 700;
+      min-height: 54px;
+      padding: 12px 24px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 0 var(--color-accent-dark);
+    }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-size: 18px;
+      font-weight: 700;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--color-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* ==========================================================================
+       ヘッダー（トップバー）
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stamp-pill {
+      background: var(--color-accent-light);
+      border: 2px solid var(--color-accent);
+      color: #7A4B00;
+      font-weight: 800;
+      font-size: 19px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 48px;
+    }
+
+    /* ==========================================================================
+       スタート画面
+       ========================================================================== */
+    .start-hero {
+      text-align: center;
+      padding: 18px 16px;
+    }
+    .start-hero h1 {
+      margin: 4px 0 8px;
+      font-size: clamp(26px, 4.5vw, 34px);
+      color: var(--color-primary-dark);
+    }
+    .start-hero p {
+      margin: 0;
+      font-size: 20px;
+      color: var(--color-text-muted);
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .mode-tab {
+      min-height: 58px;
+      font-size: clamp(18px, 2.5vw, 22px);
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      background: #EEF2FC;
+      color: var(--color-text-muted);
+      border: 3px solid transparent;
+      padding: 6px 8px;
+    }
+    .mode-tab.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--color-primary-dark);
+    }
+    .mode-tab.active.sub-mode {
+      background: #FF7A59;
+      box-shadow: 0 4px 0 #D95535;
+    }
+    .mode-tab.active.random-mode {
+      background: #2EBD85;
+      box-shadow: 0 4px 0 #219A6B;
+    }
+
+    .course-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .course-btn {
+      background: #FFFFFF;
+      border: 3px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 16px 12px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--color-text);
+      box-shadow: 0 4px 0 #DCE4F5;
+    }
+    .course-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-primary-light);
+    }
+    .course-btn .course-main {
+      font-size: 24px;
+      font-weight: 800;
+    }
+    .course-btn .course-sub {
+      font-size: 16px;
+      color: var(--color-text-muted);
+      font-weight: 700;
+    }
+
+    /* ==========================================================================
+       もんだい画面
+       ========================================================================== */
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .progress-dots {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #DCE4F5;
+      border: 2px solid #B8C7E8;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .dot.done {
+      background: var(--color-success);
+      border-color: #219A6B;
+    }
+    .dot.current {
+      background: var(--color-primary);
+      border-color: var(--color-primary-dark);
+      transform: scale(1.15);
+    }
+
+    /* ステップ案内バナー */
+    .step-banner {
+      background: var(--color-primary-light);
+      border: 2px solid var(--color-primary);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .step-text {
+      font-size: clamp(19px, 3vw, 23px);
+      font-weight: 800;
+      color: var(--color-primary-dark);
+    }
+    .step-badge {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 16px;
+      margin-right: 6px;
+    }
+
+    /* ヒント吹き出し */
+    .hint-box {
+      display: none;
+      background: var(--color-accent-light);
+      border: 2px solid var(--color-accent);
+      border-radius: var(--radius-md);
+      padding: 8px 14px;
+      font-size: 19px;
+      font-weight: 700;
+      color: #7A4B00;
+    }
+    .hint-box.visible {
+      display: block;
+      animation: popIn 0.2s ease;
+    }
+
+    /* 式とさくらんぼエリア */
+    .equation-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 12px 18px;
+      position: relative;
+    }
+
+    .equation-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      gap: 12px;
+      font-size: clamp(34px, 6vw, 44px);
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .num-slot-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+
+    .eq-number {
+      min-width: 52px;
+      text-align: center;
+      padding: 4px 8px;
+      border-radius: 10px;
+    }
+    .eq-number.target-cherry {
+      color: #C96A00;
+      background: var(--color-accent-light);
+      border: 2px solid var(--color-accent);
+    }
+    .eq-number.target-cherry-sub {
+      color: var(--color-primary-dark);
+      background: var(--color-primary-light);
+      border: 2px solid var(--color-primary);
+    }
+
+    .answer-box {
+      min-width: 68px;
+      height: 56px;
+      border-radius: 12px;
+      border: 3px dashed var(--color-border);
+      background: #F9FBFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      padding: 0 10px;
+    }
+    .answer-box.active-input {
+      border: 3px solid var(--color-primary);
+      background: var(--color-primary-light);
+      color: var(--color-primary-dark);
+      animation: pulseBorder 1.2s infinite;
+    }
+    .answer-box.filled {
+      border: 3px solid var(--color-success);
+      background: var(--color-success-light);
+      color: #167A52;
+    }
+
+    /* さくらんぼの枝と2つのまる */
+    .cherry-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 2px;
+      transition: opacity 0.2s ease;
+    }
+    .cherry-container.dimmed {
+      opacity: 0.4;
+    }
+    .cherry-branches {
+      width: 112px;
+      height: 26px;
+      display: block;
+    }
+    .cherry-circles {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 22px;
+    }
+    .cherry-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 3px dashed var(--color-border);
+      background: #FFFFFF;
+      font-size: 26px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+    }
+    .cherry-circle.active-input {
+      border: 3px solid var(--color-primary);
+      background: var(--color-primary-light);
+      color: var(--color-primary-dark);
+      animation: pulseBorder 1.2s infinite;
+    }
+    .cherry-circle.filled {
+      border: 3px solid var(--color-success);
+      background: var(--color-success-light);
+      color: #167A52;
+    }
+
+    /* ==========================================================================
+       ブロック操作エリア（10のへや・ばらのへや）
+       ========================================================================== */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 1fr;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .room-box {
+      background: #FFFFFF;
+      border: 3px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 10px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .room-box.ten-complete {
+      border-color: var(--color-success);
+      background: var(--color-success-light);
+    }
+    .room-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--color-text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ten-badge {
+      background: var(--color-success);
+      color: #FFFFFF;
+      font-size: 15px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      display: none;
+    }
+    .room-box.ten-complete .ten-badge {
+      display: inline-block;
+      animation: popIn 0.25s ease;
+    }
+
+    /* 10マス枠（5×2） */
+    .ten-frame {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      padding: 8px;
+      background: #F4F7FF;
+      border-radius: 12px;
+      border: 2px solid #CFD9F2;
+    }
+    .ten-cell {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      border: 2px dashed #B5C4EA;
+      background: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .ten-cell.drop-ready {
+      border-color: var(--color-primary);
+      background: #EEF4FF;
+    }
+
+    /* ばらのへや */
+    .ones-tray {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px;
+      min-height: 112px;
+      width: 100%;
+      background: #FFFBF3;
+      border-radius: 12px;
+      border: 2px dashed #F0D29C;
+    }
+
+    /* ブロック本体 */
+    .block {
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+      box-shadow: 0 3px 0 rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+    .block.blue {
+      background: var(--color-primary);
+      border: 2px solid var(--color-primary-dark);
+    }
+    .block.orange {
+      background: var(--color-accent);
+      border: 2px solid var(--color-accent-dark);
+      color: #5E3A00;
+    }
+    .block.interactive {
+      cursor: pointer;
+    }
+    .block.interactive:hover {
+      transform: translateY(-2px) scale(1.05);
+    }
+    .block.removed {
+      opacity: 0.22;
+      box-shadow: none;
+      transform: scale(0.82);
+      border-style: dashed;
+    }
+
+    .sub-counter-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      min-height: 24px;
+    }
+
+    /* ==========================================================================
+       数字ボタンパッド & フィードバック
+       ========================================================================== */
+    .keypad-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .keypad-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      max-width: 680px;
+    }
+
+    .num-btn {
+      min-width: 58px;
+      min-height: 56px;
+      padding: 6px 10px;
+      border-radius: var(--radius-md);
+      background: #FFFFFF;
+      border: 2px solid #C8D4F0;
+      box-shadow: 0 4px 0 #C8D4F0;
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--color-text);
+    }
+    .num-btn:hover:not(:disabled) {
+      background: var(--color-primary-light);
+      border-color: var(--color-primary);
+    }
+
+    .feedback-toast {
+      min-height: 36px;
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .feedback-toast.retry {
+      color: #C93B3B;
+      background: var(--color-danger-light);
+      padding: 6px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--color-danger);
+    }
+    .feedback-toast.ok {
+      color: #167A52;
+      background: var(--color-success-light);
+      padding: 6px 18px;
+      border-radius: 999px;
+      border: 2px solid var(--color-success);
+      animation: popIn 0.25s ease;
+    }
+
+    .next-row {
+      display: none;
+      justify-content: center;
+      margin-top: 4px;
+    }
+    .next-row.visible {
+      display: flex;
+      animation: popIn 0.25s ease;
+    }
+
+    /* ==========================================================================
+       けっか画面
+       ========================================================================== */
+    .result-card {
+      text-align: center;
+      padding: 28px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .result-stars {
+      font-size: 46px;
+      letter-spacing: 6px;
+    }
+    .result-title {
+      font-size: 32px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      margin: 0;
+    }
+    .result-sub {
+      font-size: 21px;
+      color: var(--color-text-muted);
+      margin: 0;
+    }
+    .result-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    /* 紙ふぶき演出 */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      animation: confettiFall 0.9s ease-out forwards;
+    }
+
+    @keyframes pulseBorder {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(79, 124, 255, 0.35); }
+      50% { box-shadow: 0 0 0 6px rgba(79, 124, 255, 0.15); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(260px) rotate(320deg); opacity: 0; }
+    }
+
+    /* スマホ・狭い埋め込み枠へのレスポンシブ調整 */
+    @media (max-width: 680px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+      .course-grid {
+        grid-template-columns: 1fr;
+      }
+      .ten-cell {
+        width: 38px;
+        height: 38px;
+      }
+      .block {
+        width: 32px;
+        height: 32px;
+      }
+      .num-btn {
+        min-width: 50px;
+        min-height: 50px;
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- トップバー -->
+    <header class="top-bar">
+      <div class="app-title-badge">
+        <span>🍒</span>
+        <span>さくらんぼ けいさん パズル</span>
+      </div>
+      <div class="top-controls">
+        <div class="stamp-pill" aria-label="あつめた ほし">
+          <span>⭐</span>
+          <span id="totalStarsDisplay">0</span>
+          <span>こ</span>
+        </div>
+        <button type="button" class="btn-ghost" id="soundToggleBtn" aria-label="おとの きりかえ">
+          🔊 おと オン
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. スタート画面 -->
+    <section class="screen active" id="startScreen">
+      <div class="card start-hero">
+        <h1>10の まとまりを つくろう！</h1>
+        <p>ブロックを うごかして さくらんぼ けいさんに ちょうせんしよう（1セット 5もん）</p>
+      </div>
+
+      <div class="card">
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" id="tabAdd" role="tab" aria-selected="true">
+            ➕ たしざん
+          </button>
+          <button type="button" class="mode-tab sub-mode" id="tabSub" role="tab" aria-selected="false">
+            ➖ ひきざん
+          </button>
+          <button type="button" class="mode-tab random-mode" id="tabRandom" role="tab" aria-selected="false">
+            🎲 ランダム
+          </button>
+        </div>
+
+        <div class="course-grid" id="courseGrid">
+          <!-- JSでコースボタンを生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. もんだい画面 -->
+    <section class="screen" id="quizScreen">
+      <div class="quiz-header">
+        <button type="button" class="btn-ghost" id="backHomeBtn">🏠 もどる</button>
+        <div class="progress-dots" id="progressDots" aria-label="もんだいの すすみぐあい"></div>
+        <button type="button" class="btn-ghost" id="hintBtn">💡 ヒント</button>
+      </div>
+
+      <div class="step-banner">
+        <div class="step-text" id="stepGuideText"></div>
+      </div>
+
+      <div class="hint-box" id="hintBox"></div>
+
+      <!-- 式とさくらんぼ図 -->
+      <div class="card equation-card">
+        <div class="equation-row" id="equationRow"></div>
+      </div>
+
+      <!-- 10のへや と ばらのへや -->
+      <div class="workspace-grid">
+        <div class="room-box" id="tenRoomBox">
+          <div class="room-title">
+            <span>10の へや</span>
+            <span class="ten-badge" id="tenCompleteBadge">10 できた！</span>
+          </div>
+          <div class="ten-frame" id="tenFrame"></div>
+          <div class="sub-counter-text" id="tenRoomSubText"></div>
+        </div>
+
+        <div class="room-box" id="onesRoomBox">
+          <div class="room-title" id="onesRoomTitle">わける おきば</div>
+          <div class="ones-tray" id="onesTray"></div>
+          <div class="sub-counter-text" id="onesRoomSubText"></div>
+        </div>
+      </div>
+
+      <!-- メッセージ・つぎへ・数字ボタン -->
+      <div class="feedback-toast" id="feedbackToast"></div>
+
+      <div class="next-row" id="nextRow">
+        <button type="button" class="btn-accent" id="nextQuestionBtn">つぎの もんだいへ ▶</button>
+      </div>
+
+      <div class="keypad-area" id="keypadArea">
+        <div class="keypad-grid" id="keypadGrid"></div>
+      </div>
+    </section>
+
+    <!-- 3. けっか画面 -->
+    <section class="screen" id="resultScreen">
+      <div class="card result-card">
+        <div class="result-stars">⭐⭐⭐⭐⭐</div>
+        <h2 class="result-title">よく がんばったね！</h2>
+        <p class="result-sub" id="resultSummaryText"></p>
+        <div class="result-actions">
+          <button type="button" class="btn-primary" id="retryCourseBtn">もういちど あそぶ</button>
+          <button type="button" class="btn-ghost" id="goHomeFromResultBtn">コースを えらぶ</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 安全なデータ保存（Googleサイトのiframeサンドボックス環境対応）
+         ======================================================================== */
+      const STORAGE_KEY = "sakuranbo_keisan_stars_v1";
+      let memoryStars = 0;
+
+      function loadStars() {
+        try {
+          const saved = window.localStorage.getItem(STORAGE_KEY);
+          if (saved !== null) {
+            const parsed = parseInt(saved, 10);
+            if (!Number.isNaN(parsed) && parsed >= 0) {
+              memoryStars = parsed;
+              return parsed;
+            }
+          }
+        } catch (err) {
+          // Googleサイト埋め込み等でlocalStorageが制限された場合はメモリ値を使う
+        }
+        return memoryStars;
+      }
+
+      function saveStars(count) {
+        memoryStars = count;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, String(count));
+        } catch (err) {
+          // 制限環境でもエラーを出さずに続行
+        }
+      }
+
+      /* ========================================================================
+         2. 効果音（Web Audio API による外部ファイル不要のやさしい音）
+         ======================================================================== */
+      let soundEnabled = true;
+      let audioContext = null;
+
+      function getAudioContext() {
+        if (!soundEnabled) return null;
+        if (!audioContext) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            audioContext = new AudioCtx();
+          }
+        }
+        if (audioContext && audioContext.state === "suspended") {
+          audioContext.resume().catch(function () {});
+        }
+        return audioContext;
+      }
+
+      function playTone(freq, duration, type, volume, delay) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const startTime = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(volume || 0.12, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      }
+
+      function playSound(kind) {
+        if (!soundEnabled) return;
+        if (kind === "move") {
+          playTone(520, 0.08, "sine", 0.1, 0);
+        } else if (kind === "ten") {
+          playTone(587, 0.1, "triangle", 0.12, 0);
+          playTone(784, 0.16, "triangle", 0.12, 0.08);
+        } else if (kind === "correct") {
+          playTone(659, 0.1, "sine", 0.13, 0);
+          playTone(880, 0.22, "sine", 0.13, 0.09);
+        } else if (kind === "retry") {
+          playTone(260, 0.14, "sine", 0.08, 0);
+        } else if (kind === "clear") {
+          playTone(523, 0.1, "triangle", 0.12, 0);
+          playTone(659, 0.1, "triangle", 0.12, 0.1);
+          playTone(784, 0.1, "triangle", 0.12, 0.2);
+          playTone(1046, 0.28, "triangle", 0.14, 0.3);
+        }
+      }
+
+      /* ========================================================================
+         3. アプリの状態と問題リスト定義
+         ======================================================================== */
+      const state = {
+        mode: "add", // "add" | "sub"
+        courseId: "",
+        questions: [],
+        currentIndex: 0,
+        // 現在の問題の状態
+        step: "blocks", // "blocks" -> "cherryLeft" -> "cherryRight" -> "answer" -> "done"
+        // たしざん用: 右から10のへやへ移したブロック数
+        movedToTenCount: 0,
+        // ひきざん用: 10のへやから取り除いたブロックのインデックス集合
+        removedTenIndices: [],
+        cherryLeftValue: null,
+        cherryRightValue: null,
+        answerValue: null,
+        totalStars: loadStars()
+      };
+
+      const COURSES = {
+        add: [
+          { id: "add9", label: "9に たす", sub: "9 + □ の たしざん" },
+          { id: "add8", label: "8に たす", sub: "8 + □ の たしざん" },
+          { id: "add7", label: "7に たす", sub: "7 + □ の たしざん" },
+          { id: "addMix", label: "たしざん ランダム", sub: "くりあがり ぜんぶ" }
+        ],
+        sub: [
+          { id: "sub9", label: "ひく 9", sub: "□ - 9 の ひきざん" },
+          { id: "sub8", label: "ひく 8", sub: "□ - 8 の ひきざん" },
+          { id: "sub7", label: "ひく 7", sub: "□ - 7 の ひきざん" },
+          { id: "subMix", label: "ひきざん ランダム", sub: "くりさがり ぜんぶ" }
+        ],
+        random: [
+          { id: "bothMix", label: "たしざん・ひきざん ランダム", sub: "どちらも まざって でるよ" },
+          { id: "addMix", label: "たしざん ランダム", sub: "くりあがりの たしざん 5もん" },
+          { id: "subMix", label: "ひきざん ランダム", sub: "くりさがりの ひきざん 5もん" }
+        ]
+      };
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      function buildAllAddPool() {
+        const pool = [];
+        for (let a = 2; a <= 9; a++) {
+          for (let b = 2; b <= 9; b++) {
+            if (a + b > 10) pool.push({ mode: "add", a: a, b: b });
+          }
+        }
+        return pool;
+      }
+
+      function buildAllSubPool() {
+        const pool = [];
+        for (let a = 11; a <= 18; a++) {
+          const ones = a - 10;
+          for (let b = ones + 1; b <= 9; b++) {
+            pool.push({ mode: "sub", a: a, b: b });
+          }
+        }
+        return pool;
+      }
+
+      function generateQuestions(mode, courseId) {
+        let pool = [];
+        if (courseId === "add9") {
+          for (let b = 2; b <= 9; b++) pool.push({ mode: "add", a: 9, b: b });
+        } else if (courseId === "add8") {
+          for (let b = 3; b <= 9; b++) pool.push({ mode: "add", a: 8, b: b });
+        } else if (courseId === "add7") {
+          for (let b = 4; b <= 9; b++) pool.push({ mode: "add", a: 7, b: b });
+        } else if (courseId === "addMix") {
+          pool = buildAllAddPool();
+        } else if (courseId === "sub9") {
+          for (let a = 11; a <= 18; a++) pool.push({ mode: "sub", a: a, b: 9 });
+        } else if (courseId === "sub8") {
+          for (let a = 11; a <= 17; a++) pool.push({ mode: "sub", a: a, b: 8 });
+        } else if (courseId === "sub7") {
+          for (let a = 11; a <= 16; a++) pool.push({ mode: "sub", a: a, b: 7 });
+        } else if (courseId === "subMix") {
+          pool = buildAllSubPool();
+        } else if (courseId === "bothMix") {
+          pool = buildAllAddPool().concat(buildAllSubPool());
+        }
+        return shuffleArray(pool).slice(0, 5);
+      }
+
+      /* ========================================================================
+         4. DOM要素の取得
+         ======================================================================== */
+      const el = {
+        totalStarsDisplay: document.getElementById("totalStarsDisplay"),
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        startScreen: document.getElementById("startScreen"),
+        quizScreen: document.getElementById("quizScreen"),
+        resultScreen: document.getElementById("resultScreen"),
+        tabAdd: document.getElementById("tabAdd"),
+        tabSub: document.getElementById("tabSub"),
+        tabRandom: document.getElementById("tabRandom"),
+        courseGrid: document.getElementById("courseGrid"),
+        backHomeBtn: document.getElementById("backHomeBtn"),
+        hintBtn: document.getElementById("hintBtn"),
+        progressDots: document.getElementById("progressDots"),
+        stepGuideText: document.getElementById("stepGuideText"),
+        hintBox: document.getElementById("hintBox"),
+        equationRow: document.getElementById("equationRow"),
+        tenRoomBox: document.getElementById("tenRoomBox"),
+        tenCompleteBadge: document.getElementById("tenCompleteBadge"),
+        tenFrame: document.getElementById("tenFrame"),
+        tenRoomSubText: document.getElementById("tenRoomSubText"),
+        onesRoomTitle: document.getElementById("onesRoomTitle"),
+        onesTray: document.getElementById("onesTray"),
+        onesRoomSubText: document.getElementById("onesRoomSubText"),
+        feedbackToast: document.getElementById("feedbackToast"),
+        nextRow: document.getElementById("nextRow"),
+        nextQuestionBtn: document.getElementById("nextQuestionBtn"),
+        keypadArea: document.getElementById("keypadArea"),
+        keypadGrid: document.getElementById("keypadGrid"),
+        resultSummaryText: document.getElementById("resultSummaryText"),
+        retryCourseBtn: document.getElementById("retryCourseBtn"),
+        goHomeFromResultBtn: document.getElementById("goHomeFromResultBtn"),
+        confettiLayer: document.getElementById("confettiLayer")
+      };
+
+      /* ========================================================================
+         5. 画面切り替え・スタート画面描画
+         ======================================================================== */
+      function showScreen(name) {
+        el.startScreen.classList.remove("active");
+        el.quizScreen.classList.remove("active");
+        el.resultScreen.classList.remove("active");
+        if (name === "start") el.startScreen.classList.add("active");
+        if (name === "quiz") el.quizScreen.classList.add("active");
+        if (name === "result") el.resultScreen.classList.add("active");
+      }
+
+      function updateStarsDisplay() {
+        el.totalStarsDisplay.textContent = String(state.totalStars);
+      }
+
+      function renderStartCourses() {
+        el.tabAdd.classList.toggle("active", state.mode === "add");
+        el.tabSub.classList.toggle("active", state.mode === "sub");
+        el.tabRandom.classList.toggle("active", state.mode === "random");
+        el.tabAdd.setAttribute("aria-selected", String(state.mode === "add"));
+        el.tabSub.setAttribute("aria-selected", String(state.mode === "sub"));
+        el.tabRandom.setAttribute("aria-selected", String(state.mode === "random"));
+
+        el.courseGrid.innerHTML = "";
+        COURSES[state.mode].forEach(function (course) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "course-btn";
+          btn.innerHTML =
+            '<span class="course-main">' + course.label + "</span>" +
+            '<span class="course-sub">' + course.sub + "</span>";
+          btn.addEventListener("click", function () {
+            startCourse(course.id);
+          });
+          el.courseGrid.appendChild(btn);
+        });
+      }
+
+      function startCourse(courseId) {
+        state.courseId = courseId;
+        state.questions = generateQuestions(state.mode, courseId);
+        state.currentIndex = 0;
+        setupQuestion();
+        showScreen("quiz");
+      }
+
+      /* ========================================================================
+         6. 問題画面のセットアップと描画
+         ======================================================================== */
+      function getCurrentQuestion() {
+        return state.questions[state.currentIndex];
+      }
+
+      function setupQuestion() {
+        state.step = "blocks";
+        state.movedToTenCount = 0;
+        state.removedTenIndices = [];
+        state.cherryLeftValue = null;
+        state.cherryRightValue = null;
+        state.answerValue = null;
+        el.hintBox.classList.remove("visible");
+        el.hintBox.textContent = "";
+        setFeedback("", "");
+        renderQuestion();
+      }
+
+      function setFeedback(kind, message) {
+        el.feedbackToast.className = "feedback-toast" + (kind ? " " + kind : "");
+        el.feedbackToast.textContent = message;
+      }
+
+      function renderProgressDots() {
+        el.progressDots.innerHTML = "";
+        for (let i = 0; i < state.questions.length; i++) {
+          const dot = document.createElement("span");
+          dot.className = "dot";
+          if (i < state.currentIndex || (i === state.currentIndex && state.step === "done")) {
+            dot.classList.add("done");
+            dot.textContent = "✓";
+          } else if (i === state.currentIndex) {
+            dot.classList.add("current");
+            dot.textContent = String(i + 1);
+          } else {
+            dot.textContent = String(i + 1);
+          }
+          el.progressDots.appendChild(dot);
+        }
+      }
+
+      function renderStepGuide() {
+        const q = getCurrentQuestion();
+        let html = "";
+        if (q.mode === "add") {
+          const need = 10 - q.a;
+          if (state.step === "blocks") {
+            html = '<span class="step-badge">1</span>みぎの ブロックを うごかして 10を つくろう！';
+          } else if (state.step === "cherryLeft") {
+            html = '<span class="step-badge">2</span>さくらんぼ：10の へやに いくつ いれたかな？';
+          } else if (state.step === "cherryRight") {
+            html = '<span class="step-badge">2</span>さくらんぼ：のこりは いくつ かな？';
+          } else if (state.step === "answer") {
+            const rem = q.b - need;
+            html = '<span class="step-badge">3</span>10 と ' + rem + " で いくつに なるかな？";
+          } else {
+            html = "⭕ せいかい！ よく できたね！";
+          }
+        } else {
+          if (state.step === "blocks") {
+            html = '<span class="step-badge">1</span>10の へやから <strong>' + q.b + "こ</strong> タップして とろう！";
+          } else if (state.step === "cherryLeft") {
+            html = '<span class="step-badge">2</span>さくらんぼ：ひだりの 10の へやの かずは？';
+          } else if (state.step === "cherryRight") {
+            html = '<span class="step-badge">2</span>さくらんぼ：みぎの ばらの かずは？';
+          } else if (state.step === "answer") {
+            const leftRem = 10 - q.b;
+            const ones = q.a - 10;
+            html = '<span class="step-badge">3</span>のこりの ' + leftRem + " と " + ones + " を あわせると？";
+          } else {
+            html = "⭕ せいかい！ よく できたね！";
+          }
+        }
+        el.stepGuideText.innerHTML = html;
+      }
+
+      function createCherrySvg() {
+        return (
+          '<svg class="cherry-branches" viewBox="0 0 112 26" aria-hidden="true">' +
+          '<path d="M56 2 L24 24 M56 2 L88 24" stroke="#2EBD85" stroke-width="4" stroke-linecap="round" fill="none"/>' +
+          "</svg>"
+        );
+      }
+
+      function renderEquationAndCherry() {
+        const q = getCurrentQuestion();
+        const isCherryDimmed = state.step === "blocks";
+
+        const leftCircleClass =
+          "cherry-circle" +
+          (state.step === "cherryLeft" ? " active-input" : "") +
+          (state.cherryLeftValue !== null ? " filled" : "");
+        const rightCircleClass =
+          "cherry-circle" +
+          (state.step === "cherryRight" ? " active-input" : "") +
+          (state.cherryRightValue !== null ? " filled" : "");
+        const ansClass =
+          "answer-box" +
+          (state.step === "answer" ? " active-input" : "") +
+          (state.answerValue !== null ? " filled" : "");
+
+        const cherryHtml =
+          '<div class="cherry-container' + (isCherryDimmed ? " dimmed" : "") + '">' +
+          createCherrySvg() +
+          '<div class="cherry-circles">' +
+          '<div class="' + leftCircleClass + '">' + (state.cherryLeftValue !== null ? state.cherryLeftValue : "?") + "</div>" +
+          '<div class="' + rightCircleClass + '">' + (state.cherryRightValue !== null ? state.cherryRightValue : "?") + "</div>" +
+          "</div>" +
+          "</div>";
+
+        if (q.mode === "add") {
+          el.equationRow.innerHTML =
+            '<div class="eq-number">' + q.a + "</div>" +
+            '<div class="eq-number">+</div>' +
+            '<div class="num-slot-group">' +
+            '<div class="eq-number target-cherry">' + q.b + "</div>" +
+            cherryHtml +
+            "</div>" +
+            '<div class="eq-number">=</div>' +
+            '<div class="' + ansClass + '">' + (state.answerValue !== null ? state.answerValue : "?") + "</div>";
+        } else {
+          el.equationRow.innerHTML =
+            '<div class="num-slot-group">' +
+            '<div class="eq-number target-cherry-sub">' + q.a + "</div>" +
+            cherryHtml +
+            "</div>" +
+            '<div class="eq-number">-</div>' +
+            '<div class="eq-number">' + q.b + "</div>" +
+            '<div class="eq-number">=</div>' +
+            '<div class="' + ansClass + '">' + (state.answerValue !== null ? state.answerValue : "?") + "</div>";
+        }
+      }
+
+      function renderBlocksWorkspace() {
+        const q = getCurrentQuestion();
+        el.tenFrame.innerHTML = "";
+        el.onesTray.innerHTML = "";
+
+        if (q.mode === "add") {
+          const need = 10 - q.a;
+          const totalInTen = q.a + state.movedToTenCount;
+          const isTenComplete = totalInTen === 10;
+
+          el.tenRoomBox.classList.toggle("ten-complete", isTenComplete);
+          el.tenCompleteBadge.textContent = "10 できた！";
+          el.onesRoomTitle.textContent = "わける おきば";
+          el.tenRoomSubText.textContent = isTenComplete
+            ? "10の まとまりが できたよ！"
+            : "あと " + (10 - totalInTen) + "こ で 10に なるよ";
+          el.onesRoomSubText.textContent = "のこりは " + (q.b - state.movedToTenCount) + "こ";
+
+          // 10マス枠を描画
+          for (let i = 0; i < 10; i++) {
+            const cell = document.createElement("div");
+            cell.className = "ten-cell";
+            if (i < q.a) {
+              const blk = document.createElement("div");
+              blk.className = "block blue";
+              cell.appendChild(blk);
+            } else if (i < totalInTen) {
+              const blk = document.createElement("div");
+              blk.className = "block orange" + (state.step === "blocks" ? " interactive" : "");
+              if (state.step === "blocks") {
+                blk.title = "タップで もどす";
+                blk.addEventListener("click", function () {
+                  if (state.step !== "blocks") return;
+                  state.movedToTenCount = Math.max(0, state.movedToTenCount - 1);
+                  playSound("move");
+                  renderQuestion();
+                });
+              }
+              cell.appendChild(blk);
+            } else if (state.step === "blocks") {
+              cell.classList.add("drop-ready");
+              // 空きマスをタップしても1個移動できる（ドラッグが苦手な1年生向け）
+              cell.addEventListener("click", moveOneBlockToTen);
+            }
+            // ドラッグ＆ドロップ受け入れ
+            cell.addEventListener("dragover", function (e) {
+              if (state.step === "blocks" && !isTenComplete) e.preventDefault();
+            });
+            cell.addEventListener("drop", function (e) {
+              if (state.step === "blocks" && !isTenComplete) {
+                e.preventDefault();
+                moveOneBlockToTen();
+              }
+            });
+            el.tenFrame.appendChild(cell);
+          }
+
+          // 右の置き場に残りブロックを描画
+          const remaining = q.b - state.movedToTenCount;
+          for (let i = 0; i < remaining; i++) {
+            const blk = document.createElement("div");
+            blk.className = "block orange" + (state.step === "blocks" ? " interactive" : "");
+            if (state.step === "blocks") {
+              blk.draggable = true;
+              blk.addEventListener("click", moveOneBlockToTen);
+              blk.addEventListener("dragstart", function (e) {
+                if (e.dataTransfer) e.dataTransfer.setData("text/plain", "orange");
+              });
+            }
+            el.onesTray.appendChild(blk);
+          }
+        } else {
+          // ひきざん（減加法）
+          const onesCount = q.a - 10;
+          const removedCount = state.removedTenIndices.length;
+          const isBlocksDone = removedCount === q.b;
+
+          el.tenRoomBox.classList.toggle("ten-complete", isBlocksDone);
+          el.tenCompleteBadge.textContent = (10 - q.b) + "こ のこった！";
+          el.onesRoomTitle.textContent = "ばらの へや";
+          el.tenRoomSubText.textContent = isBlocksDone
+            ? "10から " + q.b + "こ とって " + (10 - q.b) + "こ のこったよ！"
+            : "いま " + removedCount + "こ とったよ（あと " + (q.b - removedCount) + "こ）";
+          el.onesRoomSubText.textContent = "ばらは " + onesCount + "こ";
+
+          for (let i = 0; i < 10; i++) {
+            const cell = document.createElement("div");
+            cell.className = "ten-cell";
+            const blk = document.createElement("div");
+            const isRemoved = state.removedTenIndices.indexOf(i) !== -1;
+            blk.className = "block blue" + (isRemoved ? " removed" : "") + (state.step === "blocks" ? " interactive" : "");
+            if (state.step === "blocks") {
+              blk.addEventListener("click", function () {
+                toggleRemoveBlock(i);
+              });
+            }
+            cell.appendChild(blk);
+            el.tenFrame.appendChild(cell);
+          }
+
+          for (let i = 0; i < onesCount; i++) {
+            const blk = document.createElement("div");
+            blk.className = "block orange";
+            el.onesTray.appendChild(blk);
+          }
+        }
+      }
+
+      function moveOneBlockToTen() {
+        const q = getCurrentQuestion();
+        if (state.step !== "blocks" || q.mode !== "add") return;
+        const need = 10 - q.a;
+        if (state.movedToTenCount < need) {
+          state.movedToTenCount += 1;
+          if (state.movedToTenCount === need) {
+            playSound("ten");
+            state.step = "cherryLeft";
+            setFeedback("", "");
+            el.hintBox.classList.remove("visible");
+          } else {
+            playSound("move");
+          }
+          renderQuestion();
+        }
+      }
+
+      function toggleRemoveBlock(index) {
+        const q = getCurrentQuestion();
+        if (state.step !== "blocks" || q.mode !== "sub") return;
+        const pos = state.removedTenIndices.indexOf(index);
+        if (pos !== -1) {
+          state.removedTenIndices.splice(pos, 1);
+          playSound("move");
+        } else if (state.removedTenIndices.length < q.b) {
+          state.removedTenIndices.push(index);
+          if (state.removedTenIndices.length === q.b) {
+            playSound("ten");
+            state.step = "cherryLeft";
+            setFeedback("", "");
+            el.hintBox.classList.remove("visible");
+          } else {
+            playSound("move");
+          }
+        }
+        renderQuestion();
+      }
+
+      function renderKeypad() {
+        const q = getCurrentQuestion();
+        el.keypadGrid.innerHTML = "";
+
+        const showNext = state.step === "done";
+        el.nextRow.classList.toggle("visible", showNext);
+        el.keypadArea.style.display = state.step === "blocks" || state.step === "done" ? "none" : "flex";
+
+        if (state.step === "blocks" || state.step === "done") return;
+
+        let minNum = 1;
+        let maxNum = 9;
+        if (q.mode === "add" && state.step === "answer") {
+          minNum = 11;
+          maxNum = 18;
+        } else if (q.mode === "sub" && (state.step === "cherryLeft" || state.step === "cherryRight")) {
+          minNum = 1;
+          maxNum = 10;
+        }
+
+        for (let n = minNum; n <= maxNum; n++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "num-btn";
+          btn.textContent = String(n);
+          btn.addEventListener("click", function () {
+            handleNumberInput(n);
+          });
+          el.keypadGrid.appendChild(btn);
+        }
+      }
+
+      function handleNumberInput(num) {
+        const q = getCurrentQuestion();
+        el.hintBox.classList.remove("visible");
+
+        if (q.mode === "add") {
+          const need = 10 - q.a;
+          const rem = q.b - need;
+          const total = q.a + q.b;
+
+          if (state.step === "cherryLeft") {
+            if (num === need) {
+              state.cherryLeftValue = num;
+              state.step = "cherryRight";
+              playSound("move");
+              setFeedback("", "");
+            } else {
+              playSound("retry");
+              setFeedback("retry", "もういちど！ 10の へやに いれた オレンジの かずは？");
+            }
+          } else if (state.step === "cherryRight") {
+            if (num === rem) {
+              state.cherryRightValue = num;
+              state.step = "answer";
+              playSound("move");
+              setFeedback("", "");
+            } else {
+              playSound("retry");
+              setFeedback("retry", "もういちど！ みぎの おきばに のこっている かずは？");
+            }
+          } else if (state.step === "answer") {
+            if (num === total) {
+              state.answerValue = num;
+              completeQuestion();
+            } else {
+              playSound("retry");
+              setFeedback("retry", "もういちど！ 10 と " + rem + " を あわせると？");
+            }
+          }
+        } else {
+          const ones = q.a - 10;
+          const leftRem = 10 - q.b;
+          const total = q.a - q.b;
+
+          if (state.step === "cherryLeft") {
+            if (num === 10) {
+              state.cherryLeftValue = num;
+              state.step = "cherryRight";
+              playSound("move");
+              setFeedback("", "");
+            } else {
+              playSound("retry");
+              setFeedback("retry", "もういちど！ ひだりの 10の へやには 10こ あったね");
+            }
+          } else if (state.step === "cherryRight") {
+            if (num === ones) {
+              state.cherryRightValue = num;
+              state.step = "answer";
+              playSound("move");
+              setFeedback("", "");
+            } else {
+              playSound("retry");
+              setFeedback("retry", "もういちど！ みぎの ばらの へやの かずは？");
+            }
+          } else if (state.step === "answer") {
+            if (num === total) {
+              state.answerValue = num;
+              completeQuestion();
+            } else {
+              playSound("retry");
+              setFeedback("retry", "もういちど！ " + leftRem + " と " + ones + " を あわせると？");
+            }
+          }
+        }
+        renderQuestion();
+      }
+
+      function completeQuestion() {
+        state.step = "done";
+        playSound("correct");
+        setFeedback("ok", "⭕ せいかい！ すごいね！");
+        launchConfetti();
+        if (state.currentIndex === state.questions.length - 1) {
+          el.nextQuestionBtn.textContent = "けっかを みる ⭐";
+        } else {
+          el.nextQuestionBtn.textContent = "つぎの もんだいへ ▶";
+        }
+      }
+
+      function launchConfetti() {
+        const colors = ["#4F7CFF", "#FFB547", "#2EBD85", "#FF6B6B", "#A78BFA"];
+        el.confettiLayer.innerHTML = "";
+        for (let i = 0; i < 24; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.left = Math.random() * 100 + "%";
+          piece.style.top = (Math.random() * 20) + "%";
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDelay = (Math.random() * 0.25) + "s";
+          el.confettiLayer.appendChild(piece);
+        }
+        setTimeout(function () {
+          el.confettiLayer.innerHTML = "";
+        }, 1200);
+      }
+
+      function showHint() {
+        const q = getCurrentQuestion();
+        let msg = "";
+        if (q.mode === "add") {
+          const need = 10 - q.a;
+          const rem = q.b - need;
+          if (state.step === "blocks") {
+            msg = "ヒント：みぎの オレンジブロックを " + (need - state.movedToTenCount) + "こ タップして 10の へやに いれよう！";
+          } else if (state.step === "cherryLeft") {
+            msg = "ヒント：10の へやに いれた オレンジは " + need + "こ だよ。";
+          } else if (state.step === "cherryRight") {
+            msg = "ヒント：みぎに のこった オレンジは " + rem + "こ だよ。";
+          } else if (state.step === "answer") {
+            msg = "ヒント：10 と " + rem + " で " + (10 + rem) + " に なるよ。";
+          }
+        } else {
+          const ones = q.a - 10;
+          const leftRem = 10 - q.b;
+          if (state.step === "blocks") {
+            msg = "ヒント：10の へやの あおい ブロックを あと " + (q.b - state.removedTenIndices.length) + "こ タップしよう！";
+          } else if (state.step === "cherryLeft") {
+            msg = "ヒント：" + q.a + " を 10 と " + ones + " に わけるよ。ひだりは 10 だね。";
+          } else if (state.step === "cherryRight") {
+            msg = "ヒント：ばらの へやは " + ones + "こ だよ。";
+          } else if (state.step === "answer") {
+            msg = "ヒント：のこりの " + leftRem + " と ばらの " + ones + " を たしてみよう！";
+          }
+        }
+        if (msg) {
+          el.hintBox.textContent = msg;
+          el.hintBox.classList.add("visible");
+        }
+      }
+
+      function renderQuestion() {
+        renderProgressDots();
+        renderStepGuide();
+        renderEquationAndCherry();
+        renderBlocksWorkspace();
+        renderKeypad();
+      }
+
+      /* ========================================================================
+         7. イベント設定と初期化
+         ======================================================================== */
+      el.soundToggleBtn.addEventListener("click", function () {
+        soundEnabled = !soundEnabled;
+        el.soundToggleBtn.textContent = soundEnabled ? "🔊 おと オン" : "🔇 おと オフ";
+      });
+
+      el.tabAdd.addEventListener("click", function () {
+        state.mode = "add";
+        renderStartCourses();
+      });
+
+      el.tabSub.addEventListener("click", function () {
+        state.mode = "sub";
+        renderStartCourses();
+      });
+
+      el.tabRandom.addEventListener("click", function () {
+        state.mode = "random";
+        renderStartCourses();
+      });
+
+      el.backHomeBtn.addEventListener("click", function () {
+        showScreen("start");
+      });
+
+      el.hintBtn.addEventListener("click", showHint);
+
+      el.nextQuestionBtn.addEventListener("click", function () {
+        if (state.currentIndex < state.questions.length - 1) {
+          state.currentIndex += 1;
+          setupQuestion();
+        } else {
+          state.totalStars += 5;
+          saveStars(state.totalStars);
+          updateStarsDisplay();
+          el.resultSummaryText.textContent = "5もん クリア！ ほしを 5こ もらったよ（ごうけい " + state.totalStars + "こ）";
+          playSound("clear");
+          launchConfetti();
+          showScreen("result");
+        }
+      });
+
+      el.retryCourseBtn.addEventListener("click", function () {
+        startCourse(state.courseId);
+      });
+
+      el.goHomeFromResultBtn.addEventListener("click", function () {
+        showScreen("start");
+      });
+
+      // 初期表示
+      updateStarsDisplay();
+      renderStartCourses();
+    })();
+  </script>
+</body>
+</html>

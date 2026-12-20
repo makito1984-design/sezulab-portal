@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生成AI時代の「家庭学習」と「宿題」｜小学校教員のための学びデザイン</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #263354 0%, #161E31 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* 各スライドの基本スタイル */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 32px 48px 24px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* 背景装飾の控えめなドット・図形 */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.08) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .section-pill.red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 29px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 15px;
+      min-height: 0;
+      padding: 10px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・バッジ・メッセージバー・表）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 19.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 15px;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+      color: #FFFFFF;
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+      color: #FFFFFF;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 15.5px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .role-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+      width: fit-content;
+    }
+
+    /* ==========================================================================
+       スライド個別スタイル
+       ========================================================================== */
+
+    /* スライド1：表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF4FF 60%, #FFF5E5 100%);
+      padding: 40px 52px 26px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1.05fr;
+      gap: 32px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .cover-title {
+      margin: 0 0 16px 0;
+      font-size: 44px;
+      line-height: 1.24;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-word {
+      color: #D97706;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 24px 0;
+      font-size: 19.5px;
+      line-height: 1.5;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 14.5px;
+      color: var(--color-text-sub);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* スライド2：現状と限界 */
+    .card-blue-top {
+      border-top: 6px solid var(--color-primary);
+    }
+
+    .card-orange-top {
+      border-top: 6px solid var(--color-accent);
+      background: #FFFDF9;
+    }
+
+    .mini-note-box {
+      margin-top: 12px;
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      line-height: 1.48;
+      border-left: 4px solid var(--color-primary);
+      background: var(--color-primary-soft);
+      color: #1E3A8A;
+    }
+
+    .card-orange-top .mini-note-box {
+      border-left-color: var(--color-accent);
+      background: var(--color-accent-soft);
+      color: #7A3E00;
+    }
+
+    /* スライド4：OK・NGライン */
+    .card-ng {
+      border: 2px solid #F7BABA;
+      border-top: 7px solid var(--color-danger);
+      background: linear-gradient(180deg, #FFF7F7 0%, #FFFFFF 35%);
+    }
+
+    .card-ok {
+      border: 2px solid #AEEBD0;
+      border-top: 7px solid var(--color-success);
+      background: linear-gradient(180deg, #F2FCF7 0%, #FFFFFF 35%);
+    }
+
+    /* スライド5：3つの前提 */
+    .feature-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+    }
+
+    .icon-badge {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    /* スライド6：5つのデザイン工夫 */
+    .top-3-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .bottom-2-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .design-pill-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 15px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.04);
+    }
+
+    .design-num-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .design-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* スライド7：Before -> After 表 */
+    .ba-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.06);
+    }
+
+    .ba-table th,
+    .ba-table td {
+      padding: 12px 16px;
+      text-align: left;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 14.8px;
+      line-height: 1.45;
+    }
+
+    .ba-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .ba-table thead th {
+      font-size: 15.5px;
+      font-weight: 800;
+      padding: 13px 16px;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .col-task {
+      width: 20%;
+      background: #F1F5FF;
+      color: var(--color-primary-dark);
+      font-weight: 800;
+    }
+
+    .col-before {
+      width: 31%;
+      background: #FFFFFF;
+      color: var(--color-text-sub);
+    }
+
+    .col-before-head {
+      background: #F1F3F9;
+      color: #475569;
+    }
+
+    .col-after {
+      width: 49%;
+      background: #F7FDF9;
+      color: #146E4B;
+      font-weight: 700;
+    }
+
+    .col-after-head {
+      background: #DCFCE7;
+      color: #146E4B;
+    }
+
+    /* スライド8：先生プロデュース型教材 */
+    .prod-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-left: 6px solid var(--color-primary);
+      border-radius: 15px;
+      padding: 15px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* スライド9：ヒントプロンプト例 */
+    .recipe-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .ng-bubble {
+      background: var(--color-danger-soft);
+      border-left: 4px solid var(--color-danger);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #7F1D1D;
+    }
+
+    .ok-bubble {
+      background: var(--color-success-soft);
+      border-left: 4px solid var(--color-success);
+      border-radius: 8px;
+      padding: 10px 11px;
+      font-size: 13.8px;
+      line-height: 1.48;
+      color: #146E4B;
+      font-weight: 700;
+    }
+
+    /* スライド10：学年別ロードマップ */
+    .grade-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grade-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .focus-box {
+      background: #F8FAFC;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      font-size: 14.5px;
+      font-weight: 700;
+      line-height: 1.48;
+      color: var(--color-primary-dark);
+    }
+
+    /* スライド11：保護者への4つの約束 */
+    .parent-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .parent-num {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* スライド12：まとめ */
+    .summary-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-top: 5px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 15px 18px;
+    }
+
+    .summary-card.orange {
+      border-top-color: var(--color-accent);
+    }
+
+    .summary-card.green {
+      border-top-color: var(--color-success);
+    }
+
+    .roadmap-row {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .roadmap-step {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.2s ease;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-primary);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #3B68F0;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 発表者メモパネル */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    /* スライド一覧モーダル */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       書き出し補助モード（?export=1&slide=N 用）
+       ========================================================================== */
+    body.export-mode {
+      width: 1280px;
+      height: 720px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    body.export-mode .presentation-viewport {
+      display: block;
+      width: 1280px;
+      height: 720px;
+      background: #FFFFFF;
+    }
+
+    body.export-mode .stage {
+      width: 1280px;
+      height: 720px;
+      transform: none !important;
+    }
+
+    body.export-mode .slide {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    body.export-mode .controls-bar,
+    body.export-mode .notes-drawer,
+    body.export-mode .overview-modal {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：生成AI時代の「家庭学習」と「宿題」"
+        data-notes="先生方、こんにちは。本日は『生成AI時代の家庭学習と宿題』というテーマでお話しします。家庭でもスマホやタブレットで簡単にAIを使えるようになった今、丸写しをどう防ぐかだけでなく、『どうすれば子どもの考える力が伸びる宿題・家庭学習になるか』を具体的に整理していきます。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">小学校教員のためのAI時代の学びデザイン</div>
+            <h1 class="cover-title">
+              <span class="accent-word">生成AI時代</span>の<br>
+              「家庭学習」と「宿題」
+            </h1>
+            <p class="cover-subtitle">
+              「丸写しを防ぐ」から一歩先へ<br>
+              ― 子どもの考える力を守る宿題設計と家庭連携
+            </p>
+            <div class="cover-meta">
+              <span>対象：小学校の先生（校内研修・学年会・保護者説明向け）</span>
+              <span>｜</span>
+              <span>2026年11月</span>
+            </div>
+          </div>
+
+          <div class="cover-visual" aria-hidden="true">
+            <svg viewBox="0 0 460 350" width="100%" height="318">
+              <!-- 上段：NGパターン -->
+              <rect x="14" y="16" width="432" height="122" rx="16" fill="#FFEEEE" stroke="#EF5350" stroke-width="2"/>
+              <text x="34" y="45" font-size="14.5" font-weight="900" fill="#B71C1C">× 「丸投げ」の宿題（答えだけAI）</text>
+
+              <rect x="34" y="62" width="110" height="58" rx="10" fill="#FFFFFF" stroke="#F7BABA" stroke-width="1.5"/>
+              <text x="89" y="87" text-anchor="middle" font-size="13" font-weight="800" fill="#2B2D42">宿題が出る</text>
+              <text x="89" y="106" text-anchor="middle" font-size="11.5" fill="#52607A">作文・算数</text>
+
+              <path d="M148 91 L176 91" stroke="#EF5350" stroke-width="2.5"/>
+              <polygon points="174,85 184,91 174,97" fill="#EF5350"/>
+
+              <rect x="186" y="62" width="116" height="58" rx="10" fill="#FFFFFF" stroke="#EF5350" stroke-width="1.5"/>
+              <text x="244" y="87" text-anchor="middle" font-size="13" font-weight="800" fill="#B71C1C">AIが全部書く</text>
+              <text x="244" y="106" text-anchor="middle" font-size="11.5" fill="#7F1D1D">丸写しで提出</text>
+
+              <path d="M306 91 L334 91" stroke="#EF5350" stroke-width="2.5"/>
+              <polygon points="332,85 342,91 332,97" fill="#EF5350"/>
+
+              <rect x="344" y="62" width="84" height="58" rx="10" fill="#EF5350"/>
+              <text x="386" y="88" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">力が</text>
+              <text x="386" y="107" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">つかない</text>
+
+              <!-- 矢印：転換 -->
+              <path d="M230 144 L230 168" stroke="#4F7CFF" stroke-width="4"/>
+              <polygon points="222,165 230,178 238,165" fill="#4F7CFF"/>
+
+              <!-- 下段：OKパターン -->
+              <rect x="14" y="182" width="432" height="150" rx="16" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2.5"/>
+              <text x="34" y="211" font-size="15" font-weight="900" fill="#146E4B">〇 これからの家庭学習・宿題（主役は子ども）</text>
+
+              <rect x="30" y="228" width="122" height="84" rx="12" fill="#FFFFFF" stroke="#2EBD85" stroke-width="2"/>
+              <text x="91" y="256" text-anchor="middle" font-size="22">✏️</text>
+              <text x="91" y="280" text-anchor="middle" font-size="12.5" font-weight="800" fill="#146E4B">まず自分で</text>
+              <text x="91" y="298" text-anchor="middle" font-size="12.5" font-weight="800" fill="#146E4B">考える・体験</text>
+
+              <path d="M156 270 L174 270" stroke="#2EBD85" stroke-width="2.5"/>
+              <polygon points="172,265 180,270 172,275" fill="#2EBD85"/>
+
+              <rect x="182" y="228" width="136" height="84" rx="12" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2"/>
+              <text x="250" y="256" text-anchor="middle" font-size="22">💡</text>
+              <text x="250" y="280" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">ヒントや専用教材で</text>
+              <text x="250" y="298" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">つまずきをサポート</text>
+
+              <path d="M322 270 L340 270" stroke="#2EBD85" stroke-width="2.5"/>
+              <polygon points="338,265 346,270 338,275" fill="#2EBD85"/>
+
+              <rect x="348" y="228" width="84" height="84" rx="12" fill="#2EBD85"/>
+              <text x="390" y="258" text-anchor="middle" font-size="22">🌱</text>
+              <text x="390" y="284" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">自分の言葉で</text>
+              <text x="390" y="301" text-anchor="middle" font-size="12.5" font-weight="900" fill="#FFFFFF">伸びる！</text>
+            </svg>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 小学校教員向け研修資料</span>
+          <span class="page-number">01 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：なぜ今、宿題と家庭学習を見直すのか？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="学校で禁止しても、家庭にはすでに生成AIがある時代"
+        data-notes="学校のタブレットで生成AIを制限していても、家庭では保護者のスマホや家のPC・検索画面のAI要約などに子どもが触れる機会が急増しています。『AIで書いたかどうかを見抜く』ことだけに力を注ぐのではなく、AIが身近にある前提で『それでも考える力が伸びる宿題』へ見直すことが大切になっています。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ なぜ今、宿題と家庭学習を見直すのか？</span>
+          <h2 class="slide-title">学校で制限しても、家庭にはすでに生成AIがある時代</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1; min-height: 0;">
+            <!-- 左カード：家庭の現状 -->
+            <div class="card card-blue-top" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: #1E3A8A;">
+                  <span class="bullet-icon bullet-blue" style="width: 30px; height: 30px; font-size: 16px;">🏠</span>
+                  家庭を取り巻くリアルな現状
+                </h3>
+                <ul class="clean-list" style="margin-top: 12px;">
+                  <li>
+                    <span class="bullet-icon bullet-blue">1</span>
+                    <span>保護者のスマホや家庭の端末で、<strong>数秒で答えや文章が出る</strong>環境が身近にある</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-blue">2</span>
+                    <span>検索エンジンでも一番上に<strong>AIによる要約</strong>が自動で表示される</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-blue">3</span>
+                    <span>読書感想文・自由研究・文章題も「丸投げすれば整った文章」が作れてしまう</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-blue">4</span>
+                    <span>保護者自身も<strong>「どこまで手伝っていいか、AIを使っていいか」</strong>迷っている</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mini-note-box">
+                <strong>「AIを使わせない」だけでは守りきれない時代</strong><br>
+                家庭環境によって情報やルールに大きな差が生まれやすくなっています。
+              </div>
+            </div>
+
+            <!-- 右カード：禁止だけでは限界な理由 -->
+            <div class="card card-orange-top" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: #9A4E00;">
+                  <span class="bullet-icon bullet-orange" style="width: 30px; height: 30px; font-size: 16px;">💡</span>
+                  「禁止・取り締まり」だけでは限界がある理由
+                </h3>
+                <ul class="clean-list" style="margin-top: 12px;">
+                  <li>
+                    <span class="bullet-icon bullet-orange">✓</span>
+                    <span><strong>見抜くのは困難（イタチごっこ）</strong>：AI判定ツールも完璧ではなく、疑心暗鬼になりやすい</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-orange">✓</span>
+                    <span><strong>学ぶ機会を逃す</strong>：こっそり使う子ほど、誤情報や個人情報の注意を教わる機会を失う</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-orange">✓</span>
+                    <span><strong>宿題の本質を問い直す好機</strong>：「答えを書けば終わり」の宿題を見直すきっかけになる</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mini-note-box">
+                <strong>大切なのは「取り締まり」より「設計のアップデート」</strong><br>
+                AIが身近にあることを前提に、子どもの考える力を育てる形へ切り替えます。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">発想の転換</span>
+            <span>「AIを使わせない監視」から、<strong>「AIがあっても、子どもが自分で考えて成長する宿題・家庭学習デザイン」</strong>へ！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ なぜ今、宿題と家庭学習を見直すのか？</span>
+          <span class="page-number">02 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：【核心①】最大のリスク「認知的オフロード」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="思考の「筋トレ」をAIに代わってもらう落とし穴（認知的オフロード）"
+        data-notes="宿題で生成AIを安易に使う最大のリスクは、文部科学省や中教審の議論でも重要視されている『認知的オフロード』です。本来は子ども自身が『どう書こうかな』『なぜこの式になるのかな』と頭を悩ませることで思考力という筋肉がつきます。答えをAIに出してもらうのは、ジムに行ってロボットにバーベルを持ち上げてもらうようなもの。提出物はきれいでも、子どもの力は育ちません。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">02 ｜ 宿題とAIの最大のリスク</span>
+          <h2 class="slide-title">思考の「筋トレ」をAIに代わってもらう落とし穴（認知的オフロード）</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 中央大型SVG図解 -->
+          <div class="card" style="padding: 16px 22px;">
+            <svg viewBox="0 0 1120 245" width="100%" height="232" aria-hidden="true">
+              <!-- 上ルート：NG 認知的オフロード -->
+              <rect x="8" y="8" width="1104" height="104" rx="14" fill="#FFF5F5" stroke="#F7BABA" stroke-width="2"/>
+              <text x="26" y="34" font-size="14.5" font-weight="900" fill="#B71C1C">❌ 丸投げ（認知的オフロード：考える負担をすべてAIへ渡してしまう）</text>
+
+              <rect x="26" y="48" width="180" height="50" rx="10" fill="#FFFFFF" stroke="#F7BABA" stroke-width="1.5"/>
+              <text x="116" y="78" text-anchor="middle" font-size="14" font-weight="800" fill="#2B2D42">宿題・課題を見る</text>
+
+              <path d="M214 73 L262 73" stroke="#EF5350" stroke-width="3"/>
+              <polygon points="260,67 270,73 260,79" fill="#EF5350"/>
+
+              <rect x="274" y="48" width="230" height="50" rx="10" fill="#FFFFFF" stroke="#EF5350" stroke-width="2"/>
+              <text x="389" y="70" text-anchor="middle" font-size="13.5" font-weight="800" fill="#B71C1C">AIにそのまま答えを作らせる</text>
+              <text x="389" y="89" text-anchor="middle" font-size="11.5" fill="#7F1D1D">（思考のショートカット）</text>
+
+              <path d="M512 73 L560 73" stroke="#EF5350" stroke-width="3"/>
+              <polygon points="558,67 568,73 558,79" fill="#EF5350"/>
+
+              <rect x="572" y="48" width="210" height="50" rx="10" fill="#FFFFFF" stroke="#F7BABA" stroke-width="1.5"/>
+              <text x="677" y="78" text-anchor="middle" font-size="14" font-weight="800" fill="#2B2D42">丸写しして提出完了！</text>
+
+              <path d="M790 73 L838 73" stroke="#EF5350" stroke-width="3"/>
+              <polygon points="836,67 846,73 836,79" fill="#EF5350"/>
+
+              <rect x="850" y="46" width="244" height="54" rx="10" fill="#EF5350"/>
+              <text x="972" y="70" text-anchor="middle" font-size="14" font-weight="900" fill="#FFFFFF">提出物はきれいだが</text>
+              <text x="972" y="90" text-anchor="middle" font-size="13" font-weight="800" fill="#FFEAEA">考える力・表現力が育たない</text>
+
+              <!-- 下ルート：OK 補助輪 -->
+              <rect x="8" y="128" width="1104" height="108" rx="14" fill="#F2FCF7" stroke="#AEEBD0" stroke-width="2"/>
+              <text x="26" y="154" font-size="14.5" font-weight="900" fill="#146E4B">⭕ 考える補助輪（まず自分が頭を動かし、つまずき解消のヒントにする）</text>
+
+              <rect x="26" y="170" width="220" height="52" rx="10" fill="#FFFFFF" stroke="#2EBD85" stroke-width="2"/>
+              <text x="136" y="193" text-anchor="middle" font-size="14" font-weight="800" fill="#146E4B">① まず自分で考える</text>
+              <text x="136" y="212" text-anchor="middle" font-size="11.5" fill="#52607A">メモ・予想・下書きを書く</text>
+
+              <path d="M254 196 L292 196" stroke="#2EBD85" stroke-width="3"/>
+              <polygon points="290,190 300,196 290,202" fill="#2EBD85"/>
+
+              <rect x="304" y="170" width="230" height="52" rx="10" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2"/>
+              <text x="419" y="193" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">② 詰まったらヒントをもらう</text>
+              <text x="419" y="212" text-anchor="middle" font-size="11.5" fill="#52607A">（例：質問・見直しの視点）</text>
+
+              <path d="M542 196 L580 196" stroke="#2EBD85" stroke-width="3"/>
+              <polygon points="578,190 588,196 578,202" fill="#2EBD85"/>
+
+              <rect x="592" y="170" width="220" height="52" rx="10" fill="#FFFFFF" stroke="#2EBD85" stroke-width="2"/>
+              <text x="702" y="193" text-anchor="middle" font-size="14" font-weight="800" fill="#146E4B">③ 自分の言葉で書き直す</text>
+              <text x="702" y="212" text-anchor="middle" font-size="11.5" fill="#52607A">納得して仕上げる</text>
+
+              <path d="M820 196 L852 196" stroke="#2EBD85" stroke-width="3"/>
+              <polygon points="850,190 860,196 850,202" fill="#2EBD85"/>
+
+              <rect x="864" y="168" width="230" height="56" rx="10" fill="#2EBD85"/>
+              <text x="979" y="193" text-anchor="middle" font-size="14.5" font-weight="900" fill="#FFFFFF">自分の思考力・自信が</text>
+              <text x="979" y="213" text-anchor="middle" font-size="13.5" font-weight="800" fill="#E9F9F2">しっかり定着する！</text>
+            </svg>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="padding: 15px 20px; border-left: 5px solid var(--color-danger);">
+              <h3 class="card-title" style="font-size: 17px; color: #B71C1C; margin-bottom: 6px;">
+                🏋️‍♀️ 認知的オフロードとは？
+              </h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                「考える・覚える」負荷を外部の道具（AI）に預けすぎること。筋トレで重いバーベルを代わりに持ってもらえば楽ですが、自分の筋肉は育ちません。
+              </p>
+            </div>
+
+            <div class="card" style="padding: 15px 20px; border-left: 5px solid var(--color-success);">
+              <h3 class="card-title" style="font-size: 17px; color: #146E4B; margin-bottom: 6px;">
+                🌱 宿題でいちばん守りたいもの
+              </h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                宿題の目的は「誤字のない完璧な提出物」ではなく、<strong>「子どもが一人で迷い、考え、つまずきを乗り越える時間」</strong>を保障することにあります。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 宿題とAIの最大のリスク</span>
+          <span class="page-number">03 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：【核心②】文科省ガイドラインに見る OK・NGライン
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="宿題で生成AIを使うときの「NG」と「よい使い方」の線引き"
+        data-notes="文部科学省のガイドライン（Ver.2.0）を踏まえ、宿題における線引きを明確にしておきましょう。読書感想文や作文、絵画などの創作物をAIに出力させたまま『自分の成果物』として提出・コンクール応募するのは明確に不適切です。一方、サービスの年齢規約や保護者の管理を守ったうえで、自分で書いた後の見直しヒントやテーマ相談に使うことは、学びを助ける使い方になります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">02 ｜ ルールと線引き</span>
+          <h2 class="slide-title">宿題で生成AIを使うときの「NG」と「よい使い方」の線引き</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1; min-height: 0;">
+            <!-- 左：NG -->
+            <div class="card card-ng" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: #B71C1C; font-size: 21px;">
+                  <span class="bullet-icon bullet-red" style="width: 32px; height: 32px; font-size: 17px;">×</span>
+                  不適切な使い方（NG）
+                </h3>
+                <ul class="clean-list" style="margin-top: 12px;">
+                  <li>
+                    <span class="bullet-icon bullet-red">✕</span>
+                    <span><strong>読書感想文・作文・詩・自由研究・絵画</strong>などをAIに作らせ、そのまま（少し直しただけで）自分の作品として提出・コンクール応募する</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-red">✕</span>
+                    <span>算数や漢字の宿題で、<strong>自分で考えずに最初から答えだけ</strong>を出させて丸写しする</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-red">✕</span>
+                    <span>サービスの<strong>年齢制限を無視</strong>して、保護者の知らないうちに子ども単独でアカウント利用する</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-red">✕</span>
+                    <span>AIが書いた文や調べた内容を<strong>事実確認せずに</strong>ノートへそのまま写す</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div style="background: #FFEEEE; padding: 11px 14px; border-radius: 10px; font-size: 14px; color: #7F1D1D; font-weight: 700;">
+                📌 自分の「感性・体験・思考」が育つ目的そのものを奪ってしまう使い方です（文科省ガイドラインでも不適切例として明記）。
+              </div>
+            </div>
+
+            <!-- 右：OK -->
+            <div class="card card-ok" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: #146E4B; font-size: 21px;">
+                  <span class="bullet-icon bullet-green" style="width: 32px; height: 32px; font-size: 17px;">〇</span>
+                  学びを助ける使い方（OK）
+                </h3>
+                <div style="font-size: 12.5px; font-weight: 800; color: #146E4B; margin-bottom: 8px;">
+                  ※各サービスの年齢制限・保護者の管理のもとで行う前提
+                </div>
+                <ul class="clean-list">
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span><strong>まず自分で書いたあと</strong>、「読みにくいところはない？」「主語と述語を見て」と推敲のアドバイスをもらう</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span>わからない問題で<strong>「答えは言わずにヒントだけ」</strong>を出してもらい、自力で解く</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span>自由研究のテーマ選びで、保護者と一緒に「面白そうな切り口」を相談する</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span><strong>先生がAIで作った専用アプリ・段階別プリント</strong>で反復練習する（次スライド以降で詳説）</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div style="background: #E9F9F2; padding: 11px 14px; border-radius: 10px; font-size: 14px; color: #146E4B; font-weight: 700;">
+                📌 主体的な学びを補助・拡張する「コーチ・壁打ち相手」としての活用です。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">家庭への合言葉</span>
+            <span><strong>「主役はいつも子ども。AIに『答え』を書かせず、まず『自分』が考える！」</strong>（文科省ガイドライン Ver.2.0 準拠）</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ ルールと線引き</span>
+          <span class="page-number">04 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：小学校ならではの前提「年齢制限と環境管理」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="小学校の家庭学習では「年齢制限と環境管理」が大前提"
+        data-notes="ここで小学校特有の大切な前提を押さえます。多くの一般向け生成AIサービスには『13歳以上』『保護者同意が必要』といった年齢制限があり、小学生が単独でアカウントを作って使うことは原則できません。家庭で使う場合は保護者の管理のもと親子で一緒に使うこと。そしてもう一つ、子どもに直接チャットAIを触らせなくても、先生がAIで作った安全なプリントや学習アプリを届けるという強い選択肢があります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">02 ｜ 小学校ならではの前提</span>
+          <h2 class="slide-title">小学校の家庭学習では「年齢制限と環境管理」が大前提</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <!-- 前提1 -->
+            <div class="feature-card" style="border-top: 6px solid var(--color-danger);">
+              <div>
+                <div class="icon-badge" style="background: var(--color-danger-soft); margin-bottom: 10px;">🔞</div>
+                <h3 style="margin: 0 0 8px; font-size: 19px; color: #B71C1C;">① 一般的なAIには「年齢制限」がある</h3>
+                <p style="margin: 0; font-size: 14.8px; line-height: 1.55; color: #52607A;">
+                  多くのチャット型生成AIサービスは利用規約で<strong>「13歳未満は利用不可」「18歳未満は保護者同意が必要」</strong>などの制限を設けています。
+                </p>
+              </div>
+              <div style="background: #FFEEEE; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #7F1D1D; font-weight: 700;">
+                ⚠️ 学校の宿題で「自宅でChatGPT等を使って調べなさい」と一律に指示することは避ける！
+              </div>
+            </div>
+
+            <!-- 前提2 -->
+            <div class="feature-card" style="border-top: 6px solid var(--color-primary);">
+              <div>
+                <div class="icon-badge" style="background: var(--color-primary-soft); margin-bottom: 10px;">👨‍👩‍👧</div>
+                <h3 style="margin: 0 0 8px; font-size: 19px; color: #1E3A8A;">② 家庭で使うなら「保護者と一緒に」</h3>
+                <p style="margin: 0; font-size: 14.8px; line-height: 1.55; color: #52607A;">
+                  家庭で保護者の管理下（自治体導入の教育向けアカウント含む）で使う場合も、小学生は<strong>保護者の目の届く範囲で一緒に操作・確認</strong>するのが基本です。
+                </p>
+              </div>
+              <div style="background: #EEF3FF; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #1E3A8A; font-weight: 700;">
+                💡 家庭環境によるデジタル格差（使える／使えない）に十分配慮する！
+              </div>
+            </div>
+
+            <!-- 前提3 -->
+            <div class="feature-card" style="border-top: 6px solid var(--color-success); background: linear-gradient(180deg, #F4FCF8 0%, #FFFFFF 45%);">
+              <div>
+                <div class="icon-badge" style="background: var(--color-success-soft); margin-bottom: 10px;">🏫</div>
+                <h3 style="margin: 0 0 8px; font-size: 19px; color: #146E4B;">③ 「先生がAIで作った教材」を届ける</h3>
+                <p style="margin: 0; font-size: 14.8px; line-height: 1.55; color: #52607A;">
+                  子どもに直接チャットAIを触らせなくても、<strong>先生がAI（Antigravity等）で作った学習アプリや難易度別プリント</strong>を家庭学習に配れば、年齢制限の心配ゼロ！
+                </p>
+              </div>
+              <div style="background: #E9F9F2; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #146E4B; font-weight: 700;">
+                ✅ どの家庭の端末・紙でも全員が安全に恩恵を受けられる！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">小学校の最適解</span>
+            <span>「子どもにチャットAIを使わせる」だけでなく、<strong>「先生がAIで家庭学習のプリント・アプリを最適化して届ける」</strong>発想が最も安全です。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 小学校ならではの前提</span>
+          <span class="page-number">05 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：【宿題アップデート①】5つのデザイン工夫
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="AI時代に強い！「考える力が育つ宿題」5つのデザイン工夫"
+        data-notes="では、生成AIが身近な時代に、学校の宿題そのものをどう工夫すればよいでしょうか。ポイントは5つあります。①きれいな清書だけでなく途中のメモややり直しの跡を評価すること。②家族の体験や地域など、AIが知らない一次情報を題材にすること。③翌日の授業で1分間の口頭シェアを入れること。④使ったら正直に書くオープンなルール。⑤反復定着と探究を分けて伝えることです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">03 ｜ 宿題デザインの転換</span>
+          <h2 class="slide-title">AI時代に強い！「考える力が育つ宿題」5つのデザイン工夫</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <!-- 上段3カード -->
+          <div class="top-3-grid">
+            <div class="design-pill-card" style="border-top: 5px solid var(--color-primary);">
+              <div class="design-num-row">
+                <span class="design-num" style="background: var(--color-primary);">1</span>
+                <strong style="font-size: 17px; color: #1E3A8A;">「途中メモ」も評価する</strong>
+              </div>
+              <p style="margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                きれいな清書だけでなく、<strong>下書き・線引き・消しゴムの跡・迷った印</strong>を価値づけます。「考えた途中」が主役になります。
+              </p>
+            </div>
+
+            <div class="design-pill-card" style="border-top: 5px solid var(--color-accent);">
+              <div class="design-num-row">
+                <span class="design-num" style="background: var(--color-accent);">2</span>
+                <strong style="font-size: 17px; color: #9A4E00;">「体験・身近な人」を題材に</strong>
+              </div>
+              <p style="margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                家の人へのインタビュー、通学路の観察、自分の失敗談など、<strong>AIが絶対に知らない一次情報</strong>を必ず1つ入れます。
+              </p>
+            </div>
+
+            <div class="design-pill-card" style="border-top: 5px solid var(--color-success);">
+              <div class="design-num-row">
+                <span class="design-num" style="background: var(--color-success);">3</span>
+                <strong style="font-size: 17px; color: #146E4B;">翌日の「1分口頭シェア」</strong>
+              </div>
+              <p style="margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                提出して終わりではなく、朝や授業の1分で「なぜそれを選んだ？」「一番難しかったのは？」と<strong>自分の言葉で話す場</strong>を作ります。
+              </p>
+            </div>
+          </div>
+
+          <!-- 下段2カード -->
+          <div class="bottom-2-grid">
+            <div class="design-pill-card" style="border-top: 5px solid var(--color-purple);">
+              <div class="design-num-row">
+                <span class="design-num" style="background: var(--color-purple);">4</span>
+                <strong style="font-size: 17px; color: #4C2EC9;">「使ったら正直に書く」オープンルール</strong>
+              </div>
+              <p style="margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                保護者とAIをヒントに使った場合は「家の人とAIに〇〇のやり方を聞いて、こう直した」とメモ欄に書けるようにすると、<strong>コソコソ丸写しを防げます</strong>。
+              </p>
+            </div>
+
+            <div class="design-pill-card" style="border-top: 5px solid #1E3A8A;">
+              <div class="design-num-row">
+                <span class="design-num" style="background: #1E3A8A;">5</span>
+                <strong style="font-size: 17px; color: #1E3A8A;">「基礎の反復」と「思考の宿題」を分ける</strong>
+              </div>
+              <p style="margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                音読・九九・漢字などの<strong>基礎定着</strong>は本人の反復が目的、調べ学習・作文は<strong>表現や探究</strong>が目的と、子どもと保護者に狙いを明確に伝えます。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">宿題づくりの軸</span>
+            <span><strong>「結果だけを出す宿題」から、「プロセスと自分の体験・声を大切にする宿題」へ！</strong></span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 宿題デザインの転換</span>
+          <span class="page-number">06 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：【宿題アップデート②】定番宿題の Before -> After 比較表
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="いつもの宿題を少し変えるだけ！Before → After 比較表"
+        data-notes="実際に明日から使える、定番宿題のアップデート例です。大きな負担を増やす必要はありません。読書感想文なら『心が動いた一文のページ番号と、自分の似ている体験』を軸にする。算数ドリルなら『迷った1問にふせんを貼って理由を書く』を足す。これだけで、AIに丸投げしにくく、子ども自身の思考が見える宿題に変わります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">03 ｜ 宿題デザインの転換（具体例）</span>
+          <h2 class="slide-title">いつもの宿題を少し変えるだけ！Before → After 比較表</h2>
+        </header>
+
+        <div class="slide-body">
+          <table class="ba-table">
+            <thead>
+              <tr>
+                <th class="col-task">宿題の種類</th>
+                <th class="col-before-head">これまでの出し方（Before）</th>
+                <th class="col-after-head">✨ AI時代に強い工夫（After）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-task">📖 読書感想文<br>・作文</td>
+                <td class="col-before">「本を読んで原稿用紙3枚に感想を書こう」<br><span style="font-size:12.5px;">→ あらすじ＋一般論でAIが書けてしまう</span></td>
+                <td class="col-after"><strong>「心が動いた一文（◯ページ）＋ 自分の似ている体験メモ」</strong>を最初に書かせ、翌日に「いちばん伝えたい一文」をペアで音読シェア</td>
+              </tr>
+              <tr>
+                <td class="col-task">📓 自主学習<br>・調べ学習</td>
+                <td class="col-before">「好きなテーマをノート1ページにまとめよう」<br><span style="font-size:12.5px;">→ ネットやAIの解説の丸写しになりがち</span></td>
+                <td class="col-after"><strong>「①予想 → ②調べたこと → ③家の人や実物で確かめたこと → ④新しいギモン」</strong>の4枠にし、自分の発見を残す</td>
+              </tr>
+              <tr>
+                <td class="col-task">🔢 算数ドリル<br>・文章題</td>
+                <td class="col-before">「プリント10問を解いて提出しよう」<br><span style="font-size:12.5px;">→ 答えだけ写すとどこが苦手かわからない</span></td>
+                <td class="col-after"><strong>「迷った1問にふせん（どこで止まったか）」</strong>を貼って提出＋得意な子には「数値を変えて<strong>自分で1問つくる</strong>」チャレンジ</td>
+              </tr>
+              <tr>
+                <td class="col-task">🔬 夏休み<br>自由研究</td>
+                <td class="col-before">「テーマを決めてきれいに模造紙にまとめよう」<br><span style="font-size:12.5px;">→ 整った完成品ほど親やAIに頼りたくなる</span></td>
+                <td class="col-after"><strong>「うまくいかなかった記録・途中の写真・メモ書き」も大歓迎！</strong>「調べた事実」と「自分で試した結果」を分けて記録する</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner green">
+            <span class="banner-badge">ここがポイント</span>
+            <span>先生の丸つけ負担を増やさずに、<strong>「自分の体験」「迷った跡」「短い共有」のどれか1つ</strong>を足すだけで学びの質が変わります。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 宿題デザインの転換（具体例）</span>
+          <span class="page-number">07 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：【実践アプローチ①】先生プロデュース型・家庭学習
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="子どもに直接AIを触らせない「先生プロデュース型」家庭学習"
+        data-notes="次は、視点を変えたとても有効なアプローチです。子どもにチャットAIを直接使わせるのではなく、先生がAntigravityなどを使って『一人ひとりに合わせた家庭学習教材』を作って届ける方法です。難易度3段階ワークシートと解答例、音声付きの九九アプリやひらがな練習、特別支援のUDLプリント、学習記録アプリなどを1つのHTMLで配布できます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ 教師側のAI活用で家庭学習を変える</span>
+          <h2 class="slide-title">子どもに直接AIを触らせない「先生プロデュース型」家庭学習</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="padding: 10px 18px; font-size: 15.5px;">
+            先生が生成AIや <strong>Antigravity</strong> で「段階別プリント」や「オフラインで動く単一HTMLアプリ」を作って家庭に届ければ、<strong>年齢制限や誤情報の心配なく個別最適な家庭学習</strong>が実現します。
+          </div>
+
+          <div class="grid-2x2" style="flex: 1; min-height: 0;">
+            <!-- 実践1 -->
+            <div class="prod-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong style="font-size: 18px; color: #1E3A8A;">① 難易度3段階ワークシート＋解答例</strong>
+                  <span class="role-tag" style="background: var(--color-primary-soft); color: #1E3A8A; margin: 0;">A4印刷・配布</span>
+                </div>
+                <p style="margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  「基礎・標準・発展」の3種類と丁寧な解説つき解答例をAIで用意。子どもが<strong>自分の力に合うシートを自分で選んで</strong>取り組めます。
+                </p>
+              </div>
+              <div style="font-size: 13px; color: #1E3A8A; background: #F4F7FF; padding: 7px 10px; border-radius: 8px; font-weight: 700;">
+                💡 保護者も「どこを見ればいいか」わかる家庭向けおたよりとセット配布！
+              </div>
+            </div>
+
+            <!-- 実践2 -->
+            <div class="prod-card" style="border-left-color: var(--color-accent);">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong style="font-size: 18px; color: #9A4E00;">② 音声・アニメ付き 反復練習アプリ</strong>
+                  <span class="role-tag" style="background: var(--color-accent-soft); color: #9A4E00; margin: 0;">単一HTML</span>
+                </div>
+                <p style="margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  例：<strong>「ひらがな・カタカナ なぞり」「かけ算 九九マスター」</strong>。書き順アニメや音声よみあげ、苦手表で、保護者が隣にいなくても楽しく反復できます。
+                </p>
+              </div>
+              <div style="font-size: 13px; color: #9A4E00; background: #FFF7E8; padding: 7px 10px; border-radius: 8px; font-weight: 700;">
+                💡 個人情報を外に送らず端末内だけで安全に動作（Googleサイト掲載も可）！
+              </div>
+            </div>
+
+            <!-- 実践3 -->
+            <div class="prod-card" style="border-left-color: var(--color-success);">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong style="font-size: 18px; color: #146E4B;">③ 一人ひとりに寄り添う UDL学習アプリ</strong>
+                  <span class="role-tag" style="background: var(--color-success-soft); color: #146E4B; margin: 0;">特別支援・配慮</span>
+                </div>
+                <p style="margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  例：<strong>「1もんしゅうちゅう プリント」</strong>。1問ずつの表示・音声読み上げ・4色背景切替・2段階ヒントで、宿題に苦手意識がある子の負担を下げます。
+                </p>
+              </div>
+              <div style="font-size: 13px; color: #146E4B; background: #E9F9F2; padding: 7px 10px; border-radius: 8px; font-weight: 700;">
+                💡 紙のプリントの文字量でつまずく子も「自分でできた！」が増える！
+              </div>
+            </div>
+
+            <!-- 実践4 -->
+            <div class="prod-card" style="border-left-color: var(--color-purple);">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <strong style="font-size: 18px; color: #4C2EC9;">④ 家庭学習の習慣化サポートツール</strong>
+                  <span class="role-tag" style="background: var(--color-purple-soft); color: #4C2EC9; margin: 0;">自主学習</span>
+                </div>
+                <p style="margin: 8px 0 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  例：<strong>「スタディ・ログ（学習時間きろく）」「まいにち日記帳」</strong>。タイマーや話題ガチャ、連続スタンプ帳で毎日の家庭学習をゲーム感覚で継続。
+                </p>
+              </div>
+              <div style="font-size: 13px; color: #4C2EC9; background: #F3EFFF; padding: 7px 10px; border-radius: 8px; font-weight: 700;">
+                💡 低学年のひらがな切替や高学年の振り返りまで学級に合わせて作成可能！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 教師側のAI活用で家庭学習を変える</span>
+          <span class="page-number">08 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 9：【実践アプローチ②】答えを教えない頼み方レシピ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="家庭で親子一緒にAIを使うなら？「答えを教えない」頼み方例"
+        data-notes="一方で、保護者の方から『家で親子でAIを使うなら、どう頼めば勉強になりますか？』と相談されることもあると思います。そんなときに役立つ『答えを教えないプロンプト例』です。ポイントは『答えや文章そのものは書かないで』『ヒントだけ』『質問だけ3つ作って』と条件を添えることです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ 家庭での上手な付き合い方</span>
+          <h2 class="slide-title">家庭で親子一緒にAIを使うなら？「答えを教えない」頼み方例</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="padding: 10px 18px; font-size: 15.5px;">
+            保護者懇談会やお便りで紹介できる、子どもの考える力を奪わない<strong>「ヒント係」としての頼み方レシピ</strong>です（保護者管理のもと利用）。
+          </div>
+
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <!-- 算数 -->
+            <div class="recipe-card" style="border-top: 6px solid var(--color-primary);">
+              <div>
+                <h3 style="margin: 0 0 10px; font-size: 19px; color: #1E3A8A;">🔢 算数の文章題でつまずいたとき</h3>
+                <div class="ng-bubble" style="margin-bottom: 10px;">
+                  <strong>❌ NGな頼み方</strong><br>
+                  「この問題の式と答えを教えて。」<br>
+                  <span style="font-size: 12px;">→ 見ただけで解いた気になってしまう</span>
+                </div>
+                <div class="ok-bubble">
+                  <strong>⭕ OKな頼み方（ヒント係）</strong><br>
+                  「小学4年生がわかる言葉で、<strong>答えと式は絶対に言わずに</strong>、最初に図に描くためのヒントを1つだけ出して。」
+                </div>
+              </div>
+
+              <div style="font-size: 13px; color: #1E3A8A; background: #F4F7FF; padding: 8px 10px; border-radius: 8px; font-weight: 700;">
+                🎯 効果：考える最初の一歩だけを手助けできる
+              </div>
+            </div>
+
+            <!-- 作文・感想文 -->
+            <div class="recipe-card" style="border-top: 6px solid var(--color-accent);">
+              <div>
+                <h3 style="margin: 0 0 10px; font-size: 19px; color: #9A4E00;">✍️ 作文・感想文が進まないとき</h3>
+                <div class="ng-bubble" style="margin-bottom: 10px;">
+                  <strong>❌ NGな頼み方</strong><br>
+                  「〇〇の本で読書感想文を800字で書いて。」<br>
+                  <span style="font-size: 12px;">→ 本人の感想ではなくなる（NG）</span>
+                </div>
+                <div class="ok-bubble" style="background: #FFF7E8; border-left-color: var(--color-accent); color: #7A3E00;">
+                  <strong>⭕ OKな頼み方（インタビュー係）</strong><br>
+                  「子どもが書いたメモを貼ります。<strong>文章は書かずに</strong>、思いや理由を引き出す質問を3つだけ作ってください。」
+                </div>
+              </div>
+
+              <div style="font-size: 13px; color: #9A4E00; background: #FFF7E8; padding: 8px 10px; border-radius: 8px; font-weight: 700;">
+                🎯 効果：対話を通して自分の言葉が見つかる
+              </div>
+            </div>
+
+            <!-- 社会・理科・漢字 -->
+            <div class="recipe-card" style="border-top: 6px solid var(--color-success);">
+              <div>
+                <h3 style="margin: 0 0 10px; font-size: 19px; color: #146E4B;">📚 単元のまとめ・テスト復習</h3>
+                <div class="ng-bubble" style="margin-bottom: 10px;">
+                  <strong>❌ NGな頼み方</strong><br>
+                  「〇〇時代についてノート1枚にまとめて。」<br>
+                  <span style="font-size: 12px;">→ 読むだけで頭に残りにくい</span>
+                </div>
+                <div class="ok-bubble">
+                  <strong>⭕ OKな頼み方（クイズ出題係）</strong><br>
+                  「小学6年の社会『江戸時代』から<strong>3択クイズを1問ずつ</strong>出して。子どもが答えたら、やさしく解説して次の問題を出して。」
+                </div>
+              </div>
+
+              <div style="font-size: 13px; color: #146E4B; background: #E9F9F2; padding: 8px 10px; border-radius: 8px; font-weight: 700;">
+                🎯 効果：ゲーム感覚で思い出す練習ができる（※事実は大人が確認）
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">家庭での合言葉</span>
+            <span>AIを<strong>「答えの自販機」</strong>ではなく、<strong>「ヒントをくれるやさしい家庭教師」</strong>として使う工夫を共有しましょう！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 家庭での上手な付き合い方</span>
+          <span class="page-number">09 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 10：学年段階別の「家庭学習×生成AI」ロードマップ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="発達段階に合わせた「家庭学習とAI」の関わり方（低・中・高学年）"
+        data-notes="小学生といっても、1年生と6年生では発達段階が大きく異なります。低学年はチャットAIを直接使わず、先生が用意した安全な学習アプリや紙の体験中心に。中学年からは『まず自分で考えてからAIの答えを確かめる』練習。高学年では、規約や保護者の管理を守りながら、推敲のヒントやクイズ作成など『補助ツール』の使い分けと裏取りを身につけていきます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">05 ｜ 発達段階に応じたステップ</span>
+          <h2 class="slide-title">発達段階に合わせた「家庭学習とAI」の関わり方（低・中・高学年）</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <!-- 低学年 -->
+            <div class="grade-card" style="border-top: 7px solid var(--color-accent);">
+              <div>
+                <span class="grade-pill" style="background: var(--color-accent-soft); color: #9A4E00;">低学年（1・2年生）</span>
+                <h3 style="margin: 8px 0 8px; font-size: 19px; color: #9A4E00;">「自分でやる楽しさ」を土台に</h3>
+                <div class="focus-box" style="background: #FFF9F0; color: #7A3E00;">
+                  チャットAIは直接使わず、<strong>先生が作って配った安全な学習アプリ・紙の体験宿題＋親子対話</strong>が中心
+                </div>
+              </div>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-orange">✓</span><span>ひらがななぞり・さくらんぼ計算・音読など、自分の手で「できた！」を積む</span></li>
+                <li><span class="bullet-icon bullet-orange">✓</span><span>「コンピュータもまちがえるよ」「家の人の名前は入れないよ」と日常の中で触れる</span></li>
+              </ul>
+
+              <div style="font-size: 13px; font-weight: 700; color: #9A4E00; background: #FFF5E6; padding: 9px 12px; border-radius: 10px;">
+                🌱 ゴール：文字を書く・調べる基礎と生活リズム
+              </div>
+            </div>
+
+            <!-- 中学年 -->
+            <div class="grade-card" style="border-top: 7px solid var(--color-primary);">
+              <div>
+                <span class="grade-pill" style="background: var(--color-primary-soft); color: #1E3A8A;">中学年（3・4年生）</span>
+                <h3 style="margin: 8px 0 8px; font-size: 19px; color: #1E3A8A;">「まず自分」と「確かめる目」</h3>
+                <div class="focus-box">
+                  授業でAIの間違い探しなどを体験し、家庭でも<strong>「先にノートに自分の考え」</strong>を書く習慣を徹底
+                </div>
+              </div>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-blue">✓</span><span>難易度3段階プリントや九九マスター等で、自分に合うレベルを選ぶ力を育てる</span></li>
+                <li><span class="bullet-icon bullet-blue">✓</span><span>保護者が調べ物でAIを見せる際は「教科書や図鑑でも確かめよう」とセットで確認</span></li>
+              </ul>
+
+              <div style="font-size: 13px; font-weight: 700; color: #1E3A8A; background: #EEF3FF; padding: 9px 12px; border-radius: 10px;">
+                🌱 ゴール：「うのみにしない」態度と自分の考えの保持
+              </div>
+            </div>
+
+            <!-- 高学年 -->
+            <div class="grade-card" style="border-top: 7px solid var(--color-success);">
+              <div>
+                <span class="grade-pill" style="background: var(--color-success-soft); color: #146E4B;">高学年（5・6年生）</span>
+                <h3 style="margin: 8px 0 8px; font-size: 19px; color: #146E4B;">自律的な使い分けと情報モラル</h3>
+                <div class="focus-box" style="background: #F4FCF8; color: #146E4B;">
+                  規約・保護者管理・自治体方針の範囲内で、<strong>補助ツール（クイズ・推敲の視点）</strong>と丸投げの線引きを理解
+                </div>
+              </div>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-green">✓</span><span>「丸写しは自分の力にならない」「コンクール等は不可」という理由を納得する</span></li>
+                <li><span class="bullet-icon bullet-green">✓</span><span>複数の資料でのファクトチェック・個人情報・著作権を守って調べ学習を発展させる</span></li>
+              </ul>
+
+              <div style="font-size: 13px; font-weight: 700; color: #146E4B; background: #E9F9F2; padding: 9px 12px; border-radius: 10px;">
+                🌱 ゴール：中学校につながる自律的な学び方
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">学年間のつながり</span>
+            <span>「低学年＝安全な教材で基礎」「中学年＝確かめる目」「高学年＝線引きと自律」と段階を踏むことで、無理なく情報活用能力が育ちます。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ 発達段階に応じたステップ</span>
+          <span class="page-number">10 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 11：保護者と認識を揃える「4つの約束」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="家庭とのズレを防ぐ！保護者へ伝えたい「4つの約束」"
+        data-notes="家庭学習で一番大切なのは、学校と保護者で考え方のズレをなくすことです。長期休み前の学年だよりや保護者懇談会で伝えたい4つのポイントをまとめました。特に『学校はAIが書いた整った文章ではなく、つたなくてもお子さん自身の言葉や途中の迷いを大切に評価します』と伝えておくと、保護者の方も安心して見守れるようになります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">05 ｜ 保護者・家庭との連携</span>
+          <h2 class="slide-title">家庭とのズレを防ぐ！保護者へ伝えたい「4つの約束」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2" style="flex: 1; min-height: 0;">
+            <!-- 約束1 -->
+            <div class="parent-card">
+              <div class="parent-num" style="background: #EF5350;">1</div>
+              <div>
+                <h3 style="margin: 0 0 6px; font-size: 18px; color: #B71C1C;">年齢制限と保護者管理のお願い</h3>
+                <p style="margin: 0; font-size: 14.3px; line-height: 1.52; color: #2B2D42;">
+                  多くの生成AIには年齢制限があります。家庭で子どもが触れる場合は、子ども任せにせず<strong>必ず保護者のアカウント管理のもと、一緒に画面を見ながら</strong>利用をお願いしています。
+                </p>
+              </div>
+            </div>
+
+            <!-- 約束2 -->
+            <div class="parent-card">
+              <div class="parent-num" style="background: #4F7CFF;">2</div>
+              <div>
+                <h3 style="margin: 0 0 6px; font-size: 18px; color: #1E3A8A;">「うまい答え」より「自分の言葉」を評価</h3>
+                <p style="margin: 0; font-size: 14.3px; line-height: 1.52; color: #2B2D42;">
+                  学校が大切にしているのは、整った文章よりも<strong>「つたなくても自分の体験から考えた言葉や途中メモ」</strong>です。AIに代筆させることは学びにならないことを丁寧に共有します。
+                </p>
+              </div>
+            </div>
+
+            <!-- 約束3 -->
+            <div class="parent-card">
+              <div class="parent-num" style="background: #FF9F1C;">3</div>
+              <div>
+                <h3 style="margin: 0 0 6px; font-size: 18px; color: #9A4E00;">個人情報不入力 ＆ 親子で裏取り</h3>
+                <p style="margin: 0; font-size: 14.3px; line-height: 1.52; color: #2B2D42;">
+                  お子さんの名前・学校名・写真は絶対に入力しません。またAIは誤情報を出すこともあるため、<strong>「ほんとかな？」と教科書や図鑑で確かめる</strong>習慣を家庭でもお願いします。
+                </p>
+              </div>
+            </div>
+
+            <!-- 約束4 -->
+            <div class="parent-card">
+              <div class="parent-num" style="background: #2EBD85;">4</div>
+              <div>
+                <h3 style="margin: 0 0 6px; font-size: 18px; color: #146E4B;">保護者の「教え方相談」への活用は大歓迎</h3>
+                <p style="margin: 0; font-size: 14.3px; line-height: 1.52; color: #2B2D42;">
+                  「小4のわり算をやさしく説明するコツは？」「やる気が出る声かけは？」など、<strong>保護者の方が子どもへのサポートを考える相棒</strong>としてAIを使うのはとてもおすすめです。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">学年だより・懇談会の視点</span>
+            <span><strong>「ただ禁止する学校」ではなく、「家庭と協力して子どもの考える力を守る学校」</strong>として温かいメッセージを届けましょう。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ 保護者・家庭との連携</span>
+          <span class="page-number">11 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 12：まとめ ＆ 次の単元・長期休みから始める3ステップ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="まとめ ＆ 明日から始められる3ステップ"
+        data-notes="最後に今日のまとめです。生成AIへの丸投げは思考の筋トレを奪いますが、宿題に『途中メモ・自分の体験・一言シェア』を足したり、先生自身が安全な個別最適アプリやプリントを作って届けたりすることで、家庭学習はむしろ進化します。まずは今週、いつもの宿題1つに『迷った印』を足すところから試してみてください。ご清聴ありがとうございました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">06 ｜ まとめ ＆ 明日からの一歩</span>
+          <h2 class="slide-title">AIがあるからこそ、「自分で考える家庭学習」の価値が高まる</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <!-- 今日の3ポイント -->
+          <div class="grid-3">
+            <div class="summary-card">
+              <div style="font-size: 13px; font-weight: 800; color: #4F7CFF; margin-bottom: 4px;">POINT 1 ｜ リスクと線引き</div>
+              <h3 style="margin: 0 0 6px; font-size: 17.5px; color: #1E3A8A;">丸投げを防ぎ、まず自分で</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52607A;">
+                丸写し（認知的オフロード）は思考の筋トレを奪います。<strong>「まず自分が考え、AIはヒントまで」</strong>の原則を守ります。
+              </p>
+            </div>
+
+            <div class="summary-card orange">
+              <div style="font-size: 13px; font-weight: 800; color: #D97706; margin-bottom: 4px;">POINT 2 ｜ 宿題の工夫</div>
+              <h3 style="margin: 0 0 6px; font-size: 17.5px; color: #9A4E00;">体験・途中・口頭を1つ足す</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52607A;">
+                途中メモや家族への取材、翌日の1分シェアを添えるだけで、<strong>AIに代替できない人間らしい学び</strong>に変わります。
+              </p>
+            </div>
+
+            <div class="summary-card green">
+              <div style="font-size: 13px; font-weight: 800; color: #146E4B; margin-bottom: 4px;">POINT 3 ｜ 先生の工夫＆家庭連携</div>
+              <h3 style="margin: 0 0 6px; font-size: 17.5px; color: #146E4B;">安全な教材提供＋認識共有</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52607A;">
+                先生がAI／Antigravityで作った<strong>段階別プリント・アプリ</strong>を届けつつ、保護者とルールを共有します。
+              </p>
+            </div>
+          </div>
+
+          <!-- 明日から始められる3ステップ -->
+          <div style="background: #EEF3FF; border-radius: 16px; padding: 14px 18px; border: 1.5px solid #C9D8FF;">
+            <div style="font-size: 15px; font-weight: 800; color: #1E3A8A; margin-bottom: 10px;">
+              🚀 明日から始められる「3つのスモールステップ」
+            </div>
+            <div class="roadmap-row">
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #4F7CFF;">Step 1（今週）</div>
+                <strong style="font-size: 15px; color: #1E3A8A;">いつもの宿題に「1つ」足す</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  「迷った問題にふせん」「自分の体験を一言」など小さなプロセス評価を試す。
+                </div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 26 26" width="24" height="24">
+                  <path d="M4 13h16M14 7l6 6-6 6" fill="none" stroke="#4F7CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #D97706;">Step 2（今月）</div>
+                <strong style="font-size: 15px; color: #9A4E00;">学年会・職員室で10分共有</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  「この単元は段階別プリントやアプリで家庭学習を出そう」とアイデアを揃える。
+                </div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 26 26" width="24" height="24">
+                  <path d="M4 13h16M14 7l6 6-6 6" fill="none" stroke="#2EBD85" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #146E4B;">Step 3（学期・長期休み前）</div>
+                <strong style="font-size: 15px; color: #146E4B;">お便りで家庭とルール共有</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  年齢制限・丸写しNG・保護者のヒント係活用を、お便りで温かく伝える。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 20px; padding: 12px 24px;">
+            <span>ご清聴ありがとうございました！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 小学校教員向け研修スライド</span>
+          <span class="page-number">12 / 12</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 12</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.96;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        /* 発表者メモを更新 */
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        /* 一覧モーダルのハイライト更新 */
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /**
+       * 発表者メモの表示／非表示を切り替える
+       */
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      /**
+       * スライド一覧モーダルの表示／非表示を切り替える
+       */
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      /**
+       * 全画面表示を切り替える
+       */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {
+            /* ブラウザ制限時は無視 */
+          });
+        } else {
+          document.exitFullscreen().catch(function () {
+            /* 終了失敗時は無視 */
+          });
+        }
+      }
+
+      /* ボタンイベント登録 */
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* タッチスワイプ操作（iPad等向け） */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      /* 印刷前後にステージの縮小を解除・復元する */
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        if (!document.body.classList.contains("export-mode")) {
+          updateStageScale();
+        }
+      });
+
+      /* URLパラメータによる書き出しモード判定 */
+      const urlParams = new URLSearchParams(window.location.search);
+      const isExportMode = urlParams.get("export") === "1";
+      const requestedSlideNumber = Number(urlParams.get("slide") || "1");
+      const initialSlideIndex = Number.isFinite(requestedSlideNumber) && requestedSlideNumber >= 1
+        ? Math.min(totalSlides - 1, Math.floor(requestedSlideNumber) - 1)
+        : 0;
+
+      /* 初期化 */
+      buildOverviewGrid();
+      if (isExportMode) {
+        document.body.classList.add("export-mode");
+        stageElement.style.transform = "none";
+      } else {
+        window.addEventListener("resize", updateStageScale);
+        updateStageScale();
+      }
+      showSlide(initialSlideIndex);
+    })();
+  </script>
+</body>
+</html>

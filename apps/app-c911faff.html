@@ -1,0 +1,2347 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👑 かけ算 九九マスター</title>
+  <style>
+    /* ==========================================================================
+       基本デザインシステム（design_system.md 準拠・小2向けUDデザイン）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #345EE0;
+      --color-primary-light: #EAF0FF;
+      --color-accent: #FFB547;
+      --color-accent-light: #FFF6E5;
+      --color-success: #2EBD85;
+      --color-success-light: #E7FAF2;
+      --color-danger: #FF6B6B;
+      --color-danger-light: #FFF0F0;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-muted: #5C6478;
+      --color-border: #D9E2F5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.08);
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 18px;
+      line-height: 1.55;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 16px;
+    }
+
+    /* ボタン共通仕様（最低48px・角丸12px・押下アニメ） */
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      user-select: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.95);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      min-height: 50px;
+      padding: 10px 18px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 17px;
+      box-shadow: 0 3px 0 var(--color-primary-dark);
+    }
+    .btn-success {
+      min-height: 50px;
+      padding: 10px 18px;
+      background: var(--color-success);
+      color: #FFFFFF;
+      font-size: 17px;
+      box-shadow: 0 3px 0 #1F9164;
+    }
+    .btn-accent {
+      min-height: 50px;
+      padding: 10px 18px;
+      background: var(--color-accent);
+      color: var(--color-text);
+      font-size: 17px;
+      box-shadow: 0 3px 0 #D48A1C;
+    }
+    .btn-danger {
+      min-height: 48px;
+      padding: 8px 16px;
+      background: var(--color-danger);
+      color: #FFFFFF;
+      font-size: 16px;
+      box-shadow: 0 3px 0 #D14747;
+    }
+    .btn-ghost {
+      min-height: 48px;
+      padding: 8px 14px;
+      background: #F4F7FF;
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+      font-size: 16px;
+    }
+    .btn-ghost.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary-dark);
+    }
+
+    .form-input {
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--color-text);
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-height: 48px;
+    }
+    .form-input:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.18);
+    }
+
+    /* ==========================================================================
+       ヘッダー ＆ 5タブナビゲーション
+       ========================================================================== */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF4FF 100%);
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
+      background: var(--color-accent-light);
+      border: 2px solid #FDBA74;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: clamp(22px, 3.2vw, 28px);
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+    .brand-sub {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--color-text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .crown-counter-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--color-accent-light);
+      border: 2px solid #FDBA74;
+      color: #9A3412;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .main-nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+    .nav-tab-btn {
+      min-height: 54px;
+      padding: 8px 6px;
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      color: var(--color-text);
+      font-size: 15px;
+      border-radius: 14px;
+      box-shadow: 0 2px 6px rgba(43, 45, 66, 0.05);
+    }
+    .nav-tab-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(79, 124, 255, 0.25);
+    }
+
+    .screen-panel {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .screen-panel.active {
+      display: flex;
+    }
+
+    /* ==========================================================================
+       1〜9の段 ピッカー ＆ おぼえるリスト
+       ========================================================================== */
+    .dan-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+    }
+    .dan-select-btn {
+      min-height: 62px;
+      padding: 6px 4px;
+      border-radius: 14px;
+      background: #FAFBFD;
+      border: 2px solid var(--color-border);
+      color: var(--color-text);
+      flex-direction: column;
+      gap: 2px;
+      font-size: 15px;
+    }
+    .dan-select-btn.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(79, 124, 255, 0.26);
+    }
+    .dan-mini-crowns {
+      font-size: 11px;
+      letter-spacing: -1px;
+      line-height: 1;
+    }
+
+    .learn-list-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 8px;
+    }
+    .learn-row-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #FAFCFF;
+      border: 2px solid var(--color-border);
+      border-radius: 14px;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .learn-row-card.speaking {
+      background: var(--color-accent-light);
+      border-color: var(--color-accent);
+      transform: scale(1.02);
+      box-shadow: 0 4px 14px rgba(255, 181, 71, 0.35);
+    }
+    .learn-expr {
+      font-size: 23px;
+      font-weight: 900;
+      color: var(--color-text);
+      min-width: 115px;
+    }
+    .learn-answer-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 48px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--color-primary-light);
+      color: var(--color-primary-dark);
+      font-weight: 900;
+      padding: 0 8px;
+      cursor: pointer;
+    }
+    .learn-answer-box.hidden-mode {
+      background: #CBD5E1;
+      color: transparent;
+      position: relative;
+    }
+    .learn-answer-box.hidden-mode::after {
+      content: "？";
+      color: #334155;
+      position: absolute;
+    }
+    .learn-reading {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--color-text-muted);
+      flex: 1;
+    }
+
+    /* ==========================================================================
+       出題・解答プレイ画面（テンキー ＆ 4択 切替）
+       ========================================================================== */
+    .play-status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed var(--color-border);
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--color-primary) 0%, var(--color-success) 100%);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    .question-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 10px;
+      gap: 10px;
+      background: linear-gradient(180deg, #FFFFFF 0%, #F4F8FF 100%);
+      border-radius: 16px;
+      border: 2px solid #DBE6FF;
+      position: relative;
+      overflow: hidden;
+    }
+    .question-expr-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: clamp(36px, 7vw, 56px);
+      font-weight: 900;
+      color: var(--color-text);
+    }
+    .answer-slot-box {
+      min-width: 84px;
+      min-height: 68px;
+      padding: 4px 14px;
+      border-radius: 16px;
+      border: 3px solid var(--color-primary);
+      background: #FFFFFF;
+      color: var(--color-primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 2px 6px rgba(79, 124, 255, 0.14);
+    }
+    .answer-slot-box.missing-slot {
+      border-color: var(--color-accent);
+      background: var(--color-accent-light);
+      color: #B45309;
+    }
+
+    .feedback-banner {
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 18px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      opacity: 0;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .feedback-banner.correct {
+      opacity: 1;
+      background: var(--color-success-light);
+      color: #167A52;
+      border: 2px solid #6EE7B7;
+      transform: scale(1.03);
+    }
+    .feedback-banner.wrong {
+      opacity: 1;
+      background: var(--color-danger-light);
+      color: #B91C1C;
+      border: 2px solid #FCA5A5;
+    }
+
+    /* テンキーパッド */
+    .numpad-container {
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .numpad-key {
+      min-height: 60px;
+      font-size: 26px;
+      font-weight: 900;
+      background: #FFFFFF;
+      border: 2px solid #CBD5E1;
+      color: var(--color-text);
+      box-shadow: 0 3px 0 #CBD5E1;
+      border-radius: 14px;
+    }
+    .numpad-key:hover:not(:disabled) {
+      background: #F8FAFC;
+    }
+    .numpad-key.key-clear {
+      background: #FFF1F2;
+      border-color: #FECDD3;
+      color: #BE123C;
+      font-size: 18px;
+      box-shadow: 0 3px 0 #FDA4AF;
+    }
+    .numpad-key.key-submit {
+      background: var(--color-success);
+      border-color: #1E9466;
+      color: #FFFFFF;
+      font-size: 19px;
+      box-shadow: 0 3px 0 #1E9466;
+    }
+
+    /* 4択パッド */
+    .choices-grid {
+      max-width: 520px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .choice-answer-btn {
+      min-height: 70px;
+      font-size: 28px;
+      font-weight: 900;
+      background: #FFFFFF;
+      border: 2.5px solid #BFCFFF;
+      color: var(--color-primary-dark);
+      box-shadow: 0 4px 0 #BFCFFF;
+      border-radius: 16px;
+    }
+    .choice-answer-btn:hover:not(:disabled) {
+      background: var(--color-primary-light);
+    }
+
+    /* ==========================================================================
+       チャレンジカード・9×9にがて表・九九カード表・賞状
+       ========================================================================== */
+    .challenge-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .challenge-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      border: 2px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px;
+      background: linear-gradient(135deg, #FFFFFF 0%, #F8FAFF 100%);
+    }
+
+    /* 9×9 チェック表 */
+    .matrix-scroll {
+      overflow-x: auto;
+    }
+    .kuku-matrix {
+      width: 100%;
+      min-width: 580px;
+      border-collapse: separate;
+      border-spacing: 4px;
+    }
+    .kuku-matrix th {
+      padding: 6px;
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      background: var(--color-primary-light);
+      border-radius: 8px;
+    }
+    .matrix-cell-btn {
+      width: 100%;
+      min-height: 48px;
+      flex-direction: column;
+      gap: 1px;
+      padding: 4px 2px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      border: 2px solid #E2E8F0;
+      background: #F8FAFC;
+      color: #64748B;
+    }
+    .matrix-cell-btn.mastered {
+      background: var(--color-success-light);
+      border-color: #6EE7B7;
+      color: #166534;
+    }
+    .matrix-cell-btn.learning {
+      background: #FEF9C3;
+      border-color: #FDE047;
+      color: #854D0E;
+    }
+    .matrix-cell-btn.weak {
+      background: var(--color-danger-light);
+      border-color: #FCA5A5;
+      color: #B91C1C;
+    }
+
+    /* 九九カード表（段ごとののぼり・くだり・ばらばら） */
+    .kuku-card-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0 6px;
+    }
+    .kuku-card-table th {
+      text-align: center;
+      padding: 8px;
+      font-size: 15px;
+      color: var(--color-primary-dark);
+    }
+    .kuku-card-table td {
+      background: #FAFBFD;
+      padding: 8px;
+      text-align: center;
+      border-top: 2px solid var(--color-border);
+      border-bottom: 2px solid var(--color-border);
+    }
+    .kuku-card-table td:first-child {
+      border-left: 2px solid var(--color-border);
+      border-radius: 12px 0 0 12px;
+      font-weight: 900;
+      font-size: 17px;
+    }
+    .kuku-card-table td:last-child {
+      border-right: 2px solid var(--color-border);
+      border-radius: 0 12px 12px 0;
+    }
+    .stamp-badge-btn {
+      min-height: 44px;
+      min-width: 92px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 2px dashed #CBD5E1;
+      color: #64748B;
+      font-size: 14px;
+    }
+    .stamp-badge-btn.crown {
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      color: #B45309;
+    }
+    .stamp-badge-btn.star {
+      background: #EFF6FF;
+      border: 2px solid #60A5FA;
+      color: #1D4ED8;
+    }
+
+    /* 賞状デザイン */
+    .certificate-frame {
+      background: linear-gradient(135deg, #FFFDF5 0%, #FFFBEB 100%);
+      border: 6px double #D97706;
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+    }
+    .certificate-title {
+      font-size: clamp(24px, 4vw, 32px);
+      font-weight: 900;
+      color: #92400E;
+      letter-spacing: 3px;
+    }
+
+    /* 紙ふぶきアニメーション */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1500;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 12px;
+      height: 14px;
+      border-radius: 3px;
+      animation: fallConfetti 1.6s linear forwards;
+    }
+    @keyframes fallConfetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(540deg); opacity: 0; }
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 1400;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+
+    /* A4 賞状印刷専用ルール */
+    #printCertArea {
+      display: none;
+    }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+      }
+      .app-shell, .toast, .confetti-layer {
+        display: none !important;
+      }
+      #printCertArea {
+        display: block !important;
+        padding: 16mm;
+      }
+    }
+
+    @media (max-width: 780px) {
+      .main-nav-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .dan-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="card top-header">
+      <div class="brand-box">
+        <div class="brand-badge">👑</div>
+        <div>
+          <h1 class="brand-title">かけ算 九九マスター</h1>
+          <div class="brand-sub">おぼえて・れんしゅうして・ぜんぶの王かんをあつめよう！</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <span class="crown-counter-pill" id="headerCrownBadge">👑 王かん 0 / 27</span>
+        <button type="button" class="btn-ghost" id="soundToggleBtn" style="min-height: 44px;">🔊 おと オン</button>
+      </div>
+    </header>
+
+    <!-- メイン5タブ -->
+    <nav class="main-nav-grid" aria-label="メニュー">
+      <button type="button" class="nav-tab-btn active" data-tab="learn" id="tabLearnBtn">🎵 おぼえる</button>
+      <button type="button" class="nav-tab-btn" data-tab="practice" id="tabPracticeBtn">✏️ れんしゅう</button>
+      <button type="button" class="nav-tab-btn" data-tab="challenge" id="tabChallengeBtn">⚡ チャレンジ</button>
+      <button type="button" class="nav-tab-btn" data-tab="weak" id="tabWeakBtn">🔥 にがて表</button>
+      <button type="button" class="nav-tab-btn" data-tab="card" id="tabCardBtn">👑 カード＆しょうじょう</button>
+    </nav>
+
+    <!-- =====================================================================
+         1. おぼえる画面（九九おぼえ帳 ＆ 読み上げ）
+         ===================================================================== -->
+    <section class="screen-panel active" id="panelLearn">
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="font-weight: 900; font-size: 17px; color: var(--color-primary-dark);">
+          1️⃣ おぼえたい「だん」を えらぼう
+        </div>
+        <div class="dan-grid" id="learnDanGrid"></div>
+
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1.5px dashed var(--color-border);">
+          <h2 style="margin: 0; font-size: 20px;" id="learnDanHeading">1のだんの 九九</h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-accent" id="speakAllBtn">▶️ じゅんばんに よみあげる</button>
+            <button type="button" class="btn-ghost" id="toggleHideAnswersBtn">🙈 こたえを かくす</button>
+            <button type="button" class="btn-primary" id="jumpPracticeFromLearnBtn">✏️ このだんを れんしゅう！</button>
+          </div>
+        </div>
+
+        <div class="learn-list-grid" id="learnListContainer"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         2. れんしゅう画面（設定 ／ プレイ画面 ／ 結果画面）
+         ===================================================================== -->
+    <section class="screen-panel" id="panelPractice">
+      <!-- 設定画面 -->
+      <div class="card" id="practiceSetupView" style="display: flex; flex-direction: column; gap: 14px;">
+        <div>
+          <div style="font-weight: 900; font-size: 17px; color: var(--color-primary-dark); margin-bottom: 8px;">
+            1️⃣ れんしゅうする「だん」を えらぼう
+          </div>
+          <div class="dan-grid" id="practiceDanGrid"></div>
+        </div>
+
+        <div>
+          <div style="font-weight: 900; font-size: 17px; color: var(--color-primary-dark); margin-bottom: 8px;">
+            2️⃣ だしかたを えらぼう
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="practiceModeGroup">
+            <button type="button" class="btn-ghost active" data-pmode="dan_asc">⬆️ のぼり（1→9）</button>
+            <button type="button" class="btn-ghost" data-pmode="dan_desc">⬇️ くだり（9→1）</button>
+            <button type="button" class="btn-ghost" data-pmode="dan_random">🔀 ばらばら</button>
+            <button type="button" class="btn-ghost" data-pmode="missing_dan">🧩 虫食い九九（□をうめよう）</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-weight: 900; font-size: 17px; color: var(--color-primary-dark); margin-bottom: 8px;">
+            3️⃣ こたえかたを えらぼう（とちゅうでも かえられるよ）
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="setupInputTypeGroup">
+            <button type="button" class="btn-ghost active" data-itype="numpad">🔢 テンキーで うつ</button>
+            <button type="button" class="btn-ghost" data-itype="choices">🔘 4たくで えらぶ</button>
+          </div>
+        </div>
+
+        <div style="display: flex; justify-content: center; padding-top: 6px;">
+          <button type="button" class="btn-success" id="startPracticeBtn" style="min-width: 260px; min-height: 58px; font-size: 20px;">
+            🚀 れんしゅうスタート！
+          </button>
+        </div>
+      </div>
+
+      <!-- プレイ中画面（れんしゅう・チャレンジ・にがて特訓の共通ステージ） -->
+      <div class="card" id="practicePlayView" style="display: none; flex-direction: column; gap: 14px;">
+        <div class="play-status-bar">
+          <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+            <span style="font-weight: 900; font-size: 18px; color: var(--color-primary-dark);" id="playModeTitle">2のだん のぼり</span>
+            <span class="crown-counter-pill" style="background: #EFF6FF; border-color: #BFDBFE; color: #1D4ED8;" id="playProgressText">1 / 9 もん</span>
+            <span class="crown-counter-pill" style="background: #F8FAFC; border-color: #CBD5E1; color: #334155;" id="playTimerText">⏱ 0.0びょう</span>
+          </div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <button type="button" class="btn-ghost active" id="playInputNumpadBtn" style="min-height: 42px; font-size: 14px;">🔢 テンキー</button>
+            <button type="button" class="btn-ghost" id="playInputChoiceBtn" style="min-height: 42px; font-size: 14px;">🔘 4たく</button>
+            <button type="button" class="btn-ghost" id="quitPlayBtn" style="min-height: 42px; font-size: 14px;">✖ やめる</button>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div class="progress-fill" id="playProgressBar"></div>
+        </div>
+
+        <div class="question-stage">
+          <div style="font-size: 14px; font-weight: 800; color: var(--color-text-muted);" id="questionSubHint">こたえを いれよう！</div>
+          <div class="question-expr-row" id="questionExprRow"></div>
+          <div class="feedback-banner" id="playFeedbackBanner"></div>
+        </div>
+
+        <!-- テンキー入力エリア -->
+        <div class="numpad-container" id="playNumpadArea">
+          <button type="button" class="numpad-key" data-digit="7">7</button>
+          <button type="button" class="numpad-key" data-digit="8">8</button>
+          <button type="button" class="numpad-key" data-digit="9">9</button>
+          <button type="button" class="numpad-key" data-digit="4">4</button>
+          <button type="button" class="numpad-key" data-digit="5">5</button>
+          <button type="button" class="numpad-key" data-digit="6">6</button>
+          <button type="button" class="numpad-key" data-digit="1">1</button>
+          <button type="button" class="numpad-key" data-digit="2">2</button>
+          <button type="button" class="numpad-key" data-digit="3">3</button>
+          <button type="button" class="numpad-key key-clear" id="numpadClearBtn">⌫ けす</button>
+          <button type="button" class="numpad-key" data-digit="0">0</button>
+          <button type="button" class="numpad-key key-submit" id="numpadSubmitBtn">⭕ こたえる</button>
+        </div>
+
+        <!-- 4択入力エリア -->
+        <div class="choices-grid" id="playChoicesArea" style="display: none;"></div>
+      </div>
+
+      <!-- 結果発表画面 -->
+      <div class="card" id="practiceResultView" style="display: none; flex-direction: column; gap: 14px; align-items: center; text-align: center;">
+        <div style="font-size: 52px; line-height: 1.1;" id="resultEmojiHead">👑</div>
+        <h2 style="margin: 0; font-size: 26px; color: var(--color-primary-dark);" id="resultHeadline">パーフェクト！ 王かんゲット！</h2>
+        <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;">
+          <div class="crown-counter-pill" id="resultScorePill">⭕ 9 / 9 もんせいかい</div>
+          <div class="crown-counter-pill" id="resultTimePill">⏱ タイム 12.5びょう</div>
+        </div>
+        <div id="resultNewRecordBadge" style="display: none; font-weight: 900; color: #D97706; font-size: 17px;">
+          ✨ じこベスト こうしん！！
+        </div>
+
+        <div id="resultWrongListBox" style="width: 100%; max-width: 560px; text-align: left; display: none;">
+          <div style="font-weight: 900; color: #B91C1C; margin-bottom: 6px;">📌 まちがえた問題（ふくしゅうしよう）：</div>
+          <div id="resultWrongItems" style="display: flex; flex-direction: column; gap: 6px;"></div>
+        </div>
+
+        <div style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; padding-top: 6px;">
+          <button type="button" class="btn-danger" id="retryWrongOnlyBtn" style="display: none;">🔥 まちがえた問題だけ もういちど！</button>
+          <button type="button" class="btn-primary" id="retrySameModeBtn">🔄 もう1かい やる</button>
+          <button type="button" class="btn-ghost" id="backToSetupBtn">📋 えらぶ画面へ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         3. チャレンジ画面（全段タイムアタック ＆ 虫食い検定）
+         ===================================================================== -->
+    <section class="screen-panel" id="panelChallenge">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+          <h2 style="margin: 0; font-size: 21px;">⚡ ぜんぶのだん タイムアタック ＆ チャレンジ</h2>
+          <div style="display: flex; gap: 6px;">
+            <button type="button" class="btn-ghost active" id="challengeInputNumpadBtn" style="min-height: 42px; font-size: 14px;">🔢 テンキー</button>
+            <button type="button" class="btn-ghost" id="challengeInputChoiceBtn" style="min-height: 42px; font-size: 14px;">🔘 4たく</button>
+          </div>
+        </div>
+
+        <div class="challenge-grid" id="challengeCourseGrid"></div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         4. にがて表（9×9 にがてチェック表 ＆ にがて特訓）
+         ===================================================================== -->
+    <section class="screen-panel" id="panelWeak">
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <div>
+            <h2 style="margin: 0; font-size: 20px;">🔥 9×9 にがてチェック表（全81もん）</h2>
+            <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+              🌟 ばっちり（はやくて正確） ／ 🟡 もうすこし ／ 🔴 にがて ／ ⬜ まだ
+            </div>
+          </div>
+          <button type="button" class="btn-danger" id="startWeakTrainingBtn">🔥 にがてな問題だけ とっくんする！</button>
+        </div>
+
+        <div class="matrix-scroll">
+          <table class="kuku-matrix" id="kukuMatrixTable"></table>
+        </div>
+
+        <div class="card" style="background: #F8FAFF; padding: 12px; font-size: 15px; font-weight: 800;" id="matrixDetailBar">
+          マスを タップすると、その問題の せいかい数や スピードが 見られるよ！
+        </div>
+      </div>
+    </section>
+
+    <!-- =====================================================================
+         5. 九九カード表 ＆ マスター認定証（賞状印刷/PDF）
+         ===================================================================== -->
+    <section class="screen-panel" id="panelCard">
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 10px;">
+          <h2 style="margin: 0; font-size: 20px;">👑 九九カード表（のぼり・くだり・ばらばら）</h2>
+          <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+            👑 ぜんもんせいかい ／ ⭐ おしい（8/9問以上） ／ タップすると練習へすすむよ
+          </div>
+        </div>
+        <div style="overflow-x: auto;">
+          <table class="kuku-card-table" id="kukuCardTable"></table>
+        </div>
+      </div>
+
+      <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+          <h2 style="margin: 0; font-size: 20px;">🏆 九九マスター にんていしょう</h2>
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <input type="text" id="studentNameInput" class="form-input" placeholder="なまえを いれてね" style="width: 220px;" maxlength="20">
+            <button type="button" class="btn-accent" id="printCertificateBtn">🖨️ しょうじょうを いんさつ / PDF</button>
+          </div>
+        </div>
+
+        <div class="certificate-frame" id="certificatePreviewBox"></div>
+      </div>
+
+      <div class="card" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+        <div style="font-size: 14px; font-weight: 800; color: var(--color-text-muted);">きろくの バックアップ・リセット</div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn-ghost" id="exportKukuJsonBtn" style="min-height: 44px; font-size: 14px;">📥 きろくを ほぞん</button>
+          <button type="button" class="btn-ghost" id="importKukuJsonBtn" style="min-height: 44px; font-size: 14px;">📂 きろくをよみこみ</button>
+          <input type="file" id="importKukuFileInput" accept=".json,application/json" style="display: none;">
+          <button type="button" class="btn-danger" id="resetKukuProgressBtn" style="min-height: 44px; font-size: 14px;">🗑 きろくをリセット</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div id="printCertArea"></div>
+  <div class="confetti-layer" id="confettiLayer"></div>
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 安全なストレージ＆基本ユーティリティ（Googleサイトiframe対応）
+         ======================================================================== */
+      const STORAGE_KEY = "kuku_master_progress_v1";
+      const memoryStore = {};
+
+      function safeGetItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      }
+
+      function safeSetItem(key, val) {
+        memoryStore[key] = String(val);
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (err) {}
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /* ========================================================================
+         2. 九九の純粋ロジック関数（単体検証対象）
+         ======================================================================== */
+      const KUKU_READINGS_TABLE = {
+        1: [
+          "いんいち が いち", "いんに が に", "いんさん が さん",
+          "いんし が し", "いんご が ご", "いんろく が ろく",
+          "いんしち が しち", "いんはち が はち", "いんく が く"
+        ],
+        2: [
+          "にいち が に", "ににん が し", "にさん が ろく",
+          "にし が はち", "にご じゅう", "にろく じゅうに",
+          "にしち じゅうし", "にはち じゅうろく", "にく じゅうはち"
+        ],
+        3: [
+          "さんいち が さん", "さんに が ろく", "さざん が く",
+          "さんし じゅうに", "さんご じゅうご", "さぶろく じゅうはち",
+          "さんしち にじゅういち", "さんぱ にじゅうし", "さんく にじゅうしち"
+        ],
+        4: [
+          "しいち が し", "しに が はち", "しさん じゅうに",
+          "しし じゅうろく", "しご にじゅう", "しろく にじゅうし",
+          "ししち にじゅうはち", "しは さんじゅうに", "しく さんじゅうろく"
+        ],
+        5: [
+          "ごいち が ご", "ごに じゅう", "ごさん じゅうご",
+          "ごし にじゅう", "ごご にじゅうご", "ごろく さんじゅう",
+          "ごしち さんじゅうご", "ごは しじゅう", "ごっく しじゅうご"
+        ],
+        6: [
+          "ろくいち が ろく", "ろくに じゅうに", "ろくさん じゅうはち",
+          "ろくし にじゅうし", "ろくご さんじゅう", "ろくろく さんじゅうろく",
+          "ろくしち しじゅうに", "ろくは しじゅうはち", "ろっく ごじゅうし"
+        ],
+        7: [
+          "しちいち が しち", "しちに じゅうし", "しちさん にじゅういち",
+          "しちし にじゅうはち", "しちご さんじゅうご", "しちろく しじゅうに",
+          "しちしち しじゅうく", "しちは ごじゅうろく", "しちく ろくじゅうさん"
+        ],
+        8: [
+          "はちいち が はち", "はちに じゅうろく", "はちさん にじゅうし",
+          "はちし さんじゅうに", "はちご しじゅう", "はちろく しじゅうはち",
+          "はちしち ごじゅうろく", "はっぱ ろくじゅうし", "はっく しちじゅうに"
+        ],
+        9: [
+          "くいち が く", "くに じゅうはち", "くさん にじゅうしち",
+          "くし さんじゅうろく", "くご しじゅうご", "くろく ごじゅうし",
+          "くしち ろくじゅうさん", "くは しちじゅうに", "くく はちじゅういち"
+        ]
+      };
+
+      /**
+       * 指定された段(1〜9)とかける数(1〜9)に対する日本の小学校準拠の唱え方を返す
+       */
+      function getKukuReading(dan, multiplier) {
+        const d = Number(dan);
+        const m = Number(multiplier);
+        if (!KUKU_READINGS_TABLE[d] || m < 1 || m > 9) return "";
+        return KUKU_READINGS_TABLE[d][m - 1];
+      }
+
+      /**
+       * 1つの問題オブジェクトを組み立てるヘルパー
+       */
+      function makeQuestionObject(a, b, isMissing, missingPos) {
+        const product = a * b;
+        const reading = getKukuReading(a, b);
+        if (isMissing) {
+          const pos = missingPos || "right";
+          const answer = pos === "right" ? b : a;
+          const displayExpr = pos === "right"
+            ? (a + " × □ = " + product)
+            : ("□ × " + b + " = " + product);
+          return {
+            a: a,
+            b: b,
+            answer: answer,
+            kind: "missing",
+            missingPos: pos,
+            displayExpr: displayExpr,
+            reading: reading
+          };
+        }
+        return {
+          a: a,
+          b: b,
+          answer: product,
+          kind: "normal",
+          missingPos: null,
+          displayExpr: a + " × " + b + " = ?",
+          reading: reading
+        };
+      }
+
+      /**
+       * マス (a, b) の成績から習熟度（unseen / weak / learning / mastered）を判定する
+       */
+      function classifyFactMastery(stat) {
+        if (!stat || (Number(stat.correct || 0) + Number(stat.wrong || 0)) === 0) {
+          return "unseen";
+        }
+        const correct = Number(stat.correct || 0);
+        const wrong = Number(stat.wrong || 0);
+        const total = correct + wrong;
+        const accuracy = correct / total;
+        const avgMs = correct > 0 ? (Number(stat.totalTimeMs || 0) / total) : 9999;
+
+        if (stat.recent === "wrong" || accuracy < 0.7) {
+          return "weak";
+        }
+        if (wrong > 0 && accuracy < 0.85) {
+          return "learning";
+        }
+        if (avgMs > 4500) {
+          return "learning";
+        }
+        return "mastered";
+      }
+
+      /**
+       * 練習・チャレンジ・にがて克服・虫食いの問題リストを生成する
+       */
+      function buildPracticeQuestions(config) {
+        const mode = (config && config.mode) || "dan_asc";
+        const dan = Math.max(1, Math.min(9, Number((config && config.dan) || 2)));
+        const factStats = (config && config.factStats) || {};
+
+        if (mode === "dan_asc") {
+          const list = [];
+          for (let b = 1; b <= 9; b++) list.push(makeQuestionObject(dan, b, false, null));
+          return list;
+        }
+        if (mode === "dan_desc") {
+          const list = [];
+          for (let b = 9; b >= 1; b--) list.push(makeQuestionObject(dan, b, false, null));
+          return list;
+        }
+        if (mode === "dan_random") {
+          const list = [];
+          for (let b = 1; b <= 9; b++) list.push(makeQuestionObject(dan, b, false, null));
+          return shuffleArray(list);
+        }
+        if (mode === "missing_dan") {
+          const list = [];
+          for (let b = 1; b <= 9; b++) {
+            list.push(makeQuestionObject(dan, b, true, "right"));
+          }
+          return shuffleArray(list);
+        }
+        if (mode === "all_20" || mode === "all_81") {
+          const allPairs = [];
+          for (let a = 1; a <= 9; a++) {
+            for (let b = 1; b <= 9; b++) {
+              allPairs.push(makeQuestionObject(a, b, false, null));
+            }
+          }
+          const shuffled = shuffleArray(allPairs);
+          return mode === "all_20" ? shuffled.slice(0, Number((config && config.count) || 20)) : shuffled;
+        }
+        if (mode === "missing_all") {
+          const count = Number((config && config.count) || 15);
+          const pool = [];
+          for (let a = 1; a <= 9; a++) {
+            for (let b = 1; b <= 9; b++) {
+              const pos = (a + b) % 2 === 0 ? "right" : "left";
+              pool.push(makeQuestionObject(a, b, true, pos));
+            }
+          }
+          return shuffleArray(pool).slice(0, count);
+        }
+        if (mode === "weak") {
+          const maxCount = Number((config && config.count) || 12);
+          const weakList = [];
+          const learningList = [];
+          const unseenList = [];
+
+          for (let a = 1; a <= 9; a++) {
+            for (let b = 1; b <= 9; b++) {
+              const key = a + "x" + b;
+              const mastery = classifyFactMastery(factStats[key]);
+              const q = makeQuestionObject(a, b, false, null);
+              if (mastery === "weak") weakList.push(q);
+              else if (mastery === "learning") learningList.push(q);
+              else if (mastery === "unseen") unseenList.push(q);
+            }
+          }
+
+          let combined = shuffleArray(weakList).concat(shuffleArray(learningList));
+          if (combined.length < maxCount) {
+            combined = combined.concat(shuffleArray(unseenList));
+          }
+          if (combined.length === 0) {
+            // すべてマスター済みの場合は全81問からランダムに選出
+            return buildPracticeQuestions({ mode: "all_20", count: maxCount });
+          }
+          return combined.slice(0, maxCount);
+        }
+
+        return buildPracticeQuestions({ mode: "dan_asc", dan: dan });
+      }
+
+      /**
+       * 正解を含む重複なしの4択配列を生成する（誤答しやすい近い値を優先）
+       */
+      function generateChoices(question) {
+        const answer = Number(question.answer);
+        const set = new Set([answer]);
+
+        if (question.kind === "missing") {
+          const candidates = shuffleArray([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+          for (let i = 0; i < candidates.length && set.size < 4; i++) {
+            set.add(candidates[i]);
+          }
+          return shuffleArray(Array.from(set));
+        }
+
+        const a = Number(question.a);
+        const b = Number(question.b);
+        const distractors = shuffleArray([
+          a * Math.max(1, b - 1),
+          a * Math.min(9, b + 1),
+          Math.max(1, a - 1) * b,
+          Math.min(9, a + 1) * b,
+          answer + 1,
+          answer - 1,
+          answer + 2,
+          answer - 2,
+          answer + 10,
+          answer - 10
+        ]);
+
+        for (let i = 0; i < distractors.length && set.size < 4; i++) {
+          const val = distractors[i];
+          if (val >= 1 && val <= 81 && val !== answer) {
+            set.add(val);
+          }
+        }
+        while (set.size < 4) {
+          const fallback = Math.floor(Math.random() * 81) + 1;
+          set.add(fallback);
+        }
+        return shuffleArray(Array.from(set));
+      }
+
+      /**
+       * 九九カード表（段ごとの3種クリア王冠）とマスター認定証ランクを集計する
+       */
+      function evaluateMasterCertificate(progressData) {
+        const clears = (progressData && progressData.danClears) || {};
+        let crownCount = 0;
+        let starOrCrownCount = 0;
+        let masteredDans = 0;
+
+        for (let dan = 1; dan <= 9; dan++) {
+          const dObj = clears[dan] || {};
+          const keys = ["dan_asc", "dan_desc", "dan_random"];
+          let danCrowns = 0;
+          keys.forEach(function (k) {
+            if (dObj[k] === "crown") {
+              crownCount += 1;
+              starOrCrownCount += 1;
+              danCrowns += 1;
+            } else if (dObj[k] === "star") {
+              starOrCrownCount += 1;
+            }
+          });
+          if (danCrowns === 3) {
+            masteredDans += 1;
+          }
+        }
+
+        const missingClear = Number((progressData && progressData.missingClearCount) || 0);
+        let rank = "none";
+        let rankLabel = "🌱 九九チャレンジ中";
+
+        if (crownCount === 27 && missingClear >= 1) {
+          rank = "legend";
+          rankLabel = "👑 九九レジェンド";
+        } else if (masteredDans === 9 || crownCount === 27) {
+          rank = "gold";
+          rankLabel = "🥇 ゴールド 九九マスター";
+        } else if (masteredDans >= 6) {
+          rank = "silver";
+          rankLabel = "🥈 シルバー チャレンジャー";
+        } else if (masteredDans >= 3) {
+          rank = "bronze";
+          rankLabel = "🥉 ブロンズ がんばり賞";
+        }
+
+        return {
+          crownCount: crownCount,
+          starOrCrownCount: starOrCrownCount,
+          masteredDans: masteredDans,
+          rank: rank,
+          rankLabel: rankLabel
+        };
+      }
+
+      /* ========================================================================
+         3. データ永続化 ＆ 効果音（Web Audio API）＆ 音声よみあげ
+         ======================================================================== */
+      function createDefaultProgressData() {
+        const danClears = {};
+        for (let d = 1; d <= 9; d++) {
+          danClears[d] = { dan_asc: "", dan_desc: "", dan_random: "" };
+        }
+        return {
+          studentName: "",
+          soundEnabled: true,
+          inputType: "numpad",
+          danClears: danClears,
+          factStats: {},
+          bestRecords: {
+            all_20: null,
+            all_81: null,
+            missing_all: null
+          },
+          missingClearCount: 0,
+          certDate: ""
+        };
+      }
+
+      let progressData = createDefaultProgressData();
+
+      function loadProgressData() {
+        try {
+          const raw = safeGetItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              progressData = Object.assign(createDefaultProgressData(), parsed);
+              if (!progressData.danClears) progressData.danClears = createDefaultProgressData().danClears;
+              if (!progressData.factStats) progressData.factStats = {};
+              if (!progressData.bestRecords) progressData.bestRecords = createDefaultProgressData().bestRecords;
+            }
+          }
+        } catch (err) {}
+      }
+
+      function saveProgressData() {
+        try {
+          safeSetItem(STORAGE_KEY, JSON.stringify(progressData));
+        } catch (err) {}
+      }
+
+      loadProgressData();
+
+      let audioCtx = null;
+      function playTone(type) {
+        if (!progressData.soundEnabled) return;
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          if (!audioCtx) audioCtx = new Ctx();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+
+          const now = audioCtx.currentTime;
+          if (type === "correct") {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(660, now);
+            osc.frequency.setValueAtTime(880, now + 0.08);
+            gain.gain.setValueAtTime(0.14, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } else if (type === "wrong") {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(240, now);
+            osc.frequency.setValueAtTime(190, now + 0.12);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now);
+            osc.stop(now + 0.3);
+          } else if (type === "fanfare") {
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            notes.forEach(function (freq, idx) {
+              const osc = audioCtx.createOscillator();
+              const gain = audioCtx.createGain();
+              const start = now + idx * 0.09;
+              osc.type = "triangle";
+              osc.frequency.setValueAtTime(freq, start);
+              gain.gain.setValueAtTime(0.14, start);
+              gain.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
+              osc.connect(gain);
+              gain.connect(audioCtx.destination);
+              osc.start(start);
+              osc.stop(start + 0.34);
+            });
+          }
+        } catch (err) {}
+      }
+
+      /* ========================================================================
+         4. アプリ状態 ＆ DOM要素参照
+         ======================================================================== */
+      const uiState = {
+        activeTab: "learn",
+        learnDan: 2,
+        hideLearnAnswers: false,
+        speakingSeqTimer: null,
+        isSpeakingAll: false,
+        practiceDan: 2,
+        practiceMode: "dan_asc",
+        session: null
+      };
+
+      const el = {
+        headerCrownBadge: document.getElementById("headerCrownBadge"),
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        tabLearnBtn: document.getElementById("tabLearnBtn"),
+        tabPracticeBtn: document.getElementById("tabPracticeBtn"),
+        tabChallengeBtn: document.getElementById("tabChallengeBtn"),
+        tabWeakBtn: document.getElementById("tabWeakBtn"),
+        tabCardBtn: document.getElementById("tabCardBtn"),
+        panelLearn: document.getElementById("panelLearn"),
+        panelPractice: document.getElementById("panelPractice"),
+        panelChallenge: document.getElementById("panelChallenge"),
+        panelWeak: document.getElementById("panelWeak"),
+        panelCard: document.getElementById("panelCard"),
+        learnDanGrid: document.getElementById("learnDanGrid"),
+        learnDanHeading: document.getElementById("learnDanHeading"),
+        speakAllBtn: document.getElementById("speakAllBtn"),
+        toggleHideAnswersBtn: document.getElementById("toggleHideAnswersBtn"),
+        jumpPracticeFromLearnBtn: document.getElementById("jumpPracticeFromLearnBtn"),
+        learnListContainer: document.getElementById("learnListContainer"),
+        practiceSetupView: document.getElementById("practiceSetupView"),
+        practicePlayView: document.getElementById("practicePlayView"),
+        practiceResultView: document.getElementById("practiceResultView"),
+        practiceDanGrid: document.getElementById("practiceDanGrid"),
+        practiceModeGroup: document.getElementById("practiceModeGroup"),
+        setupInputTypeGroup: document.getElementById("setupInputTypeGroup"),
+        startPracticeBtn: document.getElementById("startPracticeBtn"),
+        playModeTitle: document.getElementById("playModeTitle"),
+        playProgressText: document.getElementById("playProgressText"),
+        playTimerText: document.getElementById("playTimerText"),
+        playInputNumpadBtn: document.getElementById("playInputNumpadBtn"),
+        playInputChoiceBtn: document.getElementById("playInputChoiceBtn"),
+        quitPlayBtn: document.getElementById("quitPlayBtn"),
+        playProgressBar: document.getElementById("playProgressBar"),
+        questionSubHint: document.getElementById("questionSubHint"),
+        questionExprRow: document.getElementById("questionExprRow"),
+        playFeedbackBanner: document.getElementById("playFeedbackBanner"),
+        playNumpadArea: document.getElementById("playNumpadArea"),
+        numpadClearBtn: document.getElementById("numpadClearBtn"),
+        numpadSubmitBtn: document.getElementById("numpadSubmitBtn"),
+        playChoicesArea: document.getElementById("playChoicesArea"),
+        resultEmojiHead: document.getElementById("resultEmojiHead"),
+        resultHeadline: document.getElementById("resultHeadline"),
+        resultScorePill: document.getElementById("resultScorePill"),
+        resultTimePill: document.getElementById("resultTimePill"),
+        resultNewRecordBadge: document.getElementById("resultNewRecordBadge"),
+        resultWrongListBox: document.getElementById("resultWrongListBox"),
+        resultWrongItems: document.getElementById("resultWrongItems"),
+        retryWrongOnlyBtn: document.getElementById("retryWrongOnlyBtn"),
+        retrySameModeBtn: document.getElementById("retrySameModeBtn"),
+        backToSetupBtn: document.getElementById("backToSetupBtn"),
+        challengeInputNumpadBtn: document.getElementById("challengeInputNumpadBtn"),
+        challengeInputChoiceBtn: document.getElementById("challengeInputChoiceBtn"),
+        challengeCourseGrid: document.getElementById("challengeCourseGrid"),
+        startWeakTrainingBtn: document.getElementById("startWeakTrainingBtn"),
+        kukuMatrixTable: document.getElementById("kukuMatrixTable"),
+        matrixDetailBar: document.getElementById("matrixDetailBar"),
+        kukuCardTable: document.getElementById("kukuCardTable"),
+        studentNameInput: document.getElementById("studentNameInput"),
+        printCertificateBtn: document.getElementById("printCertificateBtn"),
+        certificatePreviewBox: document.getElementById("certificatePreviewBox"),
+        exportKukuJsonBtn: document.getElementById("exportKukuJsonBtn"),
+        importKukuJsonBtn: document.getElementById("importKukuJsonBtn"),
+        importKukuFileInput: document.getElementById("importKukuFileInput"),
+        resetKukuProgressBtn: document.getElementById("resetKukuProgressBtn"),
+        printCertArea: document.getElementById("printCertArea"),
+        confettiLayer: document.getElementById("confettiLayer"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastBox.textContent = msg;
+        el.toastBox.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toastBox.classList.remove("visible");
+        }, 2500);
+      }
+
+      function launchConfetti() {
+        el.confettiLayer.innerHTML = "";
+        const colors = ["#4F7CFF", "#FFB547", "#2EBD85", "#FF6B6B", "#A78BFA"];
+        for (let i = 0; i < 34; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.left = Math.round(Math.random() * 98) + "%";
+          piece.style.background = colors[i % colors.length];
+          piece.style.animationDelay = (Math.random() * 0.45).toFixed(2) + "s";
+          el.confettiLayer.appendChild(piece);
+        }
+        setTimeout(function () {
+          el.confettiLayer.innerHTML = "";
+        }, 2200);
+      }
+
+      function stopAllSpeech() {
+        uiState.isSpeakingAll = false;
+        clearTimeout(uiState.speakingSeqTimer);
+        el.speakAllBtn.textContent = "▶️ じゅんばんに よみあげる";
+        try {
+          if (typeof window.speechSynthesis === "object" && window.speechSynthesis) {
+            window.speechSynthesis.cancel();
+          }
+        } catch (err) {}
+        Array.from(el.learnListContainer.querySelectorAll(".learn-row-card")).forEach(function (card) {
+          card.classList.remove("speaking");
+        });
+      }
+
+      function speakReadingText(text, onDone) {
+        if (
+          !progressData.soundEnabled ||
+          typeof window.speechSynthesis !== "object" ||
+          !window.speechSynthesis ||
+          typeof window.SpeechSynthesisUtterance !== "function"
+        ) {
+          if (onDone) uiState.speakingSeqTimer = setTimeout(onDone, 1250);
+          return;
+        }
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new window.SpeechSynthesisUtterance(text);
+          utter.lang = "ja-JP";
+          utter.rate = 0.92;
+          let finished = false;
+          const finishOnce = function () {
+            if (finished) return;
+            finished = true;
+            if (onDone) onDone();
+          };
+          utter.onend = finishOnce;
+          utter.onerror = finishOnce;
+          // 音声環境によっては onend が発火しない端末への保険タイムアウト
+          setTimeout(finishOnce, 2800);
+          window.speechSynthesis.speak(utter);
+        } catch (err) {
+          if (onDone) uiState.speakingSeqTimer = setTimeout(onDone, 1250);
+        }
+      }
+
+      /* ========================================================================
+         5. ヘッダー ＆ おぼえる画面レンダリング
+         ======================================================================== */
+      function renderHeaderStatus() {
+        const summary = evaluateMasterCertificate(progressData);
+        el.headerCrownBadge.textContent = "👑 王かん " + summary.crownCount + " / 27";
+        el.soundToggleBtn.textContent = progressData.soundEnabled ? "🔊 おと オン" : "🔇 おと オフ";
+      }
+
+      function buildDanPickerGrid(container, selectedDan, onSelect) {
+        container.innerHTML = "";
+        for (let dan = 1; dan <= 9; dan++) {
+          const dClear = (progressData.danClears && progressData.danClears[dan]) || {};
+          const icons = ["dan_asc", "dan_desc", "dan_random"].map(function (k) {
+            return dObjIcon(dClear[k]);
+          }).join("");
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dan-select-btn" + (selectedDan === dan ? " active" : "");
+          btn.innerHTML =
+            '<span style="font-weight: 900;">' + dan + 'のだん</span>' +
+            '<span class="dan-mini-crowns">' + icons + '</span>';
+          btn.addEventListener("click", function () {
+            onSelect(dan);
+          });
+          container.appendChild(btn);
+        }
+      }
+
+      function dObjIcon(status) {
+        if (status === "crown") return "👑";
+        if (status === "star") return "⭐";
+        return "・";
+      }
+
+      function renderLearnView() {
+        buildDanPickerGrid(el.learnDanGrid, uiState.learnDan, function (dan) {
+          stopAllSpeech();
+          uiState.learnDan = dan;
+          renderLearnView();
+        });
+
+        el.learnDanHeading.textContent = uiState.learnDan + "のだんの 九九";
+        el.toggleHideAnswersBtn.textContent = uiState.hideLearnAnswers ? "👀 こたえを 見せる" : "🙈 こたえを かくす";
+
+        el.learnListContainer.innerHTML = "";
+        for (let b = 1; b <= 9; b++) {
+          const reading = getKukuReading(uiState.learnDan, b);
+          const product = uiState.learnDan * b;
+          const card = document.createElement("div");
+          card.className = "learn-row-card";
+          card.setAttribute("data-mult", String(b));
+          card.innerHTML =
+            '<div class="learn-expr">' + uiState.learnDan + ' × ' + b + ' = <span class="learn-answer-box' + (uiState.hideLearnAnswers ? ' hidden-mode' : '') + '">' + product + '</span></div>' +
+            '<div class="learn-reading">' + (uiState.hideLearnAnswers ? '（タップで こたえ）' : escapeHtml(reading)) + '</div>' +
+            '<button type="button" class="btn-ghost speak-one-btn" style="min-height: 42px; padding: 4px 10px; font-size: 14px;" aria-label="よみあげ">🔊</button>';
+
+          const ansBox = card.querySelector(".learn-answer-box");
+          const readEl = card.querySelector(".learn-reading");
+          ansBox.addEventListener("click", function () {
+            if (ansBox.classList.contains("hidden-mode")) {
+              ansBox.classList.remove("hidden-mode");
+              readEl.textContent = reading;
+            } else if (uiState.hideLearnAnswers) {
+              ansBox.classList.add("hidden-mode");
+              readEl.textContent = "（タップで こたえ）";
+            }
+          });
+
+          card.querySelector(".speak-one-btn").addEventListener("click", function () {
+            stopAllSpeech();
+            card.classList.add("speaking");
+            speakReadingText(reading, function () {
+              card.classList.remove("speaking");
+            });
+          });
+
+          el.learnListContainer.appendChild(card);
+        }
+      }
+
+      /* ========================================================================
+         6. 練習・チャレンジ・にがて特訓のプレイエンジン
+         ======================================================================== */
+      function renderPracticeSetupView() {
+        buildDanPickerGrid(el.practiceDanGrid, uiState.practiceDan, function (dan) {
+          uiState.practiceDan = dan;
+          renderPracticeSetupView();
+        });
+        Array.from(el.practiceModeGroup.querySelectorAll("[data-pmode]")).forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-pmode") === uiState.practiceMode);
+        });
+        syncInputTypeButtons();
+      }
+
+      function syncInputTypeButtons() {
+        const isNum = progressData.inputType !== "choices";
+        Array.from(el.setupInputTypeGroup.querySelectorAll("[data-itype]")).forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-itype") === (isNum ? "numpad" : "choices"));
+        });
+        el.playInputNumpadBtn.classList.toggle("active", isNum);
+        el.playInputChoiceBtn.classList.toggle("active", !isNum);
+        el.challengeInputNumpadBtn.classList.toggle("active", isNum);
+        el.challengeInputChoiceBtn.classList.toggle("active", !isNum);
+
+        el.playNumpadArea.style.display = isNum ? "grid" : "none";
+        el.playChoicesArea.style.display = isNum ? "none" : "grid";
+      }
+
+      function stopSessionTimer() {
+        if (uiState.session && uiState.session.timerId) {
+          clearInterval(uiState.session.timerId);
+          uiState.session.timerId = null;
+        }
+      }
+
+      function startPlaySession(options) {
+        stopAllSpeech();
+        stopSessionTimer();
+
+        const questions = options.questions || buildPracticeQuestions(options);
+        if (!questions || questions.length === 0) {
+          showToast("問題が見つかりませんでした");
+          return;
+        }
+
+        uiState.session = {
+          mode: options.mode,
+          dan: options.dan || null,
+          title: options.title || "九九れんしゅう",
+          questions: questions,
+          currentIndex: 0,
+          typedDigits: "",
+          correctCount: 0,
+          wrongQuestions: [],
+          locked: false,
+          startedAt: Date.now(),
+          questionStartedAt: Date.now(),
+          timerId: null
+        };
+
+        // 練習タブをアクティブにしてプレイビューを表示
+        switchMainTab("practice", true);
+        el.practiceSetupView.style.display = "none";
+        el.practiceResultView.style.display = "none";
+        el.practicePlayView.style.display = "flex";
+
+        el.playModeTitle.textContent = uiState.session.title;
+        syncInputTypeButtons();
+        renderCurrentQuestion();
+
+        uiState.session.timerId = setInterval(function () {
+          if (!uiState.session) return;
+          const sec = ((Date.now() - uiState.session.startedAt) / 1000).toFixed(1);
+          el.playTimerText.textContent = "⏱ " + sec + "びょう";
+        }, 100);
+      }
+
+      function renderCurrentQuestion() {
+        const sess = uiState.session;
+        if (!sess) return;
+        const q = sess.questions[sess.currentIndex];
+        sess.typedDigits = "";
+        sess.locked = false;
+        sess.questionStartedAt = Date.now();
+
+        el.playProgressText.textContent = (sess.currentIndex + 1) + " / " + sess.questions.length + " もん";
+        el.playProgressBar.style.width = Math.round((sess.currentIndex / sess.questions.length) * 100) + "%";
+        el.playFeedbackBanner.className = "feedback-banner";
+        el.playFeedbackBanner.textContent = "";
+
+        if (q.kind === "missing") {
+          el.questionSubHint.textContent = "🧩 □に入る 1〜9のかずを えらぼう！";
+          if (q.missingPos === "right") {
+            el.questionExprRow.innerHTML =
+              '<span>' + q.a + ' × </span>' +
+              '<span class="answer-slot-box missing-slot" id="activeAnswerSlot">□</span>' +
+              '<span> = ' + (q.a * q.b) + '</span>';
+          } else {
+            el.questionExprRow.innerHTML =
+              '<span class="answer-slot-box missing-slot" id="activeAnswerSlot">□</span>' +
+              '<span> × ' + q.b + ' = ' + (q.a * q.b) + '</span>';
+          }
+        } else {
+          el.questionSubHint.textContent = "✏️ かけ算のこたえを いれよう！";
+          el.questionExprRow.innerHTML =
+            '<span>' + q.a + ' × ' + q.b + ' = </span>' +
+            '<span class="answer-slot-box" id="activeAnswerSlot">?</span>';
+        }
+
+        // 4択ボタン生成
+        const choices = generateChoices(q);
+        el.playChoicesArea.innerHTML = "";
+        choices.forEach(function (val) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "choice-answer-btn";
+          btn.textContent = String(val);
+          btn.addEventListener("click", function () {
+            submitUserAnswer(val);
+          });
+          el.playChoicesArea.appendChild(btn);
+        });
+      }
+
+      function updateTypedDigitsDisplay() {
+        const sess = uiState.session;
+        if (!sess) return;
+        const slot = document.getElementById("activeAnswerSlot");
+        if (!slot) return;
+        if (sess.typedDigits) {
+          slot.textContent = sess.typedDigits;
+        } else {
+          const q = sess.questions[sess.currentIndex];
+          slot.textContent = q.kind === "missing" ? "□" : "?";
+        }
+      }
+
+      function handleNumpadDigit(digitStr) {
+        const sess = uiState.session;
+        if (!sess || sess.locked) return;
+        if (sess.typedDigits.length >= 2) return;
+        sess.typedDigits += digitStr;
+        updateTypedDigitsDisplay();
+
+        const q = sess.questions[sess.currentIndex];
+        // 正解の数値と一致した瞬間にボタンを押さなくても即座に正解判定する爽快動作
+        if (Number(sess.typedDigits) === q.answer) {
+          submitUserAnswer(Number(sess.typedDigits));
+        }
+      }
+
+      function submitUserAnswer(val) {
+        const sess = uiState.session;
+        if (!sess || sess.locked) return;
+        const q = sess.questions[sess.currentIndex];
+        const elapsedMs = Date.now() - sess.questionStartedAt;
+        sess.locked = true;
+
+        const key = q.a + "x" + q.b;
+        if (!progressData.factStats[key]) {
+          progressData.factStats[key] = { correct: 0, wrong: 0, totalTimeMs: 0, recent: "" };
+        }
+        const stat = progressData.factStats[key];
+        stat.totalTimeMs += Math.min(elapsedMs, 15000);
+
+        const isCorrect = Number(val) === q.answer;
+        if (isCorrect) {
+          sess.correctCount += 1;
+          stat.correct += 1;
+          stat.recent = "correct";
+          saveProgressData();
+
+          playTone("correct");
+          el.playFeedbackBanner.className = "feedback-banner correct";
+          el.playFeedbackBanner.textContent = "⭕ せいかい！（" + q.reading + "）";
+
+          setTimeout(advanceNextQuestion, 480);
+        } else {
+          stat.wrong += 1;
+          stat.recent = "wrong";
+          sess.wrongQuestions.push(q);
+          saveProgressData();
+
+          playTone("wrong");
+          el.playFeedbackBanner.className = "feedback-banner wrong";
+          el.playFeedbackBanner.textContent = "❌ おしい！ こたえは「" + q.answer + "」（" + q.reading + "）";
+
+          setTimeout(advanceNextQuestion, 1350);
+        }
+      }
+
+      function advanceNextQuestion() {
+        const sess = uiState.session;
+        if (!sess) return;
+        sess.currentIndex += 1;
+        if (sess.currentIndex < sess.questions.length) {
+          renderCurrentQuestion();
+        } else {
+          finishPlaySession();
+        }
+      }
+
+      function finishPlaySession() {
+        const sess = uiState.session;
+        if (!sess) return;
+        stopSessionTimer();
+        el.playProgressBar.style.width = "100%";
+
+        const totalTimeSec = Number(((Date.now() - sess.startedAt) / 1000).toFixed(1));
+        const totalQ = sess.questions.length;
+        const perfect = sess.correctCount === totalQ;
+        let isNewBest = false;
+
+        // 段ごとの王冠・スター記録更新
+        if (sess.dan && (sess.mode === "dan_asc" || sess.mode === "dan_desc" || sess.mode === "dan_random")) {
+          if (!progressData.danClears[sess.dan]) {
+            progressData.danClears[sess.dan] = { dan_asc: "", dan_desc: "", dan_random: "" };
+          }
+          const prev = progressData.danClears[sess.dan][sess.mode];
+          if (perfect) {
+            if (prev !== "crown") isNewBest = true;
+            progressData.danClears[sess.dan][sess.mode] = "crown";
+          } else if (sess.correctCount >= Math.max(1, totalQ - 1) && prev !== "crown") {
+            progressData.danClears[sess.dan][sess.mode] = "star";
+          }
+        }
+
+        // 虫食いクリア記録（賞状レジェンド条件）
+        if ((sess.mode === "missing_dan" || sess.mode === "missing_all") && perfect) {
+          progressData.missingClearCount = Number(progressData.missingClearCount || 0) + 1;
+        }
+
+        // チャレンジ自己ベスト更新
+        if (sess.mode === "all_20" || sess.mode === "all_81" || sess.mode === "missing_all") {
+          const prevRec = progressData.bestRecords[sess.mode];
+          if (
+            !prevRec ||
+            sess.correctCount > prevRec.bestScore ||
+            (sess.correctCount === prevRec.bestScore && totalTimeSec < prevRec.bestTimeSec)
+          ) {
+            progressData.bestRecords[sess.mode] = { bestScore: sess.correctCount, bestTimeSec: totalTimeSec };
+            isNewBest = true;
+          }
+        }
+
+        if (perfect) {
+          const today = new Date();
+          progressData.certDate = today.getFullYear() + "年" + (today.getMonth() + 1) + "月" + today.getDate() + "日";
+        }
+        saveProgressData();
+        renderHeaderStatus();
+
+        // リザルト表示
+        el.practicePlayView.style.display = "none";
+        el.practiceResultView.style.display = "flex";
+
+        if (perfect) {
+          playTone("fanfare");
+          launchConfetti();
+          el.resultEmojiHead.textContent = "👑";
+          el.resultHeadline.textContent = "ぜんもん せいかい！ おめでとう！！";
+        } else if (sess.correctCount >= Math.ceil(totalQ * 0.7)) {
+          el.resultEmojiHead.textContent = "⭐";
+          el.resultHeadline.textContent = "よく がんばったね！ あとすこし！";
+        } else {
+          el.resultEmojiHead.textContent = "🌱";
+          el.resultHeadline.textContent = "チャレンジ ありがとう！ つぎは もっとできるよ！";
+        }
+
+        el.resultScorePill.textContent = "⭕ " + sess.correctCount + " / " + totalQ + " もんせいかい";
+        el.resultTimePill.textContent = "⏱ タイム " + totalTimeSec + "びょう";
+        el.resultNewRecordBadge.style.display = isNewBest ? "block" : "none";
+
+        if (sess.wrongQuestions.length > 0) {
+          el.resultWrongListBox.style.display = "block";
+          el.retryWrongOnlyBtn.style.display = "inline-flex";
+          el.resultWrongItems.innerHTML = "";
+          sess.wrongQuestions.forEach(function (wq) {
+            const row = document.createElement("div");
+            row.style.padding = "8px 12px";
+            row.style.borderRadius = "10px";
+            row.style.background = "#FFF0F0";
+            row.style.border = "1.5px solid #FCA5A5";
+            row.style.fontWeight = "800";
+            row.textContent = wq.a + " × " + wq.b + " = " + (wq.a * wq.b) + " （" + wq.reading + "）";
+            el.resultWrongItems.appendChild(row);
+          });
+        } else {
+          el.resultWrongListBox.style.display = "none";
+          el.retryWrongOnlyBtn.style.display = "none";
+        }
+      }
+
+      /* ========================================================================
+         7. チャレンジ・9×9にがて表・九九カード表・賞状印刷
+         ======================================================================== */
+      function renderChallengeView() {
+        syncInputTypeButtons();
+        const courses = [
+          {
+            mode: "all_20",
+            icon: "⚡",
+            title: "20もん タイムアタック",
+            desc: "1のだん〜9のだんの なかから ランダムで 20もん 出るよ！ スピードにちょうせんしよう。"
+          },
+          {
+            mode: "all_81",
+            icon: "🏆",
+            title: "全81もん パーフェクトテスト",
+            desc: "1×1 から 9×9 までの 81もん ぜんぶに ちょうせん！ めざせ 九九マスター！"
+          },
+          {
+            mode: "missing_all",
+            icon: "🧩",
+            title: "虫食い九九 15もんチャレンジ",
+            desc: "「7 × □ = 56」や「□ × 8 = 56」のように □に入るかずを あてよう！（3年生のわり算にもバッチリ）"
+          }
+        ];
+
+        el.challengeCourseGrid.innerHTML = "";
+        courses.forEach(function (c) {
+          const rec = progressData.bestRecords && progressData.bestRecords[c.mode];
+          const recText = rec
+            ? ("🏅 じこベスト：" + rec.bestScore + "もんせいかい（" + rec.bestTimeSec + "びょう）")
+            : "🌱 まだ きろくがありません";
+
+          const card = document.createElement("div");
+          card.className = "challenge-card";
+          card.innerHTML =
+            '<div>' +
+              '<div style="font-size: 30px; margin-bottom: 4px;">' + c.icon + '</div>' +
+              '<h3 style="margin: 0 0 6px 0; font-size: 19px; color: var(--color-primary-dark);">' + escapeHtml(c.title) + '</h3>' +
+              '<p style="margin: 0; font-size: 14px; font-weight: 700; color: var(--color-text-muted);">' + escapeHtml(c.desc) + '</p>' +
+            '</div>' +
+            '<div style="display: flex; flex-direction: column; gap: 8px;">' +
+              '<div style="font-size: 13px; font-weight: 800; background: #F1F5F9; padding: 6px 10px; border-radius: 8px;">' + escapeHtml(recText) + '</div>' +
+              '<button type="button" class="btn-primary start-course-btn">🚀 スタートする</button>' +
+            '</div>';
+
+          card.querySelector(".start-course-btn").addEventListener("click", function () {
+            startPlaySession({
+              mode: c.mode,
+              title: c.title
+            });
+          });
+          el.challengeCourseGrid.appendChild(card);
+        });
+      }
+
+      function renderWeakMatrixView() {
+        let html = "<thead><tr><th>×</th>";
+        for (let b = 1; b <= 9; b++) {
+          html += "<th>" + b + "</th>";
+        }
+        html += "</tr></thead><tbody>";
+
+        for (let a = 1; a <= 9; a++) {
+          html += "<tr><th>" + a + "のだん</th>";
+          for (let b = 1; b <= 9; b++) {
+            const key = a + "x" + b;
+            const mastery = classifyFactMastery(progressData.factStats[key]);
+            const icon = mastery === "mastered" ? "🌟" : mastery === "learning" ? "🟡" : mastery === "weak" ? "🔴" : "⬜";
+            html += '<td><button type="button" class="matrix-cell-btn ' + mastery + '" data-a="' + a + '" data-b="' + b + '">' +
+              '<span>' + icon + '</span><span>' + (a * b) + '</span></button></td>';
+          }
+          html += "</tr>";
+        }
+        html += "</tbody>";
+        el.kukuMatrixTable.innerHTML = html;
+
+        Array.from(el.kukuMatrixTable.querySelectorAll(".matrix-cell-btn")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const a = Number(btn.getAttribute("data-a"));
+            const b = Number(btn.getAttribute("data-b"));
+            const stat = progressData.factStats[a + "x" + b] || { correct: 0, wrong: 0, totalTimeMs: 0 };
+            const total = (stat.correct || 0) + (stat.wrong || 0);
+            const avg = total > 0 ? ((stat.totalTimeMs / total) / 1000).toFixed(1) + "びょう" : "-";
+            el.matrixDetailBar.textContent =
+              a + " × " + b + " = " + (a * b) + "（" + getKukuReading(a, b) + "） ｜ せいかい " +
+              (stat.correct || 0) + "かい ／ まちがい " + (stat.wrong || 0) + "かい ／ へいきん " + avg;
+          });
+        });
+      }
+
+      function renderCardAndCertificateView() {
+        const clears = progressData.danClears || {};
+        let tableHtml =
+          "<thead><tr><th>だん</th><th>⬆️ のぼり</th><th>⬇️ くだり</th><th>🔀 ばらばら</th></tr></thead><tbody>";
+
+        const modes = [
+          { key: "dan_asc", label: "のぼり" },
+          { key: "dan_desc", label: "くだり" },
+          { key: "dan_random", label: "ばらばら" }
+        ];
+
+        for (let dan = 1; dan <= 9; dan++) {
+          const dObj = clears[dan] || {};
+          tableHtml += "<tr><td>" + dan + "のだん</td>";
+          modes.forEach(function (m) {
+            const st = dObj[m.key] || "";
+            const cls = st === "crown" ? "crown" : st === "star" ? "star" : "";
+            const txt = st === "crown" ? "👑 できた！" : st === "star" ? "⭐ おしい" : "ちょうせん";
+            tableHtml += '<td><button type="button" class="stamp-badge-btn ' + cls + '" data-cdan="' + dan + '" data-cmode="' + m.key + '">' + txt + '</button></td>';
+          });
+          tableHtml += "</tr>";
+        }
+        tableHtml += "</tbody>";
+        el.kukuCardTable.innerHTML = tableHtml;
+
+        Array.from(el.kukuCardTable.querySelectorAll(".stamp-badge-btn")).forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            const dan = Number(btn.getAttribute("data-cdan"));
+            const mode = btn.getAttribute("data-cmode");
+            uiState.practiceDan = dan;
+            uiState.practiceMode = mode;
+            const label = mode === "dan_asc" ? "のぼり" : mode === "dan_desc" ? "くだり" : "ばらばら";
+            startPlaySession({
+              mode: mode,
+              dan: dan,
+              title: dan + "のだん " + label
+            });
+          });
+        });
+
+        // 認定証プレビュー更新
+        el.studentNameInput.value = progressData.studentName || "";
+        const summary = evaluateMasterCertificate(progressData);
+        const displayName = (progressData.studentName || "").trim() || "がんばる あなた";
+        const dateLabel = progressData.certDate || "チャレンジ中";
+
+        el.certificatePreviewBox.innerHTML =
+          '<div style="font-size: 40px;">' + (summary.rank === "none" ? "🌱" : "🏆") + '</div>' +
+          '<div class="certificate-title">九九マスター にんていしょう</div>' +
+          '<div style="font-size: 24px; font-weight: 900; border-bottom: 2px solid #D97706; display: inline-block; margin: 0 auto; padding: 0 24px 4px;">' +
+            escapeHtml(displayName) + ' さん' +
+          '</div>' +
+          '<div style="font-size: 20px; font-weight: 900; color: #B45309;">' + escapeHtml(summary.rankLabel) + '</div>' +
+          '<p style="margin: 0; font-size: 16px; font-weight: 800; color: var(--color-text);">' +
+            'あなたは かけ算九九の れんしゅうに まいにち よくとりくみ、<br>' +
+            '王かん <b>' + summary.crownCount + ' / 27こ</b>（' + summary.masteredDans + ' / 9のだん カンペキ！）を たっせいしました。' +
+          '</p>' +
+          '<div style="font-size: 14px; font-weight: 800; color: var(--color-text-muted); margin-top: 6px;">きろく日：' + escapeHtml(dateLabel) + '</div>';
+      }
+
+      /* ========================================================================
+         8. タブ切替 ＆ 全イベント配線
+         ======================================================================== */
+      function switchMainTab(tabName, keepSession) {
+        if (!keepSession) {
+          stopAllSpeech();
+          stopSessionTimer();
+          uiState.session = null;
+        }
+        uiState.activeTab = tabName;
+
+        const map = {
+          learn: { btn: el.tabLearnBtn, panel: el.panelLearn },
+          practice: { btn: el.tabPracticeBtn, panel: el.panelPractice },
+          challenge: { btn: el.tabChallengeBtn, panel: el.panelChallenge },
+          weak: { btn: el.tabWeakBtn, panel: el.panelWeak },
+          card: { btn: el.tabCardBtn, panel: el.panelCard }
+        };
+        Object.keys(map).forEach(function (k) {
+          map[k].btn.classList.toggle("active", k === tabName);
+          map[k].panel.classList.toggle("active", k === tabName);
+        });
+
+        if (tabName === "learn") {
+          renderLearnView();
+        } else if (tabName === "practice" && !keepSession) {
+          el.practiceSetupView.style.display = "flex";
+          el.practicePlayView.style.display = "none";
+          el.practiceResultView.style.display = "none";
+          renderPracticeSetupView();
+        } else if (tabName === "challenge") {
+          renderChallengeView();
+        } else if (tabName === "weak") {
+          renderWeakMatrixView();
+        } else if (tabName === "card") {
+          renderCardAndCertificateView();
+        }
+      }
+
+      // メインタブクリック
+      [el.tabLearnBtn, el.tabPracticeBtn, el.tabChallengeBtn, el.tabWeakBtn, el.tabCardBtn].forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchMainTab(btn.getAttribute("data-tab"), false);
+        });
+      });
+
+      // サウンド切替
+      el.soundToggleBtn.addEventListener("click", function () {
+        progressData.soundEnabled = !progressData.soundEnabled;
+        if (!progressData.soundEnabled) stopAllSpeech();
+        saveProgressData();
+        renderHeaderStatus();
+      });
+
+      // おぼえる画面
+      el.toggleHideAnswersBtn.addEventListener("click", function () {
+        uiState.hideLearnAnswers = !uiState.hideLearnAnswers;
+        renderLearnView();
+      });
+
+      el.speakAllBtn.addEventListener("click", function () {
+        if (uiState.isSpeakingAll) {
+          stopAllSpeech();
+          return;
+        }
+        uiState.isSpeakingAll = true;
+        el.speakAllBtn.textContent = "⏹ よみあげを とめる";
+        let idx = 1;
+        function speakNextRow() {
+          if (!uiState.isSpeakingAll || idx > 9) {
+            stopAllSpeech();
+            return;
+          }
+          const rows = el.learnListContainer.querySelectorAll(".learn-row-card");
+          Array.from(rows).forEach(function (r) { r.classList.remove("speaking"); });
+          const targetRow = el.learnListContainer.querySelector('[data-mult="' + idx + '"]');
+          if (targetRow) targetRow.classList.add("speaking");
+
+          const reading = getKukuReading(uiState.learnDan, idx);
+          idx += 1;
+          speakReadingText(reading, speakNextRow);
+        }
+        speakNextRow();
+      });
+
+      el.jumpPracticeFromLearnBtn.addEventListener("click", function () {
+        uiState.practiceDan = uiState.learnDan;
+        uiState.practiceMode = "dan_asc";
+        switchMainTab("practice", false);
+      });
+
+      // れんしゅう設定画面
+      el.practiceModeGroup.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-pmode]");
+        if (!btn) return;
+        uiState.practiceMode = btn.getAttribute("data-pmode");
+        renderPracticeSetupView();
+      });
+
+      function setInputType(type) {
+        progressData.inputType = type;
+        saveProgressData();
+        syncInputTypeButtons();
+      }
+      el.setupInputTypeGroup.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-itype]");
+        if (btn) setInputType(btn.getAttribute("data-itype"));
+      });
+      el.playInputNumpadBtn.addEventListener("click", function () { setInputType("numpad"); });
+      el.playInputChoiceBtn.addEventListener("click", function () { setInputType("choices"); });
+      el.challengeInputNumpadBtn.addEventListener("click", function () { setInputType("numpad"); });
+      el.challengeInputChoiceBtn.addEventListener("click", function () { setInputType("choices"); });
+
+      el.startPracticeBtn.addEventListener("click", function () {
+        const labelMap = {
+          dan_asc: "のぼり",
+          dan_desc: "くだり",
+          dan_random: "ばらばら",
+          missing_dan: "虫食い九九"
+        };
+        startPlaySession({
+          mode: uiState.practiceMode,
+          dan: uiState.practiceDan,
+          title: uiState.practiceDan + "のだん " + (labelMap[uiState.practiceMode] || "")
+        });
+      });
+
+      // プレイ中操作
+      el.quitPlayBtn.addEventListener("click", function () {
+        switchMainTab("practice", false);
+      });
+
+      el.playNumpadArea.addEventListener("click", function (e) {
+        const digitBtn = e.target.closest("[data-digit]");
+        if (digitBtn) {
+          handleNumpadDigit(digitBtn.getAttribute("data-digit"));
+        }
+      });
+
+      el.numpadClearBtn.addEventListener("click", function () {
+        if (!uiState.session || uiState.session.locked) return;
+        uiState.session.typedDigits = "";
+        updateTypedDigitsDisplay();
+      });
+
+      el.numpadSubmitBtn.addEventListener("click", function () {
+        const sess = uiState.session;
+        if (!sess || sess.locked) return;
+        if (!sess.typedDigits) {
+          showToast("すうじを おしてね！");
+          return;
+        }
+        submitUserAnswer(Number(sess.typedDigits));
+      });
+
+      // 物理キーボード入力対応（PC / Chromebook）
+      document.addEventListener("keydown", function (e) {
+        if (uiState.activeTab !== "practice" || !uiState.session || el.practicePlayView.style.display === "none") return;
+        if (progressData.inputType !== "numpad") return;
+        if (e.key >= "0" && e.key <= "9") {
+          handleNumpadDigit(e.key);
+        } else if (e.key === "Backspace") {
+          if (!uiState.session.locked) {
+            uiState.session.typedDigits = uiState.session.typedDigits.slice(0, -1);
+            updateTypedDigitsDisplay();
+          }
+        } else if (e.key === "Enter") {
+          if (!uiState.session.locked && uiState.session.typedDigits) {
+            submitUserAnswer(Number(uiState.session.typedDigits));
+          }
+        }
+      });
+
+      // リザルト画面ボタン
+      el.retryWrongOnlyBtn.addEventListener("click", function () {
+        const sess = uiState.session;
+        if (!sess || sess.wrongQuestions.length === 0) return;
+        startPlaySession({
+          mode: "weak",
+          questions: sess.wrongQuestions.slice(),
+          title: "🔥 まちがえた問題 ふくしゅう"
+        });
+      });
+
+      el.retrySameModeBtn.addEventListener("click", function () {
+        const sess = uiState.session;
+        if (!sess) return;
+        startPlaySession({
+          mode: sess.mode,
+          dan: sess.dan,
+          title: sess.title
+        });
+      });
+
+      el.backToSetupBtn.addEventListener("click", function () {
+        switchMainTab("practice", false);
+      });
+
+      // にがてとっくんボタン
+      el.startWeakTrainingBtn.addEventListener("click", function () {
+        const qs = buildPracticeQuestions({ mode: "weak", count: 12, factStats: progressData.factStats });
+        startPlaySession({
+          mode: "weak",
+          questions: qs,
+          title: "🔥 にがて とっくん（12もん）"
+        });
+      });
+
+      // 賞状・名前・バックアップ・リセット
+      el.studentNameInput.addEventListener("input", function () {
+        progressData.studentName = el.studentNameInput.value;
+        saveProgressData();
+        renderCardAndCertificateView();
+      });
+
+      el.printCertificateBtn.addEventListener("click", function () {
+        el.printCertArea.innerHTML = '<div class="certificate-frame">' + el.certificatePreviewBox.innerHTML + '</div>';
+        window.print();
+      });
+
+      el.exportKukuJsonBtn.addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(progressData, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "kuku_master_backup.json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+        showToast("📥 きろくを ほぞんしました");
+      });
+
+      el.importKukuJsonBtn.addEventListener("click", function () {
+        el.importKukuFileInput.click();
+      });
+
+      el.importKukuFileInput.addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && parsed.danClears && parsed.factStats) {
+              progressData = Object.assign(createDefaultProgressData(), parsed);
+              saveProgressData();
+              renderHeaderStatus();
+              renderCardAndCertificateView();
+              showToast("✅ きろくを よみこみました！");
+            } else {
+              showToast("よみこめない ファイルです");
+            }
+          } catch (err) {
+            showToast("よみこみに しっぱいしました");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      let resetArmed = false;
+      let resetTimer = null;
+      el.resetKukuProgressBtn.addEventListener("click", function () {
+        if (!resetArmed) {
+          resetArmed = true;
+          el.resetKukuProgressBtn.textContent = "⚠️ ほんとうに消すなら もう一度おす（5秒以内）";
+          resetTimer = setTimeout(function () {
+            resetArmed = false;
+            el.resetKukuProgressBtn.textContent = "🗑 きろくをリセット";
+          }, 5000);
+          return;
+        }
+        clearTimeout(resetTimer);
+        resetArmed = false;
+        el.resetKukuProgressBtn.textContent = "🗑 きろくをリセット";
+        progressData = createDefaultProgressData();
+        saveProgressData();
+        renderHeaderStatus();
+        renderCardAndCertificateView();
+        showToast("🗑 きろくを リセットしました");
+      });
+
+      // 初期セットアップ
+      renderHeaderStatus();
+      renderLearnView();
+    })();
+  </script>
+</body>
+</html>

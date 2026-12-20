@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚖️ 不等号＆かんけいナンプレ（大小・差・倍パズル）</title>
+  <style>
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #345EE0;
+      --color-primary-light: #EAF0FF;
+      --color-accent: #FFB547;
+      --color-accent-dark: #D48A1C;
+      --color-success: #2EBD85;
+      --color-success-dark: #1F9164;
+      --color-danger: #EF4444;
+      --color-danger-light: #FEE2E2;
+      --color-bg: #F4F7FF;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-muted: #5B6478;
+      --color-border: #D6E0F5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 4px 16px rgba(30, 41, 59, 0.08);
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); font-size: 16px; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+    .app-shell { max-width: 980px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--color-surface); border: 2px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 14px; }
+    button { font-family: var(--font-sans); cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; border-radius: var(--radius-md); user-select: none; transition: transform 0.1s ease; }
+    button:active { transform: scale(0.95); }
+    .btn-primary { min-height: 46px; padding: 8px 14px; background: var(--color-primary); color: #FFFFFF; font-size: 14.5px; box-shadow: 0 3px 0 var(--color-primary-dark); }
+    .btn-accent { min-height: 46px; padding: 8px 14px; background: var(--color-accent); color: #1E293B; font-size: 14.5px; box-shadow: 0 3px 0 var(--color-accent-dark); }
+    .btn-success { min-height: 46px; padding: 8px 14px; background: var(--color-success); color: #FFFFFF; font-size: 14.5px; box-shadow: 0 3px 0 var(--color-success-dark); }
+    .btn-ghost { min-height: 42px; padding: 6px 12px; background: #F4F7FF; color: var(--color-text); border: 2px solid var(--color-border); font-size: 13.5px; }
+    .btn-ghost.active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+    .top-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: linear-gradient(135deg, #FFFFFF 0%, #F0FDF4 100%); }
+    .brand-area { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 48px; height: 48px; border-radius: 14px; background: #DCFCE7; border: 2px solid #86EFAC; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .brand-title { margin: 0; font-size: clamp(18px, 2.6vw, 23px); font-weight: 900; color: #15803D; }
+    .tool-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .stats-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+    .stat-pill { background: #F8FAFF; border: 1.5px solid var(--color-border); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; font-weight: 900; color: var(--color-primary-dark); }
+
+    .play-grid { display: grid; grid-template-columns: 1fr 310px; gap: 14px; align-items: start; }
+    .board-card { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+    .hint-box { width: 100%; background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 800; color: #92400E; display: none; }
+    .hint-box.visible { display: block; }
+
+    .legend-bar {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+      background: #F8FAFC; border: 1.5px solid var(--color-border); border-radius: 10px;
+      padding: 6px 12px; font-size: 13px; font-weight: 800; width: 100%;
+    }
+    .dot-white { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #FFFFFF; border: 2.5px solid #1E293B; vertical-align: middle; margin-right: 4px; }
+    .dot-black { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #1E293B; border: 2px solid #1E293B; vertical-align: middle; margin-right: 4px; }
+
+    /* (2N-1)×(2N-1) 盤面（マスと境界マークを交互に配置） */
+    .futoshiki-grid {
+      display: grid;
+      width: 100%;
+      max-width: 470px;
+      align-items: center;
+      justify-items: center;
+      user-select: none;
+    }
+    .f-cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      border: 2.5px solid #64748B;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .f-cell.given { background: #F1F5F9; cursor: default; }
+    .f-cell.selected { background: #DBEAFE; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.25); }
+    .f-cell.hint-highlight { background: #FEF3C7; border-color: #F59E0B; }
+    .f-cell.conflict { background: var(--color-danger-light); border-color: var(--color-danger); }
+    .f-val { font-size: clamp(24px, 4.4vw, 38px); font-weight: 900; color: var(--color-primary-dark); line-height: 1; }
+    .f-cell.given .f-val { color: #0F172A; }
+    .f-cell.conflict .f-val { color: var(--color-danger); }
+
+    .f-rel {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(16px, 2.8vw, 24px);
+      font-weight: 900;
+      color: #15803D;
+      line-height: 1;
+    }
+    .f-rel.broken { color: var(--color-danger); }
+    .rel-circle-white { width: 16px; height: 16px; border-radius: 50%; background: #FFFFFF; border: 3px solid #1E293B; }
+    .rel-circle-black { width: 16px; height: 16px; border-radius: 50%; background: #1E293B; border: 2px solid #1E293B; }
+    .f-rel.broken .rel-circle-white { border-color: var(--color-danger); background: #FEE2E2; }
+    .f-rel.broken .rel-circle-black { background: var(--color-danger); border-color: var(--color-danger); }
+
+    .memo-grid { position: absolute; inset: 4px; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; justify-items: center; pointer-events: none; }
+    .memo-num { font-size: clamp(10px, 1.4vw, 13px); font-weight: 800; color: #64748B; }
+
+    .pad-column { display: flex; flex-direction: column; gap: 12px; }
+    .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .numpad-btn { min-height: 56px; font-size: 23px; font-weight: 900; background: #F4F7FF; color: var(--color-primary-dark); border: 2px solid #BFD0FF; box-shadow: 0 3px 0 #BFD0FF; }
+    .numpad-btn.memo-mode-btn { background: #FFFBEB; color: #B45309; border-color: #FCD34D; box-shadow: 0 3px 0 #F59E0B; }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 440px; background: #FFFFFF; border: 3px solid var(--color-accent); border-radius: 22px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+    .badge-title { display: inline-block; background: #FEF3C7; color: #B45309; border: 2px solid #F59E0B; border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 900; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #1E293B; color: #FFFFFF; padding: 11px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 1500; }
+    .toast.visible { opacity: 1; }
+    @media (max-width: 820px) { .play-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="card top-header">
+      <div class="brand-area">
+        <div class="brand-icon">⚖️</div>
+        <div>
+          <h1 class="brand-title">不等号＆かんけいナンプレ</h1>
+          <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+            大小（＜ ＞）・差が1（○）・2倍（●）の関係から数を推理するパズル！
+          </div>
+        </div>
+      </div>
+      <div class="tool-group">
+        <button type="button" class="btn-ghost active" id="lvlEasyBtn" data-level="easy">🌱 4×4（＜ ＞）</button>
+        <button type="button" class="btn-ghost" id="lvlMedBtn" data-level="medium">🌿 4×4（○●あり）</button>
+        <button type="button" class="btn-ghost" id="lvlHardBtn" data-level="hard">🌳 5×5（ミックス）</button>
+        <button type="button" class="btn-accent" id="dailyBtn">📅 今日の1問</button>
+      </div>
+    </header>
+
+    <div class="card stats-bar">
+      <div class="tool-group">
+        <span class="stat-pill" id="modeBadge">🌱 4×4 不等号のみ</span>
+        <span class="stat-pill" id="timerBadge">⏱️ 00:00</span>
+        <span class="stat-pill" id="mistakeBadge">ミス：0回</span>
+        <span class="stat-pill" id="streakBadge">🔥 連続クリア：0</span>
+      </div>
+      <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; cursor: pointer;">
+        <input type="checkbox" id="chkAutoCheck" checked> うっかり赤チェック
+      </label>
+    </div>
+
+    <div class="play-grid">
+      <section class="card board-card">
+        <div class="legend-bar" id="legendBar">
+          <span><strong>＜ ＞ ∧ ∨</strong>：大きい方に口が開く</span>
+          <span id="legendDots" style="display: none;"><span class="dot-white"></span>差が1　<span class="dot-black"></span>ちょうど2倍</span>
+        </div>
+        <div class="hint-box" id="hintBox"></div>
+        <div class="futoshiki-grid" id="futoshikiGrid"></div>
+      </section>
+
+      <aside class="pad-column">
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="btn-ghost active" id="inputModeValBtn">✏️ 数字を入れる</button>
+            <button type="button" class="btn-ghost" id="inputModeMemoBtn">📝 メモモード</button>
+          </div>
+          <div class="numpad-grid" id="numpadGrid"></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="btn-ghost" id="eraseBtn">🧹 消す</button>
+            <button type="button" class="btn-accent" id="hintBtn">💡 論理ヒント</button>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+          <button type="button" class="btn-primary" id="newPuzzleBtn">🎲 新しい問題をつくる</button>
+          <button type="button" class="btn-ghost" id="clearBoardBtn">🔄 この問題をやり直す</button>
+          <div style="font-size: 12.5px; font-weight: 700; color: var(--color-text-muted);">
+            ・連続する不等号や「●（2倍）」がつながる場所から考えると一気に決まります！
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="clearModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size: 46px; line-height: 1;">🏆</div>
+      <h2 style="margin: 0; font-size: 24px; color: #15803D;">クリア おめでとう！</h2>
+      <div><span class="badge-title" id="clearRankBadge">🌟 数の関係マスター</span></div>
+      <div style="font-size: 15px; font-weight: 800; color: var(--color-text-muted);" id="clearSummaryText"></div>
+      <div style="display: flex; gap: 8px; justify-content: center;">
+        <button type="button" class="btn-success" id="modalNextBtn">🎲 つぎの問題へ</button>
+        <button type="button" class="btn-ghost" id="modalCloseBtn">とじる</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "ineq_relation_nanpre_v1";
+      const memoryStore = {};
+      function safeGetItem(k) { try { return window.localStorage.getItem(k); } catch (e) { return memoryStore[k] || null; } }
+      function safeSetItem(k, v) { memoryStore[k] = String(v); try { window.localStorage.setItem(k, String(v)); } catch (e) {} }
+
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function shuffleRng(arr, rng) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const t = c[i]; c[i] = c[j]; c[j] = t;
+        }
+        return c;
+      }
+
+      const LEVEL_CONFIGS = {
+        easy: { size: 4, useDots: false, givenCount: 2, label: "🌱 4×4 不等号のみ" },
+        medium: { size: 4, useDots: true, givenCount: 2, label: "🌿 4×4 不等号＋○●" },
+        hard: { size: 5, useDots: true, givenCount: 3, label: "🌳 5×5 関係ミックス" }
+      };
+
+      function generateLatinSquare(n, rng) {
+        const base = [];
+        for (let r = 0; r < n; r++) {
+          const row = [];
+          for (let c = 0; c < n; c++) row.push(((r + c) % n) + 1);
+          base.push(row);
+        }
+        const rOrd = shuffleRng(Array.from({ length: n }, function (_, i) { return i; }), rng);
+        const cOrd = shuffleRng(Array.from({ length: n }, function (_, i) { return i; }), rng);
+        const sOrd = shuffleRng(Array.from({ length: n }, function (_, i) { return i + 1; }), rng);
+        return rOrd.map(function (r) {
+          return cOrd.map(function (c) { return sOrd[base[r][c] - 1]; });
+        });
+      }
+
+      /**
+       * 不等号＆関係ナンプレを生成する
+       * hRels[r][c]: (r,c) と (r,c+1) の関係 ("lt"|"gt"|"diff1"|"double"|null)
+       * vRels[r][c]: (r,c) と (r+1,c) の関係 ("lt"|"gt"|"diff1"|"double"|null)
+       */
+      function generateIneqPuzzle(levelKey, seed) {
+        const cfg = LEVEL_CONFIGS[levelKey] || LEVEL_CONFIGS.easy;
+        const n = cfg.size;
+        const rng = createRng(seed || Math.floor(Math.random() * 1000000000));
+        const solution = generateLatinSquare(n, rng);
+
+        const hRels = Array.from({ length: n }, function () { return Array(n - 1).fill(null); });
+        const vRels = Array.from({ length: n - 1 }, function () { return Array(n).fill(null); });
+
+        function pickRel(a, b) {
+          if (cfg.useDots) {
+            const isDouble = (a * 2 === b || b * 2 === a);
+            const isDiff1 = Math.abs(a - b) === 1;
+            if (isDouble && rng() < 0.65) return "double";
+            if (isDiff1 && rng() < 0.45) return "diff1";
+          }
+          if (rng() < 0.55) return a < b ? "lt" : "gt";
+          return null;
+        }
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n - 1; c++) hRels[r][c] = pickRel(solution[r][c], solution[r][c + 1]);
+        }
+        for (let r = 0; r < n - 1; r++) {
+          for (let c = 0; c < n; c++) vRels[r][c] = pickRel(solution[r][c], solution[r + 1][c]);
+        }
+
+        // 初期ヒント数字を少し配置
+        const givens = Array.from({ length: n }, function () { return Array(n).fill(false); });
+        const allCoords = [];
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) allCoords.push([r, c]);
+        const pickedGivens = shuffleRng(allCoords, rng).slice(0, cfg.givenCount);
+        pickedGivens.forEach(function (pos) { givens[pos[0]][pos[1]] = true; });
+
+        return { levelKey: levelKey, size: n, useDots: cfg.useDots, solution: solution, hRels: hRels, vRels: vRels, givens: givens };
+      }
+
+      function checkRelationPair(rel, a, b) {
+        if (!rel || !a || !b) return true;
+        if (rel === "lt") return a < b;
+        if (rel === "gt") return a > b;
+        if (rel === "diff1") return Math.abs(a - b) === 1;
+        if (rel === "double") return a * 2 === b || b * 2 === a;
+        return true;
+      }
+
+      function inspectIneqBoard(puzzle, board) {
+        const n = puzzle.size;
+        const conflicts = Array.from({ length: n }, function () { return Array(n).fill(false); });
+        const brokenH = Array.from({ length: n }, function () { return Array(n - 1).fill(false); });
+        const brokenV = Array.from({ length: n - 1 }, function () { return Array(n).fill(false); });
+        let filled = 0, hasError = false;
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const v = board[r][c];
+            if (!v) continue;
+            filled++;
+            for (let k = 0; k < n; k++) {
+              if (k !== c && board[r][k] === v) { conflicts[r][c] = true; hasError = true; }
+              if (k !== r && board[k][c] === v) { conflicts[r][c] = true; hasError = true; }
+            }
+          }
+        }
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n - 1; c++) {
+            if (!checkRelationPair(puzzle.hRels[r][c], board[r][c], board[r][c + 1])) {
+              brokenH[r][c] = true; conflicts[r][c] = true; conflicts[r][c + 1] = true; hasError = true;
+            }
+          }
+        }
+        for (let r = 0; r < n - 1; r++) {
+          for (let c = 0; c < n; c++) {
+            if (!checkRelationPair(puzzle.vRels[r][c], board[r][c], board[r + 1][c])) {
+              brokenV[r][c] = true; conflicts[r][c] = true; conflicts[r + 1][c] = true; hasError = true;
+            }
+          }
+        }
+        return { conflicts: conflicts, brokenH: brokenH, brokenV: brokenV, isSolved: filled === n * n && !hasError };
+      }
+
+      function findIneqHint(puzzle, board) {
+        const n = puzzle.size;
+        // 1. 既に入っている数字の隣に●(2倍)や不等号がある未入力マスを探す
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n - 1; c++) {
+            const rel = puzzle.hRels[r][c];
+            if (!rel) continue;
+            if ((board[r][c] && !board[r][c + 1]) || (!board[r][c] && board[r][c + 1])) {
+              const label = rel === "double" ? "●（2倍）" : (rel === "diff1" ? "○（差が1）" : "不等号");
+              return { cells: [[r, c], [r, c + 1]], message: "💡 ハイライトした2マスの「" + label + "」に注目！隣の数字から候補をしぼれるよ。" };
+            }
+          }
+        }
+        for (let r = 0; r < n - 1; r++) {
+          for (let c = 0; c < n; c++) {
+            const rel = puzzle.vRels[r][c];
+            if (!rel) continue;
+            if ((board[r][c] && !board[r + 1][c]) || (!board[r][c] && board[r + 1][c])) {
+              const label = rel === "double" ? "●（2倍）" : (rel === "diff1" ? "○（差が1）" : "不等号");
+              return { cells: [[r, c], [r + 1, c]], message: "💡 ハイライトしたタテ2マスの「" + label + "」に注目！隣の数字から候補をしぼれるよ。" };
+            }
+          }
+        }
+        return { cells: [], message: "💡 一番小さい数（1）や一番大きい数（" + n + "）が入れる場所を不等号の向きから探してみよう！" };
+      }
+
+      let state = { levelKey: "easy", isDaily: false, puzzle: null, board: [], memos: [], selected: [0, 0], memoMode: false, autoCheck: true, mistakes: 0, elapsedSec: 0, streak: 0, solved: false, hintCells: [] };
+      try { const sv = JSON.parse(safeGetItem(STORAGE_KEY) || "null"); if (sv && typeof sv.streak === "number") state.streak = sv.streak; } catch (e) {}
+
+      const el = {
+        lvlEasyBtn: document.getElementById("lvlEasyBtn"),
+        lvlMedBtn: document.getElementById("lvlMedBtn"),
+        lvlHardBtn: document.getElementById("lvlHardBtn"),
+        dailyBtn: document.getElementById("dailyBtn"),
+        modeBadge: document.getElementById("modeBadge"),
+        timerBadge: document.getElementById("timerBadge"),
+        mistakeBadge: document.getElementById("mistakeBadge"),
+        streakBadge: document.getElementById("streakBadge"),
+        chkAutoCheck: document.getElementById("chkAutoCheck"),
+        legendDots: document.getElementById("legendDots"),
+        hintBox: document.getElementById("hintBox"),
+        futoshikiGrid: document.getElementById("futoshikiGrid"),
+        inputModeValBtn: document.getElementById("inputModeValBtn"),
+        inputModeMemoBtn: document.getElementById("inputModeMemoBtn"),
+        numpadGrid: document.getElementById("numpadGrid"),
+        eraseBtn: document.getElementById("eraseBtn"),
+        hintBtn: document.getElementById("hintBtn"),
+        newPuzzleBtn: document.getElementById("newPuzzleBtn"),
+        clearBoardBtn: document.getElementById("clearBoardBtn"),
+        clearModal: document.getElementById("clearModal"),
+        clearRankBadge: document.getElementById("clearRankBadge"),
+        clearSummaryText: document.getElementById("clearSummaryText"),
+        modalNextBtn: document.getElementById("modalNextBtn"),
+        modalCloseBtn: document.getElementById("modalCloseBtn"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      let toastTimer = null;
+      function showToast(m) { el.toastBox.textContent = m; el.toastBox.classList.add("visible"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.toastBox.classList.remove("visible"); }, 2200); }
+      function fmtTime(s) { return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+      let clockId = null;
+      function startClock() { clearInterval(clockId); clockId = setInterval(function () { if (!state.solved) { state.elapsedSec++; el.timerBadge.textContent = "⏱️ " + fmtTime(state.elapsedSec); } }, 1000); }
+
+      function startNew(levelKey, isDaily) {
+        state.levelKey = levelKey || state.levelKey;
+        state.isDaily = Boolean(isDaily);
+        const d = new Date();
+        const dailySeed = (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) * 43 + (state.levelKey === "easy" ? 1 : state.levelKey === "medium" ? 2 : 3);
+        state.puzzle = generateIneqPuzzle(state.levelKey, state.isDaily ? dailySeed : Math.floor(Math.random() * 1000000000));
+        const n = state.puzzle.size;
+        state.board = Array.from({ length: n }, function (_, r) {
+          return Array.from({ length: n }, function (_, c) { return state.puzzle.givens[r][c] ? state.puzzle.solution[r][c] : 0; });
+        });
+        state.memos = Array.from({ length: n }, function () { return Array.from({ length: n }, function () { return []; }); });
+        state.selected = [0, 0];
+        for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (!state.puzzle.givens[r][c]) { state.selected = [r, c]; break; }
+        state.mistakes = 0; state.elapsedSec = 0; state.solved = false; state.hintCells = [];
+        el.hintBox.classList.remove("visible"); el.clearModal.classList.remove("open");
+        startClock(); renderAll();
+      }
+
+      function renderRelSymbol(rel, isVertical) {
+        if (!rel) return "";
+        if (rel === "diff1") return '<span class="rel-circle-white" title="差が1"></span>';
+        if (rel === "double") return '<span class="rel-circle-black" title="2倍"></span>';
+        if (isVertical) return rel === "lt" ? "∧" : "∨";
+        return rel === "lt" ? "＜" : "＞";
+      }
+
+      function renderAll() {
+        const p = state.puzzle;
+        const n = p.size;
+        const st = inspectIneqBoard(p, state.board);
+
+        el.lvlEasyBtn.classList.toggle("active", state.levelKey === "easy");
+        el.lvlMedBtn.classList.toggle("active", state.levelKey === "medium");
+        el.lvlHardBtn.classList.toggle("active", state.levelKey === "hard");
+        el.modeBadge.textContent = (state.isDaily ? "📅 今日の1問 " : "") + LEVEL_CONFIGS[state.levelKey].label;
+        el.legendDots.style.display = p.useDots ? "inline" : "none";
+        el.timerBadge.textContent = "⏱️ " + fmtTime(state.elapsedSec);
+        el.mistakeBadge.textContent = "ミス：" + state.mistakes + "回";
+        el.streakBadge.textContent = "🔥 連続クリア：" + state.streak;
+        el.inputModeValBtn.classList.toggle("active", !state.memoMode);
+        el.inputModeMemoBtn.classList.toggle("active", state.memoMode);
+
+        el.numpadGrid.innerHTML = "";
+        for (let num = 1; num <= n; num++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "numpad-btn" + (state.memoMode ? " memo-mode-btn" : "");
+          btn.textContent = String(num);
+          btn.setAttribute("data-num", String(num));
+          el.numpadGrid.appendChild(btn);
+        }
+
+        const colTemplate = Array.from({ length: 2 * n - 1 }, function (_, i) { return i % 2 === 0 ? "1fr" : "28px"; }).join(" ");
+        el.futoshikiGrid.style.gridTemplateColumns = colTemplate;
+        const hintSet = new Set(state.hintCells.map(function (pos) { return pos[0] + "," + pos[1]; }));
+
+        let html = "";
+        for (let gr = 0; gr < 2 * n - 1; gr++) {
+          for (let gc = 0; gc < 2 * n - 1; gc++) {
+            if (gr % 2 === 0 && gc % 2 === 0) {
+              const r = gr / 2, c = gc / 2;
+              const isGiven = p.givens[r][c];
+              const isSel = state.selected[0] === r && state.selected[1] === c;
+              const isHint = hintSet.has(r + "," + c);
+              const isConf = state.autoCheck && st.conflicts[r][c];
+              let cls = "f-cell" + (isGiven ? " given" : "") + (isSel ? " selected" : "") + (isHint ? " hint-highlight" : "") + (isConf ? " conflict" : "");
+              const v = state.board[r][c];
+              let inner = "";
+              if (v) inner = '<span class="f-val">' + v + '</span>';
+              else if (state.memos[r][c].length > 0) inner = '<div class="memo-grid">' + state.memos[r][c].map(function (m) { return '<span class="memo-num">' + m + '</span>'; }).join("") + '</div>';
+              html += '<div class="' + cls + '" data-r="' + r + '" data-c="' + c + '">' + inner + '</div>';
+            } else if (gr % 2 === 0 && gc % 2 === 1) {
+              const r = gr / 2, c = (gc - 1) / 2;
+              const broken = state.autoCheck && st.brokenH[r][c];
+              html += '<div class="f-rel' + (broken ? ' broken' : '') + '">' + renderRelSymbol(p.hRels[r][c], false) + '</div>';
+            } else if (gr % 2 === 1 && gc % 2 === 0) {
+              const r = (gr - 1) / 2, c = gc / 2;
+              const broken = state.autoCheck && st.brokenV[r][c];
+              html += '<div class="f-rel' + (broken ? ' broken' : '') + '" style="height:26px;">' + renderRelSymbol(p.vRels[r][c], true) + '</div>';
+            } else {
+              html += '<div></div>';
+            }
+          }
+        }
+        el.futoshikiGrid.innerHTML = html;
+
+        if (st.isSolved && !state.solved) {
+          state.solved = true;
+          state.streak++;
+          safeSetItem(STORAGE_KEY, JSON.stringify({ streak: state.streak }));
+          el.streakBadge.textContent = "🔥 連続クリア：" + state.streak;
+          el.clearRankBadge.textContent = state.mistakes === 0 ? "🌟 ノーミス論理マスター！" : "✨ パズルクリア！";
+          el.clearSummaryText.textContent = "タイム：" + fmtTime(state.elapsedSec) + " ／ ミス：" + state.mistakes + "回";
+          el.clearModal.classList.add("open");
+        }
+      }
+
+      function inputNum(num) {
+        if (state.solved || num > state.puzzle.size) return;
+        const r = state.selected[0], c = state.selected[1];
+        if (state.puzzle.givens[r][c]) return;
+        state.hintCells = []; el.hintBox.classList.remove("visible");
+        if (state.memoMode) {
+          state.board[r][c] = 0;
+          const arr = state.memos[r][c], idx = arr.indexOf(num);
+          if (idx >= 0) arr.splice(idx, 1); else { arr.push(num); arr.sort(function (a, b) { return a - b; }); }
+        } else {
+          state.board[r][c] = num; state.memos[r][c] = [];
+          if (state.autoCheck && inspectIneqBoard(state.puzzle, state.board).conflicts[r][c]) state.mistakes++;
+        }
+        renderAll();
+      }
+
+      [el.lvlEasyBtn, el.lvlMedBtn, el.lvlHardBtn].forEach(function (btn) {
+        btn.addEventListener("click", function () { startNew(btn.getAttribute("data-level"), false); });
+      });
+      el.dailyBtn.addEventListener("click", function () { startNew(state.levelKey, true); showToast("📅 今日の1問を出題しました！"); });
+      el.chkAutoCheck.addEventListener("change", function () { state.autoCheck = el.chkAutoCheck.checked; renderAll(); });
+      el.futoshikiGrid.addEventListener("click", function (e) {
+        const cell = e.target.closest(".f-cell");
+        if (!cell) return;
+        const r = Number(cell.getAttribute("data-r")), c = Number(cell.getAttribute("data-c"));
+        if (!state.puzzle.givens[r][c]) { state.selected = [r, c]; renderAll(); }
+      });
+      el.inputModeValBtn.addEventListener("click", function () { state.memoMode = false; renderAll(); });
+      el.inputModeMemoBtn.addEventListener("click", function () { state.memoMode = true; renderAll(); });
+      el.numpadGrid.addEventListener("click", function (e) { const b = e.target.closest("[data-num]"); if (b) inputNum(Number(b.getAttribute("data-num"))); });
+      el.eraseBtn.addEventListener("click", function () {
+        const r = state.selected[0], c = state.selected[1];
+        if (state.solved || state.puzzle.givens[r][c]) return;
+        state.board[r][c] = 0; state.memos[r][c] = []; renderAll();
+      });
+      el.hintBtn.addEventListener("click", function () {
+        if (state.solved) return;
+        const h = findIneqHint(state.puzzle, state.board);
+        state.hintCells = h.cells; el.hintBox.textContent = h.message; el.hintBox.classList.add("visible"); renderAll();
+      });
+      el.newPuzzleBtn.addEventListener("click", function () { startNew(state.levelKey, false); showToast("🎲 新しい問題を作成しました！"); });
+      el.clearBoardBtn.addEventListener("click", function () {
+        const n = state.puzzle.size;
+        state.board = Array.from({ length: n }, function (_, r) { return Array.from({ length: n }, function (_, c) { return state.puzzle.givens[r][c] ? state.puzzle.solution[r][c] : 0; }); });
+        state.memos = Array.from({ length: n }, function () { return Array.from({ length: n }, function () { return []; }); });
+        state.mistakes = 0; state.elapsedSec = 0; state.solved = false; state.hintCells = []; el.hintBox.classList.remove("visible"); renderAll();
+      });
+      el.modalNextBtn.addEventListener("click", function () { startNew(state.levelKey, false); });
+      el.modalCloseBtn.addEventListener("click", function () { el.clearModal.classList.remove("open"); });
+
+      startNew("easy", false);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1572 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>どうしてやるの？「宿題」と「自主学習」の意義とちがい完全ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（教育AIカンパニー標準・UD設計）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    ruby rt {
+      font-size: 0.58em;
+      font-weight: 700;
+      color: var(--color-text-sub);
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #24365C 0%, #141C2F 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.08) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .section-pill.red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27.5px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・表・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .grid-5 {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 11px;
+      align-items: stretch;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .key-banner.purple {
+      background: linear-gradient(90deg, #F3EFFF 0%, #FDFBFF 100%);
+      border-color: var(--color-purple);
+      color: #3E21A8;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+    }
+
+    .key-banner.purple .banner-badge {
+      background: var(--color-purple);
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15.5px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: #F8FAFF;
+      border: 1px dashed #B8CAFF;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.orange {
+      background: #FFF9F0;
+      border-color: #F6C376;
+      color: #8A4600;
+    }
+
+    .example-box.green {
+      background: #F2FBF7;
+      border-color: #8CE0BD;
+      color: #0F5E3E;
+    }
+
+    .example-box.red {
+      background: #FFF5F5;
+      border-color: #FEB2B2;
+      color: #9B2C2C;
+    }
+
+    .example-box.purple {
+      background: #F8F5FF;
+      border-color: #C3B2FF;
+      color: #4326B8;
+    }
+
+    /* 比較テーブル */
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 14px;
+    }
+
+    .compare-table th {
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 800;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .compare-table td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--color-border);
+      line-height: 1.45;
+      vertical-align: middle;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 表紙スタイル */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF3FF 52%, #E9F9F2 100%);
+      padding: 36px 50px 24px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.14fr 1.06fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 40px;
+      line-height: 1.25;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 18px 0;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14px;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-primary);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #3B68F0;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：「宿題」と「自主学習」の意義とちがい完全ガイド"
+        data-notes="『なんで毎日宿題をやらなきゃいけないの？』『宿題と自主学習って何がちがうの？』——子どもからも保護者からもよく聞かれる大切な疑問に答えるガイドです。このスライドでは、宿題と自主学習それぞれの意義と違い、そしてAI時代の家庭学習の意味をわかりやすく整理しています。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">📚 子ども・保護者・先生みんなで考える「家庭学習」の基本</div>
+            <h1 class="cover-title">
+              どうしてやるの？<br>
+              <span style="color: #4F7CFF;">「宿題」</span>と<span style="color: #2EBD85;">「自主学習」</span><br>
+              意義とちがいガイド
+            </h1>
+            <p class="cover-subtitle">
+              「やらされる作業」から「自分をレベルアップさせる学び」へ！<br>
+              2つの家庭学習の役割と、力がぐんと伸びる取り組み方をまとめました。
+            </p>
+            <div class="cover-meta">
+              <div>📝 <strong>宿題</strong>：学校で「わかった」を「できる」に変える『基礎の自主トレ』</div>
+              <div>🌟 <strong>自主学習</strong>：自分の課題や興味に合わせて設計する『オーダーメイド特訓』</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div style="font-size: 16.5px; font-weight: 800; color: #1E3A8A; text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #DCE4F5;">
+              📌 このスライドでわかること（全8ページ）
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <div style="background: #EEF3FF; border: 1.5px solid #C9D8FF; border-radius: 12px; padding: 10px 14px;">
+                <strong style="font-size: 15px; color: #1E3A8A;">① どうして「宿題」をするの？（5つの意義）</strong>
+                <div style="font-size: 12.5px; color: #52607A; margin-top: 2px;">記憶の定着・つまずきの発見・自己管理力・学校と家庭の架け橋</div>
+              </div>
+              <div style="background: #E9F9F2; border: 1.5px solid #8CE0BD; border-radius: 12px; padding: 10px 14px;">
+                <strong style="font-size: 15px; color: #146E4B;">② どうして「自主学習」をするの？（5つの意義）</strong>
+                <div style="font-size: 12.5px; color: #52607A; margin-top: 2px;">メタ認知・自分に合った勉強法・自己決定感・好きの探究</div>
+              </div>
+              <div style="background: #FFF5E6; border: 1.5px solid #F6C376; border-radius: 12px; padding: 10px 14px;">
+                <strong style="font-size: 15px; color: #9A4E00;">③ 「宿題」と「自主学習」のちがい＆成長の階段</strong>
+                <div style="font-size: 12.5px; color: #52607A; margin-top: 2px;">6つの視点での比較表と、2つをつなぐステップアップ</div>
+              </div>
+              <div style="background: #F3EFFF; border: 1.5px solid #C3B2FF; border-radius: 12px; padding: 10px 14px;">
+                <strong style="font-size: 15px; color: #4C2EC9;">④ 伸びるやり方・迷ったときの3作戦・生成AI時代の意味</strong>
+                <div style="font-size: 12.5px; color: #52607A; margin-top: 2px;">❌もったいない作業と⭕伸びる学び、子どもへの語りかけ例</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 「宿題」と「自主学習」の意義とちがいガイド</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：宿題の意義（どうして宿題をするの？）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="01：どうして「宿題」をするの？ 5つの意義"
+        data-notes="まずは『宿題』の意義です。ひとことで言うと、宿題は学校でわかったことを自分の力で『できる』に変えるための『頭の自主トレ』です。脳の記憶の仕組みから見ても、家に帰ってから自分の頭で思い出しながら解く（アウトプット）ことで初めて定着します。また、計算や漢字の中身だけでなく、誘惑に区切りをつけて机に向かう『自己管理力』も鍛えています。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ どうして「宿題」をするの？（宿題の5つの意義）</span>
+          <h2 class="slide-title">📝 宿題とは？「わかった」を「できる」に変える『頭の自主トレ』</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            スポーツでコーチの説明を聞く（授業）だけでは試合で動けないのと同じ。<strong>家での素振り（宿題）</strong>を通して、知識と習慣を自分のものにします。
+          </div>
+
+          <div class="grid-5" style="flex: 1;">
+            <!-- 意義1 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">意義 ①</div>
+              <div style="font-size: 30px; text-align: center;">🧠</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #1E3A8A; text-align: center;">記憶をしっかり<br>定着させる</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                脳は授業で「わかった！」と思っても翌日には多くを忘れます。家で<strong>思い出しながら解く（アウトプット）</strong>ことで記憶が定着します。
+              </p>
+            </div>
+
+            <!-- 意義2 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">意義 ②</div>
+              <div style="font-size: 30px; text-align: center;">🔍</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #9A4E00; text-align: center;">ひとりのときの<br>つまずきに気づく</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                教室では先生や友だちがいて「わかった気」になりがち。<strong>家でひとりで解くことで初めて「自分の苦手」が見つかります。</strong>
+              </p>
+            </div>
+
+            <!-- 意義3 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-success);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">意義 ③</div>
+              <div style="font-size: 30px; text-align: center;">⏰</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #146E4B; text-align: center;">学習習慣と<br>自己管理力を育てる</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                動画やゲームの誘惑に区切りをつけて机に向かい、<strong>期限までにやり遂げる力（時間管理・やり抜く力）</strong>を毎日鍛えます。
+              </p>
+            </div>
+
+            <!-- 意義4 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">意義 ④</div>
+              <div style="font-size: 30px; text-align: center;">🏫</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #4C2EC9; text-align: center;">学校の授業を<br>もっと深くする</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                漢字・計算・音読などの基礎を家で補うことで、学校の45分間を<strong>「話し合い・実験・深く考える学び」</strong>にたっぷり使えます。
+              </p>
+            </div>
+
+            <!-- 意義5 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-danger);">
+              <div style="font-size: 12px; font-weight: 800; color: #B71C1C;">意義 ⑤</div>
+              <div style="font-size: 30px; text-align: center;">🌉</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #B71C1C; text-align: center;">学校と家庭を<br>つなぐ架け橋</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                保護者には「今の学びや苦手」を知る窓口に、先生には「一人ひとりの理解度」をつかんで次の授業に活かす手がかりになります。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ここが大事</span>
+            <span>宿題は「先生や親のためにやるおつかい」ではなく、<strong>「自分の脳と習慣をレベルアップさせる毎日の土台づくり」</strong>です。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ どうして「宿題」をするの？（宿題の5つの意義）</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：自主学習の意義（どうして自主学習をするの？）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="02：どうして「自主学習」をするの？ 5つの意義"
+        data-notes="続いて『自主学習（自学）』の意義です。自主学習は、学びのハンドルを先生から『子ども自身』へ渡していくトレーニングです。『自分は何が苦手か』『どうやって覚えると頭に入りやすいか』『何をもっと知りたいか』を自分で決めて振り返ることで、中学・高校・大人になっても一生使える『自分で学ぶ力』が育ちます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">02 ｜ どうして「自主学習」をするの？（自主学習の5つの意義）</span>
+          <h2 class="slide-title">🌟 自主学習とは？学びのハンドルを自分で握る『オリジナル特訓』</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: var(--color-success);">
+            出されたものをこなすだけでなく、<strong>「今の自分に何が必要か」「何をもっと知りたいか」を自分で決めて工夫する学び</strong>です。
+          </div>
+
+          <div class="grid-5" style="flex: 1;">
+            <!-- 意義1 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-success);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">意義 ①</div>
+              <div style="font-size: 30px; text-align: center;">🪞</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #146E4B; text-align: center;">自分を客観的に<br>見る力（メタ認知）</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                「何が得意で、どこでつまずいたか」を自分で診断しないと内容が決められないため、<strong>自分の現在地を見つめる力</strong>が育ちます。
+              </p>
+            </div>
+
+            <!-- 意義2 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">意義 ②</div>
+              <div style="font-size: 30px; text-align: center;">🛠️</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #1E3A8A; text-align: center;">「自分に合う勉強法」<br>が見つかる</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                書いて覚える・図にまとめる・問題を自作するなど、いろいろ試しながら<strong>一生使える「自分なりの最強の学び方」</strong>を体得できます。
+              </p>
+            </div>
+
+            <!-- 意義3 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">意義 ③</div>
+              <div style="font-size: 30px; text-align: center;">🔥</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #9A4E00; text-align: center;">「やらされ感」から<br>「自分ごと」へ</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                人は命令されると苦痛ですが、<strong>「自分で決めた（自己決定感）」</strong>と感じるとやる気と集中力がぐんと高まります。
+              </p>
+            </div>
+
+            <!-- 意義4 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">意義 ④</div>
+              <div style="font-size: 30px; text-align: center;">🔭</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #4C2EC9; text-align: center;">教科書の枠を超えた<br>「好き・なぜ？」探究</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                恐竜・宇宙・スポーツの戦術・料理の科学・街の歴史など、<strong>自分の好奇心をとことん深掘りする楽しさ</strong>を味わえます。
+              </p>
+            </div>
+
+            <!-- 意義5 -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-danger);">
+              <div style="font-size: 12px; font-weight: 800; color: #B71C1C;">意義 ⑤</div>
+              <div style="font-size: 30px; text-align: center;">🔄</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #B71C1C; text-align: center;">計画→実行→振り返り<br>のサイクルが育つ</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.48;">
+                やりっぱなしにせず「今日のやり方はどうだった？次はどう工夫しよう？」と<strong>学びを自分で改善する力（自己調整学習）</strong>がつきます。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner green">
+            <span class="banner-badge">ここが大事</span>
+            <span>自主学習は、<strong>「誰かに言われなくても、自分で課題を見つけて成長し続けられる人」</strong>になるための大切な練習です。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ どうして「自主学習」をするの？（自主学習の5つの意義）</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：徹底比較！「宿題」と「自主学習」はどう違うのか？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="03：徹底比較！「宿題」と「自主学習」のちがい"
+        data-notes="このスライドが一番の核心です。『宿題』と『自主学習』はどう違うのか、6つの視点で比べています。最大の違いは『誰が学びのメニューを決めるか（主導権）』です。宿題はクラス全員共通の基礎メニュー（給食やチーム練習）、自主学習は自分に合わせて選ぶオーダーメイド特訓（バイキングや個人練習）。2つは対立するものではなく、宿題で土台を作り、自主学習へステップアップする『成長の階段』です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">03 ｜ 「宿題」と「自主学習」はどう違うの？</span>
+          <h2 class="slide-title">⚖️ 一目でわかる！「宿題」と「自主学習」6つのちがい＆関係性</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 12px;">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 18%; background: #F1F5F9; color: #334155;">くらべる視点</th>
+                <th style="width: 41%; background: #EEF3FF; color: #1E3A8A;">📝 宿題（一斉課題）</th>
+                <th style="width: 41%; background: #E9F9F2; color: #146E4B;">🌟 自主学習（自学）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>① 誰が決めるか</strong></td>
+                <td><strong>先生</strong>（クラス全員に共通の課題を出す）</td>
+                <td><strong>子ども自身</strong>（自分でテーマとやり方を決める）</td>
+              </tr>
+              <tr>
+                <td><strong>② 主な目的</strong></td>
+                <td>授業で学んだ基礎の定着・毎日の学習習慣づくり</td>
+                <td>自分に合った学び方の習得・苦手克服・興味の探究</td>
+              </tr>
+              <tr>
+                <td><strong>③ 内容・レベル</strong></td>
+                <td>全員が共通して身につけたい基礎（計算・漢字・音読）</td>
+                <td>自分の弱点・得意・疑問に合わせた<strong>オーダーメイド</strong></td>
+              </tr>
+              <tr>
+                <td><strong>④ 身につく力</strong></td>
+                <td>基礎学力、期限を守る力、コツコツ続ける力</td>
+                <td><strong>課題発見力、自己決定力、学び方を工夫する力</strong></td>
+              </tr>
+              <tr>
+                <td><strong>⑤ 身近なたとえ</strong></td>
+                <td>全員共通の「給食」／コーチが決めた「チーム素振り」</td>
+                <td>自分で選ぶ「バイキング」／自分で組む「個人特訓」</td>
+              </tr>
+              <tr>
+                <td><strong>⑥ ゴール</strong></td>
+                <td>出された課題をていねいにやり遂げること</td>
+                <td>「力がついた！」「新しい発見があった！」と実感すること</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <!-- 関係性バナー（成長の階段） -->
+          <div style="background: linear-gradient(90deg, #EEF3FF 0%, #FFFFFF 48%, #E9F9F2 100%); border: 2px solid var(--color-primary); border-radius: 14px; padding: 11px 20px; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="background: var(--color-primary); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 8px;">ステップ1：宿題</span>
+              <span style="font-size: 14.5px; font-weight: 700; color: #1E3A8A;">基礎の「型」と「毎日学ぶ習慣」を作る</span>
+            </div>
+            <div style="font-size: 22px; font-weight: 900; color: var(--color-accent);">➡ 成長の階段 ➡</div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span style="background: var(--color-success); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 8px;">ステップ2：自主学習</span>
+              <span style="font-size: 14.5px; font-weight: 700; color: #146E4B;">自分で学びを設計できる「自立した学習者」へ！</span>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 「宿題」と「自主学習」6つのちがい＆関係性</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：もったいないやり方 vs 力がぐんと伸びるやり方
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="04：❌ もったいないやり方 vs ⭕ 力が伸びるやり方"
+        data-notes="せっかく時間をかけても、ただ欄を埋めるだけの『作業』になってしまうと、宿題も自主学習も意義が薄れてしまいます。ここでは『もったいない取り組み方』と『ぐんと力が伸びる取り組み方』を具体的に見比べてみましょう。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">04 ｜ せっかくやるなら伸ばしたい！取り組み方のちがい</span>
+          <h2 class="slide-title">同じ20分でも大ちがい！「❌ もったいない作業」と「⭕ 力が伸びる学び」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：宿題の比較 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <h3 class="card-title">📝 宿題のやり方くらべ</h3>
+              <div style="background: #FFF5F5; border-left: 5px solid var(--color-danger); border-radius: 10px; padding: 11px 14px; font-size: 14px; line-height: 1.5;">
+                <strong style="color: #B71C1C;">❌ 意義が薄れる「作業」モード</strong>
+                <ul style="margin: 5px 0 0; padding-left: 18px;">
+                  <li>答えを丸写ししたり、生成AIに全部解かせて写すだけ</li>
+                  <li>丸つけをせず、まちがえた問題をやりっぱなしにする</li>
+                  <li>「先生や親に怒られないため」に急いで雑に埋める</li>
+                </ul>
+              </div>
+              <div style="background: #F2FBF7; border-left: 5px solid var(--color-success); border-radius: 10px; padding: 11px 14px; font-size: 14px; line-height: 1.5; margin-top: 4px;">
+                <strong style="color: #146E4B;">⭕ 力がぐんと伸びる「トレーニング」モード</strong>
+                <ul style="margin: 5px 0 0; padding-left: 18px;">
+                  <li>まず自分の頭で考えて解き、<strong>まちがえた問題こそ宝物として解き直す</strong></li>
+                  <li>わからない問題には印（？マーク）をつけて、翌日先生や友だちに聞く</li>
+                  <li>ていねいに取り組み、「できるようになった！」を味わう</li>
+                </ul>
+              </div>
+            </div>
+
+            <!-- 右：自主学習の比較 -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <h3 class="card-title" style="color: #146E4B;">🌟 自主学習のやり方くらべ</h3>
+              <div style="background: #FFF5F5; border-left: 5px solid var(--color-danger); border-radius: 10px; padding: 11px 14px; font-size: 14px; line-height: 1.5;">
+                <strong style="color: #B71C1C;">❌ 意義が薄れる「ページ埋め」モード</strong>
+                <ul style="margin: 5px 0 0; padding-left: 18px;">
+                  <li>「1ページ埋めること」がゴールになり、大きな字でスペースを埋める</li>
+                  <li>すでに完璧にできる簡単な計算ばかり毎日くり返す</li>
+                  <li>教科書やネットの文章を、意味も考えずそのまま丸写しする</li>
+                </ul>
+              </div>
+              <div style="background: #F2FBF7; border-left: 5px solid var(--color-success); border-radius: 10px; padding: 11px 14px; font-size: 14px; line-height: 1.5; margin-top: 4px;">
+                <strong style="color: #146E4B;">⭕ 力がぐんと伸びる「作戦＆ふり返り」モード</strong>
+                <ul style="margin: 5px 0 0; padding-left: 18px;">
+                  <li>最初に<strong>「今日の小さなめあて」</strong>を1行書いてから始める</li>
+                  <li>自分の言葉で言い換えたり、図や表、色分けを使って整理する</li>
+                  <li>終わりに1〜2行で<strong>「わかったこと・次にがんばること」</strong>を書く！</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">最強のコツ</span>
+            <span>自主学習はノートの「量（びっしり度）」よりも、<strong>「めあて → やってみる → ふり返り」の3点セット</strong>があるかで伸び方が劇的に変わります！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ ❌ もったいない作業 vs ⭕ 力が伸びる学び</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：子どもへの伝え方＆自主学習で迷ったときの「3つの作戦」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="05：子どもへの伝え方＆自主学習「3つの作戦」"
+        data-notes="『自主学習って何をやればいいかわからない！』という声もよくあります。そんなときは『①ニガテ退治作戦』『②授業パワーアップ作戦』『③好き・ギモン探究作戦』の3つのボックスから選ぶように伝えると、どの子も迷わずスタートできます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">05 ｜ 子どもへの伝え方 ＆ 自主学習のメニュー選び</span>
+          <h2 class="slide-title">「何やればいいかわからない！」を解決する自主学習「3つの作戦」</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 子どもへの声かけ例 -->
+          <div style="background: #FFFFFF; border: 2px solid var(--color-accent); border-radius: 14px; padding: 11px 18px; display: flex; align-items: center; gap: 14px;">
+            <div style="font-size: 34px; line-height: 1;">💬</div>
+            <div style="font-size: 14.5px; line-height: 1.5; color: var(--color-text);">
+              <strong style="color: #9A4E00;">子どもへの語りかけ例：</strong>
+              「宿題はみんなで同じ栄養をとる<strong>『給食』</strong>、自主学習は今の自分に合わせてメニューを選ぶ<strong>『自分だけのオリジナル特訓』</strong>だよ！ 次の3つの作戦から、今日の自分にぴったりの1つを選んでみよう！」
+            </div>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 作戦1 -->
+            <div class="card" style="border-top: 5px solid var(--color-danger);">
+              <div style="font-size: 12px; font-weight: 800; color: #B71C1C;">作戦 ① ｜ 弱点をレベルアップ！</div>
+              <h3 class="card-title" style="color: #B71C1C;">⚔️ ニガテ退治作戦</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                返ってきたテストや計算ドリル、漢字小テストで<strong>まちがえた問題だけを集めて、自分の力で解けるようになるまで解き直す</strong>作戦です。
+              </p>
+              <div class="example-box red">
+                <strong>ノート例</strong>：「分数のひき算リベンジ！」「まちがえた漢字5個で短い文を作る」
+              </div>
+            </div>
+
+            <!-- 作戦2 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">作戦 ② ｜ 学校の授業が楽しくなる！</div>
+              <h3 class="card-title">📖 授業パワーアップ作戦</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                今日習った理科や社会の内容を<strong>イラストや図でわかりやすくまとめ直す（復習）</strong>、または明日習う単元の言葉や地図を先に調べておく（予習）作戦です。
+              </p>
+              <div class="example-box">
+                <strong>ノート例</strong>：「電気のはたらきまとめ図解」「次回の物語の音読＆わからない言葉調べ」
+              </div>
+            </div>
+
+            <!-- 作戦3 -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">作戦 ③ ｜ わくわく好奇心を広げる！</div>
+              <h3 class="card-title" style="color: #146E4B;">🔭 好き・ギモン探究作戦</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                ニュース・図鑑・日常の中で<strong>「どうしてだろう？」「もっと知りたい！」と思ったテーマを調べて、自分の言葉と感想でまとめる</strong>作戦です。
+              </p>
+              <div class="example-box green">
+                <strong>ノート例</strong>：「なぜ空は夕方に赤くなるの？」「好きなサッカー選手の国を調べよう」
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">保護者の関わり方</span>
+            <span>「全部できた？」より、<strong>「今日はどの作戦にしたの？」「一番おもしろかった発見はどれ？」</strong>と声をかけると主体性が育ちます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ 子どもへの伝え方 ＆ 自主学習「3つの作戦」</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：生成AI時代の「宿題」と「自主学習」の価値
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="06：生成AI時代だからこそ高まる「宿題と自主学習」の価値"
+        data-notes="今やスマートフォンや生成AIを使えば、計算の答えも作文も一瞬で出てしまう時代になりました。『じゃあもう宿題や自主学習はいらないの？』と思うかもしれませんが、実は逆です。答えをロボットに丸投げしても自分の脳の筋肉はつきません。AI時代だからこそ、自分の頭で考える『宿題』と、自分で問いを立てて学びを設計する『自主学習』の価値がこれまで以上に高まっています。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">06 ｜ これからの時代（生成AI時代）における意味</span>
+          <h2 class="slide-title">🤖 答えはAIが出せる時代。だからこそ「宿題」と「自主学習」の価値が上がる！</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: var(--color-purple);">
+            AIに答えを聞くだけなら1秒でできる時代。<strong>「筋トレをロボットに代わってもらっても自分の筋肉はつかない」</strong>からこそ、家庭学習の本質が見直されています。
+          </div>
+
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：AI時代の宿題の価値 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">📝 AI時代における「宿題」の新しい価値</div>
+              <h3 class="card-title">「答えを早く埋める」から「自分の頭で試行錯誤する筋トレ」へ</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-blue">●</span>
+                  <div><strong>基礎の土台がないとAIのウソに気づけない</strong>：基本的な計算力・読解力・知識があるからこそ、AIが出した情報の正しさを判断（ファクトチェック）できます。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">●</span>
+                  <div><strong>プロセス（考えた道筋）を大切にする</strong>：「答えが合っているか」だけでなく「どうやって考えたか」「どこで迷ったか」を自分の言葉で残すことが価値になります。</div>
+                </li>
+              </ul>
+              <div class="example-box">
+                💡 AIは「答えを丸写しする相手」ではなく、<strong>「ヒントをもらう・見直しを相談するコーチ」</strong>として使うのが鉄則！
+              </div>
+            </div>
+
+            <!-- 右：AI時代の自主学習の価値 -->
+            <div class="card" style="border-top: 5px solid var(--color-success); background: linear-gradient(180deg, #F4FCF8 0%, #FFFFFF 45%);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">🌟 AI時代における「自主学習」の新しい価値</div>
+              <h3 class="card-title" style="color: #146E4B;">「問いを立てる力」と「学びを設計する力」こそ最強の武器！</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-green">●</span>
+                  <div><strong>AIは「質問」がないと動けない</strong>：「なぜこうなるんだろう？」「これをもっと調べたい！」という<strong>最初の問いを立てるのは人間にしかできない力</strong>です。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-green">●</span>
+                  <div><strong>自分の実体験と好奇心がオリジナルになる</strong>：自分で実験したこと、観察して驚いたこと、街で見つけた発見は、どのAIにも書けない最高の学びになります。</div>
+                </li>
+              </ul>
+              <div class="example-box green">
+                🌟 <strong>自主学習は、AI時代を生き抜く「自分で問い、自分で学ぶ力」を育てる最高のフィールド</strong>です！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ 生成AI時代における「宿題」と「自主学習」の価値</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：まとめ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="07：まとめ｜宿題と自主学習を「自分の成長を楽しむ時間」に"
+        data-notes="最後のまとめです。宿題は『基礎の土台と習慣づくり』、自主学習は『自分の学び方をデザインする力』。2つが車輪のようにかみ合うことで、子どもたちは誰かに言われなくても自分で成長し続けられる力を身につけていきます。今日からぜひ、『何のためにやるのかな？』を親子やクラスで話し合ってみてください。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">07 ｜ まとめ</span>
+          <h2 class="slide-title">まとめ：「宿題」と「自主学習」の両輪で、一生モノの学ぶ力を育てよう</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <!-- 3つのまとめポイント -->
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">POINT 1 ｜ 宿題の意義</div>
+              <h3 class="card-title">「わかった」を「できる」に変える土台</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                家でひとりで思い出しながら解くことで記憶が定着し、<strong>自分のつまずき・学習習慣・自己管理力</strong>が育ちます。
+              </p>
+              <div class="example-box">
+                📝 まちがえた問題は「伸びしろの宝物」！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-success);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">POINT 2 ｜ 自主学習の意義</div>
+              <h3 class="card-title" style="color: #146E4B;">「自分の学び方」を自分で設計する力</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                自分でテーマと方法を選び振り返ることで、<strong>メタ認知・自己決定感・好奇心を深掘りする力</strong>が大きく伸びます。
+              </p>
+              <div class="example-box green">
+                🌟 「めあて → 実行 → ふり返り」の3点セット！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #D97706;">POINT 3 ｜ 2つのちがいと関係</div>
+              <h3 class="card-title" style="color: #9A4E00;">「共通メニュー」から「オリジナル特訓」へ</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                宿題は全員共通の土台づくり、自主学習は自分専用の特訓。<strong>宿題から自主学習へと学びのハンドルを渡していく成長の階段</strong>です。
+              </p>
+              <div class="example-box orange">
+                🚀 3つの作戦（ニガテ退治・授業・好き探究）で楽しく！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 18px; padding: 13px 24px;">
+            <span>🌟 家庭学習は「やらされる義務」ではなく、昨日の自分より少し強くなる「成長を楽しむ時間」にしよう！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ（教育AIカンパニー 家庭学習ガイド）</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ まえへ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">つぎへ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        updateStageScale();
+      });
+
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2293 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>たいいく作戦ボード（動き録画＆動画書き出し対応）</title>
+  <style>
+    /* ==========================================================================
+       基本スタイル・教育デザインシステム変数
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #3861DB;
+      --color-primary-light: #E8EFFF;
+      --color-accent: #FFB547;
+      --color-accent-dark: #D98A16;
+      --color-accent-light: #FFF4E2;
+      --color-success: #2EBD85;
+      --color-success-light: #E5F9F0;
+      --color-danger: #FF6B6B;
+      --color-danger-light: #FFEBEB;
+      --color-bg: #F7F9FF;
+      --color-card: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-muted: #5C627D;
+      --color-border: #DCE4F5;
+      --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 6px 20px rgba(43, 45, 66, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-main);
+      font-size: 16px;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    button, input, select {
+      font-family: var(--font-main);
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    button:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .app-shell {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 10px 12px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--color-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px 14px;
+      border: 2px solid #EDF1FA;
+    }
+
+    /* 共通ボタン */
+    .btn-primary {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 3px 0 var(--color-primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-success {
+      background: var(--color-success);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 3px 0 #1F9A6A;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-accent {
+      background: var(--color-accent);
+      color: #2B2D42;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 3px 0 var(--color-accent-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-danger {
+      background: var(--color-danger);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 800;
+      min-height: 46px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 3px 0 #D64545;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-size: 15px;
+      font-weight: 700;
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--color-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .btn-ghost.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .form-input {
+      min-height: 44px;
+      padding: 6px 10px;
+      font-size: 15px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--color-border);
+      background: #FAFCFF;
+      color: var(--color-text);
+    }
+
+    /* ==========================================================================
+       ヘッダー・種目選択バー
+       ========================================================================== */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-title h1 {
+      margin: 0;
+      font-size: clamp(19px, 3vw, 24px);
+      font-weight: 800;
+      color: var(--color-text);
+    }
+
+    .court-pills-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .court-pill {
+      min-height: 42px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: #F1F5FD;
+      border: 2px solid var(--color-border);
+      color: var(--color-text);
+      font-size: 15px;
+      font-weight: 800;
+    }
+    .court-pill.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+       操作ツールバー（ペン・録画・場面アニメ・動画書き出し）
+       ========================================================================== */
+    .toolbar-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .toolbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pen-color-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 3px solid #CBD5E1;
+    }
+    .pen-color-btn.active {
+      border-color: #2B2D42;
+      transform: scale(1.14);
+      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px var(--color-primary);
+    }
+
+    .rec-indicator {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background: var(--color-danger-light);
+      color: #C93B3B;
+      border: 2px solid var(--color-danger);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .rec-indicator.visible {
+      display: inline-flex;
+    }
+    .rec-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #EF4444;
+      animation: blinkRec 0.9s infinite;
+    }
+    @keyframes blinkRec {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    /* ==========================================================================
+       場面タイムライン＆キャンバスステージ
+       ========================================================================== */
+    .scene-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed var(--color-border);
+    }
+    .scene-tab {
+      min-height: 42px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: #F4F7FF;
+      border: 2px solid var(--color-border);
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-text);
+    }
+    .scene-tab.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .stage-container {
+      display: flex;
+      justify-content: center;
+      background: #E2E8F0;
+      border-radius: var(--radius-md);
+      padding: 8px;
+    }
+    canvas#tacticsCanvas {
+      width: 100%;
+      max-width: 860px;
+      height: auto;
+      aspect-ratio: 860 / 500;
+      border-radius: 10px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16);
+      touch-action: none;
+      cursor: grab;
+      background: #2E7D32;
+    }
+    canvas#tacticsCanvas.pen-cursor {
+      cursor: crosshair;
+    }
+
+    /* ==========================================================================
+       下部パネル（選択中キャラクター編集 ＆ 人形・道具追加）
+       ========================================================================== */
+    .bottom-panels {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 12px;
+    }
+
+    .avatar-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+    .avatar-choice-btn {
+      min-height: 54px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #FAFCFF;
+      border: 2px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--color-text);
+    }
+    .avatar-choice-btn.active {
+      background: var(--color-primary-light);
+      border-color: var(--color-primary);
+      color: var(--color-primary-dark);
+    }
+
+    .team-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      display: inline-block;
+      border: 2px solid rgba(0, 0, 0, 0.25);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 900;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+
+    @media (max-width: 820px) {
+      .bottom-panels {
+        grid-template-columns: 1fr;
+      }
+      .avatar-picker-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    /* ==========================================================================
+       動画プレビュー＆iPad保存モーダル
+       ========================================================================== */
+    .video-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+    .video-modal-backdrop.open {
+      display: flex;
+    }
+    .video-modal-card {
+      width: 100%;
+      max-width: 640px;
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .video-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .video-modal-header h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      color: var(--color-text);
+    }
+    .format-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--color-primary-light);
+      color: var(--color-primary-dark);
+      font-size: 12px;
+      font-weight: 800;
+      border: 1.5px solid #BFCFFF;
+    }
+    .video-preview-player {
+      width: 100%;
+      max-height: 340px;
+      border-radius: 10px;
+      background: #0F172A;
+      border: 1.5px solid var(--color-border);
+    }
+    .video-guide-box {
+      background: #F0F9FF;
+      border: 1.5px solid #BAE6FD;
+      color: #0369A1;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.5;
+    }
+    .video-modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー＆種目切り替え -->
+    <header class="card top-header">
+      <div class="brand-title">
+        <span style="font-size: 28px;">🏅</span>
+        <div>
+          <h1>たいいく作戦ボード</h1>
+          <div style="font-size: 13px; color: var(--color-text-muted); font-weight: 700;">
+            人形をうごかして相談・録画・動画で書き出し！
+          </div>
+        </div>
+      </div>
+
+      <div class="court-pills-row" id="courtPillsRow"></div>
+
+      <div class="tool-group">
+        <button type="button" class="btn-ghost" id="exportJsonBtn" style="min-height: 42px; font-size: 14px;">💾 作戦保存</button>
+        <button type="button" class="btn-ghost" id="importJsonBtn" style="min-height: 42px; font-size: 14px;">📂 読込</button>
+        <input type="file" id="importJsonInput" accept=".json,application/json" style="display: none;">
+      </div>
+    </header>
+
+    <!-- ツールバー：操作モード・動画録画・場面アニメ -->
+    <section class="card toolbar-grid">
+      <div class="toolbar-row">
+        <!-- 動かす / 矢印ペン -->
+        <div class="tool-group">
+          <button type="button" class="btn-ghost active" id="toolMoveBtn">👆 人形をうごかす</button>
+          <button type="button" class="btn-ghost" id="toolPenBtn">🖊️ 矢印ペン</button>
+          <div class="tool-group" id="penColorPalette">
+            <button type="button" class="pen-color-btn active" data-pen-color="#FF3B30" style="background: #FF3B30;" aria-label="赤ペン"></button>
+            <button type="button" class="pen-color-btn" data-pen-color="#2563EB" style="background: #2563EB;" aria-label="青ペン"></button>
+            <button type="button" class="pen-color-btn" data-pen-color="#FACC15" style="background: #FACC15;" aria-label="黄ペン"></button>
+            <button type="button" class="pen-color-btn" data-pen-color="#FFFFFF" style="background: #FFFFFF;" aria-label="白ペン"></button>
+          </div>
+          <button type="button" class="btn-ghost" id="undoStrokeBtn" style="min-height: 42px;">↩ 線もどす</button>
+          <button type="button" class="btn-ghost" id="clearStrokesBtn" style="min-height: 42px;">🗑 線けす</button>
+        </div>
+
+        <!-- リアルタイム動き録画＆動画書き出し -->
+        <div class="tool-group">
+          <div class="rec-indicator" id="recIndicator">
+            <span class="rec-dot"></span>
+            <span id="recTimerLabel">録画中 0.0秒</span>
+          </div>
+          <button type="button" class="btn-danger" id="startLiveRecBtn">⏺ 動きを録画</button>
+          <button type="button" class="btn-ghost" id="stopLiveRecBtn" style="display: none;">⏹ 録画ストップ</button>
+          <button type="button" class="btn-primary" id="replayLiveRecBtn" disabled>▶️ 録画リプレイ</button>
+          <button type="button" class="btn-success" id="downloadLiveVideoBtn" disabled>💾 録画を動画保存</button>
+        </div>
+      </div>
+
+      <!-- 場面タイムライン ＆ 場面アニメ再生・動画書き出し -->
+      <div class="scene-bar">
+        <div class="tool-group" id="sceneTabsGroup"></div>
+        <button type="button" class="btn-ghost" id="addSceneBtn" style="min-height: 42px; color: #167A52;">＋ 場面ふやす</button>
+        <button type="button" class="btn-ghost" id="delSceneBtn" style="min-height: 42px; color: #C93B3B;">🗑 場面けす</button>
+
+        <div class="tool-group" style="margin-left: auto;">
+          <label style="font-size: 14px; font-weight: 700;">
+            <input type="checkbox" id="showTrailCheck" checked> 移動矢印
+          </label>
+          <select id="animSpeedSelect" class="form-input" style="min-height: 40px;">
+            <option value="2200">ゆっくり</option>
+            <option value="1400" selected>ふつう</option>
+            <option value="800">はやい</option>
+          </select>
+          <button type="button" class="btn-accent" id="playSceneAnimBtn">▶️ 場面アニメ</button>
+          <button type="button" class="btn-success" id="exportSceneVideoBtn">📹 アニメ動画書き出し</button>
+        </div>
+      </div>
+
+      <!-- 作戦メモ入力 -->
+      <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+        <span style="font-weight: 800; font-size: 15px; color: var(--color-primary-dark);">💬 この場面の作戦メモ:</span>
+        <input type="text" id="sceneMemoInput" class="form-input" style="flex: 1; min-width: 240px;" placeholder="例：① まずは 2人で パスをつないで ゴール前に 走る！">
+      </div>
+    </section>
+
+    <!-- コートキャンバス -->
+    <section class="card stage-container">
+      <canvas id="tacticsCanvas" width="860" height="500"></canvas>
+    </section>
+
+    <!-- 下部パネル：選択中トークン編集 ＆ 人形・道具の追加 -->
+    <section class="bottom-panels">
+      <!-- 左：選択中の人形をカスタマイズ -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <h2 style="margin: 0; font-size: 18px;">🎨 えらんだ人形をチェンジ</h2>
+          <button type="button" class="btn-danger" id="deleteSelectedTokenBtn" style="min-height: 38px; padding: 4px 10px; font-size: 14px;">🗑 けす</button>
+        </div>
+        <div id="selectedTokenNotice" style="font-size: 14px; color: var(--color-text-muted); font-weight: 700;">
+          コート上の人形をタップすると、名前や見た目を変えられます。
+        </div>
+
+        <div id="selectedTokenEditor" style="display: none; flex-direction: column; gap: 10px;">
+          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <label style="font-weight: 800; font-size: 14px;">なまえ・番号:
+              <input type="text" id="editTokenLabelInput" class="form-input" maxlength="6" style="width: 120px;">
+            </label>
+            <div class="tool-group" id="editTeamColors">
+              <button type="button" class="btn-ghost" data-edit-team="red" style="min-height: 40px;"><span class="team-dot" style="background: #EF4444;"></span>赤</button>
+              <button type="button" class="btn-ghost" data-edit-team="blue" style="min-height: 40px;"><span class="team-dot" style="background: #3B82F6;"></span>青</button>
+              <button type="button" class="btn-ghost" data-edit-team="yellow" style="min-height: 40px;"><span class="team-dot" style="background: #F59E0B;"></span>黄</button>
+              <button type="button" class="btn-ghost" data-edit-team="green" style="min-height: 40px;"><span class="team-dot" style="background: #10B981;"></span>緑</button>
+            </div>
+          </div>
+
+          <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+            見た目（男子4パターン ／ 女子4パターン）：
+          </div>
+          <div class="avatar-picker-grid" id="editAvatarGrid"></div>
+        </div>
+      </div>
+
+      <!-- 右：新しい人形・ボール・コーンを追加 ＆ 初期配置 -->
+      <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+        <h2 style="margin: 0; font-size: 18px;">➕ 人形・ボールをふやす</h2>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <select id="addTeamSelect" class="form-input">
+            <option value="red">🔴 あかチーム</option>
+            <option value="blue">🔵 あおチーム</option>
+            <option value="yellow">🟡 きいろチーム</option>
+            <option value="green">🟢 みどりチーム</option>
+          </select>
+          <select id="addAvatarSelect" class="form-input"></select>
+          <button type="button" class="btn-primary" id="addPlayerBtn">＋ 人形を追加</button>
+        </div>
+
+        <div class="tool-group">
+          <button type="button" class="btn-accent" id="addBallBtn">⚽ ボールを追加</button>
+          <button type="button" class="btn-ghost" id="addConeBtn">🔺 コーンを追加</button>
+        </div>
+
+        <div style="border-top: 1.5px dashed var(--color-border); padding-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+          <span style="font-size: 14px; font-weight: 800; color: var(--color-text-muted);">かんたん初期配置:</span>
+          <button type="button" class="btn-ghost" id="preset5v5Btn" style="min-height: 42px;">⚡ 5対5（男女ミックス）</button>
+          <button type="button" class="btn-ghost" id="preset4v4Btn" style="min-height: 42px;">⚡ 4対4（男女ミックス）</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 動画プレビュー＆iPad保存モーダル -->
+  <div class="video-modal-backdrop" id="videoPreviewModal" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+    <div class="video-modal-card">
+      <div class="video-modal-header">
+        <h2 id="videoModalTitle">🎬 作戦動画ができました！（再生・保存）</h2>
+        <span class="format-badge" id="videoFormatBadge">MP4動画（iPad・PC標準対応）</span>
+      </div>
+
+      <video id="previewVideoPlayer" class="video-preview-player" controls playsinline></video>
+
+      <div class="video-guide-box">
+        💡 iPadでは「📱 写真・ファイルに共有/保存」からカメラロール（ビデオを保存）やファイル、ロイロノート等へ直接保存できます。
+      </div>
+
+      <div class="video-modal-actions">
+        <button type="button" class="btn-primary" id="shareVideoBtn" style="display: none;">📱 iPadの写真・ファイルに共有/保存</button>
+        <button type="button" class="btn-success" id="directDownloadVideoBtn">📥 動画ファイルをダウンロード（.mp4）</button>
+        <button type="button" class="btn-ghost" id="closeVideoModalBtn">✖ とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. コート定義（6種目）＆ 人形アバター定義（男女各4パターン・計8種）
+         ======================================================================== */
+      const STORAGE_KEY = "sports_tactics_board_v1";
+      const CANVAS_WIDTH = 860;
+      const CANVAS_HEIGHT = 500;
+
+      /**
+       * 6種類の体育コート定義を返す
+       */
+      function getCourtDefinitions() {
+        return [
+          { id: "soccer", label: "⚽ サッカー", ballType: "soccer" },
+          { id: "basketball", label: "🏀 バスケ", ballType: "basketball" },
+          { id: "portball", label: "🤾 ポートボール", ballType: "basketball" },
+          { id: "tagrugby", label: "🏉 タグラグビー", ballType: "rugby" },
+          { id: "dodgeball", label: "🏐 ドッジボール", ballType: "dodgeball" },
+          { id: "plain", label: "🟩 じゆう", ballType: "soccer" }
+        ];
+      }
+
+      /**
+       * 男女各4パターン（計8種）のキャラクター定義を返す
+       */
+      function getAvatarDefinitions() {
+        return [
+          { id: "boy_short", gender: "boy", label: "男子① 短髪", icon: "👦" },
+          { id: "boy_band", gender: "boy", label: "男子② バンド", icon: "🏃‍♂️" },
+          { id: "boy_glasses", gender: "boy", label: "男子③ メガネ", icon: "🤓" },
+          { id: "boy_cap", gender: "boy", label: "男子④ 帽子", icon: "🧢" },
+          { id: "girl_ponytail", gender: "girl", label: "女子① ポニー", icon: "👧" },
+          { id: "girl_twintail", gender: "girl", label: "女子② ツイン", icon: "🎀" },
+          { id: "girl_bob", gender: "girl", label: "女子③ ボブ", icon: "👩" },
+          { id: "girl_band", gender: "girl", label: "女子④ バンド", icon: "🏃‍♀️" }
+        ];
+      }
+
+      const TEAM_COLORS = {
+        red: { fill: "#EF4444", stroke: "#991B1B", text: "#FFFFFF", band: "#FEE2E2" },
+        blue: { fill: "#3B82F6", stroke: "#1E40AF", text: "#FFFFFF", band: "#DBEAFE" },
+        yellow: { fill: "#F59E0B", stroke: "#92400E", text: "#1E293B", band: "#FEF3C7" },
+        green: { fill: "#10B981", stroke: "#065F46", text: "#FFFFFF", band: "#D1FAE5" }
+      };
+
+      const COURTS = getCourtDefinitions();
+      const AVATARS = getAvatarDefinitions();
+
+      /* ========================================================================
+         2. 補間アニメーション・録画再生の純粋ロジック関数
+         ======================================================================== */
+      function easeInOutCubic(x) {
+        return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+      }
+
+      /**
+       * 2つの場面座標の間をイージング比率で補間計算する
+       */
+      function interpolatePositions(fromPositions, toPositions, tokens, progress) {
+        const t = easeInOutCubic(Math.max(0, Math.min(1, progress)));
+        const result = {};
+        tokens.forEach(function (tok) {
+          const p1 = (fromPositions && fromPositions[tok.id]) || { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2 };
+          const p2 = (toPositions && toPositions[tok.id]) || p1;
+          result[tok.id] = {
+            x: p1.x + (p2.x - p1.x) * t,
+            y: p1.y + (p2.y - p1.y) * t
+          };
+        });
+        return result;
+      }
+
+      /**
+       * 録画フレーム列から指定経過時刻に該当するスナップショットを返す
+       */
+      function sampleTimelineFrames(frames, elapsedMs) {
+        if (!Array.isArray(frames) || frames.length === 0) return null;
+        let picked = frames[0];
+        for (let i = 1; i < frames.length; i++) {
+          if (frames[i].t <= elapsedMs) {
+            picked = frames[i];
+          } else {
+            break;
+          }
+        }
+        return picked;
+      }
+
+      /* ========================================================================
+         3. データ初期化・安全な保存（Googleサイトiframe対応）
+         ======================================================================== */
+      function createInitialPresetBoard(teamSize, courtId) {
+        const tokens = [];
+        const pos1 = {};
+        const pos2 = {};
+        const boyAvatars = ["boy_short", "boy_band", "boy_glasses", "boy_cap"];
+        const girlAvatars = ["girl_ponytail", "girl_twintail", "girl_bob", "girl_band"];
+
+        // 赤チーム（左側・男女ミックス）
+        for (let i = 0; i < teamSize; i++) {
+          const isGirl = i % 2 === 1;
+          const id = "red_" + (i + 1);
+          tokens.push({
+            id: id,
+            kind: "player",
+            team: "red",
+            avatar: isGirl ? girlAvatars[i % 4] : boyAvatars[i % 4],
+            label: "赤" + (i + 1)
+          });
+          const yStep = CANVAS_HEIGHT / (teamSize + 1);
+          const baseX = i === 0 ? 110 : i % 2 === 0 ? 225 : 325;
+          pos1[id] = { x: baseX, y: Math.round(yStep * (i + 1)) };
+          pos2[id] = { x: Math.min(760, baseX + (i === 0 ? 30 : 170)), y: Math.round(yStep * (i + 1) + (i % 2 === 0 ? -25 : 25)) };
+        }
+
+        // 青チーム（右側・男女ミックス）
+        for (let i = 0; i < teamSize; i++) {
+          const isGirl = i % 2 === 0;
+          const id = "blue_" + (i + 1);
+          tokens.push({
+            id: id,
+            kind: "player",
+            team: "blue",
+            avatar: isGirl ? girlAvatars[(i + 1) % 4] : boyAvatars[(i + 1) % 4],
+            label: "青" + (i + 1)
+          });
+          const yStep = CANVAS_HEIGHT / (teamSize + 1);
+          const baseX = i === 0 ? 750 : i % 2 === 0 ? 635 : 535;
+          pos1[id] = { x: baseX, y: Math.round(yStep * (i + 1)) };
+          pos2[id] = { x: Math.max(100, baseX - (i === 0 ? 20 : 120)), y: Math.round(yStep * (i + 1)) };
+        }
+
+        // ボール
+        const ballId = "ball_main";
+        tokens.push({ id: ballId, kind: "ball", label: "ボール" });
+        pos1[ballId] = { x: 345, y: 250 };
+        pos2[ballId] = { x: 525, y: 180 };
+
+        return {
+          courtId: courtId || "soccer",
+          tokens: tokens,
+          scenes: [
+            { title: "場面 1", memo: "① さいしょの ポジション", positions: pos1, strokes: [] },
+            { title: "場面 2", memo: "② サイドへ パスを出して せめよう！", positions: pos2, strokes: [] }
+          ]
+        };
+      }
+
+      let boardData = createInitialPresetBoard(5, "soccer");
+
+      function loadBoardData() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.tokens) && Array.isArray(parsed.scenes) && parsed.scenes.length > 0) {
+              boardData = parsed;
+            }
+          }
+        } catch (err) {}
+      }
+
+      function saveBoardData() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(boardData));
+        } catch (err) {}
+      }
+
+      /* ========================================================================
+         4. アプリ状態・DOM参照
+         ======================================================================== */
+      loadBoardData();
+
+      const state = {
+        currentSceneIdx: 0,
+        toolMode: "move", // "move" | "pen"
+        penColor: "#FF3B30",
+        selectedTokenId: null,
+        draggingTokenId: null,
+        activePenStroke: null,
+        // 場面アニメーション状態
+        isAnimating: false,
+        animState: null, // { fromIdx, toIdx, progress }
+        animRafId: null,
+        animChainTimerId: null,
+        // リアルタイム録画・リプレイ状態
+        isLiveRecording: false,
+        liveRecStartTime: 0,
+        liveRecordedFrames: [], // [{ t, positions, strokes, memo }]
+        liveRecSampleIntervalId: null,
+        liveRecTimerIntervalId: null,
+        isReplayingLive: false,
+        liveReplayRafId: null,
+        liveReplayOverride: null, // { positions, strokes, memo }
+        // MediaRecorder 関連
+        mediaRecorder: null,
+        recordedChunks: [],
+        lastVideoBlob: null,
+        lastVideoExt: "mp4",
+        lastVideoMime: "video/mp4",
+        isExportingSceneVideo: false,
+        // 動画プレビュー・保存モーダル状態
+        currentExportBlob: null,
+        currentExportFilename: "",
+        currentExportMime: "video/mp4",
+        previewVideoUrl: null
+      };
+
+      const el = {
+        canvas: document.getElementById("tacticsCanvas"),
+        courtPillsRow: document.getElementById("courtPillsRow"),
+        exportJsonBtn: document.getElementById("exportJsonBtn"),
+        importJsonBtn: document.getElementById("importJsonBtn"),
+        importJsonInput: document.getElementById("importJsonInput"),
+        toolMoveBtn: document.getElementById("toolMoveBtn"),
+        toolPenBtn: document.getElementById("toolPenBtn"),
+        penColorPalette: document.getElementById("penColorPalette"),
+        undoStrokeBtn: document.getElementById("undoStrokeBtn"),
+        clearStrokesBtn: document.getElementById("clearStrokesBtn"),
+        recIndicator: document.getElementById("recIndicator"),
+        recTimerLabel: document.getElementById("recTimerLabel"),
+        startLiveRecBtn: document.getElementById("startLiveRecBtn"),
+        stopLiveRecBtn: document.getElementById("stopLiveRecBtn"),
+        replayLiveRecBtn: document.getElementById("replayLiveRecBtn"),
+        downloadLiveVideoBtn: document.getElementById("downloadLiveVideoBtn"),
+        sceneTabsGroup: document.getElementById("sceneTabsGroup"),
+        addSceneBtn: document.getElementById("addSceneBtn"),
+        delSceneBtn: document.getElementById("delSceneBtn"),
+        showTrailCheck: document.getElementById("showTrailCheck"),
+        animSpeedSelect: document.getElementById("animSpeedSelect"),
+        playSceneAnimBtn: document.getElementById("playSceneAnimBtn"),
+        exportSceneVideoBtn: document.getElementById("exportSceneVideoBtn"),
+        sceneMemoInput: document.getElementById("sceneMemoInput"),
+        deleteSelectedTokenBtn: document.getElementById("deleteSelectedTokenBtn"),
+        selectedTokenNotice: document.getElementById("selectedTokenNotice"),
+        selectedTokenEditor: document.getElementById("selectedTokenEditor"),
+        editTokenLabelInput: document.getElementById("editTokenLabelInput"),
+        editTeamColors: document.getElementById("editTeamColors"),
+        editAvatarGrid: document.getElementById("editAvatarGrid"),
+        addTeamSelect: document.getElementById("addTeamSelect"),
+        addAvatarSelect: document.getElementById("addAvatarSelect"),
+        addPlayerBtn: document.getElementById("addPlayerBtn"),
+        addBallBtn: document.getElementById("addBallBtn"),
+        addConeBtn: document.getElementById("addConeBtn"),
+        preset5v5Btn: document.getElementById("preset5v5Btn"),
+        preset4v4Btn: document.getElementById("preset4v4Btn"),
+        videoPreviewModal: document.getElementById("videoPreviewModal"),
+        videoFormatBadge: document.getElementById("videoFormatBadge"),
+        previewVideoPlayer: document.getElementById("previewVideoPlayer"),
+        shareVideoBtn: document.getElementById("shareVideoBtn"),
+        directDownloadVideoBtn: document.getElementById("directDownloadVideoBtn"),
+        closeVideoModalBtn: document.getElementById("closeVideoModalBtn"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      const ctx = el.canvas.getContext("2d");
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastBox.textContent = msg;
+        el.toastBox.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toastBox.classList.remove("visible");
+        }, 2600);
+      }
+
+      /* ========================================================================
+         5. コート描画（6種目対応）
+         ======================================================================== */
+      function drawCourtBackground(courtId) {
+        const w = CANVAS_WIDTH;
+        const h = CANVAS_HEIGHT;
+        ctx.clearRect(0, 0, w, h);
+
+        if (courtId === "soccer" || courtId === "tagrugby" || courtId === "plain") {
+          // 芝生ストライプ
+          const stripeCount = 10;
+          const sw = w / stripeCount;
+          for (let i = 0; i < stripeCount; i++) {
+            ctx.fillStyle = i % 2 === 0 ? "#2E7D32" : "#388E3C";
+            ctx.fillRect(i * sw, 0, sw, h);
+          }
+        } else if (courtId === "basketball" || courtId === "portball") {
+          // 体育館フローリング木目調
+          ctx.fillStyle = "#D9A066";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "rgba(139, 69, 19, 0.08)";
+          for (let y = 0; y < h; y += 22) {
+            ctx.fillRect(0, y, w, 10);
+          }
+        } else if (courtId === "dodgeball") {
+          ctx.fillStyle = "#C78B52";
+          ctx.fillRect(0, 0, w, h);
+          ctx.fillStyle = "#D9A46D";
+          ctx.fillRect(110, 45, w - 220, h - 90);
+        }
+
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+        ctx.lineWidth = 3;
+
+        // 外枠ライン
+        const pad = 34;
+        ctx.strokeRect(pad, pad, w - pad * 2, h - pad * 2);
+
+        if (courtId === "plain") {
+          ctx.setLineDash([8, 8]);
+          ctx.beginPath();
+          ctx.moveTo(w / 2, pad);
+          ctx.lineTo(w / 2, h - pad);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          return;
+        }
+
+        // 中央線
+        ctx.beginPath();
+        ctx.moveTo(w / 2, pad);
+        ctx.lineTo(w / 2, h - pad);
+        ctx.stroke();
+
+        if (courtId === "soccer") {
+          // センターサークル
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, 62, 0, Math.PI * 2);
+          ctx.stroke();
+          // 左右ペナルティエリア＆ゴール
+          ctx.strokeRect(pad, h / 2 - 115, 115, 230);
+          ctx.strokeRect(w - pad - 115, h / 2 - 115, 115, 230);
+          ctx.strokeRect(pad, h / 2 - 55, 45, 110);
+          ctx.strokeRect(w - pad - 45, h / 2 - 55, 45, 110);
+          ctx.strokeRect(14, h / 2 - 40, 20, 80);
+          ctx.strokeRect(w - 34, h / 2 - 40, 20, 80);
+        } else if (courtId === "basketball") {
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, 56, 0, Math.PI * 2);
+          ctx.stroke();
+          // フリースローレーン＆3Pライン
+          ctx.strokeRect(pad, h / 2 - 60, 140, 120);
+          ctx.strokeRect(w - pad - 140, h / 2 - 60, 140, 120);
+          ctx.beginPath();
+          ctx.arc(pad + 35, h / 2, 165, -Math.PI / 2.2, Math.PI / 2.2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(w - pad - 35, h / 2, 165, Math.PI - Math.PI / 2.2, Math.PI + Math.PI / 2.2);
+          ctx.stroke();
+          // ゴールリング
+          ctx.strokeStyle = "#FF5722";
+          ctx.beginPath();
+          ctx.arc(pad + 22, h / 2, 12, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(w - pad - 22, h / 2, 12, 0, Math.PI * 2);
+          ctx.stroke();
+        } else if (courtId === "portball") {
+          ctx.beginPath();
+          ctx.arc(w / 2, h / 2, 50, 0, Math.PI * 2);
+          ctx.stroke();
+          // ゴールマン台とガードマンサークル
+          ctx.beginPath();
+          ctx.arc(pad + 45, h / 2, 80, -Math.PI / 2, Math.PI / 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(w - pad - 45, h / 2, 80, Math.PI / 2, (Math.PI * 3) / 2);
+          ctx.stroke();
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.fillRect(pad + 16, h / 2 - 22, 24, 44);
+          ctx.fillRect(w - pad - 40, h / 2 - 22, 24, 44);
+        } else if (courtId === "tagrugby") {
+          // 左右インゴール（トライゾーン）
+          ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+          ctx.fillRect(pad, pad, 76, h - pad * 2);
+          ctx.fillRect(w - pad - 76, pad, 76, h - pad * 2);
+          ctx.strokeRect(pad, pad, 76, h - pad * 2);
+          ctx.strokeRect(w - pad - 76, pad, 76, h - pad * 2);
+          ctx.font = "bold 14px sans-serif";
+          ctx.fillStyle = "rgba(255,255,255,0.85)";
+          ctx.textAlign = "center";
+          ctx.fillText("トライ", pad + 38, h / 2);
+          ctx.fillText("トライ", w - pad - 38, h / 2);
+        } else if (courtId === "dodgeball") {
+          ctx.strokeRect(110, 45, w - 220, h - 90);
+        }
+      }
+
+      /* ========================================================================
+         6. 人形スプライト描画（男女各4パターン・計8種）＆ 用具描画
+         ======================================================================== */
+      /**
+       * 古いiPadブラウザでも安全に角丸四角形パスを描くヘルパー
+       */
+      function drawRoundedRectPath(x, y, w, h, r) {
+        if (typeof ctx.roundRect === "function") {
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, r);
+          return;
+        }
+        const radius = Math.min(r, w / 2, h / 2);
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.arcTo(x + w, y, x + w, y + h, radius);
+        ctx.arcTo(x + w, y + h, x, y + h, radius);
+        ctx.arcTo(x, y + h, x, y, radius);
+        ctx.arcTo(x, y, x + w, y, radius);
+        ctx.closePath();
+      }
+
+      function drawCharacterSprite(x, y, token, isSelected) {
+        const teamStyle = TEAM_COLORS[token.team] || TEAM_COLORS.red;
+        const avatarId = token.avatar || "boy_short";
+        const isGirl = avatarId.indexOf("girl_") === 0;
+
+        ctx.save();
+
+        // 選択中のハイライトリング
+        if (isSelected) {
+          ctx.beginPath();
+          ctx.arc(x, y, 27, 0, Math.PI * 2);
+          ctx.fillStyle = "rgba(255, 215, 0, 0.32)";
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#FACC15";
+          ctx.stroke();
+        }
+
+        // 足元の影
+        ctx.fillStyle = "rgba(0, 0, 0, 0.28)";
+        ctx.beginPath();
+        ctx.ellipse(x, y + 20, 16, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 女子の髪（顔の後ろ側：ポニーテール / ツインテール / ボブ）
+        if (avatarId === "girl_ponytail") {
+          ctx.fillStyle = "#5C3A21";
+          ctx.beginPath();
+          ctx.ellipse(x + 14, y - 6, 7, 13, -0.35, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#F43F5E"; // リボン
+          ctx.beginPath();
+          ctx.arc(x + 11, y - 14, 4, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (avatarId === "girl_twintail") {
+          ctx.fillStyle = "#4A2C16";
+          ctx.beginPath();
+          ctx.ellipse(x - 15, y - 2, 5.5, 12, 0.25, 0, Math.PI * 2);
+          ctx.ellipse(x + 15, y - 2, 5.5, 12, -0.25, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#FACC15";
+          ctx.beginPath();
+          ctx.arc(x - 13, y - 11, 3.5, 0, Math.PI * 2);
+          ctx.arc(x + 13, y - 11, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (avatarId === "girl_bob") {
+          ctx.fillStyle = "#3E2723";
+          ctx.beginPath();
+          ctx.arc(x, y - 6, 15.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // ユニフォーム（体）
+        ctx.fillStyle = teamStyle.fill;
+        ctx.strokeStyle = teamStyle.stroke;
+        ctx.lineWidth = 2.5;
+        drawRoundedRectPath(x - 14, y + 2, 28, 17, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        // 顔
+        ctx.fillStyle = "#FFE0BD";
+        ctx.strokeStyle = "#5C3A21";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, y - 7, 12.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // 目の描画
+        ctx.fillStyle = "#1E293B";
+        ctx.beginPath();
+        ctx.arc(x - 4.2, y - 6.5, 1.8, 0, Math.PI * 2);
+        ctx.arc(x + 4.2, y - 6.5, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 女子はほっぺをピンクに
+        if (isGirl) {
+          ctx.fillStyle = "rgba(244, 63, 94, 0.35)";
+          ctx.beginPath();
+          ctx.arc(x - 7.5, y - 3.5, 2.6, 0, Math.PI * 2);
+          ctx.arc(x + 7.5, y - 3.5, 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 前髪・髪型・アクセサリー（8パターンを明確に差別化）
+        if (avatarId === "boy_short") {
+          ctx.fillStyle = "#1E293B";
+          ctx.beginPath();
+          ctx.arc(x, y - 10, 12.5, Math.PI, 0, false);
+          ctx.lineTo(x + 9, y - 11);
+          ctx.lineTo(x + 4, y - 15);
+          ctx.lineTo(x, y - 10);
+          ctx.lineTo(x - 5, y - 15);
+          ctx.lineTo(x - 10, y - 10);
+          ctx.closePath();
+          ctx.fill();
+        } else if (avatarId === "boy_band") {
+          ctx.fillStyle = "#292524";
+          ctx.beginPath();
+          ctx.arc(x, y - 11, 12.5, Math.PI, 0, false);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(x - 12, y - 14.5, 24, 4);
+        } else if (avatarId === "boy_glasses") {
+          ctx.fillStyle = "#3E2723";
+          ctx.beginPath();
+          ctx.arc(x, y - 10, 12.5, Math.PI, 0, false);
+          ctx.fill();
+          // メガネ
+          ctx.strokeStyle = "#0F172A";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(x - 4.3, y - 6.5, 3.6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(x + 4.3, y - 6.5, 3.6, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x - 0.7, y - 6.5);
+          ctx.lineTo(x + 0.7, y - 6.5);
+          ctx.stroke();
+        } else if (avatarId === "boy_cap") {
+          ctx.fillStyle = teamStyle.fill;
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.arc(x, y - 11, 13, Math.PI, 0, false);
+          ctx.fill();
+          ctx.stroke();
+          // 帽子のツバ
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillRect(x - 10, y - 13, 22, 3.5);
+        } else if (avatarId === "girl_ponytail" || avatarId === "girl_twintail") {
+          ctx.fillStyle = "#5C3A21";
+          ctx.beginPath();
+          ctx.arc(x, y - 10, 12.5, Math.PI, 0, false);
+          ctx.fill();
+        } else if (avatarId === "girl_bob") {
+          ctx.fillStyle = "#3E2723";
+          ctx.beginPath();
+          ctx.arc(x, y - 10, 12.5, Math.PI, 0, false);
+          ctx.fill();
+          // 前髪の可愛いヘアピン
+          ctx.fillStyle = "#F472B6";
+          ctx.fillRect(x + 4, y - 15, 6, 2.5);
+        } else if (avatarId === "girl_band") {
+          ctx.fillStyle = "#5C3A21";
+          ctx.beginPath();
+          ctx.arc(x, y - 10, 13, Math.PI, 0, false);
+          ctx.fill();
+          // カラフルヘアバンド
+          ctx.fillStyle = "#F472B6";
+          ctx.fillRect(x - 12, y - 14.5, 24, 4.5);
+        }
+
+        // 足元の名前・背番号バッジ
+        const label = token.label || "";
+        if (label) {
+          ctx.font = "bold 12px sans-serif";
+          const tw = Math.max(28, ctx.measureText(label).width + 10);
+          ctx.fillStyle = "rgba(15, 23, 42, 0.85)";
+          drawRoundedRectPath(x - tw / 2, y + 20, tw, 17, 6);
+          ctx.fill();
+          ctx.fillStyle = "#FFFFFF";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(label, x, y + 28.5);
+        }
+
+        ctx.restore();
+      }
+
+      function drawEquipmentSprite(x, y, token, isSelected) {
+        ctx.save();
+        if (isSelected) {
+          ctx.beginPath();
+          ctx.arc(x, y, 20, 0, Math.PI * 2);
+          ctx.strokeStyle = "#FACC15";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+        }
+
+        if (token.kind === "cone") {
+          ctx.fillStyle = "rgba(0,0,0,0.3)";
+          ctx.beginPath();
+          ctx.ellipse(x, y + 11, 13, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#F97316";
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x, y - 14);
+          ctx.lineTo(x + 12, y + 10);
+          ctx.lineTo(x - 12, y + 10);
+          ctx.closePath();
+          ctx.fill();
+          ctx.stroke();
+          ctx.restore();
+          return;
+        }
+
+        // ボール描画（種目連動）
+        const court = COURTS.find(function (c) { return c.id === boardData.courtId; }) || COURTS[0];
+        const bType = court.ballType;
+
+        ctx.fillStyle = "rgba(0,0,0,0.3)";
+        ctx.beginPath();
+        ctx.ellipse(x, y + 12, 11, 4, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (bType === "rugby") {
+          ctx.fillStyle = "#B45309";
+          ctx.strokeStyle = "#FFFFFF";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.ellipse(x, y, 14, 9, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else if (bType === "basketball") {
+          ctx.fillStyle = "#EA580C";
+          ctx.strokeStyle = "#1E293B";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x, y, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x - 12, y);
+          ctx.lineTo(x + 12, y);
+          ctx.moveTo(x, y - 12);
+          ctx.lineTo(x, y + 12);
+          ctx.stroke();
+        } else if (bType === "dodgeball") {
+          ctx.fillStyle = "#FACC15";
+          ctx.strokeStyle = "#DC2626";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(x, y, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        } else {
+          // サッカーボール
+          ctx.fillStyle = "#FFFFFF";
+          ctx.strokeStyle = "#1E293B";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(x, y, 12, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = "#1E293B";
+          ctx.beginPath();
+          ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      /* ========================================================================
+         7. 矢印ペン描画 ＆ メインレンダリング
+         ======================================================================== */
+      function drawHandStroke(stroke) {
+        if (!stroke || !Array.isArray(stroke.points) || stroke.points.length < 2) return;
+        const pts = stroke.points;
+        ctx.save();
+        ctx.strokeStyle = stroke.color || "#FF3B30";
+        ctx.fillStyle = stroke.color || "#FF3B30";
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x, pts[i].y);
+        }
+        ctx.stroke();
+
+        // 終点に矢印の先端を描画
+        const last = pts[pts.length - 1];
+        const prev = pts[Math.max(0, pts.length - 4)];
+        const angle = Math.atan2(last.y - prev.y, last.x - prev.x);
+        if (Math.hypot(last.x - prev.x, last.y - prev.y) >= 2) {
+          ctx.beginPath();
+          ctx.moveTo(last.x + Math.cos(angle) * 4, last.y + Math.sin(angle) * 4);
+          ctx.lineTo(last.x - 13 * Math.cos(angle - Math.PI / 6), last.y - 13 * Math.sin(angle - Math.PI / 6));
+          ctx.lineTo(last.x - 13 * Math.cos(angle + Math.PI / 6), last.y - 13 * Math.sin(angle + Math.PI / 6));
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawMovementTrailArrow(x1, y1, x2, y2) {
+        const dist = Math.hypot(x2 - x1, y2 - y1);
+        if (dist < 28) return;
+        const angle = Math.atan2(y2 - y1, x2 - x1);
+        const sx = x1 + Math.cos(angle) * 20;
+        const sy = y1 + Math.sin(angle) * 20;
+        const ex = x2 - Math.cos(angle) * 22;
+        const ey = y2 - Math.sin(angle) * 22;
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+        ctx.fillStyle = "rgba(255, 255, 255, 0.85)";
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 5]);
+        ctx.beginPath();
+        ctx.moveTo(sx, sy);
+        ctx.lineTo(ex, ey);
+        ctx.stroke();
+
+        ctx.setLineDash([]);
+        ctx.beginPath();
+        ctx.moveTo(ex, ey);
+        ctx.lineTo(ex - 10 * Math.cos(angle - Math.PI / 6), ey - 10 * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(ex - 10 * Math.cos(angle + Math.PI / 6), ey - 10 * Math.sin(angle + Math.PI / 6));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCanvas() {
+        drawCourtBackground(boardData.courtId);
+
+        const scene = boardData.scenes[state.currentSceneIdx];
+        let positions = scene ? scene.positions : {};
+        let strokes = scene ? scene.strokes || [] : [];
+        let captionMemo = scene ? scene.memo || "" : "";
+        let trailFrom = state.currentSceneIdx > 0 ? state.currentSceneIdx - 1 : -1;
+        let trailTo = state.currentSceneIdx > 0 ? state.currentSceneIdx : -1;
+
+        if (state.liveReplayOverride) {
+          positions = state.liveReplayOverride.positions;
+          strokes = state.liveReplayOverride.strokes || [];
+          captionMemo = state.liveReplayOverride.memo || "";
+          trailFrom = -1;
+          trailTo = -1;
+        } else if (state.isAnimating && state.animState) {
+          const scFrom = boardData.scenes[state.animState.fromIdx];
+          const scTo = boardData.scenes[state.animState.toIdx];
+          positions = interpolatePositions(scFrom.positions, scTo.positions, boardData.tokens, state.animState.progress);
+          strokes = scTo.strokes || [];
+          captionMemo = scTo.memo || "";
+          trailFrom = state.animState.fromIdx;
+          trailTo = state.animState.toIdx;
+        }
+
+        // 場面間の移動軌跡矢印
+        if (el.showTrailCheck.checked && trailFrom >= 0 && trailTo >= 0) {
+          const pFrom = boardData.scenes[trailFrom].positions;
+          const pTo = boardData.scenes[trailTo].positions;
+          boardData.tokens.forEach(function (tok) {
+            if (pFrom[tok.id] && pTo[tok.id]) {
+              drawMovementTrailArrow(pFrom[tok.id].x, pFrom[tok.id].y, pTo[tok.id].x, pTo[tok.id].y);
+            }
+          });
+        }
+
+        // 手書き矢印ペン
+        strokes.forEach(drawHandStroke);
+        if (state.activePenStroke) {
+          drawHandStroke(state.activePenStroke);
+        }
+
+        // 人形・ボール・コーン
+        boardData.tokens.forEach(function (tok) {
+          const pos = positions[tok.id] || { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2 };
+          const isSel = !state.isAnimating && !state.isReplayingLive && tok.id === state.selectedTokenId;
+          if (tok.kind === "player") {
+            drawCharacterSprite(pos.x, pos.y, tok, isSel);
+          } else {
+            drawEquipmentSprite(pos.x, pos.y, tok, isSel);
+          }
+        });
+
+        // 作戦メモテロップ（動画書き出し時にもそのまま映るようにCanvas上部へ描画）
+        if (captionMemo) {
+          ctx.save();
+          ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+          ctx.fillRect(0, 0, CANVAS_WIDTH, 30);
+          ctx.fillStyle = "#FACC15";
+          ctx.font = "bold 15px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(captionMemo, CANVAS_WIDTH / 2, 15);
+          ctx.restore();
+        }
+      }
+
+      /* ========================================================================
+         8. UI レンダリング（コートピル・場面タブ・人形編集パネル）
+         ======================================================================== */
+      function renderAllUi() {
+        renderCourtPills();
+        renderSceneTabs();
+        renderTokenEditor();
+        drawCanvas();
+      }
+
+      function renderCourtPills() {
+        el.courtPillsRow.innerHTML = "";
+        COURTS.forEach(function (c) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "court-pill" + (c.id === boardData.courtId ? " active" : "");
+          btn.textContent = c.label;
+          btn.addEventListener("click", function () {
+            boardData.courtId = c.id;
+            saveBoardData();
+            renderCourtPills();
+            drawCanvas();
+          });
+          el.courtPillsRow.appendChild(btn);
+        });
+      }
+
+      function renderSceneTabs() {
+        el.sceneTabsGroup.innerHTML = "";
+        boardData.scenes.forEach(function (sc, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "scene-tab" + (idx === state.currentSceneIdx ? " active" : "");
+          btn.textContent = "場面 " + (idx + 1);
+          btn.addEventListener("click", function () {
+            stopAllPlayback();
+            state.currentSceneIdx = idx;
+            renderSceneTabs();
+            drawCanvas();
+          });
+          el.sceneTabsGroup.appendChild(btn);
+        });
+        const current = boardData.scenes[state.currentSceneIdx];
+        el.sceneMemoInput.value = current ? current.memo || "" : "";
+      }
+
+      function renderTokenEditor() {
+        const token = boardData.tokens.find(function (t) { return t.id === state.selectedTokenId; });
+        if (!token) {
+          el.selectedTokenNotice.style.display = "block";
+          el.selectedTokenEditor.style.display = "none";
+          el.deleteSelectedTokenBtn.style.display = "none";
+          return;
+        }
+
+        el.selectedTokenNotice.style.display = "none";
+        el.deleteSelectedTokenBtn.style.display = "inline-flex";
+
+        if (token.kind !== "player") {
+          el.selectedTokenEditor.style.display = "none";
+          el.selectedTokenNotice.style.display = "block";
+          el.selectedTokenNotice.textContent =
+            (token.kind === "ball" ? "⚽ ボール" : "🔺 コーン") + " をえらんでいます（右上の「けす」で削除できます）";
+          return;
+        }
+
+        el.selectedTokenEditor.style.display = "flex";
+        el.editTokenLabelInput.value = token.label || "";
+
+        el.editTeamColors.querySelectorAll("[data-edit-team]").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-edit-team") === token.team);
+        });
+
+        el.editAvatarGrid.innerHTML = "";
+        AVATARS.forEach(function (av) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "avatar-choice-btn" + (av.id === token.avatar ? " active" : "");
+          btn.innerHTML = '<span style="font-size: 20px;">' + av.icon + "</span><span>" + av.label + "</span>";
+          btn.addEventListener("click", function () {
+            token.avatar = av.id;
+            saveBoardData();
+            renderTokenEditor();
+            drawCanvas();
+          });
+          el.editAvatarGrid.appendChild(btn);
+        });
+      }
+
+      function populateAddAvatarSelect() {
+        el.addAvatarSelect.innerHTML = "";
+        AVATARS.forEach(function (av) {
+          const opt = document.createElement("option");
+          opt.value = av.id;
+          opt.textContent = av.icon + " " + av.label;
+          el.addAvatarSelect.appendChild(opt);
+        });
+      }
+
+      /* ========================================================================
+         9. 動画ファイル書き出し（MP4最優先 MediaRecorder）＆ iPad再生・保存モーダル
+         ======================================================================== */
+      /**
+       * 利用可能な動画MIMEタイプをMP4最優先で判定して返す
+       */
+      function pickSupportedVideoMimeType() {
+        if (typeof window.MediaRecorder !== "function") return null;
+        const candidates = [
+          { mime: "video/mp4;codecs=avc1.42E01E,mp4a.40.2", ext: "mp4" },
+          { mime: "video/mp4;codecs=avc1", ext: "mp4" },
+          { mime: "video/mp4", ext: "mp4" },
+          { mime: "video/webm;codecs=vp9", ext: "webm" },
+          { mime: "video/webm;codecs=vp8", ext: "webm" },
+          { mime: "video/webm", ext: "webm" }
+        ];
+        for (let i = 0; i < candidates.length; i++) {
+          try {
+            if (window.MediaRecorder.isTypeSupported(candidates[i].mime)) {
+              return candidates[i];
+            }
+          } catch (err) {}
+        }
+        return { mime: "", ext: "mp4" };
+      }
+
+      /**
+       * MIMEタイプ文字列からファイル拡張子を判定する
+       */
+      function inferVideoExtFromMime(mimeType, fallbackExt) {
+        const lower = (mimeType || "").toLowerCase();
+        if (lower.indexOf("webm") >= 0) return "webm";
+        if (lower.indexOf("mp4") >= 0) return "mp4";
+        return fallbackExt || "mp4";
+      }
+
+      function downloadVideoBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 2000);
+      }
+
+      /**
+       * 書き出した動画のプレビュー再生＆iPad共有シート・ダウンロードモーダルを開く
+       */
+      function openVideoExportModal(blob, filenamePrefix) {
+        if (!blob || blob.size === 0) return;
+
+        if (state.previewVideoUrl) {
+          URL.revokeObjectURL(state.previewVideoUrl);
+          state.previewVideoUrl = null;
+        }
+        try {
+          el.previewVideoPlayer.pause();
+        } catch (err) {}
+
+        const ext = inferVideoExtFromMime(blob.type, state.lastVideoExt);
+        const mimeType = blob.type || state.lastVideoMime || (ext === "mp4" ? "video/mp4" : "video/webm");
+        const filename = filenamePrefix + "_" + Date.now() + "." + ext;
+        const url = URL.createObjectURL(blob);
+
+        state.currentExportBlob = blob;
+        state.currentExportFilename = filename;
+        state.currentExportMime = mimeType;
+        state.previewVideoUrl = url;
+
+        el.previewVideoPlayer.src = url;
+        el.videoFormatBadge.textContent = ext === "mp4"
+          ? "MP4動画（iPad・PC標準対応）"
+          : "WebM動画（ブラウザ録画形式）";
+        el.directDownloadVideoBtn.textContent = "📥 動画ファイルをダウンロード（." + ext + "）";
+
+        let canShareFile = false;
+        if (
+          typeof navigator.share === "function" &&
+          typeof navigator.canShare === "function" &&
+          typeof window.File === "function"
+        ) {
+          try {
+            const shareFile = new window.File([blob], filename, { type: mimeType });
+            canShareFile = navigator.canShare({ files: [shareFile] });
+          } catch (err) {
+            canShareFile = false;
+          }
+        }
+        el.shareVideoBtn.style.display = canShareFile ? "inline-flex" : "none";
+
+        el.videoPreviewModal.classList.add("open");
+      }
+
+      /**
+       * 動画プレビューモーダルを閉じ、一時URLを解放する
+       */
+      function closeVideoExportModal() {
+        el.videoPreviewModal.classList.remove("open");
+        try {
+          el.previewVideoPlayer.pause();
+        } catch (err) {}
+        if (state.previewVideoUrl) {
+          URL.revokeObjectURL(state.previewVideoUrl);
+          state.previewVideoUrl = null;
+        }
+        el.previewVideoPlayer.removeAttribute("src");
+      }
+
+      /**
+       * iPad等のOS標準共有シートを使って動画を保存・共有する
+       */
+      async function shareCurrentExportVideo() {
+        if (!state.currentExportBlob || typeof navigator.share !== "function" || typeof window.File !== "function") {
+          return;
+        }
+        try {
+          const file = new window.File(
+            [state.currentExportBlob],
+            state.currentExportFilename,
+            { type: state.currentExportMime }
+          );
+          await navigator.share({
+            files: [file],
+            title: "たいいく作戦ボード動画"
+          });
+          showToast("✅ 動画を共有・保存しました！");
+        } catch (err) {
+          // ユーザーによる共有シートのキャンセルは通知しない
+          if (err && err.name === "AbortError") return;
+          showToast("共有シートを開けませんでした。「ダウンロード」ボタンをお試しください");
+        }
+      }
+
+      function startCanvasMediaRecorder() {
+        if (typeof el.canvas.captureStream !== "function" || typeof window.MediaRecorder !== "function") {
+          return false;
+        }
+        try {
+          const picked = pickSupportedVideoMimeType();
+          const stream = el.canvas.captureStream(30);
+          const options = picked && picked.mime ? { mimeType: picked.mime } : undefined;
+          const recorder = new window.MediaRecorder(stream, options);
+          const resolvedMime = recorder.mimeType || (picked && picked.mime) || "video/mp4";
+          const resolvedExt = inferVideoExtFromMime(resolvedMime, picked ? picked.ext : "mp4");
+
+          state.recordedChunks = [];
+          state.lastVideoMime = resolvedMime;
+          state.lastVideoExt = resolvedExt;
+
+          recorder.ondataavailable = function (e) {
+            if (e.data && e.data.size > 0) {
+              state.recordedChunks.push(e.data);
+            }
+          };
+          state.mediaRecorder = recorder;
+          recorder.start(100);
+          return true;
+        } catch (err) {
+          state.mediaRecorder = null;
+          return false;
+        }
+      }
+
+      function stopCanvasMediaRecorder() {
+        return new Promise(function (resolve) {
+          if (!state.mediaRecorder || state.mediaRecorder.state === "inactive") {
+            resolve(null);
+            return;
+          }
+          const recorder = state.mediaRecorder;
+          recorder.onstop = function () {
+            const type = recorder.mimeType || state.lastVideoMime || ("video/" + state.lastVideoExt);
+            state.lastVideoMime = type;
+            state.lastVideoExt = inferVideoExtFromMime(type, state.lastVideoExt);
+            const blob = new Blob(state.recordedChunks, { type: type });
+            state.mediaRecorder = null;
+            resolve(blob);
+          };
+          recorder.stop();
+        });
+      }
+
+      function stopAllPlayback() {
+        if (state.animRafId) {
+          cancelAnimationFrame(state.animRafId);
+          state.animRafId = null;
+        }
+        if (state.animChainTimerId) {
+          clearTimeout(state.animChainTimerId);
+          state.animChainTimerId = null;
+        }
+        if (state.liveReplayRafId) {
+          cancelAnimationFrame(state.liveReplayRafId);
+          state.liveReplayRafId = null;
+        }
+        state.isAnimating = false;
+        state.animState = null;
+        state.isReplayingLive = false;
+        state.liveReplayOverride = null;
+      }
+
+      // 方式①：場面アニメーション再生（および動画書き出し）
+      async function runSceneAnimationSequence(withVideoExport) {
+        if (boardData.scenes.length < 2) {
+          showToast("アニメーションするには場面が2つ以上必要です（「＋ 場面ふやす」を押してね）");
+          return;
+        }
+        stopAllPlayback();
+
+        let recorderStarted = false;
+        if (withVideoExport) {
+          recorderStarted = startCanvasMediaRecorder();
+          if (!recorderStarted) {
+            showToast("このブラウザは動画ファイル書き出しに非対応のため、画面再生のみ行います");
+          } else {
+            state.isExportingSceneVideo = true;
+            showToast("📹 アニメ動画を録画しています…");
+          }
+        }
+
+        state.currentSceneIdx = 0;
+        renderSceneTabs();
+        drawCanvas();
+
+        let idx = 0;
+        const duration = Number(el.animSpeedSelect.value) || 1400;
+
+        function playNextSegment() {
+          if (idx >= boardData.scenes.length - 1) {
+            if (withVideoExport && recorderStarted) {
+              setTimeout(async function () {
+                const blob = await stopCanvasMediaRecorder();
+                state.isExportingSceneVideo = false;
+                if (blob && blob.size > 0) {
+                  openVideoExportModal(blob, "tactics_animation");
+                  showToast("✅ 作戦アニメ動画ができました！再生・保存できます");
+                }
+              }, 700);
+            }
+            return;
+          }
+
+          const fromIdx = idx;
+          const toIdx = idx + 1;
+          idx += 1;
+
+          state.isAnimating = true;
+          state.animState = { fromIdx: fromIdx, toIdx: toIdx, progress: 0 };
+          state.currentSceneIdx = toIdx;
+          renderSceneTabs();
+          const startTime = performance.now();
+
+          function frame(now) {
+            if (!state.isAnimating) return;
+            const progress = Math.min(1, (now - startTime) / duration);
+            state.animState.progress = progress;
+            drawCanvas();
+            if (progress < 1) {
+              state.animRafId = requestAnimationFrame(frame);
+            } else {
+              state.isAnimating = false;
+              state.animState = null;
+              drawCanvas();
+              state.animChainTimerId = setTimeout(playNextSegment, 450);
+            }
+          }
+          state.animRafId = requestAnimationFrame(frame);
+        }
+
+        state.animChainTimerId = setTimeout(playNextSegment, 350);
+      }
+
+      // 方式②：リアルタイム動き録画
+      function captureCurrentSnapshot(elapsedMs) {
+        const sc = boardData.scenes[state.currentSceneIdx];
+        if (!sc) return;
+        const strokesClone = JSON.parse(JSON.stringify(sc.strokes || []));
+        if (state.activePenStroke) {
+          strokesClone.push(JSON.parse(JSON.stringify(state.activePenStroke)));
+        }
+        state.liveRecordedFrames.push({
+          t: elapsedMs,
+          positions: JSON.parse(JSON.stringify(sc.positions)),
+          strokes: strokesClone,
+          memo: sc.memo || ""
+        });
+      }
+
+      function startLiveRecording() {
+        stopAllPlayback();
+        state.isLiveRecording = true;
+        state.liveRecStartTime = performance.now();
+        state.liveRecordedFrames = [];
+        state.lastVideoBlob = null;
+        captureCurrentSnapshot(0);
+
+        startCanvasMediaRecorder();
+
+        el.recIndicator.classList.add("visible");
+        el.startLiveRecBtn.style.display = "none";
+        el.stopLiveRecBtn.style.display = "inline-flex";
+        el.replayLiveRecBtn.disabled = true;
+        el.downloadLiveVideoBtn.disabled = true;
+
+        // 録画中は60msごとに動きスナップショットを保存し、CanvasのcaptureStreamへフレーム供給する
+        state.liveRecSampleIntervalId = setInterval(function () {
+          if (!state.isLiveRecording) return;
+          const elapsed = performance.now() - state.liveRecStartTime;
+          captureCurrentSnapshot(elapsed);
+          drawCanvas();
+        }, 60);
+
+        state.liveRecTimerIntervalId = setInterval(function () {
+          if (!state.isLiveRecording) return;
+          const sec = ((performance.now() - state.liveRecStartTime) / 1000).toFixed(1);
+          el.recTimerLabel.textContent = "録画中 " + sec + "秒";
+        }, 100);
+
+        showToast("⏺ 録画スタート！人形をうごかして相談しよう！");
+      }
+
+      async function stopLiveRecording() {
+        if (!state.isLiveRecording) return;
+        const elapsed = performance.now() - state.liveRecStartTime;
+        captureCurrentSnapshot(elapsed);
+
+        state.isLiveRecording = false;
+        clearInterval(state.liveRecSampleIntervalId);
+        clearInterval(state.liveRecTimerIntervalId);
+
+        const blob = await stopCanvasMediaRecorder();
+        if (blob && blob.size > 0) {
+          state.lastVideoBlob = blob;
+        }
+
+        el.recIndicator.classList.remove("visible");
+        el.startLiveRecBtn.style.display = "inline-flex";
+        el.stopLiveRecBtn.style.display = "none";
+        el.replayLiveRecBtn.disabled = state.liveRecordedFrames.length === 0;
+        el.downloadLiveVideoBtn.disabled = state.liveRecordedFrames.length === 0;
+
+        showToast("⏹ 録画完了！「録画リプレイ」で確認や動画保存ができます");
+      }
+
+      function replayLiveRecording(withVideoExport) {
+        if (state.liveRecordedFrames.length === 0) return;
+        stopAllPlayback();
+        state.isReplayingLive = true;
+
+        const frames = state.liveRecordedFrames;
+        const totalDuration = Math.max(500, frames[frames.length - 1].t);
+        let recorderStarted = false;
+        if (withVideoExport) {
+          recorderStarted = startCanvasMediaRecorder();
+          if (!recorderStarted) {
+            showToast("このブラウザは動画ファイル書き出しに非対応のため、画面リプレイのみ行います");
+          }
+        }
+
+        const replayStart = performance.now();
+        function tick(now) {
+          if (!state.isReplayingLive) return;
+          const elapsed = now - replayStart;
+          const snap = sampleTimelineFrames(frames, elapsed);
+          if (snap) {
+            state.liveReplayOverride = snap;
+            drawCanvas();
+          }
+
+          if (elapsed < totalDuration) {
+            state.liveReplayRafId = requestAnimationFrame(tick);
+          } else {
+            state.isReplayingLive = false;
+            state.liveReplayOverride = null;
+            drawCanvas();
+            if (withVideoExport && recorderStarted) {
+              setTimeout(async function () {
+                const blob = await stopCanvasMediaRecorder();
+                if (blob && blob.size > 0) {
+                  state.lastVideoBlob = blob;
+                  openVideoExportModal(blob, "tactics_live");
+                  showToast("✅ 録画動画ができました！再生・保存できます");
+                }
+              }, 350);
+            } else {
+              showToast("▶️ 録画リプレイが終了しました");
+            }
+          }
+        }
+        state.liveReplayRafId = requestAnimationFrame(tick);
+      }
+
+      /* ========================================================================
+         10. Canvas ポインター操作（人形ドラッグ ＆ 矢印ペン）
+         ======================================================================== */
+      function getCanvasPoint(e) {
+        const rect = el.canvas.getBoundingClientRect();
+        return {
+          x: Math.max(16, Math.min(CANVAS_WIDTH - 16, ((e.clientX - rect.left) / rect.width) * CANVAS_WIDTH)),
+          y: Math.max(20, Math.min(CANVAS_HEIGHT - 24, ((e.clientY - rect.top) / rect.height) * CANVAS_HEIGHT))
+        };
+      }
+
+      el.canvas.addEventListener("pointerdown", function (e) {
+        if (state.isAnimating || state.isReplayingLive) return;
+        const pt = getCanvasPoint(e);
+        const scene = boardData.scenes[state.currentSceneIdx];
+        if (!scene) return;
+
+        el.canvas.setPointerCapture(e.pointerId);
+
+        if (state.toolMode === "pen") {
+          state.activePenStroke = { color: state.penColor, points: [pt] };
+          drawCanvas();
+          return;
+        }
+
+        // 上にあるトークンから当たり判定
+        let hitId = null;
+        for (let i = boardData.tokens.length - 1; i >= 0; i--) {
+          const tok = boardData.tokens[i];
+          const pos = scene.positions[tok.id];
+          if (pos && Math.hypot(pt.x - pos.x, pt.y - pos.y) <= 28) {
+            hitId = tok.id;
+            break;
+          }
+        }
+
+        state.selectedTokenId = hitId;
+        state.draggingTokenId = hitId;
+        renderTokenEditor();
+        drawCanvas();
+      });
+
+      el.canvas.addEventListener("pointermove", function (e) {
+        const pt = getCanvasPoint(e);
+        if (state.toolMode === "pen" && state.activePenStroke) {
+          state.activePenStroke.points.push(pt);
+          drawCanvas();
+          return;
+        }
+
+        if (state.draggingTokenId) {
+          const scene = boardData.scenes[state.currentSceneIdx];
+          if (scene) {
+            scene.positions[state.draggingTokenId] = { x: Math.round(pt.x), y: Math.round(pt.y) };
+            drawCanvas();
+          }
+        }
+      });
+
+      el.canvas.addEventListener("pointerup", function () {
+        if (state.toolMode === "pen" && state.activePenStroke) {
+          const scene = boardData.scenes[state.currentSceneIdx];
+          if (scene && state.activePenStroke.points.length >= 2) {
+            if (!Array.isArray(scene.strokes)) scene.strokes = [];
+            scene.strokes.push(state.activePenStroke);
+            saveBoardData();
+          }
+          state.activePenStroke = null;
+          drawCanvas();
+          return;
+        }
+
+        if (state.draggingTokenId) {
+          state.draggingTokenId = null;
+          saveBoardData();
+        }
+      });
+
+      /* ========================================================================
+         11. イベントバインディング
+         ======================================================================== */
+      el.toolMoveBtn.addEventListener("click", function () {
+        state.toolMode = "move";
+        el.toolMoveBtn.classList.add("active");
+        el.toolPenBtn.classList.remove("active");
+        el.canvas.classList.remove("pen-cursor");
+      });
+
+      el.toolPenBtn.addEventListener("click", function () {
+        state.toolMode = "pen";
+        el.toolPenBtn.classList.add("active");
+        el.toolMoveBtn.classList.remove("active");
+        el.canvas.classList.add("pen-cursor");
+      });
+
+      el.penColorPalette.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-pen-color]");
+        if (!btn) return;
+        state.penColor = btn.getAttribute("data-pen-color");
+        el.penColorPalette.querySelectorAll(".pen-color-btn").forEach(function (b) {
+          b.classList.toggle("active", b === btn);
+        });
+        state.toolMode = "pen";
+        el.toolPenBtn.classList.add("active");
+        el.toolMoveBtn.classList.remove("active");
+        el.canvas.classList.add("pen-cursor");
+      });
+
+      el.undoStrokeBtn.addEventListener("click", function () {
+        const sc = boardData.scenes[state.currentSceneIdx];
+        if (sc && Array.isArray(sc.strokes) && sc.strokes.length > 0) {
+          sc.strokes.pop();
+          saveBoardData();
+          drawCanvas();
+        }
+      });
+
+      el.clearStrokesBtn.addEventListener("click", function () {
+        const sc = boardData.scenes[state.currentSceneIdx];
+        if (sc) {
+          sc.strokes = [];
+          saveBoardData();
+          drawCanvas();
+        }
+      });
+
+      el.sceneMemoInput.addEventListener("input", function () {
+        const sc = boardData.scenes[state.currentSceneIdx];
+        if (sc) {
+          sc.memo = el.sceneMemoInput.value;
+          saveBoardData();
+          drawCanvas();
+        }
+      });
+
+      el.addSceneBtn.addEventListener("click", function () {
+        stopAllPlayback();
+        const cur = boardData.scenes[state.currentSceneIdx];
+        const nextIdx = state.currentSceneIdx + 1;
+        boardData.scenes.splice(nextIdx, 0, {
+          title: "場面 " + (nextIdx + 1),
+          memo: (nextIdx + 1) + "つめの うごき",
+          positions: JSON.parse(JSON.stringify(cur.positions)),
+          strokes: []
+        });
+        state.currentSceneIdx = nextIdx;
+        saveBoardData();
+        renderSceneTabs();
+        drawCanvas();
+      });
+
+      el.delSceneBtn.addEventListener("click", function () {
+        if (boardData.scenes.length <= 1) {
+          showToast("場面は最低1つ必要です");
+          return;
+        }
+        stopAllPlayback();
+        boardData.scenes.splice(state.currentSceneIdx, 1);
+        state.currentSceneIdx = Math.min(state.currentSceneIdx, boardData.scenes.length - 1);
+        saveBoardData();
+        renderSceneTabs();
+        drawCanvas();
+      });
+
+      el.showTrailCheck.addEventListener("change", drawCanvas);
+      el.playSceneAnimBtn.addEventListener("click", function () {
+        runSceneAnimationSequence(false);
+      });
+      el.exportSceneVideoBtn.addEventListener("click", function () {
+        runSceneAnimationSequence(true);
+      });
+
+      el.startLiveRecBtn.addEventListener("click", startLiveRecording);
+      el.stopLiveRecBtn.addEventListener("click", stopLiveRecording);
+      el.replayLiveRecBtn.addEventListener("click", function () {
+        replayLiveRecording(false);
+      });
+      el.downloadLiveVideoBtn.addEventListener("click", function () {
+        if (state.lastVideoBlob && state.lastVideoBlob.size > 0) {
+          openVideoExportModal(state.lastVideoBlob, "tactics_live");
+        } else {
+          replayLiveRecording(true);
+        }
+      });
+
+      el.shareVideoBtn.addEventListener("click", shareCurrentExportVideo);
+      el.directDownloadVideoBtn.addEventListener("click", function () {
+        if (!state.currentExportBlob) return;
+        downloadVideoBlob(state.currentExportBlob, state.currentExportFilename);
+        showToast("✅ 動画ファイルをダウンロードしました！");
+      });
+      el.closeVideoModalBtn.addEventListener("click", closeVideoExportModal);
+      el.videoPreviewModal.addEventListener("click", function (e) {
+        if (e.target === el.videoPreviewModal) {
+          closeVideoExportModal();
+        }
+      });
+
+      // 選択中の人形編集
+      el.editTokenLabelInput.addEventListener("input", function () {
+        const tok = boardData.tokens.find(function (t) { return t.id === state.selectedTokenId; });
+        if (tok && tok.kind === "player") {
+          tok.label = el.editTokenLabelInput.value;
+          saveBoardData();
+          drawCanvas();
+        }
+      });
+
+      el.editTeamColors.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-edit-team]");
+        if (!btn) return;
+        const tok = boardData.tokens.find(function (t) { return t.id === state.selectedTokenId; });
+        if (tok && tok.kind === "player") {
+          tok.team = btn.getAttribute("data-edit-team");
+          saveBoardData();
+          renderTokenEditor();
+          drawCanvas();
+        }
+      });
+
+      el.deleteSelectedTokenBtn.addEventListener("click", function () {
+        if (!state.selectedTokenId) return;
+        const targetId = state.selectedTokenId;
+        boardData.tokens = boardData.tokens.filter(function (t) { return t.id !== targetId; });
+        boardData.scenes.forEach(function (sc) {
+          delete sc.positions[targetId];
+        });
+        state.selectedTokenId = null;
+        saveBoardData();
+        renderTokenEditor();
+        drawCanvas();
+      });
+
+      // 新規追加ボタン
+      el.addPlayerBtn.addEventListener("click", function () {
+        const team = el.addTeamSelect.value || "red";
+        const avatar = el.addAvatarSelect.value || "boy_short";
+        const count = boardData.tokens.filter(function (t) { return t.kind === "player" && t.team === team; }).length + 1;
+        const prefix = team === "red" ? "赤" : team === "blue" ? "青" : team === "yellow" ? "黄" : "緑";
+        const id = "p_" + Date.now() + "_" + Math.floor(Math.random() * 1000);
+        const newTok = { id: id, kind: "player", team: team, avatar: avatar, label: prefix + count };
+        boardData.tokens.push(newTok);
+
+        boardData.scenes.forEach(function (sc, i) {
+          sc.positions[id] = { x: 240 + ((count * 45 + i * 20) % 380), y: 250 };
+        });
+        state.selectedTokenId = id;
+        saveBoardData();
+        renderTokenEditor();
+        drawCanvas();
+      });
+
+      el.addBallBtn.addEventListener("click", function () {
+        const id = "ball_" + Date.now();
+        boardData.tokens.push({ id: id, kind: "ball", label: "ボール" });
+        boardData.scenes.forEach(function (sc) {
+          sc.positions[id] = { x: CANVAS_WIDTH / 2, y: CANVAS_HEIGHT / 2 };
+        });
+        state.selectedTokenId = id;
+        saveBoardData();
+        renderTokenEditor();
+        drawCanvas();
+      });
+
+      el.addConeBtn.addEventListener("click", function () {
+        const id = "cone_" + Date.now();
+        boardData.tokens.push({ id: id, kind: "cone", label: "コーン" });
+        boardData.scenes.forEach(function (sc) {
+          sc.positions[id] = { x: CANVAS_WIDTH / 2 + 40, y: CANVAS_HEIGHT / 2 + 40 };
+        });
+        state.selectedTokenId = id;
+        saveBoardData();
+        renderTokenEditor();
+        drawCanvas();
+      });
+
+      el.preset5v5Btn.addEventListener("click", function () {
+        stopAllPlayback();
+        boardData = createInitialPresetBoard(5, boardData.courtId);
+        state.currentSceneIdx = 0;
+        state.selectedTokenId = null;
+        saveBoardData();
+        renderAllUi();
+        showToast("5対5（男女ミックス）を並べました");
+      });
+
+      el.preset4v4Btn.addEventListener("click", function () {
+        stopAllPlayback();
+        boardData = createInitialPresetBoard(4, boardData.courtId);
+        state.currentSceneIdx = 0;
+        state.selectedTokenId = null;
+        saveBoardData();
+        renderAllUi();
+        showToast("4対4（男女ミックス）を並べました");
+      });
+
+      // 作戦データ保存・読込（JSON）
+      el.exportJsonBtn.addEventListener("click", function () {
+        const blob = new Blob([JSON.stringify(boardData, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "sports_tactics_" + Date.now() + ".json";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      el.importJsonBtn.addEventListener("click", function () {
+        el.importJsonInput.click();
+      });
+
+      el.importJsonInput.addEventListener("change", function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (parsed && Array.isArray(parsed.tokens) && Array.isArray(parsed.scenes) && parsed.scenes.length > 0) {
+              stopAllPlayback();
+              boardData = parsed;
+              state.currentSceneIdx = 0;
+              state.selectedTokenId = null;
+              saveBoardData();
+              renderAllUi();
+              showToast("作戦データを読み込みました！");
+            } else {
+              showToast("読み込めないファイル形式です");
+            }
+          } catch (err) {
+            showToast("読み込みに失敗しました");
+          }
+          e.target.value = "";
+        };
+        reader.readAsText(file);
+      });
+
+      // 初期セットアップ
+      populateAddAvatarSelect();
+      renderAllUi();
+    })();
+  </script>
+</body>
+</html>

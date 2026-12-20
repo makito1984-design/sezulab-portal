@@ -1,0 +1,2674 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="せづくりてづくり 学習ポータル：小学生向け学習アプリ・HTMLスライド・動画シアター・新聞・まちがいさがし・4コマ漫画をまとめた教育ポータルサイト">
+  <title>せづくりてづくり 学習ポータル</title>
+  <script src="./portal_data.js"></script>
+  <script>
+    /* ページごとの初期設定（ビルド時に注入されます） */
+    window.__PORTAL_CONFIG__ = {"isGas":false,"webAppUrl":"","initialAudience":"kids","initialView":"selector","standaloneRoom":""};
+  </script>
+  <style>
+    /* =========================================================
+       教育デザインシステム準拠の基本スタイル（v2 静的ホスティング最適化）
+       ========================================================= */
+    :root {
+      --color-main: #4F7CFF;
+      --color-main-dark: #335CE0;
+      --color-main-soft: #EEF3FF;
+      --color-parents: #2EBD85;
+      --color-parents-dark: #1E9465;
+      --color-parents-soft: #E9F9F2;
+      --color-teacher: #3F53B5;
+      --color-teacher-dark: #2B3B8C;
+      --color-teacher-soft: #ECEFFD;
+      --color-accent: #FFB547;
+      --color-accent-dark: #C97A00;
+      --color-accent-soft: #FFF6E5;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-warn: #FF6B6B;
+      --color-bg: #F7F9FF;
+      --color-card: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-muted: #5A607F;
+      --color-border: #D2DCF5;
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --theme-accent: var(--color-main);
+      --theme-accent-dark: var(--color-main-dark);
+      --theme-accent-soft: var(--color-main-soft);
+    }
+
+    body[data-theme="parents"] {
+      --theme-accent: var(--color-parents);
+      --theme-accent-dark: var(--color-parents-dark);
+      --theme-accent-soft: var(--color-parents-soft);
+    }
+
+    body[data-theme="teachers"] {
+      --theme-accent: var(--color-teacher);
+      --theme-accent-dark: var(--color-teacher-dark);
+      --theme-accent-soft: var(--color-teacher-soft);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--color-text);
+      background: var(--color-bg);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.is-embed {
+      background: transparent;
+    }
+
+    .app-shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+
+    body.is-embed .app-shell {
+      padding: 8px 8px 28px;
+    }
+
+    /* =========================================================
+       ヘッダー＆対象者切替＆キャラクターステージ
+       ========================================================= */
+    .portal-header {
+      background: linear-gradient(180deg, #FFFFFF 0%, #F8FAFF 100%);
+      border: 2px solid var(--color-border);
+      border-top: 8px solid var(--theme-accent);
+      border-radius: 20px;
+      padding: 16px 20px;
+      box-shadow: 0 8px 24px rgba(79, 124, 255, 0.08);
+      margin-bottom: 16px;
+    }
+
+    body.is-embed .portal-header {
+      padding: 12px 14px;
+      border-radius: 14px;
+      margin-bottom: 12px;
+      box-shadow: none;
+    }
+
+    .hero-banner-wrap {
+      position: relative;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 2px solid var(--color-border);
+      background: #E8F3FF;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 14px rgba(43, 45, 66, 0.07);
+    }
+
+    .hero-banner-img {
+      width: 100%;
+      max-height: 270px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.3;
+      color: var(--color-text);
+    }
+
+    body.is-embed .brand-title {
+      font-size: 21px;
+    }
+
+    .brand-sub {
+      margin: 4px 0 0;
+      font-size: 14px;
+      color: var(--color-muted);
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .banner-style-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #EEF3FF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .banner-style-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: bold;
+      padding: 5px 9px;
+      min-height: 32px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+
+    .banner-style-btn.is-active {
+      background: #FFFFFF;
+      color: var(--theme-accent-dark);
+      box-shadow: 0 2px 6px rgba(43, 45, 66, 0.12);
+    }
+
+    .audience-switch {
+      display: inline-flex;
+      flex-wrap: wrap;
+      background: #EEF3FF;
+      border: 2px solid var(--color-border);
+      border-radius: 14px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .audience-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: bold;
+      min-height: 44px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .audience-btn:active {
+      transform: scale(0.97);
+    }
+
+    .audience-btn.is-active[data-audience="kids"] {
+      background: var(--color-main);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(79, 124, 255, 0.28);
+    }
+
+    .audience-btn.is-active[data-audience="parents"] {
+      background: var(--color-parents);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(46, 189, 133, 0.28);
+    }
+
+    .audience-btn.is-active[data-audience="teachers"] {
+      background: var(--color-teacher);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(63, 83, 181, 0.28);
+    }
+
+    .character-stage {
+      margin-top: 12px;
+      padding: 10px 14px;
+      background: linear-gradient(90deg, #FFFDF5 0%, #F2F7FF 52%, #FFF5F8 100%);
+      border: 2px solid #DCE5FA;
+      border-radius: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .char-avatars-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .char-avatar-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      padding: 2px;
+      cursor: pointer;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: transform 0.15s ease;
+    }
+
+    .char-avatar-btn:hover {
+      transform: translateY(-3px) scale(1.04);
+    }
+
+    .char-avatar-btn:active {
+      transform: scale(0.95);
+    }
+
+    .char-avatar-img {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 3px 8px rgba(43, 45, 66, 0.15);
+      background: #ffffff;
+    }
+
+    .char-avatar-btn.is-speaking .char-avatar-img {
+      outline: 3px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    .char-avatar-name {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--color-text);
+      background: rgba(255, 255, 255, 0.92);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--color-border);
+    }
+
+    .char-speech-box {
+      flex: 1 1 300px;
+      min-width: 260px;
+      background: #FFFFFF;
+      border: 2px solid var(--theme-accent);
+      border-radius: 16px;
+      padding: 10px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(79, 124, 255, 0.08);
+    }
+
+    .char-speech-text {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--color-text);
+      line-height: 1.45;
+      flex: 1;
+    }
+
+    .char-expression-tag {
+      font-size: 12px;
+      font-weight: bold;
+      color: #8A4F00;
+      background: var(--color-accent-soft);
+      border: 1px solid var(--color-accent);
+      border-radius: 999px;
+      padding: 4px 10px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .meta-bar {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--color-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--color-muted);
+    }
+
+    .meta-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .meta-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--color-bg);
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-weight: bold;
+      color: var(--color-text);
+      font-size: 13px;
+    }
+
+    .meta-right-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .corner-switch-btn {
+      appearance: none;
+      border: 1px solid var(--color-border);
+      background: #F4F6FB;
+      color: var(--color-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: bold;
+      padding: 4px 10px;
+      min-height: 30px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .corner-switch-btn:hover {
+      background: var(--theme-accent-soft);
+      color: var(--color-text);
+      border-color: var(--theme-accent);
+    }
+
+    /* =========================================================
+       入り口選択（3対象者カード）
+       ========================================================= */
+    .selector-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin: 12px 0 22px;
+    }
+
+    .selector-card {
+      background: var(--color-card);
+      border: 3px solid var(--color-border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 8px 24px rgba(43, 45, 66, 0.07);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .selector-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 28px rgba(79, 124, 255, 0.15);
+      border-color: var(--color-main);
+    }
+
+    .selector-card--parents:hover {
+      border-color: var(--color-parents);
+    }
+
+    .selector-card--teachers:hover {
+      border-color: var(--color-teacher);
+    }
+
+    .selector-card-img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      border-radius: 14px;
+      border: 1.5px solid var(--color-border);
+      display: block;
+    }
+
+    .selector-hero-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 14px;
+      border: 1.5px solid #B7E8D4;
+      background: linear-gradient(135deg, #E9F9F2 0%, #FFF9E8 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      gap: 6px;
+    }
+
+    .selector-hero-emoji {
+      font-size: 46px;
+      line-height: 1;
+    }
+
+    .selector-hero-title {
+      font-size: 21px;
+      font-weight: bold;
+      color: #166547;
+    }
+
+    .selector-hero-sub {
+      font-size: 13px;
+      color: #3A6B57;
+    }
+
+    .selector-quick-strip {
+      background: var(--color-card);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* =========================================================
+       部屋ナビゲーション（カテゴリタブ）
+       ========================================================= */
+    .room-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .room-tab {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: var(--color-card);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: bold;
+      min-height: 48px;
+      padding: 8px 16px;
+      border-radius: 14px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 2px 8px rgba(43, 45, 66, 0.04);
+      transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .room-tab:hover {
+      border-color: var(--theme-accent);
+      background: var(--theme-accent-soft);
+    }
+
+    .room-tab:active {
+      transform: scale(0.97);
+    }
+
+    .room-tab.is-active {
+      background: var(--theme-accent);
+      border-color: var(--theme-accent);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(43, 45, 66, 0.16);
+    }
+
+    .room-count {
+      font-size: 12px;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: rgba(79, 124, 255, 0.12);
+      color: var(--theme-accent-dark);
+    }
+
+    .room-tab.is-active .room-count {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    /* =========================================================
+       フィルターバー・検索・仲間グループ見出し
+       ========================================================= */
+    .filter-panel {
+      background: var(--color-card);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .filter-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--color-border);
+    }
+
+    .filter-row-label {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--color-muted);
+      margin-right: 2px;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .filter-chip {
+      appearance: none;
+      border: 1.5px solid var(--color-border);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: bold;
+      min-height: 42px;
+      padding: 6px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .filter-chip:active {
+      transform: scale(0.97);
+    }
+
+    .filter-chip.is-active {
+      background: var(--color-accent-soft);
+      border-color: var(--color-accent-dark);
+      color: #7A4600;
+    }
+
+    .filter-chip--grade.is-active {
+      background: var(--color-success-soft);
+      border-color: var(--color-success);
+      color: #156A48;
+    }
+
+    .chip-count {
+      font-size: 12px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(43, 45, 66, 0.08);
+      color: var(--color-text);
+    }
+
+    .group-section {
+      margin-bottom: 24px;
+    }
+
+    .group-section-heading {
+      margin: 0 0 12px;
+      padding: 8px 14px;
+      font-size: 19px;
+      line-height: 1.35;
+      color: var(--color-text);
+      background: var(--color-card);
+      border: 1.5px solid var(--color-border);
+      border-left: 6px solid var(--theme-accent);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .section-heading-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-mini-avatars {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .section-mini-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(43, 45, 66, 0.12);
+    }
+
+    .group-section-count {
+      font-size: 13px;
+      font-weight: bold;
+      color: var(--theme-accent-dark);
+      background: var(--theme-accent-soft);
+      padding: 2px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 210px;
+      max-width: 340px;
+    }
+
+    .search-input {
+      width: 100%;
+      min-height: 42px;
+      padding: 8px 14px;
+      border: 2px solid var(--color-border);
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--color-text);
+      background: #ffffff;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--theme-accent);
+    }
+
+    /* =========================================================
+       カードグリッド＆コンテンツカード
+       ========================================================= */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+      gap: 16px;
+    }
+
+    .content-card {
+      background: var(--color-card);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 14px rgba(43, 45, 66, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .content-card--featured {
+      border-color: #FFB547;
+      box-shadow: 0 6px 18px rgba(255, 181, 71, 0.16);
+    }
+
+    .content-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 22px rgba(43, 45, 66, 0.09);
+    }
+
+    .card-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 6px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--color-main-soft);
+      color: var(--color-main-dark);
+    }
+
+    .badge--grade {
+      background: var(--color-success-soft);
+      color: #187954;
+    }
+
+    .badge--parents {
+      background: #E2F8EE;
+      color: #166B4A;
+    }
+
+    .badge--accent {
+      background: var(--color-accent-soft);
+      color: #8A4F00;
+    }
+
+    .badge--featured {
+      background: #FFB547;
+      color: #2B2D42;
+    }
+
+    .badge--teacher {
+      background: #ECEFFD;
+      color: #2B3B8C;
+    }
+
+    .card-title {
+      margin: 0 0 6px;
+      font-size: 19px;
+      line-height: 1.38;
+      color: var(--color-text);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--color-muted);
+    }
+
+    .card-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--color-main-soft);
+      border: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .card-thumb-wrap--manga {
+      aspect-ratio: 3 / 4;
+      max-height: 270px;
+    }
+
+    .card-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .card-thumb-img--contain {
+      object-fit: contain;
+      background: #ffffff;
+    }
+
+    .thumb-placeholder {
+      font-size: 13px;
+      color: var(--color-muted);
+      padding: 10px;
+      text-align: center;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .primary-btn {
+      appearance: none;
+      border: none;
+      background: var(--theme-accent);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: bold;
+      min-height: 46px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .primary-btn:hover {
+      background: var(--theme-accent-dark);
+    }
+
+    .primary-btn:active {
+      transform: scale(0.97);
+    }
+
+    .primary-btn--accent {
+      background: var(--color-accent);
+      color: #2B2D42;
+    }
+
+    .primary-btn--accent:hover {
+      background: #F0A330;
+    }
+
+    .primary-btn--success {
+      background: var(--color-success);
+      color: #ffffff;
+    }
+
+    .primary-btn--success:hover {
+      background: #239F6E;
+    }
+
+    .primary-btn--teacher {
+      background: var(--color-teacher);
+      color: #ffffff;
+    }
+
+    .primary-btn--teacher:hover {
+      background: var(--color-teacher-dark);
+    }
+
+    .icon-btn {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #ffffff;
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: bold;
+      min-width: 46px;
+      min-height: 46px;
+      padding: 0 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--theme-accent-soft);
+      border-color: var(--theme-accent);
+    }
+
+    .icon-btn:active {
+      transform: scale(0.95);
+    }
+
+    .secondary-btn {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #ffffff;
+      color: var(--color-text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: bold;
+      min-height: 44px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+
+    .secondary-btn:hover {
+      background: var(--theme-accent-soft);
+      border-color: var(--theme-accent);
+    }
+
+    .secondary-btn:active {
+      transform: scale(0.97);
+    }
+
+    /* =========================================================
+       せづくりてづくり新聞ビュー
+       ========================================================= */
+    .newspaper-box {
+      background: var(--color-card);
+      border: 2px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(43, 45, 66, 0.06);
+    }
+
+    .newspaper-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .newspaper-frame {
+      width: 100%;
+      height: 76vh;
+      min-height: 520px;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      background: #ffffff;
+    }
+
+    /* =========================================================
+       モーダルビューア
+       ========================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(25, 32, 56, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 1240px;
+      height: 92vh;
+      background: #ffffff;
+      border-radius: 18px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+    }
+
+    .modal-header {
+      padding: 10px 14px;
+      background: var(--color-bg);
+      border-bottom: 2px solid var(--color-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      color: var(--color-text);
+      line-height: 1.3;
+    }
+
+    .modal-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-body {
+      flex: 1;
+      overflow: auto;
+      background: #ffffff;
+      position: relative;
+    }
+
+    .modal-iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .modal-video {
+      width: 100%;
+      max-height: 78vh;
+      background: #000000;
+      border-radius: 12px;
+    }
+
+    .viewer-pad {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .viewer-controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .viewer-image {
+      max-width: 100%;
+      max-height: 74vh;
+      border-radius: 12px;
+      border: 2px solid var(--color-border);
+      background: #ffffff;
+    }
+
+    .viewer-image--manga {
+      max-height: none;
+      max-width: 640px;
+      width: 100%;
+    }
+
+    .state-banner {
+      background: var(--color-card);
+      border: 2px dashed var(--color-border);
+      border-radius: 16px;
+      padding: 32px 20px;
+      text-align: center;
+      color: var(--color-muted);
+    }
+
+    .toast-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2B2D42;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: bold;
+      padding: 10px 20px;
+      border-radius: 999px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 2000;
+    }
+
+    .toast-banner.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 680px) {
+      body {
+        font-size: 16px;
+      }
+
+      .brand-title {
+        font-size: 19px;
+      }
+
+      .char-avatars-row {
+        gap: 6px;
+        width: 100%;
+        justify-content: space-around;
+      }
+
+      .char-avatar-img {
+        width: 48px;
+        height: 48px;
+      }
+
+      .app-shell {
+        padding: 10px 10px 36px;
+      }
+
+      .modal-backdrop {
+        padding: 0;
+      }
+
+      .modal-dialog {
+        height: 100vh;
+        border-radius: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="portal-header" id="portal-header">
+      <div class="hero-banner-wrap" id="hero-banner-wrap" style="display:none;">
+        <img class="hero-banner-img" id="hero-banner-img" alt="せづくりてづくり 学習ポータル バナー">
+      </div>
+
+      <div class="header-row">
+        <div>
+          <h1 class="brand-title" id="portal-title">🏫 せづくりてづくり 学習ポータル</h1>
+          <p class="brand-sub" id="portal-subtitle">がくしゅうアプリ・HTMLスライド・どうがシアター</p>
+        </div>
+
+        <div class="header-controls">
+          <div class="banner-style-switch" id="banner-style-switch" role="group" aria-label="バナーデザインの切り替え">
+            <button type="button" class="banner-style-btn is-active" data-banner-mode="clean_hero">🌈 4人集合</button>
+            <button type="button" class="banner-style-btn" data-banner-mode="ai">✨ 絵本風</button>
+            <button type="button" class="banner-style-btn" data-banner-mode="original">🎨 手描き</button>
+            <button type="button" class="banner-style-btn" data-banner-mode="none">シンプル</button>
+          </div>
+
+          <div class="audience-switch" id="main-audience-switch" role="group" aria-label="表示対象の切り替え">
+            <button type="button" class="audience-btn is-active" data-audience="kids">👦👧 児童</button>
+            <button type="button" class="audience-btn" data-audience="parents">🏠 保護者</button>
+            <button type="button" class="audience-btn" data-audience="teachers">👩‍🏫 教員</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- キャラクター応援ステージ（公式愛称：マッキー先生・こっちゃん・まーちゃん・ことかっぱ） -->
+      <div class="character-stage" id="character-stage" style="display:none;">
+        <div class="char-avatars-row" id="char-avatars-row"></div>
+        <div class="char-speech-box">
+          <div class="char-speech-text" id="char-speech-text">きょうも みんなで たのしく まなぼう！</div>
+          <button type="button" class="char-expression-tag" id="btn-next-expression" title="タップでマッキー先生の表情が変わるよ！">
+            😊 マッキー先生 表情チェンジ ▶
+          </button>
+        </div>
+      </div>
+
+      <div class="meta-bar" id="meta-bar">
+        <div class="meta-badges" id="meta-badges">
+          <span class="meta-pill">読み込み中...</span>
+        </div>
+        <div class="meta-right-group">
+          <span id="updated-at-label"></span>
+          <button type="button" class="corner-switch-btn" id="btn-back-selector" style="display:none;">
+            🚪 入り口にもどる
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- コンテンツ種類タブ -->
+    <nav class="room-nav" id="room-nav" aria-label="コンテンツの種類"></nav>
+
+    <!-- メイン表示エリア -->
+    <main id="main-content">
+      <div class="state-banner">ポータルデータを読み込んでいます...</div>
+    </main>
+  </div>
+
+  <!-- モーダルビューア -->
+  <div class="modal-backdrop" id="viewer-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modal-title">コンテンツ表示</h2>
+        <div class="modal-actions">
+          <button type="button" class="secondary-btn" id="modal-copy-link-btn" style="display:none;">
+            🔗 リンクをコピー
+          </button>
+          <a class="primary-btn" style="flex:0 0 auto;min-height:44px;padding:8px 16px;display:none;" id="modal-external-link" href="#" target="_blank" rel="noopener noreferrer">
+            ↗ 新しいタブで大きく開く（全画面・印刷OK）
+          </a>
+          <button type="button" class="secondary-btn" id="modal-close-btn">✕ とじる</button>
+        </div>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <div class="toast-banner" id="toast-banner" role="status" aria-live="polite"></div>
+
+  <script>
+    /**
+     * せづくりてづくり 学習ポータル v2（静的ホスティング・Googleサイト埋め込み・GAS両対応）
+     */
+    (function () {
+      "use strict";
+
+      var appConfig = window.__PORTAL_CONFIG__ || window.__GAS_CONFIG__ || { isGas: false };
+      var embeddedManifest = window.__PORTAL_DATA__ || window.__LOCAL_PORTAL_DATA__ || null;
+
+      /* URLクエリパラメータの解析 */
+      function parseQueryParams() {
+        var result = {};
+        try {
+          var search = window.location.search || "";
+          if (!search || search.length <= 1) return result;
+          search.slice(1).split("&").forEach(function (pair) {
+            if (!pair) return;
+            var idx = pair.indexOf("=");
+            var k = idx >= 0 ? decodeURIComponent(pair.slice(0, idx)) : decodeURIComponent(pair);
+            var v = idx >= 0 ? decodeURIComponent(pair.slice(idx + 1).replace(/\+/g, " ")) : "";
+            result[k] = v;
+          });
+        } catch (e) {
+          return result;
+        }
+        return result;
+      }
+
+      var queryParams = parseQueryParams();
+      var isEmbedCompact = queryParams.embed === "1" || queryParams.embed === "true" || appConfig.embedCompact === true;
+      var standaloneRoom = queryParams.standalone || appConfig.standaloneRoom || "";
+
+      var initialAudience = queryParams.audience || appConfig.initialAudience || "kids";
+      if (["kids", "parents", "teachers"].indexOf(initialAudience) === -1) {
+        initialAudience = "kids";
+      }
+
+      var initialView = queryParams.view || appConfig.initialView || "apps";
+      if (standaloneRoom) {
+        initialView = standaloneRoom;
+      }
+
+      var state = {
+        audience: initialAudience,
+        activeView: initialView,
+        standaloneRoom: standaloneRoom,
+        isEmbedCompact: isEmbedCompact,
+        bannerMode: isEmbedCompact || standaloneRoom ? "none" : "clean_hero",
+        activeSpeaker: "mackey",
+        mackeyExpIndex: 1,
+        customSpeech: "",
+        searchText: "",
+        groupFilter: "all",
+        gradeFilter: "all",
+        slideTargetFilter: standaloneRoom === "slides" ? "all" : "all",
+        theaterSubjectFilter: "all",
+        showAllAppsInTeacher: false,
+        manifest: null,
+        currentModalShareUrl: ""
+      };
+
+      if (state.isEmbedCompact) {
+        document.body.classList.add("is-embed");
+      }
+
+      /* GAS画像キャッシュ */
+      var imageDataCache = {};
+      var imageLoadQueue = [];
+      var activeImageRequests = 0;
+      var MAX_CONCURRENT_IMAGE_REQUESTS = 3;
+      var thumbObserver = null;
+
+      /* DOM要素参照 */
+      var portalTitleEl = document.getElementById("portal-title");
+      var portalSubtitleEl = document.getElementById("portal-subtitle");
+      var heroBannerWrapEl = document.getElementById("hero-banner-wrap");
+      var heroBannerImgEl = document.getElementById("hero-banner-img");
+      var bannerStyleSwitchEl = document.getElementById("banner-style-switch");
+      var mainAudienceSwitchEl = document.getElementById("main-audience-switch");
+      var characterStageEl = document.getElementById("character-stage");
+      var charAvatarsRowEl = document.getElementById("char-avatars-row");
+      var charSpeechTextEl = document.getElementById("char-speech-text");
+      var nextExpressionBtn = document.getElementById("btn-next-expression");
+      var metaBarEl = document.getElementById("meta-bar");
+      var metaBadgesEl = document.getElementById("meta-badges");
+      var updatedAtLabelEl = document.getElementById("updated-at-label");
+      var backSelectorBtn = document.getElementById("btn-back-selector");
+      var roomNavEl = document.getElementById("room-nav");
+      var mainContentEl = document.getElementById("main-content");
+      var viewerModalEl = document.getElementById("viewer-modal");
+      var modalTitleEl = document.getElementById("modal-title");
+      var modalBodyEl = document.getElementById("modal-body");
+      var modalExternalLinkEl = document.getElementById("modal-external-link");
+      var modalCopyLinkBtn = document.getElementById("modal-copy-link-btn");
+      var modalCloseBtn = document.getElementById("modal-close-btn");
+      var toastEl = document.getElementById("toast-banner");
+      var toastTimer = null;
+
+      /** HTMLエスケープ */
+      function escapeHtml(text) {
+        return String(text == null ? "" : text)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      /** トースト通知表示 */
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add("is-visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove("is-visible");
+        }, 2400);
+      }
+
+      /** クリップボードへテキストをコピー */
+      function copyTextToClipboard(text, successMsg) {
+        if (!text) return;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast(successMsg || "リンクをコピーしました");
+          }).catch(function () {
+            fallbackCopy(text, successMsg);
+          });
+        } else {
+          fallbackCopy(text, successMsg);
+        }
+      }
+
+      function fallbackCopy(text, successMsg) {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        try {
+          document.execCommand("copy");
+          showToast(successMsg || "リンクをコピーしました");
+        } catch (e) {
+          showToast("コピーに失敗しました");
+        }
+        document.body.removeChild(area);
+      }
+
+      /** 現在のURLを基準に絶対URLを解決する */
+      function resolveAbsoluteUrl(relPath) {
+        if (!relPath) return "";
+        if (/^https?:\/\//i.test(relPath)) return relPath;
+        try {
+          return new URL(relPath, window.location.href).href;
+        } catch (e) {
+          return relPath;
+        }
+      }
+
+      /* GAS画像読み込み（GAS互換） */
+      function enqueueGasImageLoad(fileId, onSuccess, onError) {
+        if (!fileId) {
+          if (onError) onError();
+          return;
+        }
+        if (imageDataCache[fileId]) {
+          onSuccess(imageDataCache[fileId]);
+          return;
+        }
+        imageLoadQueue.push({ fileId: fileId, onSuccess: onSuccess, onError: onError });
+        processImageQueue();
+      }
+
+      function processImageQueue() {
+        while (activeImageRequests < MAX_CONCURRENT_IMAGE_REQUESTS && imageLoadQueue.length > 0) {
+          var task = imageLoadQueue.shift();
+          if (imageDataCache[task.fileId]) {
+            task.onSuccess(imageDataCache[task.fileId]);
+            continue;
+          }
+          activeImageRequests += 1;
+          (function (currentTask) {
+            google.script.run
+              .withSuccessHandler(function (dataUrl) {
+                activeImageRequests -= 1;
+                imageDataCache[currentTask.fileId] = dataUrl;
+                currentTask.onSuccess(dataUrl);
+                processImageQueue();
+              })
+              .withFailureHandler(function () {
+                activeImageRequests -= 1;
+                if (currentTask.onError) currentTask.onError();
+                processImageQueue();
+              })
+              .getImageDataUrl(currentTask.fileId);
+          })(task);
+        }
+      }
+
+      function loadImageIntoElement(imgEl, localPath, fileId) {
+        if (!imgEl) return;
+        if (!appConfig.isGas) {
+          if (localPath) {
+            imgEl.src = localPath;
+            var ph = imgEl.parentElement && imgEl.parentElement.querySelector(".thumb-placeholder");
+            if (ph) ph.style.display = "none";
+            imgEl.style.display = "block";
+          }
+          return;
+        }
+        if (!fileId) {
+          imgEl.alt = "画像が見つかりません";
+          return;
+        }
+        if (imageDataCache[fileId]) {
+          imgEl.src = imageDataCache[fileId];
+          imgEl.style.display = "block";
+          return;
+        }
+        enqueueGasImageLoad(
+          fileId,
+          function (dataUrl) {
+            imgEl.src = dataUrl;
+            var placeholder = imgEl.parentElement && imgEl.parentElement.querySelector(".thumb-placeholder");
+            if (placeholder) placeholder.style.display = "none";
+            imgEl.style.display = "block";
+          },
+          function () {
+            var placeholder = imgEl.parentElement && imgEl.parentElement.querySelector(".thumb-placeholder");
+            if (placeholder) placeholder.textContent = "画像を読み込めませんでした";
+          }
+        );
+      }
+
+      function observeLazyThumbnails() {
+        var lazyImages = mainContentEl.querySelectorAll("img[data-lazy-load='1']");
+        if (lazyImages.length === 0) return;
+
+        if (!appConfig.isGas || typeof IntersectionObserver === "undefined") {
+          lazyImages.forEach(function (imgEl) {
+            loadImageIntoElement(imgEl, imgEl.getAttribute("data-local-src"), imgEl.getAttribute("data-file-id"));
+          });
+          return;
+        }
+
+        if (thumbObserver) thumbObserver.disconnect();
+        thumbObserver = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var imgEl = entry.target;
+              thumbObserver.unobserve(imgEl);
+              loadImageIntoElement(imgEl, imgEl.getAttribute("data-local-src"), imgEl.getAttribute("data-file-id"));
+            }
+          });
+        }, { rootMargin: "150px" });
+
+        lazyImages.forEach(function (imgEl) {
+          thumbObserver.observe(imgEl);
+        });
+      }
+
+      /** アイテムが現在の対象者（kids / parents / teachers）に一致するか判定 */
+      function matchesAudience(item, explicitAudience) {
+        var targetAud = explicitAudience || state.audience;
+        if (targetAud === "teachers" && state.activeView === "apps" && state.showAllAppsInTeacher) {
+          return true;
+        }
+        if (Array.isArray(item.audiences) && item.audiences.length > 0) {
+          return item.audiences.indexOf(targetAud) !== -1;
+        }
+        var legacy = item.audience || "both";
+        if (legacy === "both") return true;
+        return legacy === targetAud;
+      }
+
+      /** 対象者バッジHTMLを生成 */
+      function buildAudienceBadgesHtml(item) {
+        var auds = Array.isArray(item.audiences) ? item.audiences : [];
+        if (auds.length === 0) {
+          var legacy = item.audience || "both";
+          auds = legacy === "both" ? ["kids", "teachers"] : [legacy];
+        }
+        var badges = [];
+        if (item.featured) {
+          badges.push('<span class="badge badge--featured">★ おすすめ</span>');
+        }
+        if (auds.indexOf("kids") !== -1) {
+          badges.push('<span class="badge">👦👧 児童</span>');
+        }
+        if (auds.indexOf("parents") !== -1) {
+          badges.push('<span class="badge badge--parents">🏠 保護者</span>');
+        }
+        if (auds.indexOf("teachers") !== -1) {
+          badges.push('<span class="badge badge--teacher">👩‍🏫 教員</span>');
+        }
+        return badges.join("");
+      }
+
+      /* 公式キャラクター（マッキー先生・こっちゃん・まーちゃん・ことかっぱ）セリフ辞書 */
+      var MACKEY_SPEECH_MAP = {
+        "01": "マッキー先生（ようこそ！）：「せづくりてづくり 学習ポータルへ ようこそ！すきな へやから はじめよう🌸」",
+        "02": "マッキー先生（にっこり）：「きょうも いっしょに 新しい ひらめきを みつけようね！」",
+        "04": "マッキー先生（ふんわり笑顔）：「たのしく チャレンジしてみよう😊」",
+        "404": "マッキー先生（応援）：「むずかしいときも、ゆっくり やりなおせば だいじょうぶだよ！」",
+        "405": "マッキー先生（ファイト）：「あきらめないぞ〜！もういちど チャレンジだ！」",
+        "406": "マッキー先生（キラキラ）：「わくわくするね！すきな 教材を えらんでみよう✨」",
+        "407": "マッキー先生（ヒント）：「迷っちゃうときは 検索や しぼりこみボタンを 使ってみてね！」",
+        "408": "マッキー先生（ひらめき！）：「ピコーン💡 あたらしい まなびの ヒントが みつかるかも！」",
+        "409": "マッキー先生（やったー！）：「やったー！みんなで たのしく レベルアップしよう🙌」",
+        "410": "マッキー先生（かんがえ中）：「じっくり かんがえる時間も とっても たいせつだね…！」",
+        "411": "マッキー先生（ありがとう）：「きょうも ポータルに きてくれて ありがとう😊」",
+        "412": "マッキー先生（ウインク！）：「かくされた ひみつや まちがいを みつけられるかな😉」",
+        "413": "マッキー先生（グッド！）：「グッド👍 きみの ちょうせんを おうえんしているよ！」",
+        "414": "マッキー先生（すばらしい！）：「すばらしい！毎日の つみかさねが チカラになるよ✨」",
+        "415": "マッキー先生（いいね！）：「いいね！友だちや おうちの人と いっしょに たのしもう♪」"
+      };
+
+      /** ヒーローバナーとキャラクター応援ステージを描画 */
+      function renderCharacterStage() {
+        var m = state.manifest;
+        var chars = (m && m.characters) ? m.characters : null;
+        if (!chars || !chars.avatars) return;
+
+        var hideDecorations = state.isEmbedCompact || Boolean(state.standaloneRoom);
+        if (bannerStyleSwitchEl) {
+          bannerStyleSwitchEl.style.display = hideDecorations ? "none" : "inline-flex";
+        }
+
+        var banners = chars.hero_banners || {};
+        document.querySelectorAll("[data-banner-mode]").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-banner-mode") === state.bannerMode);
+        });
+
+        if (!hideDecorations && state.bannerMode !== "none" && banners[state.bannerMode] && heroBannerWrapEl && heroBannerImgEl) {
+          heroBannerImgEl.src = banners[state.bannerMode];
+          heroBannerWrapEl.style.display = "block";
+        } else if (heroBannerWrapEl) {
+          heroBannerWrapEl.style.display = "none";
+        }
+
+        if (!characterStageEl || !charAvatarsRowEl || !charSpeechTextEl) return;
+        if (hideDecorations) {
+          characterStageEl.style.display = "none";
+          return;
+        }
+
+        var expList = (chars.mackey_expressions && chars.mackey_expressions.length > 0)
+          ? chars.mackey_expressions
+          : [{ code: "408", label: "ひらめき！", key: "mackey_408" }];
+
+        var safeIdx = ((state.mackeyExpIndex % expList.length) + expList.length) % expList.length;
+        var currentExp = expList[safeIdx];
+        var mackeySrc = chars.avatars[currentExp.key] || "";
+
+        var roster = [
+          { id: "mackey", name: "マッキー先生", src: mackeySrc },
+          { id: "kocchan", name: "こっちゃん", src: chars.avatars.kocchan || "" },
+          { id: "machan", name: "まーちゃん", src: chars.avatars.machan || "" },
+          { id: "kotokappa", name: "ことかっぱ", src: chars.avatars.kotokappa || "" }
+        ];
+
+        charAvatarsRowEl.innerHTML = roster.map(function (c) {
+          if (!c.src) return "";
+          var speakingCls = state.activeSpeaker === c.id ? " is-speaking" : "";
+          return '<button type="button" class="char-avatar-btn' + speakingCls + '" data-char-id="' + c.id + '" title="タップでメッセージを見る">' +
+            '<img class="char-avatar-img" src="' + c.src + '" alt="' + escapeHtml(c.name) + '">' +
+            '<span class="char-avatar-name">' + escapeHtml(c.name) + '</span>' +
+            '</button>';
+        }).join("");
+
+        charSpeechTextEl.textContent = state.customSpeech || MACKEY_SPEECH_MAP[currentExp.code] || "みんなで たのしく まなぼう！";
+        if (nextExpressionBtn) {
+          nextExpressionBtn.textContent = "😊 マッキー先生：" + currentExp.label + " ▶";
+        }
+        characterStageEl.style.display = "flex";
+
+        charAvatarsRowEl.querySelectorAll(".char-avatar-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var charId = btn.getAttribute("data-char-id");
+            state.activeSpeaker = charId;
+            if (charId === "mackey") {
+              state.mackeyExpIndex = (state.mackeyExpIndex + 1) % expList.length;
+              var nextExp = expList[state.mackeyExpIndex];
+              state.customSpeech = MACKEY_SPEECH_MAP[nextExp.code] || "";
+            } else if (charId === "kocchan") {
+              state.customSpeech = "こっちゃん：「やってみたい！どうがシアターや クイズも どんどん チャレンジしよう！」";
+            } else if (charId === "machan") {
+              state.customSpeech = "まーちゃん：「ゆっくり わかりやすい スライドも あるんだねえ。みんなで いっしょに見よう♪」";
+            } else if (charId === "kotokappa") {
+              state.customSpeech = "ことかっぱ：「やっほ〜。きゅうり食べながら、のんびり まなぶのも いいよねぇ。」";
+            }
+            renderCharacterStage();
+          });
+        });
+      }
+
+      /** グループ見出しのミニキャラアイコン */
+      function buildGroupMiniAvatarsHtml(groupId) {
+        var chars = (state.manifest && state.manifest.characters && state.manifest.characters.avatars)
+          ? state.manifest.characters.avatars
+          : null;
+        if (!chars) return "";
+
+        var keysByGroup = {
+          "math": ["mackey_02", "mackey_408", "kotokappa"],
+          "japanese": ["mackey_01", "kocchan", "machan"],
+          "science_social": ["mackey_413", "kotokappa"],
+          "support_fun": ["mackey_04", "mackey_409", "kocchan", "machan"],
+          "class_mgmt": ["mackey_02", "mackey_414", "kotokappa"],
+          "materials": ["mackey_01", "mackey_415", "machan"],
+          "pe_events": ["mackey_04", "mackey_406", "kocchan"]
+        };
+        var keys = keysByGroup[groupId] || ["mackey_411", "kotokappa"];
+        var imgs = keys.map(function (k) {
+          var src = chars[k];
+          return src ? '<img class="section-mini-avatar" src="' + src + '" alt="">' : "";
+        }).join("");
+        return imgs ? '<span class="section-mini-avatars">' + imgs + '</span>' : "";
+      }
+
+      /** セクション有効判定 */
+      function isSectionEnabled(sectionKey) {
+        var secs = (state.manifest && state.manifest.sections) ? state.manifest.sections : {};
+        if (secs[sectionKey] === false) return false;
+        return true;
+      }
+
+      /** ヘッダーと部屋タブの描画 */
+      function renderHeaderAndTabs() {
+        var m = state.manifest;
+        if (!m) return;
+
+        document.body.setAttribute("data-theme", state.standaloneRoom ? "kids" : state.audience);
+        renderCharacterStage();
+
+        if (state.standaloneRoom === "slides") {
+          portalTitleEl.textContent = "📊 HTMLスライド 資料室";
+          portalSubtitleEl.textContent = "児童・保護者・教員向けのHTMLスライドを、ブラウザのまま全画面や印刷で使えます";
+          if (mainAudienceSwitchEl) mainAudienceSwitchEl.style.display = "none";
+          if (backSelectorBtn) backSelectorBtn.style.display = "none";
+          if (metaBarEl) metaBarEl.style.display = state.isEmbedCompact ? "none" : "flex";
+          metaBadgesEl.innerHTML = '<span class="meta-pill">📊 公開スライド ' + (m.slides || []).length + '本</span>';
+          updatedAtLabelEl.textContent = m.generated_at ? "最終更新：" + m.generated_at : "";
+          roomNavEl.style.display = "none";
+          return;
+        }
+
+        if (state.standaloneRoom === "theaters") {
+          portalTitleEl.textContent = "🎬 動画シアター ライブラリー";
+          portalSubtitleEl.textContent = "アニメとクイズで楽しく学べるインタラクティブ動画シアター集";
+          if (mainAudienceSwitchEl) mainAudienceSwitchEl.style.display = "none";
+          if (backSelectorBtn) backSelectorBtn.style.display = "none";
+          if (metaBarEl) metaBarEl.style.display = state.isEmbedCompact ? "none" : "flex";
+          metaBadgesEl.innerHTML = '<span class="meta-pill">🎬 公開シアター ' + (m.theaters || []).length + 'シリーズ</span>';
+          updatedAtLabelEl.textContent = m.generated_at ? "最終更新：" + m.generated_at : "";
+          roomNavEl.style.display = "none";
+          return;
+        }
+
+        portalTitleEl.textContent = "🏫 " + (m.portal_title || "せづくりてづくり 学習ポータル");
+        if (state.activeView === "selector") {
+          portalSubtitleEl.textContent = "つかいたい 入り口（児童・保護者・教員）を えらんでください";
+        } else if (state.audience === "kids") {
+          portalSubtitleEl.textContent = "すきな アプリ・スライド・どうがシアターを えらんで まなぼう！";
+        } else if (state.audience === "parents") {
+          portalSubtitleEl.textContent = "ご家庭での学び・情報モラル・生成AI活用ガイドと学習アプリ集";
+        } else {
+          portalSubtitleEl.textContent = "授業用アプリ・研修用HTMLスライド・動画シアター・教育ニュース";
+        }
+
+        if (mainAudienceSwitchEl) {
+          mainAudienceSwitchEl.style.display = state.activeView === "selector" ? "none" : "inline-flex";
+        }
+        if (backSelectorBtn) {
+          backSelectorBtn.style.display = state.activeView === "selector" ? "none" : "inline-flex";
+        }
+
+        document.querySelectorAll(".audience-btn").forEach(function (btn) {
+          btn.classList.toggle("is-active", btn.getAttribute("data-audience") === state.audience);
+        });
+
+        var visibleApps = isSectionEnabled("apps") ? (m.apps || []).filter(function (x) { return matchesAudience(x); }) : [];
+        var visibleSlides = isSectionEnabled("slides") ? (m.slides || []).filter(function (x) { return matchesAudience(x); }) : [];
+        var visibleTheaters = isSectionEnabled("theaters") ? (m.theaters || []).filter(function (x) { return matchesAudience(x); }) : [];
+        var visibleVideos = isSectionEnabled("theaters") ? (m.videos || []).filter(function (x) { return matchesAudience(x); }) : [];
+        var theaterTotal = visibleTheaters.length + visibleVideos.length;
+        var spotCount = isSectionEnabled("spot_diff") ? (m.spot_diff || []).length : 0;
+        var mangaCount = isSectionEnabled("manga") ? (m.manga || []).length : 0;
+        var newsInfo = isSectionEnabled("newspaper") ? (m.newspaper || {}) : {};
+        var newsCount = newsInfo.issue_count || 0;
+
+        var pills = [];
+        if (isSectionEnabled("apps")) pills.push('<span class="meta-pill">🎮 アプリ ' + visibleApps.length + '本</span>');
+        if (isSectionEnabled("slides")) pills.push('<span class="meta-pill">📊 スライド ' + visibleSlides.length + '本</span>');
+        if (isSectionEnabled("theaters")) pills.push('<span class="meta-pill">🎬 動画シアター ' + theaterTotal + '本</span>');
+        if (newsCount > 0) pills.push('<span class="meta-pill">📰 新聞 ' + newsCount + '号</span>');
+        if (spotCount > 0) pills.push('<span class="meta-pill">🔍 まちがい探し ' + spotCount + '種</span>');
+        if (mangaCount > 0) pills.push('<span class="meta-pill">📖 4コマ漫画 ' + mangaCount + '作</span>');
+        metaBadgesEl.innerHTML = pills.join("");
+        updatedAtLabelEl.textContent = m.generated_at ? "最終更新：" + m.generated_at : "";
+
+        if (state.activeView === "selector") {
+          roomNavEl.style.display = "none";
+          return;
+        }
+
+        roomNavEl.style.display = "flex";
+        var tabs = [];
+        if (state.audience === "kids") {
+          if (isSectionEnabled("apps")) tabs.push({ id: "apps", icon: "🎮", label: "がくしゅうアプリ", count: visibleApps.length });
+          if (isSectionEnabled("theaters")) tabs.push({ id: "theaters", icon: "🎬", label: "どうがシアター", count: theaterTotal });
+          if (isSectionEnabled("slides")) tabs.push({ id: "slides", icon: "📊", label: "べんきょうスライド", count: visibleSlides.length });
+          if (spotCount > 0) tabs.push({ id: "spot_diff", icon: "🔍", label: "まちがいさがし", count: spotCount });
+          if (mangaCount > 0) tabs.push({ id: "manga", icon: "📖", label: "4コマまんが", count: mangaCount });
+          if (newsCount > 0) tabs.push({ id: "newspaper", icon: "📰", label: "新聞", count: newsCount });
+        } else if (state.audience === "parents") {
+          if (isSectionEnabled("slides")) tabs.push({ id: "slides", icon: "📊", label: "保護者向けスライド", count: visibleSlides.length });
+          if (isSectionEnabled("apps")) tabs.push({ id: "apps", icon: "🎮", label: "家庭で使える学習アプリ", count: visibleApps.length });
+          if (isSectionEnabled("theaters")) tabs.push({ id: "theaters", icon: "🎬", label: "動画シアター", count: theaterTotal });
+          if (spotCount > 0) tabs.push({ id: "spot_diff", icon: "🔍", label: "親子でまちがい探し", count: spotCount });
+          if (mangaCount > 0) tabs.push({ id: "manga", icon: "📖", label: "4コマ漫画", count: mangaCount });
+        } else {
+          if (isSectionEnabled("slides")) tabs.push({ id: "slides", icon: "📊", label: "HTMLスライド", count: visibleSlides.length });
+          if (isSectionEnabled("apps")) tabs.push({ id: "apps", icon: "🛠️", label: "授業・学習アプリ", count: visibleApps.length });
+          if (isSectionEnabled("theaters")) tabs.push({ id: "theaters", icon: "🎬", label: "動画シアター", count: theaterTotal });
+          if (newsCount > 0) tabs.push({ id: "newspaper", icon: "📰", label: "せづくりてづくり新聞", count: newsCount });
+          if (spotCount > 0) tabs.push({ id: "spot_diff", icon: "🔍", label: "まちがいさがし", count: spotCount });
+          if (mangaCount > 0) tabs.push({ id: "manga", icon: "📖", label: "4コマ漫画", count: mangaCount });
+        }
+
+        /* 現在のアクティブビューがタブに無ければ先頭タブに切り替え */
+        if (tabs.length > 0 && !tabs.some(function (t) { return t.id === state.activeView; })) {
+          state.activeView = tabs[0].id;
+        }
+
+        roomNavEl.innerHTML = tabs.map(function (tab) {
+          var activeCls = state.activeView === tab.id ? " is-active" : "";
+          return '<button type="button" class="room-tab' + activeCls + '" data-view="' + tab.id + '">' +
+            '<span>' + tab.icon + " " + escapeHtml(tab.label) + '</span>' +
+            '<span class="room-count">' + tab.count + '</span>' +
+            '</button>';
+        }).join("");
+
+        roomNavEl.querySelectorAll(".room-tab").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var nextView = btn.getAttribute("data-view");
+            state.activeView = nextView;
+            state.searchText = "";
+            state.groupFilter = "all";
+            state.gradeFilter = "all";
+            state.theaterSubjectFilter = "all";
+            var roomSpeech = {
+              "apps": { speaker: "mackey", expCode: "413", text: "マッキー先生（グッド！）：「グッド👍 教科や 学年ボタンで アプリを えらんでみよう！」" },
+              "theaters": { speaker: "kocchan", expCode: "406", text: "こっちゃん：「どうがシアターのへやへ ようこそ♪ 全100話クイズつきシアターも あるよ！」" },
+              "slides": { speaker: "machan", expCode: "408", text: "まーちゃん：「HTMLスライドのへやだよ📊 別タブでひらけば 全画面や印刷も できるんだねえ！」" },
+              "spot_diff": { speaker: "kotokappa", expCode: "412", text: "ことかっぱ：「やっほ〜！初級3こ・中級5こ・上級7この まちがいを みつけられるかな？」" },
+              "manga": { speaker: "machan", expCode: "409", text: "まーちゃん：「4コマまんがのへやだよ📖 タップして おおきく 読めるよ！」" },
+              "newspaper": { speaker: "mackey", expCode: "414", text: "マッキー先生（すばらしい！）：「せづくりてづくり新聞！授業アイデアや AI活用術が 読めるよ📰」" }
+            }[nextView];
+            if (roomSpeech) {
+              state.activeSpeaker = roomSpeech.speaker;
+              state.customSpeech = roomSpeech.text;
+              var exps = (state.manifest && state.manifest.characters && state.manifest.characters.mackey_expressions) || [];
+              exps.forEach(function (e, idx) {
+                if (e.code === roomSpeech.expCode) state.mackeyExpIndex = idx;
+              });
+            }
+            renderAll();
+          });
+        });
+      }
+
+      /** 入り口選択ビュー（児童・保護者・教員の3カード） */
+      function renderSelectorView() {
+        var m = state.manifest;
+        var chars = (m && m.characters) ? m.characters : {};
+        var entryBanners = chars.entry_banners || {};
+        var kidsImg = entryBanners.kids || "";
+        var parentsImg = entryBanners.parents || "";
+        var teachersImg = entryBanners.teachers || "";
+
+        var kidsCount = (m.apps || []).filter(function (x) { return matchesAudience(x, "kids"); }).length
+          + (m.slides || []).filter(function (x) { return matchesAudience(x, "kids"); }).length
+          + (m.theaters || []).filter(function (x) { return matchesAudience(x, "kids"); }).length;
+        var parentsCount = (m.apps || []).filter(function (x) { return matchesAudience(x, "parents"); }).length
+          + (m.slides || []).filter(function (x) { return matchesAudience(x, "parents"); }).length
+          + (m.theaters || []).filter(function (x) { return matchesAudience(x, "parents"); }).length;
+        var teachersCount = (m.apps || []).filter(function (x) { return matchesAudience(x, "teachers"); }).length
+          + (m.slides || []).filter(function (x) { return matchesAudience(x, "teachers"); }).length
+          + (m.theaters || []).filter(function (x) { return matchesAudience(x, "teachers"); }).length;
+
+        mainContentEl.innerHTML = '<section aria-label="対象別の入り口選択">' +
+          '<div class="selector-grid">' +
+          '<article class="selector-card" data-select-audience="kids" data-default-view="apps">' +
+          (kidsImg
+            ? '<img class="selector-card-img" src="' + kidsImg + '" alt="じどうのみなさんは こちら">'
+            : '<div class="selector-hero-box" style="background:linear-gradient(135deg,#EEF3FF,#FFF6E5);"><div class="selector-hero-emoji">👦👧</div><div class="selector-hero-title" style="color:#335CE0;">じどうのみなさん</div></div>') +
+          '<div><p class="card-desc">がくしゅうアプリ・どうがシアター・べんきょうスライド（計 ' + kidsCount + '本）</p></div>' +
+          '<button type="button" class="primary-btn" style="font-size:17px;min-height:52px;">👦👧 じどう用を ひらく ▶</button>' +
+          '</article>' +
+          '<article class="selector-card selector-card--parents" data-select-audience="parents" data-default-view="slides">' +
+          (parentsImg
+            ? '<img class="selector-card-img" src="' + parentsImg + '" alt="保護者のみなさまへ">'
+            : '<div class="selector-hero-box"><div class="selector-hero-emoji">🏠📚</div><div class="selector-hero-title">保護者のみなさまへ</div><div class="selector-hero-sub">家庭学習・生成AI・情報モラル解説スライド＆学習アプリ</div></div>') +
+          '<div><p class="card-desc">保護者向けスライド・家庭で使えるアプリ・動画シアター（計 ' + parentsCount + '本）</p></div>' +
+          '<button type="button" class="primary-btn primary-btn--success" style="font-size:17px;min-height:52px;">🏠 保護者用を ひらく ▶</button>' +
+          '</article>' +
+          '<article class="selector-card selector-card--teachers" data-select-audience="teachers" data-default-view="slides">' +
+          (teachersImg
+            ? '<img class="selector-card-img" src="' + teachersImg + '" alt="先生方は こちら（教員用）">'
+            : '<div class="selector-hero-box" style="background:linear-gradient(135deg,#ECEFFD,#F5F7FF);"><div class="selector-hero-emoji">👩‍🏫</div><div class="selector-hero-title" style="color:#2B3B8C;">先生・研修の方向け</div></div>') +
+          '<div><p class="card-desc">研修HTMLスライド・授業アプリ・動画シアター（計 ' + teachersCount + '本）</p></div>' +
+          '<button type="button" class="primary-btn primary-btn--teacher" style="font-size:17px;min-height:52px;">👩‍🏫 教員・研修用を ひらく ▶</button>' +
+          '</article>' +
+          '</div>' +
+          '<div class="selector-quick-strip">' +
+          '<div><strong>📌 コンテンツ別ダイレクト表示</strong><br><span style="font-size:13px;color:var(--color-muted);">対象者に関係なくスライドや動画シアターを一覧で探せます</span></div>' +
+          '<div style="display:flex;flex-wrap:wrap;gap:8px;">' +
+          '<a class="secondary-btn" href="./slides.html">📊 全HTMLスライド一覧 (' + (m.slides || []).length + '本)</a>' +
+          '<a class="secondary-btn" href="./theaters.html">🎬 全動画シアター一覧 (' + (m.theaters || []).length + '本)</a>' +
+          '</div>' +
+          '</div>' +
+          '</section>';
+
+        mainContentEl.querySelectorAll("[data-select-audience]").forEach(function (card) {
+          card.addEventListener("click", function () {
+            state.audience = card.getAttribute("data-select-audience");
+            state.activeView = card.getAttribute("data-default-view") || "apps";
+            state.searchText = "";
+            state.groupFilter = "all";
+            state.gradeFilter = "all";
+            renderAll();
+          });
+        });
+      }
+
+      /** メイン表示振り分け */
+      function renderMainView() {
+        if (!state.manifest) return;
+        if (state.activeView === "selector") {
+          renderSelectorView();
+          return;
+        }
+        if (state.activeView === "apps") {
+          renderAppsView();
+        } else if (state.activeView === "theaters") {
+          renderTheatersView();
+        } else if (state.activeView === "slides") {
+          renderSlidesView();
+        } else if (state.activeView === "newspaper") {
+          renderNewspaperView();
+        } else if (state.activeView === "spot_diff") {
+          renderSpotDiffView();
+        } else if (state.activeView === "manga") {
+          renderMangaView();
+        } else {
+          renderAppsView();
+        }
+        observeLazyThumbnails();
+      }
+
+      /** おすすめ優先のソート */
+      function sortFeaturedFirst(list) {
+        return list.slice().sort(function (a, b) {
+          var fa = a.featured ? 1 : 0;
+          var fb = b.featured ? 1 : 0;
+          if (fa !== fb) return fb - fa;
+          var da = a.created_date || "";
+          var db = b.created_date || "";
+          if (da !== db) return db.localeCompare(da);
+          return (a.title || "").localeCompare(b.title || "", "ja");
+        });
+      }
+
+      /** アプリカードHTML生成 */
+      function buildAppCardHtml(app) {
+        var launchUrl = buildAppLaunchUrl(app);
+        var featuredCls = app.featured ? " content-card--featured" : "";
+        return '<article class="content-card' + featuredCls + '">' +
+          '<div>' +
+          '<div class="card-badges">' +
+          buildAudienceBadgesHtml(app) +
+          (app.grade ? '<span class="badge badge--grade">' + escapeHtml(app.grade) + '</span>' : '') +
+          (app.subject ? '<span class="badge">' + escapeHtml(app.subject) + '</span>' : '') +
+          '</div>' +
+          '<h2 class="card-title">' + escapeHtml(app.title) + '</h2>' +
+          '<p class="card-desc">' + escapeHtml(app.description) + '</p>' +
+          '</div>' +
+          '<div class="card-actions">' +
+          '<button type="button" class="primary-btn js-launch-app" data-app-id="' + escapeHtml(app.id) + '">' +
+          (state.audience === "kids" ? "▶ あそぶ・まなぶ" : "▶ アプリをひらく") +
+          '</button>' +
+          '<a class="icon-btn" href="' + escapeHtml(launchUrl) + '" target="_blank" rel="noopener noreferrer" title="新しいタブで大きく開く">↗</a>' +
+          '<button type="button" class="icon-btn js-copy-url" data-url="' + escapeHtml(launchUrl) + '" title="このアプリのURLをコピー">🔗</button>' +
+          '</div>' +
+          '</article>';
+      }
+
+      function matchesGradeBand(app, gradeBand) {
+        if (gradeBand === "all") return true;
+        var bands = Array.isArray(app.grade_bands) ? app.grade_bands : ["low", "mid", "high"];
+        return bands.indexOf(gradeBand) !== -1;
+      }
+
+      /** 🎮 アプリの部屋 */
+      function renderAppsView() {
+        var allApps = sortFeaturedFirst((state.manifest.apps || []).filter(function (x) { return matchesAudience(x); }));
+        var groupConfig = state.manifest.app_groups || {};
+        var groupRole = state.audience === "teachers" ? "teachers" : "kids";
+        var groupDefs = groupConfig[groupRole] || [];
+        var groupKeyField = groupRole === "teachers" ? "teacher_group" : "kids_group";
+        var keyword = state.searchText.trim().toLowerCase();
+
+        var baseFiltered = allApps.filter(function (app) {
+          if (!matchesGradeBand(app, state.gradeFilter)) return false;
+          if (keyword) {
+            var targetText = [app.title, app.grade, app.subject, app.description].join(" ").toLowerCase();
+            if (targetText.indexOf(keyword) === -1) return false;
+          }
+          return true;
+        });
+
+        var groupChipsHtml = '<button type="button" class="filter-chip' + (state.groupFilter === "all" ? " is-active" : "") + '" data-group="all">すべて <span class="chip-count">' + baseFiltered.length + '</span></button>' +
+          groupDefs.map(function (grp) {
+            var cnt = baseFiltered.filter(function (app) { return app[groupKeyField] === grp.id; }).length;
+            if (cnt === 0) return "";
+            return '<button type="button" class="filter-chip' + (state.groupFilter === grp.id ? " is-active" : "") + '" data-group="' + escapeHtml(grp.id) + '">' +
+              escapeHtml(grp.label) + ' <span class="chip-count">' + cnt + '</span></button>';
+          }).join("");
+
+        var gradeOptions = state.audience === "kids"
+          ? [
+              { id: "all", label: "🌈 ぜんぶ" },
+              { id: "low", label: "🐥 1・2ねん" },
+              { id: "mid", label: "🦊 3・4ねん" },
+              { id: "high", label: "🦅 5・6ねん" }
+            ]
+          : [
+              { id: "all", label: "🌈 すべて" },
+              { id: "low", label: "🐥 低学年 (1・2年)" },
+              { id: "mid", label: "🦊 中学年 (3・4年)" },
+              { id: "high", label: "🦅 高学年 (5・6年)" }
+            ];
+
+        var gradeChipsHtml = gradeOptions.map(function (opt) {
+          return '<button type="button" class="filter-chip filter-chip--grade' + (state.gradeFilter === opt.id ? " is-active" : "") + '" data-grade="' + opt.id + '">' +
+            escapeHtml(opt.label) + '</button>';
+        }).join("");
+
+        var teacherToggleHtml = state.audience === "teachers"
+          ? '<label style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:bold;cursor:pointer;margin-left:auto;">' +
+            '<input type="checkbox" id="chk-show-all-apps" style="width:18px;height:18px;"' + (state.showAllAppsInTeacher ? " checked" : "") + '> 児童用アプリもすべて表示</label>'
+          : "";
+
+        var filterHtml = '<div class="filter-panel">' +
+          '<div class="filter-top-row">' +
+          '<div class="filter-chips">' + groupChipsHtml + '</div>' +
+          '<div class="search-box"><input type="search" class="search-input" id="portal-search-input" placeholder="' +
+          (state.audience === "kids" ? "アプリをさがす..." : "アプリ名・教科で検索...") +
+          '" value="' + escapeHtml(state.searchText) + '"></div>' +
+          '</div>' +
+          '<div class="filter-row">' +
+          '<span class="filter-row-label">' + (state.audience === "kids" ? "がくねん：" : "対象学年：") + '</span>' +
+          '<div class="filter-chips">' + gradeChipsHtml + '</div>' +
+          teacherToggleHtml +
+          '</div>' +
+          '</div>';
+
+        var finalFiltered = baseFiltered.filter(function (app) {
+          if (state.groupFilter === "all") return true;
+          return app[groupKeyField] === state.groupFilter;
+        });
+
+        if (finalFiltered.length === 0) {
+          mainContentEl.innerHTML = filterHtml + '<div class="state-banner">あてはまるアプリが見つかりませんでした。</div>';
+          bindCommonFilters();
+          return;
+        }
+
+        var bodyHtml = "";
+        var shouldShowSections = state.groupFilter === "all" && keyword === "" && groupDefs.length > 0;
+
+        if (shouldShowSections) {
+          var assignedIds = {};
+          bodyHtml = groupDefs.map(function (grp) {
+            var groupApps = finalFiltered.filter(function (app) { return app[groupKeyField] === grp.id; });
+            if (groupApps.length === 0) return "";
+            groupApps.forEach(function (app) { assignedIds[app.id] = true; });
+            return '<section class="group-section">' +
+              '<h2 class="group-section-heading"><span class="section-heading-left">' + buildGroupMiniAvatarsHtml(grp.id) + '<span>' + escapeHtml(grp.label) + '</span></span><span class="group-section-count">' + groupApps.length + '本</span></h2>' +
+              '<div class="cards-grid">' + groupApps.map(buildAppCardHtml).join("") + '</div>' +
+              '</section>';
+          }).join("");
+
+          var remainingApps = finalFiltered.filter(function (app) { return !assignedIds[app.id]; });
+          if (remainingApps.length > 0) {
+            bodyHtml += '<section class="group-section">' +
+              '<h2 class="group-section-heading"><span>🌟 そのほかのアプリ</span><span class="group-section-count">' + remainingApps.length + '本</span></h2>' +
+              '<div class="cards-grid">' + remainingApps.map(buildAppCardHtml).join("") + '</div>' +
+              '</section>';
+          }
+        } else {
+          bodyHtml = '<section class="cards-grid">' + finalFiltered.map(buildAppCardHtml).join("") + '</section>';
+        }
+
+        mainContentEl.innerHTML = filterHtml + bodyHtml;
+        bindCommonFilters();
+
+        mainContentEl.querySelectorAll(".js-launch-app").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var appId = btn.getAttribute("data-app-id");
+            var targetApp = (state.manifest.apps || []).filter(function (a) { return a.id === appId; })[0];
+            if (targetApp) openHtmlModal(targetApp.title, buildAppLaunchUrl(targetApp));
+          });
+        });
+      }
+
+      /** 📊 HTMLスライドの部屋（児童・保護者・教員フィルタ対応） */
+      function renderSlidesView() {
+        var allSlides = state.standaloneRoom === "slides"
+          ? sortFeaturedFirst(state.manifest.slides || [])
+          : sortFeaturedFirst((state.manifest.slides || []).filter(function (x) { return matchesAudience(x); }));
+
+        var keyword = state.searchText.trim().toLowerCase();
+
+        var targetCounts = {
+          all: allSlides.length,
+          kids: allSlides.filter(function (s) { return matchesAudience(s, "kids"); }).length,
+          parents: allSlides.filter(function (s) { return matchesAudience(s, "parents"); }).length,
+          teachers: allSlides.filter(function (s) { return matchesAudience(s, "teachers"); }).length
+        };
+
+        var filtered = allSlides.filter(function (sl) {
+          if (state.standaloneRoom === "slides" && state.slideTargetFilter !== "all") {
+            if (!matchesAudience(sl, state.slideTargetFilter)) return false;
+          }
+          if (keyword) {
+            var text = [sl.title, sl.target, sl.category, sl.description, sl.created_date].join(" ").toLowerCase();
+            if (text.indexOf(keyword) === -1) return false;
+          }
+          return true;
+        });
+
+        var chipsHtml = "";
+        if (state.standaloneRoom === "slides") {
+          var targetOpts = [
+            { id: "all", label: "🌈 すべて", cnt: targetCounts.all },
+            { id: "kids", label: "👦👧 児童・生徒向け", cnt: targetCounts.kids },
+            { id: "parents", label: "🏠 保護者向け", cnt: targetCounts.parents },
+            { id: "teachers", label: "👩‍🏫 教員・研修向け", cnt: targetCounts.teachers }
+          ];
+          chipsHtml = targetOpts.map(function (o) {
+            return '<button type="button" class="filter-chip' + (state.slideTargetFilter === o.id ? " is-active" : "") + '" data-slide-target="' + o.id + '">' +
+              escapeHtml(o.label) + ' <span class="chip-count">' + o.cnt + '</span></button>';
+          }).join("");
+        } else {
+          chipsHtml = '<span class="meta-pill">📊 表示中：' + filtered.length + '本</span>';
+        }
+
+        var filterHtml = '<div class="filter-panel">' +
+          '<div class="filter-top-row">' +
+          '<div class="filter-chips">' + chipsHtml + '</div>' +
+          '<div class="search-box"><input type="search" class="search-input" id="portal-search-input" placeholder="スライドを検索（例：生成AI・個人情報・読書）..." value="' + escapeHtml(state.searchText) + '"></div>' +
+          '</div>' +
+          '</div>';
+
+        if (filtered.length === 0) {
+          mainContentEl.innerHTML = filterHtml + '<div class="state-banner">あてはまるHTMLスライドが見つかりませんでした。</div>';
+          bindCommonFilters();
+          return;
+        }
+
+        var cardsHtml = filtered.map(function (sl) {
+          var launchUrl = buildSlideLaunchUrl(sl);
+          var featuredCls = sl.featured ? " content-card--featured" : "";
+          return '<article class="content-card' + featuredCls + '">' +
+            '<div>' +
+            '<div class="card-badges">' +
+            buildAudienceBadgesHtml(sl) +
+            (sl.category ? '<span class="badge badge--accent">' + escapeHtml(sl.category) + '</span>' : '') +
+            (sl.created_date ? '<span class="badge badge--grade">' + escapeHtml(sl.created_date) + '</span>' : '') +
+            '</div>' +
+            '<h2 class="card-title">' + escapeHtml(sl.title) + '</h2>' +
+            '<p class="card-desc">' + escapeHtml(sl.description) + '</p>' +
+            '</div>' +
+            '<div class="card-actions">' +
+            '<button type="button" class="primary-btn js-launch-slide" data-slide-id="' + escapeHtml(sl.id) + '">' +
+            '📊 スライドをひらく' +
+            '</button>' +
+            '<a class="icon-btn" href="' + escapeHtml(launchUrl) + '" target="_blank" rel="noopener noreferrer" title="別タブで大きく開く（全画面・印刷OK）">↗</a>' +
+            '<button type="button" class="icon-btn js-copy-url" data-url="' + escapeHtml(launchUrl) + '" title="このスライドのURLをコピー">🔗</button>' +
+            '</div>' +
+            '</article>';
+        }).join("");
+
+        mainContentEl.innerHTML = filterHtml + '<section class="cards-grid">' + cardsHtml + '</section>';
+        bindCommonFilters();
+
+        mainContentEl.querySelectorAll(".js-launch-slide").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-slide-id");
+            var target = (state.manifest.slides || []).filter(function (s) { return s.id === id; })[0];
+            if (target) openHtmlModal(target.title, buildSlideLaunchUrl(target));
+          });
+        });
+      }
+
+      /** 🎬 動画シアターの部屋 */
+      function renderTheatersView() {
+        var rawTheaters = state.standaloneRoom === "theaters"
+          ? (state.manifest.theaters || [])
+          : (state.manifest.theaters || []).filter(function (x) { return matchesAudience(x); });
+        var theaters = sortFeaturedFirst(rawTheaters).map(function (t) { return { kind: "theater", item: t }; });
+
+        var rawVideos = state.standaloneRoom === "theaters"
+          ? (state.manifest.videos || [])
+          : (state.manifest.videos || []).filter(function (x) { return matchesAudience(x); });
+        var videos = rawVideos.map(function (v) { return { kind: "video", item: v }; });
+
+        var combined = theaters.concat(videos);
+        var keyword = state.searchText.trim().toLowerCase();
+
+        /* 教科リスト収集 */
+        var subjectMap = {};
+        combined.forEach(function (entry) {
+          var subj = entry.item.subject || entry.item.genre || "その他";
+          subjectMap[subj] = (subjectMap[subj] || 0) + 1;
+        });
+        var subjectKeys = Object.keys(subjectMap);
+
+        var filtered = combined.filter(function (entry) {
+          var it = entry.item;
+          var subj = it.subject || it.genre || "その他";
+          if (state.theaterSubjectFilter !== "all" && subj !== state.theaterSubjectFilter) return false;
+          if (keyword) {
+            var text = [it.title, it.genre, it.grade, it.subject, it.description].join(" ").toLowerCase();
+            if (text.indexOf(keyword) === -1) return false;
+          }
+          return true;
+        });
+
+        var chipsHtml = '<button type="button" class="filter-chip' + (state.theaterSubjectFilter === "all" ? " is-active" : "") + '" data-theater-subj="all">すべて <span class="chip-count">' + combined.length + '</span></button>' +
+          subjectKeys.map(function (subj) {
+            return '<button type="button" class="filter-chip' + (state.theaterSubjectFilter === subj ? " is-active" : "") + '" data-theater-subj="' + escapeHtml(subj) + '">' +
+              escapeHtml(subj) + ' <span class="chip-count">' + subjectMap[subj] + '</span></button>';
+          }).join("");
+
+        var filterHtml = '<div class="filter-panel">' +
+          '<div class="filter-top-row">' +
+          '<div class="filter-chips">' + chipsHtml + '</div>' +
+          '<div class="search-box"><input type="search" class="search-input" id="portal-search-input" placeholder="動画シアターをさがす..." value="' + escapeHtml(state.searchText) + '"></div>' +
+          '</div>' +
+          '</div>';
+
+        if (filtered.length === 0) {
+          mainContentEl.innerHTML = filterHtml + '<div class="state-banner">あてはまる動画シアターが見つかりませんでした。</div>';
+          bindCommonFilters();
+          return;
+        }
+
+        var cardsHtml = filtered.map(function (entry) {
+          var it = entry.item;
+          var featuredCls = it.featured ? " content-card--featured" : "";
+          if (entry.kind === "theater") {
+            var launchUrl = buildTheaterLaunchUrl(it);
+            var epBadge = it.episode_label || (it.episode_count > 1 ? "全" + it.episode_count + "話" : "");
+            return '<article class="content-card' + featuredCls + '">' +
+              '<div>' +
+              '<div class="card-badges">' +
+              buildAudienceBadgesHtml(it) +
+              (epBadge ? '<span class="badge badge--accent">🎭 ' + escapeHtml(epBadge) + '</span>' : '<span class="badge badge--accent">🎭 シアター</span>') +
+              (it.grade ? '<span class="badge badge--grade">' + escapeHtml(it.grade) + '</span>' : '') +
+              (it.subject ? '<span class="badge">' + escapeHtml(it.subject) + '</span>' : '') +
+              '</div>' +
+              '<h2 class="card-title">' + escapeHtml(it.title) + '</h2>' +
+              '<p class="card-desc">' + escapeHtml(it.description || "えらんで再生できるインタラクティブ動画シアターです。") + '</p>' +
+              '</div>' +
+              '<div class="card-actions">' +
+              '<button type="button" class="primary-btn primary-btn--accent js-launch-theater" data-theater-id="' + escapeHtml(it.id) + '">' +
+              '🎬 シアターをひらく' +
+              '</button>' +
+              '<a class="icon-btn" href="' + escapeHtml(launchUrl) + '" target="_blank" rel="noopener noreferrer" title="新しいタブで大きく開く">↗</a>' +
+              '<button type="button" class="icon-btn js-copy-url" data-url="' + escapeHtml(launchUrl) + '" title="このシアターのURLをコピー">🔗</button>' +
+              '</div>' +
+              '</article>';
+          } else {
+            var extUrl = it.external_url || it.local_path || "";
+            return '<article class="content-card' + featuredCls + '">' +
+              '<div>' +
+              '<div class="card-badges">' +
+              buildAudienceBadgesHtml(it) +
+              '<span class="badge">🎞️ 動画</span>' +
+              (it.genre ? '<span class="badge badge--grade">' + escapeHtml(it.genre) + '</span>' : '') +
+              '</div>' +
+              '<h2 class="card-title">' + escapeHtml(it.title) + '</h2>' +
+              '<p class="card-desc">' + escapeHtml(it.description || "解説・教材動画です。") + '</p>' +
+              '</div>' +
+              '<div class="card-actions">' +
+              '<a class="primary-btn" href="' + escapeHtml(extUrl) + '" target="_blank" rel="noopener noreferrer">▶ 動画をひらく ↗</a>' +
+              '</div>' +
+              '</article>';
+          }
+        }).join("");
+
+        mainContentEl.innerHTML = filterHtml + '<section class="cards-grid">' + cardsHtml + '</section>';
+        bindCommonFilters();
+
+        mainContentEl.querySelectorAll(".js-launch-theater").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-theater-id");
+            var target = (state.manifest.theaters || []).filter(function (t) { return t.id === id; })[0];
+            if (target) openHtmlModal(target.title, buildTheaterLaunchUrl(target));
+          });
+        });
+      }
+
+      /** 📰 せづくりてづくり新聞ビュー */
+      function renderNewspaperView() {
+        var news = state.manifest.newspaper || {};
+        var launchUrl = appConfig.isGas
+          ? (appConfig.webAppUrl + "?raw=newspaper")
+          : (news.local_path || "./newspaper/index.html");
+
+        var latestInfo = news.latest_headline
+          ? "最新 第" + news.latest_issue_number + "号（" + news.latest_date + "）：" + news.latest_headline
+          : "最新号を自動で表示しています";
+
+        mainContentEl.innerHTML = '<section class="newspaper-box">' +
+          '<div class="newspaper-top">' +
+          '<div>' +
+          '<h2 style="margin:0;font-size:21px;">📰 せづくりてづくり新聞</h2>' +
+          '<p style="margin:4px 0 0;font-size:14px;color:var(--color-muted);">' + escapeHtml(latestInfo) + '</p>' +
+          '</div>' +
+          '<a class="secondary-btn" href="' + escapeHtml(launchUrl) + '" target="_blank" rel="noopener noreferrer">↗ 新しいタブで全画面表示</a>' +
+          '</div>' +
+          '<iframe class="newspaper-frame" src="' + escapeHtml(launchUrl) + '" title="せづくりてづくり新聞"></iframe>' +
+          '</section>';
+      }
+
+      /** 🔍 まちがいさがしの部屋 */
+      function renderSpotDiffView() {
+        var items = state.manifest.spot_diff || [];
+        if (items.length === 0) {
+          mainContentEl.innerHTML = '<div class="state-banner">まちがいさがし画像はまだ登録されていません。</div>';
+          return;
+        }
+
+        var cardsHtml = items.map(function (item) {
+          var thumbLocal = item.thumb_local_path || "";
+          var thumbId = item.thumbFileId || (item.levels && item.levels.easy && item.levels.easy.fileId) || "";
+          return '<article class="content-card">' +
+            '<div class="card-thumb-wrap">' +
+            '<span class="thumb-placeholder">画像を準備中...</span>' +
+            '<img class="card-thumb-img" data-lazy-load="1" data-local-src="' + escapeHtml(thumbLocal) + '" data-file-id="' + escapeHtml(thumbId) + '" alt="' + escapeHtml(item.title) + '" style="display:' + (appConfig.isGas ? "none" : "block") + ';">' +
+            '</div>' +
+            '<div>' +
+            '<div class="card-badges"><span class="badge badge--accent">🔍 3レベル対応</span><span class="badge badge--grade">' + escapeHtml(item.date) + '</span></div>' +
+            '<h2 class="card-title">' + escapeHtml(item.title) + '</h2>' +
+            '<p class="card-desc">初級3個・中級5個・上級7個からえらんでちょうせん！</p>' +
+            '</div>' +
+            '<button type="button" class="primary-btn primary-btn--success js-open-spot" data-spot-id="' + escapeHtml(item.id) + '">' +
+            '🔍 まちがいさがしをひらく' +
+            '</button>' +
+            '</article>';
+        }).join("");
+
+        mainContentEl.innerHTML = '<section class="cards-grid">' + cardsHtml + '</section>';
+
+        mainContentEl.querySelectorAll(".js-open-spot").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = btn.getAttribute("data-spot-id");
+            var target = items.filter(function (x) { return x.id === id; })[0];
+            if (target) openSpotDiffModal(target);
+          });
+        });
+      }
+
+      /** 📖 4コマまんがの部屋 */
+      function renderMangaView() {
+        var items = state.manifest.manga || [];
+        if (items.length === 0) {
+          mainContentEl.innerHTML = '<div class="state-banner">4コマ漫画はまだ登録されていません。</div>';
+          return;
+        }
+
+        var cardsHtml = items.map(function (item, idx) {
+          var thumbLocal = item.thumb_local_path || item.local_path || "";
+          var thumbId = item.thumbFileId || item.fileId || "";
+          return '<article class="content-card">' +
+            '<div class="card-thumb-wrap card-thumb-wrap--manga">' +
+            '<span class="thumb-placeholder">まんがを準備中...</span>' +
+            '<img class="card-thumb-img card-thumb-img--contain" data-lazy-load="1" data-local-src="' + escapeHtml(thumbLocal) + '" data-file-id="' + escapeHtml(thumbId) + '" alt="' + escapeHtml(item.title) + '" style="display:' + (appConfig.isGas ? "none" : "block") + ';">' +
+            '</div>' +
+            '<div>' +
+            '<div class="card-badges"><span class="badge badge--accent">📖 4コマまんが</span><span class="badge badge--grade">' + escapeHtml(item.date) + '</span></div>' +
+            '<h2 class="card-title">' + escapeHtml(item.title) + '</h2>' +
+            '</div>' +
+            '<button type="button" class="primary-btn js-open-manga" data-manga-index="' + idx + '">' +
+            '📖 おおきくよむ' +
+            '</button>' +
+            '</article>';
+        }).join("");
+
+        mainContentEl.innerHTML = '<section class="cards-grid">' + cardsHtml + '</section>';
+
+        mainContentEl.querySelectorAll(".js-open-manga").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var idx = Number(btn.getAttribute("data-manga-index"));
+            openMangaModal(idx);
+          });
+        });
+      }
+
+      /** フィルター・検索・URLコピーの共通イベント */
+      function bindCommonFilters() {
+        mainContentEl.querySelectorAll("[data-group]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.groupFilter = btn.getAttribute("data-group");
+            renderMainView();
+          });
+        });
+
+        mainContentEl.querySelectorAll("[data-grade]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.gradeFilter = btn.getAttribute("data-grade");
+            renderMainView();
+          });
+        });
+
+        mainContentEl.querySelectorAll("[data-slide-target]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.slideTargetFilter = btn.getAttribute("data-slide-target");
+            renderMainView();
+          });
+        });
+
+        mainContentEl.querySelectorAll("[data-theater-subj]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            state.theaterSubjectFilter = btn.getAttribute("data-theater-subj");
+            renderMainView();
+          });
+        });
+
+        mainContentEl.querySelectorAll(".js-copy-url").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var rawUrl = btn.getAttribute("data-url") || "";
+            copyTextToClipboard(resolveAbsoluteUrl(rawUrl), "個別URLをコピーしました！");
+          });
+        });
+
+        var showAllChk = document.getElementById("chk-show-all-apps");
+        if (showAllChk) {
+          showAllChk.addEventListener("change", function () {
+            state.showAllAppsInTeacher = showAllChk.checked;
+            renderHeaderAndTabs();
+            renderMainView();
+          });
+        }
+
+        var searchEl = document.getElementById("portal-search-input");
+        if (searchEl) {
+          searchEl.addEventListener("input", function (event) {
+            state.searchText = event.target.value;
+            var cursorPos = searchEl.selectionStart;
+            renderMainView();
+            var reFocused = document.getElementById("portal-search-input");
+            if (reFocused) {
+              reFocused.focus();
+              if (typeof cursorPos === "number") {
+                reFocused.setSelectionRange(cursorPos, cursorPos);
+              }
+            }
+          });
+        }
+      }
+
+      function buildAppLaunchUrl(app) {
+        if (appConfig.isGas || appConfig.webAppUrl) {
+          return appConfig.webAppUrl + "?app=" + encodeURIComponent(app.slug || app.id);
+        }
+        return app.local_path;
+      }
+
+      function buildTheaterLaunchUrl(theater) {
+        if (appConfig.isGas || appConfig.webAppUrl) {
+          return appConfig.webAppUrl + "?theater=" + encodeURIComponent(theater.slug || theater.id);
+        }
+        return theater.local_path;
+      }
+
+      function buildSlideLaunchUrl(slide) {
+        if (appConfig.isGas || appConfig.webAppUrl) {
+          return appConfig.webAppUrl + "?slide=" + encodeURIComponent(slide.slug || slide.id);
+        }
+        return slide.local_path;
+      }
+
+      /** HTMLアプリ・スライド・シアター用モーダルを開く */
+      function openHtmlModal(title, url) {
+        modalTitleEl.textContent = title;
+        modalExternalLinkEl.href = url;
+        modalExternalLinkEl.style.display = "inline-flex";
+        state.currentModalShareUrl = resolveAbsoluteUrl(url);
+        if (modalCopyLinkBtn) modalCopyLinkBtn.style.display = "inline-flex";
+        modalBodyEl.innerHTML = '<iframe class="modal-iframe" src="' + escapeHtml(url) + '" title="' + escapeHtml(title) + '" allow="autoplay; fullscreen" allowfullscreen></iframe>';
+        viewerModalEl.classList.add("is-open");
+      }
+
+      /** 間違い探し用モーダル */
+      function openSpotDiffModal(item) {
+        modalTitleEl.textContent = "🔍 " + item.title;
+        modalExternalLinkEl.style.display = "none";
+        if (modalCopyLinkBtn) modalCopyLinkBtn.style.display = "none";
+        var currentLevel = "easy";
+        var showAnswer = false;
+
+        function renderSpotContent() {
+          var levels = item.levels || {};
+          var levelObj = levels[currentLevel] || levels.easy || levels.medium || levels.hard || {};
+          var targetLocal = showAnswer ? item.answer_local_path : (levelObj.local_path || "");
+          var targetFileId = showAnswer ? item.answerFileId : (levelObj.fileId || "");
+
+          modalBodyEl.innerHTML = '<div class="viewer-pad">' +
+            '<div class="viewer-controls">' +
+            (levels.easy ? '<button type="button" class="filter-chip' + (!showAnswer && currentLevel === "easy" ? " is-active" : "") + '" data-level="easy">🌱 初級（3個）</button>' : '') +
+            (levels.medium ? '<button type="button" class="filter-chip' + (!showAnswer && currentLevel === "medium" ? " is-active" : "") + '" data-level="medium">🌿 中級（5個）</button>' : '') +
+            (levels.hard ? '<button type="button" class="filter-chip' + (!showAnswer && currentLevel === "hard" ? " is-active" : "") + '" data-level="hard">🔥 上級（7個）</button>' : '') +
+            '<button type="button" class="primary-btn primary-btn--accent" style="flex:0 0 auto;min-width:190px;" id="btn-toggle-spot-answer">' +
+            (showAnswer ? "🔍 もんだいに もどる" : "▶ こたえを みる") +
+            '</button>' +
+            '</div>' +
+            '<img class="viewer-image" id="spot-viewer-img" alt="' + escapeHtml(item.title) + '">' +
+            '</div>';
+
+          loadImageIntoElement(document.getElementById("spot-viewer-img"), targetLocal, targetFileId);
+
+          modalBodyEl.querySelectorAll("[data-level]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              currentLevel = btn.getAttribute("data-level");
+              showAnswer = false;
+              renderSpotContent();
+            });
+          });
+
+          var ansBtn = document.getElementById("btn-toggle-spot-answer");
+          if (ansBtn) {
+            ansBtn.addEventListener("click", function () {
+              showAnswer = !showAnswer;
+              renderSpotContent();
+            });
+          }
+        }
+
+        renderSpotContent();
+        viewerModalEl.classList.add("is-open");
+      }
+
+      /** 4コマ漫画用モーダル */
+      function openMangaModal(startIndex) {
+        var list = state.manifest.manga || [];
+        var currentIndex = startIndex;
+
+        function renderMangaContent() {
+          var item = list[currentIndex];
+          if (!item) return;
+
+          modalTitleEl.textContent = "📖 " + item.title;
+          modalExternalLinkEl.style.display = "none";
+          if (modalCopyLinkBtn) modalCopyLinkBtn.style.display = "none";
+
+          modalBodyEl.innerHTML = '<div class="viewer-pad">' +
+            '<div class="viewer-controls">' +
+            '<button type="button" class="secondary-btn" id="btn-manga-prev"' + (currentIndex <= 0 ? " disabled" : "") + '>◀ まえのまんが</button>' +
+            '<span style="align-self:center;font-weight:bold;">' + (currentIndex + 1) + ' / ' + list.length + '</span>' +
+            '<button type="button" class="secondary-btn" id="btn-manga-next"' + (currentIndex >= list.length - 1 ? " disabled" : "") + '>つぎのまんが ▶</button>' +
+            '</div>' +
+            '<img class="viewer-image viewer-image--manga" id="manga-viewer-img" alt="' + escapeHtml(item.title) + '">' +
+            '</div>';
+
+          loadImageIntoElement(document.getElementById("manga-viewer-img"), item.local_path, item.fileId);
+
+          var prevBtn = document.getElementById("btn-manga-prev");
+          var nextBtn = document.getElementById("btn-manga-next");
+          if (prevBtn) {
+            prevBtn.addEventListener("click", function () {
+              if (currentIndex > 0) {
+                currentIndex -= 1;
+                modalBodyEl.scrollTop = 0;
+                renderMangaContent();
+              }
+            });
+          }
+          if (nextBtn) {
+            nextBtn.addEventListener("click", function () {
+              if (currentIndex < list.length - 1) {
+                currentIndex += 1;
+                modalBodyEl.scrollTop = 0;
+                renderMangaContent();
+              }
+            });
+          }
+        }
+
+        renderMangaContent();
+        viewerModalEl.classList.add("is-open");
+      }
+
+      function closeModal() {
+        viewerModalEl.classList.remove("is-open");
+        modalBodyEl.innerHTML = "";
+      }
+
+      modalCloseBtn.addEventListener("click", closeModal);
+      if (modalCopyLinkBtn) {
+        modalCopyLinkBtn.addEventListener("click", function () {
+          copyTextToClipboard(state.currentModalShareUrl, "個別URLをコピーしました！");
+        });
+      }
+      viewerModalEl.addEventListener("click", function (event) {
+        if (event.target === viewerModalEl) closeModal();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && viewerModalEl.classList.contains("is-open")) {
+          closeModal();
+        }
+      });
+
+      document.querySelectorAll("[data-banner-mode]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          state.bannerMode = btn.getAttribute("data-banner-mode");
+          renderCharacterStage();
+        });
+      });
+
+      if (nextExpressionBtn) {
+        nextExpressionBtn.addEventListener("click", function () {
+          var chars = (state.manifest && state.manifest.characters) ? state.manifest.characters : null;
+          var expList = (chars && chars.mackey_expressions && chars.mackey_expressions.length > 0)
+            ? chars.mackey_expressions
+            : [];
+          if (expList.length > 0) {
+            state.activeSpeaker = "mackey";
+            state.mackeyExpIndex = (state.mackeyExpIndex + 1) % expList.length;
+            var nextExp = expList[state.mackeyExpIndex];
+            state.customSpeech = MACKEY_SPEECH_MAP[nextExp.code] || "";
+            renderCharacterStage();
+          }
+        });
+      }
+
+      function switchAudienceMode(nextAudience) {
+        state.audience = nextAudience;
+        if (state.activeView === "selector") {
+          state.activeView = nextAudience === "kids" ? "apps" : "slides";
+        }
+        state.searchText = "";
+        state.groupFilter = "all";
+        state.gradeFilter = "all";
+        state.theaterSubjectFilter = "all";
+        renderAll();
+      }
+
+      document.querySelectorAll(".audience-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          switchAudienceMode(btn.getAttribute("data-audience"));
+        });
+      });
+
+      if (backSelectorBtn) {
+        backSelectorBtn.addEventListener("click", function () {
+          state.activeView = "selector";
+          renderAll();
+        });
+      }
+
+      /** URLパラメータで指定された個別アイテムがあれば初期起動 */
+      function maybeOpenInitialItem() {
+        var m = state.manifest;
+        if (!m) return;
+        if (queryParams.open_slide) {
+          var sl = (m.slides || []).filter(function (s) { return s.slug === queryParams.open_slide || s.id === queryParams.open_slide; })[0];
+          if (sl) openHtmlModal(sl.title, buildSlideLaunchUrl(sl));
+        } else if (queryParams.open_app) {
+          var ap = (m.apps || []).filter(function (a) { return a.slug === queryParams.open_app || a.id === queryParams.open_app; })[0];
+          if (ap) openHtmlModal(ap.title, buildAppLaunchUrl(ap));
+        } else if (queryParams.open_theater) {
+          var th = (m.theaters || []).filter(function (t) { return t.slug === queryParams.open_theater || t.id === queryParams.open_theater; })[0];
+          if (th) openHtmlModal(th.title, buildTheaterLaunchUrl(th));
+        }
+      }
+
+      function renderAll() {
+        renderHeaderAndTabs();
+        renderMainView();
+      }
+
+      function initWithManifest(data) {
+        state.manifest = data;
+        renderAll();
+        maybeOpenInitialItem();
+      }
+
+      /* 初期データ読み込み（GAS / 外部portal_data.js / fetch の順に解決） */
+      if (appConfig.isGas) {
+        google.script.run
+          .withSuccessHandler(initWithManifest)
+          .withFailureHandler(function (err) {
+            mainContentEl.innerHTML = '<div class="state-banner"><strong>データの読み込みに失敗しました</strong><br>' +
+              escapeHtml(err && err.message ? err.message : String(err)) + '</div>';
+          })
+          .getPortalData();
+      } else if (embeddedManifest) {
+        initWithManifest(embeddedManifest);
+      } else if (typeof fetch === "function") {
+        fetch("./portal_manifest.json")
+          .then(function (res) {
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return res.json();
+          })
+          .then(initWithManifest)
+          .catch(function () {
+            mainContentEl.innerHTML = '<div class="state-banner">portal_manifest.json を読み込めませんでした。<code>ポータル更新.command</code> を実行してください。</div>';
+          });
+      } else {
+        mainContentEl.innerHTML = '<div class="state-banner">ポータルデータが見つかりません。<code>ポータル更新.command</code> を実行してください。</div>';
+      }
+    })();
+  </script>
+</body>
+</html>

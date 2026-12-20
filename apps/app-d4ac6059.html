@@ -1,0 +1,3814 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>ミニ先生 せつめいボード｜算数・理科（小3〜6）</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --shadow-hover: 0 6px 20px rgba(79, 124, 255, 0.16);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.6;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input, select, textarea {
+    font-family: inherit;
+    font-size: 18px;
+    color: var(--color-text);
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 10px 16px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    user-select: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .app-shell {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 14px 16px 40px;
+  }
+
+  /* ヘッダー */
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    padding: 16px 20px;
+    margin-bottom: 14px;
+    border: 2px solid var(--color-border);
+  }
+
+  .header-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-area {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--color-primary), #6F95FF);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 10px rgba(79, 124, 255, 0.25);
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.25;
+    color: var(--color-text);
+  }
+
+  .brand-subtitle {
+    margin: 2px 0 0;
+    font-size: 16px;
+    color: var(--color-text-muted);
+  }
+
+  .header-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .btn-primary {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    box-shadow: 0 3px 0 var(--color-primary-dark);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-dark);
+  }
+
+  .btn-accent {
+    background: var(--color-accent);
+    color: var(--color-text);
+    box-shadow: 0 3px 0 var(--color-accent-dark);
+  }
+  .btn-accent:hover:not(:disabled) {
+    background: #FFA726;
+  }
+
+  .btn-success {
+    background: var(--color-success);
+    color: #FFFFFF;
+    box-shadow: 0 3px 0 var(--color-success-dark);
+  }
+  .btn-success:hover:not(:disabled) {
+    background: var(--color-success-dark);
+  }
+
+  .btn-danger {
+    background: var(--color-danger);
+    color: #FFFFFF;
+    box-shadow: 0 3px 0 var(--color-danger-dark);
+  }
+
+  .btn-outline {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-border);
+  }
+  .btn-outline:hover:not(:disabled) {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+
+  .btn-soft {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    border: 2px solid #CFDDFC;
+  }
+  .btn-soft:hover:not(:disabled) {
+    background: #DCE7FF;
+  }
+
+  .btn-confirm-armed {
+    background: var(--color-danger) !important;
+    color: #FFFFFF !important;
+    border-color: var(--color-danger-dark) !important;
+    animation: pulseWarning 0.5s ease-in-out infinite alternate;
+  }
+
+  @keyframes pulseWarning {
+    from { transform: scale(1); }
+    to { transform: scale(1.03); }
+  }
+
+  /* メインタブ */
+  .main-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tab-button {
+    background: var(--color-surface);
+    color: var(--color-text);
+    border: 2px solid var(--color-border);
+    padding: 12px 14px;
+    border-radius: 14px;
+    font-size: 18px;
+    box-shadow: 0 2px 6px rgba(43, 45, 66, 0.05);
+  }
+
+  .tab-button.is-active {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    border-color: var(--color-primary-dark);
+    box-shadow: var(--shadow-hover);
+  }
+
+  .badge-count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 15px;
+    background: var(--color-accent);
+    color: var(--color-text);
+    font-weight: 800;
+  }
+
+  .tab-panel {
+    display: none;
+  }
+
+  .tab-panel.is-active {
+    display: block;
+  }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
+    border: 2px solid var(--color-border);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .section-heading {
+    margin: 0 0 12px;
+    font-size: 22px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* フィルタバー */
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .pill-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text-muted);
+    margin-right: 4px;
+  }
+
+  .pill-btn {
+    min-height: 48px;
+    padding: 8px 14px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    color: var(--color-text);
+    border-radius: 999px;
+    font-size: 16px;
+  }
+
+  .pill-btn.is-active {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    border-color: var(--color-primary-dark);
+  }
+
+  .pill-btn.subject-math.is-active {
+    background: var(--color-primary);
+    border-color: var(--color-primary-dark);
+  }
+
+  .pill-btn.subject-science.is-active {
+    background: var(--color-success);
+    border-color: var(--color-success-dark);
+  }
+
+  /* 達成進捗バー */
+  .progress-strip {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--color-primary-soft);
+    border: 2px solid #CFDDFC;
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+  }
+
+  .progress-bar-track {
+    flex: 1;
+    height: 16px;
+    background: #FFFFFF;
+    border-radius: 999px;
+    border: 1px solid #C2D2FA;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+    border-radius: 999px;
+    transition: width 0.3s ease;
+  }
+
+  /* お題一覧セレクト／チップ */
+  .topic-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .topic-card-btn {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    text-align: left;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    min-height: 76px;
+    gap: 6px;
+  }
+
+  .topic-card-btn.is-selected {
+    background: var(--color-primary-soft);
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(79, 124, 255, 0.25);
+  }
+
+  .topic-meta-row {
+    display: flex;
+    width: 100%;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+
+  .tag-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .tag-math {
+    background: #DCE7FF;
+    color: #21409A;
+  }
+
+  .tag-science {
+    background: #DDF7EC;
+    color: #136B49;
+  }
+
+  .tag-grade {
+    background: #ECEFF6;
+    color: var(--color-text);
+  }
+
+  .cleared-star {
+    color: #B76E00;
+    background: var(--color-accent-soft);
+    border: 1px solid var(--color-accent);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .topic-prompt-box {
+    background: linear-gradient(135deg, #F0F5FF, #FFF9EC);
+    border: 2px solid #C9D8FA;
+    border-radius: 14px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+  }
+
+  .topic-prompt-title {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-weight: 800;
+  }
+
+  .topic-prompt-text {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  /* パズルモード */
+  .puzzle-slots {
+    display: grid;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .puzzle-slot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-height: 76px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 2px dashed #A9BCE8;
+    background: var(--color-bg);
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+
+  .puzzle-slot.is-filled {
+    border-style: solid;
+    background: #FFFFFF;
+    border-color: var(--color-primary);
+  }
+
+  .puzzle-slot.is-correct {
+    background: var(--color-success-soft);
+    border-color: var(--color-success);
+  }
+
+  .puzzle-slot.is-wrong {
+    background: var(--color-danger-soft);
+    border-color: var(--color-danger);
+  }
+
+  .slot-number-badge {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--color-primary);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+
+  .slot-content {
+    flex: 1;
+    min-width: 220px;
+    font-size: 18px;
+  }
+
+  .slot-placeholder {
+    color: var(--color-text-muted);
+    font-size: 17px;
+  }
+
+  .slot-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .slot-mini-btn {
+    min-width: 48px;
+    min-height: 48px;
+    padding: 6px 10px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+
+  .slot-status-pill {
+    font-size: 15px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .status-ok {
+    background: var(--color-success);
+    color: #FFFFFF;
+  }
+
+  .status-ng {
+    background: var(--color-danger);
+    color: #FFFFFF;
+  }
+
+  .pool-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .pool-card-btn {
+    background: #FFFFFF;
+    border: 2px solid var(--color-primary);
+    border-radius: 14px;
+    padding: 14px 16px;
+    text-align: left;
+    justify-content: flex-start;
+    align-items: flex-start;
+    font-weight: 600;
+    line-height: 1.5;
+    box-shadow: 0 3px 8px rgba(79, 124, 255, 0.12);
+  }
+
+  .pool-card-btn:hover:not(:disabled) {
+    background: var(--color-primary-soft);
+  }
+
+  .hint-box {
+    margin-top: 10px;
+    padding: 12px 16px;
+    border-radius: 12px;
+    background: var(--color-accent-soft);
+    border: 2px solid var(--color-accent);
+    font-size: 17px;
+  }
+
+  .puzzle-result-banner {
+    padding: 14px 18px;
+    border-radius: 14px;
+    margin-top: 12px;
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .puzzle-result-banner.is-success {
+    background: var(--color-success-soft);
+    border: 2px solid var(--color-success);
+    color: #135D40;
+  }
+
+  .puzzle-result-banner.is-retry {
+    background: var(--color-accent-soft);
+    border: 2px solid var(--color-accent);
+    color: #704300;
+  }
+
+  /* ミニ先生ボード */
+  .mode-switch-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field-label {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-text);
+  }
+
+  .text-input, .select-input, .step-textarea {
+    width: 100%;
+    padding: 11px 14px;
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    background: #FFFFFF;
+    color: var(--color-text);
+    min-height: 48px;
+    line-height: 1.5;
+  }
+
+  .step-textarea {
+    min-height: 92px;
+    resize: vertical;
+  }
+
+  .board-workspace {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+
+  .chip-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 10px 12px;
+    background: var(--color-primary-soft);
+    border: 2px solid #CFDDFC;
+    border-radius: 12px;
+    margin-bottom: 12px;
+    align-items: center;
+  }
+
+  .chip-btn {
+    min-height: 48px;
+    padding: 6px 12px;
+    background: #FFFFFF;
+    border: 2px solid #9CB6F8;
+    border-radius: 999px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--color-primary-dark);
+  }
+
+  .chip-btn:hover {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    border-color: var(--color-primary-dark);
+  }
+
+  .step-editor-card {
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .step-editor-card.is-focused {
+    border-color: var(--color-primary);
+    background: #F0F5FF;
+  }
+
+  .step-editor-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    gap: 8px;
+  }
+
+  .step-editor-title {
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--color-primary-dark);
+  }
+
+  /* キャンバスツールバー・描画エリア */
+  .canvas-panel {
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .canvas-toolbar-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 8px;
+    align-items: center;
+  }
+
+  .tool-btn {
+    min-height: 48px;
+    padding: 6px 11px;
+    font-size: 15px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 10px;
+  }
+
+  .tool-btn.is-active {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    border-color: var(--color-primary-dark);
+  }
+
+  .color-swatch-btn {
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    min-height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    border: 3px solid var(--color-border);
+    position: relative;
+  }
+
+  .color-swatch-btn.is-active {
+    border-color: var(--color-text);
+    box-shadow: 0 0 0 3px var(--color-accent);
+  }
+
+  .canvas-frame {
+    border: 2px solid #8D9EC4;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #FFFFFF;
+    margin-bottom: 10px;
+  }
+
+  #boardDrawingCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 800 / 480;
+    touch-action: none;
+    cursor: crosshair;
+    background: #FFFFFF;
+  }
+
+  /* 励ましバー・アクションバー */
+  .readiness-bar {
+    background: linear-gradient(90deg, #EEF3FF, #E9F9F2);
+    border: 2px solid #C8D9FB;
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin: 12px 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .readiness-checks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .check-pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 700;
+    background: #FFFFFF;
+    border: 2px solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  .check-pill.is-done {
+    background: var(--color-success-soft);
+    border-color: var(--color-success);
+    color: #116242;
+  }
+
+  .action-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+  }
+
+  /* ポートフォリオ */
+  .works-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 14px;
+  }
+
+  .work-card {
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: 16px;
+    padding: 14px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .work-thumb-canvas {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 800 / 480;
+    border-radius: 10px;
+    border: 1px solid var(--color-border);
+    background: #FFFFFF;
+  }
+
+  .work-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    background: var(--color-bg);
+    border: 2px dashed var(--color-border);
+    border-radius: 16px;
+  }
+
+  /* 紙芝居プレゼンモーダル */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(25, 32, 56, 0.86);
+    z-index: 1000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-overlay.is-open {
+    display: flex;
+  }
+
+  .presentation-stage {
+    width: 100%;
+    max-width: 1080px;
+    max-height: 94vh;
+    background: #FFFFFF;
+    border-radius: 20px;
+    border: 4px solid var(--color-primary);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.35);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .presentation-topbar {
+    background: var(--color-primary-soft);
+    border-bottom: 2px solid var(--color-border);
+    padding: 10px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .presentation-body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px 24px;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 18px;
+    align-items: center;
+  }
+
+  .presentation-body.is-drawing-zoomed {
+    grid-template-columns: 1fr;
+  }
+
+  .presentation-slide-box {
+    background: var(--color-bg);
+    border: 2px solid #CFDDFC;
+    border-radius: 16px;
+    padding: 20px;
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .presentation-step-badge {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: var(--color-primary);
+    color: #FFFFFF;
+    font-size: 18px;
+    font-weight: 800;
+  }
+
+  .presentation-main-text {
+    font-size: 26px;
+    line-height: 1.55;
+    font-weight: 700;
+    margin: 0;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .connector-mark {
+    background: #FFE49D;
+    color: #5E3600;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border-bottom: 3px solid var(--color-accent);
+  }
+
+  .presentation-canvas-wrap {
+    border: 2px solid #9EB3DF;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #FFFFFF;
+  }
+
+  #presentationCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 800 / 480;
+  }
+
+  .presentation-footer {
+    background: var(--color-bg);
+    border-top: 2px solid var(--color-border);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .reaction-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .floating-reaction {
+    position: absolute;
+    bottom: 60px;
+    font-size: 42px;
+    animation: floatReaction 1.1s ease-out forwards;
+  }
+
+  @keyframes floatReaction {
+    0% { opacity: 0; transform: translateY(0) scale(0.6); }
+    20% { opacity: 1; transform: translateY(-30px) scale(1.15); }
+    100% { opacity: 0; transform: translateY(-220px) scale(1); }
+  }
+
+  /* トースト＆紙ふぶき */
+  .toast-container {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast-item {
+    background: var(--color-text);
+    color: #FFFFFF;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+    border-left: 6px solid var(--color-accent);
+  }
+
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1300;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+
+  /* 印刷エリア（画面通常時は非表示） */
+  #printSheetArea {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .main-tabs {
+      grid-template-columns: 1fr;
+    }
+    .board-workspace {
+      grid-template-columns: 1fr;
+    }
+    .presentation-body {
+      grid-template-columns: 1fr;
+    }
+    .presentation-main-text {
+      font-size: 22px;
+    }
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 13mm;
+    }
+    html, body {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      font-size: 11pt;
+      line-height: 1.45;
+    }
+    .app-shell, .modal-overlay, .toast-container, .confetti-layer {
+      display: none !important;
+    }
+    #printSheetArea {
+      display: block !important;
+      width: 100%;
+      color: #000000;
+    }
+    .print-sheet {
+      border: 2px solid #000000;
+      padding: 10mm;
+      border-radius: 4mm;
+    }
+    .print-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-bottom: 2px solid #000000;
+      padding-bottom: 4mm;
+      margin-bottom: 4mm;
+    }
+    .print-title-block h1 {
+      margin: 0 0 2mm;
+      font-size: 16pt;
+    }
+    .print-meta {
+      font-size: 10pt;
+    }
+    .print-name-box {
+      border: 1px solid #000000;
+      padding: 2mm 4mm;
+      min-width: 58mm;
+      font-size: 10pt;
+    }
+    .print-prompt-box {
+      border: 1px solid #000000;
+      background: #F4F4F4;
+      padding: 3mm 4mm;
+      margin-bottom: 4mm;
+      font-weight: 700;
+    }
+    .print-steps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3mm;
+      margin-bottom: 4mm;
+    }
+    .print-step-box {
+      border: 1px solid #000000;
+      padding: 2.5mm 3.5mm;
+      border-radius: 2mm;
+      page-break-inside: avoid;
+    }
+    .print-step-label {
+      font-weight: 700;
+      border-bottom: 1px dotted #555555;
+      margin-bottom: 1.5mm;
+      padding-bottom: 1mm;
+      font-size: 10.5pt;
+    }
+    .print-step-text {
+      min-height: 11mm;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .print-drawing-box {
+      border: 1px solid #000000;
+      padding: 3mm;
+      margin-bottom: 4mm;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .print-drawing-label {
+      text-align: left;
+      font-weight: 700;
+      margin-bottom: 2mm;
+      font-size: 10pt;
+    }
+    .print-drawing-img {
+      max-width: 100%;
+      max-height: 58mm;
+      border: 1px solid #888888;
+    }
+    .print-reflection-box {
+      border: 1px dashed #000000;
+      padding: 3mm;
+      min-height: 16mm;
+      font-size: 9.5pt;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <!-- アプリヘッダー -->
+  <header class="app-header">
+    <div class="header-top">
+      <div class="brand-area">
+        <div class="brand-icon" aria-hidden="true">🧑‍🏫</div>
+        <div>
+          <h1 class="brand-title">ミニ先生 せつめいボード</h1>
+          <p class="brand-subtitle">「まず・つぎに・だから」と図を使って、わかりやすく教える達人になろう！（算数・理科 小3〜6）</p>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button type="button" id="loadSampleBtn" class="btn-soft">✨ お手本を見てみる</button>
+        <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 音：オン</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- モード切替タブ -->
+  <nav class="main-tabs" aria-label="学習モード切替">
+    <button type="button" class="tab-button is-active" data-tab="puzzle" id="tabBtnPuzzle">🧩 ステップ並べかえパズル</button>
+    <button type="button" class="tab-button" data-tab="board" id="tabBtnBoard">🧑‍🏫 ミニ先生ボード</button>
+    <button type="button" class="tab-button" data-tab="portfolio" id="tabBtnPortfolio">
+      📚 ほぞんしたシート <span class="badge-count" id="portfolioCountBadge">0</span>
+    </button>
+  </nav>
+
+  <!-- タブ1：ステップ並べかえパズル -->
+  <section id="panelPuzzle" class="tab-panel is-active" aria-labelledby="tabBtnPuzzle">
+    <div class="card">
+      <h2 class="section-heading">1. お題をえらぼう（良い説明の順番を見つけよう！）</h2>
+
+      <div class="progress-strip">
+        <strong id="puzzleProgressText">クリアしたお題：0 / 16</strong>
+        <div class="progress-bar-track" aria-hidden="true">
+          <div class="progress-bar-fill" id="puzzleProgressFill" style="width: 0%;"></div>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="pill-group" role="group" aria-label="教科フィルタ">
+          <span class="pill-label">教科:</span>
+          <button type="button" class="pill-btn is-active" data-puzzle-subject="all">すべて</button>
+          <button type="button" class="pill-btn subject-math" data-puzzle-subject="math">📐 算数</button>
+          <button type="button" class="pill-btn subject-science" data-puzzle-subject="science">🔬 理科</button>
+        </div>
+        <div class="pill-group" role="group" aria-label="学年フィルタ">
+          <span class="pill-label">学年:</span>
+          <button type="button" class="pill-btn is-active" data-puzzle-grade="all">全学年</button>
+          <button type="button" class="pill-btn" data-puzzle-grade="3">小3</button>
+          <button type="button" class="pill-btn" data-puzzle-grade="4">小4</button>
+          <button type="button" class="pill-btn" data-puzzle-grade="5">小5</button>
+          <button type="button" class="pill-btn" data-puzzle-grade="6">小6</button>
+        </div>
+      </div>
+
+      <div id="puzzleTopicGrid" class="topic-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="topic-prompt-box">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px;" id="puzzleActiveBadges"></div>
+        <h3 class="topic-prompt-title" id="puzzleActiveTitle"></h3>
+        <p class="topic-prompt-text" id="puzzleActivePrompt"></p>
+      </div>
+
+      <h2 class="section-heading">2. 上から ①→②→③→④ の順番にカードを並べよう</h2>
+      <div id="puzzleSlots" class="puzzle-slots"></div>
+
+      <h3 style="margin: 10px 0 8px; font-size: 19px;">バラバラカード（タップすると上の空いているところに入るよ）</h3>
+      <div id="puzzlePool" class="pool-grid"></div>
+
+      <div class="action-bar">
+        <button type="button" id="checkPuzzleBtn" class="btn-primary">✅ こたえあわせ</button>
+        <button type="button" id="reshufflePuzzleBtn" class="btn-outline">🔀 やりなおす</button>
+        <button type="button" id="togglePuzzleHintBtn" class="btn-accent">💡 ヒントを見る</button>
+        <button type="button" id="sendPuzzleToBoardBtn" class="btn-soft">🧑‍🏫 このお題でボードを書く</button>
+      </div>
+
+      <div id="puzzleHintBox" class="hint-box" style="display: none;"></div>
+      <div id="puzzleResultBanner" style="display: none;"></div>
+    </div>
+  </section>
+
+  <!-- タブ2：ミニ先生ボード -->
+  <section id="panelBoard" class="tab-panel" aria-labelledby="tabBtnBoard">
+    <div class="card">
+      <h2 class="section-heading">1. お題とミニ先生のなまえを決めよう</h2>
+
+      <div class="mode-switch-bar">
+        <span class="pill-label">お題のえらび方:</span>
+        <button type="button" id="topicSourceBuiltinBtn" class="pill-btn is-active">📚 定番お題からえらぶ</button>
+        <button type="button" id="topicSourceCustomBtn" class="pill-btn">✏️ じぶんのお題をつくる</button>
+      </div>
+
+      <div id="builtinTopicSelectorRow" class="form-row">
+        <div class="field-group">
+          <label class="field-label" for="boardTopicSelect">定番お題（小3〜6 算数・理科 16問）</label>
+          <select id="boardTopicSelect" class="select-input"></select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label class="field-label" for="boardTitleInput">お題タイトル</label>
+          <input type="text" id="boardTitleInput" class="text-input" placeholder="例：28 + 35 の 暗算のくふう" maxlength="80">
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="boardAuthorInput">ミニ先生のなまえ（書かなくてもOK）</label>
+          <input type="text" id="boardAuthorInput" class="text-input" placeholder="例：3年1組 ミニ先生" maxlength="40">
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="field-group">
+          <label class="field-label" for="boardSubjectSelect">教科</label>
+          <select id="boardSubjectSelect" class="select-input">
+            <option value="math">📐 算数</option>
+            <option value="science">🔬 理科</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="boardGradeSelect">学年</label>
+          <select id="boardGradeSelect" class="select-input">
+            <option value="3">小学3年生</option>
+            <option value="4">小学4年生</option>
+            <option value="5">小学5年生</option>
+            <option value="6">小学6年生</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="boardFrameSelect">せつめいの型（フレーム）</label>
+          <select id="boardFrameSelect" class="select-input">
+            <option value="math">算数 4ステップ（きづく→まず→つぎに→だから）</option>
+            <option value="science">理科 4ステップ（予想→やり方→結果→考察）</option>
+            <option value="simple">シンプル 3ステップ（まず→つぎに→だから）</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="boardPromptInput">せつめいする問題・テーマ</label>
+        <textarea id="boardPromptInput" class="step-textarea" style="min-height: 68px;" placeholder="例：どんなことを 友だちに わかりやすく せつめいする？（問題文や 調べること）" maxlength="240"></textarea>
+      </div>
+
+      <div id="boardHintToggleWrap" style="margin-top: 10px;">
+        <button type="button" id="toggleBoardHintBtn" class="btn-soft">💡 書き方のヒントを見る</button>
+        <div id="boardHintBox" class="hint-box" style="display: none;"></div>
+      </div>
+    </div>
+
+    <div class="board-workspace">
+      <!-- 左：ことばで説明 -->
+      <div class="card">
+        <h2 class="section-heading">2. ことばで せつめいを書こう</h2>
+        <div class="chip-bar" id="connectorChipBar" aria-label="つなぎ言葉チップ"></div>
+        <div id="stepEditorsContainer"></div>
+      </div>
+
+      <!-- 右：手書き図・メモキャンバス -->
+      <div class="canvas-panel">
+        <h2 class="section-heading">3. 図・メモキャンバス（ペンや図形でかこう）</h2>
+
+        <div class="canvas-toolbar-row" aria-label="背景ガイド切替">
+          <span class="pill-label">背景:</span>
+          <button type="button" class="tool-btn" data-guide="blank">無地</button>
+          <button type="button" class="tool-btn is-active" data-guide="grid">方眼</button>
+          <button type="button" class="tool-btn" data-guide="dot">ドット</button>
+          <button type="button" class="tool-btn" data-guide="segment">線分図</button>
+        </div>
+
+        <div class="canvas-toolbar-row" aria-label="描画ツール">
+          <span class="pill-label">道具:</span>
+          <button type="button" class="tool-btn is-active" data-tool="pen">✏️ ペン</button>
+          <button type="button" class="tool-btn" data-tool="line">📏 直線</button>
+          <button type="button" class="tool-btn" data-tool="rect">⬜ 四角</button>
+          <button type="button" class="tool-btn" data-tool="circle">⭕ まる</button>
+          <button type="button" class="tool-btn" data-tool="eraser">🧽 消しゴム</button>
+        </div>
+
+        <div class="canvas-toolbar-row" aria-label="色と太さ">
+          <span class="pill-label">色:</span>
+          <button type="button" class="color-swatch-btn is-active" data-color="#2B2D42" style="background:#2B2D42;" aria-label="くろ色"></button>
+          <button type="button" class="color-swatch-btn" data-color="#4F7CFF" style="background:#4F7CFF;" aria-label="青色"></button>
+          <button type="button" class="color-swatch-btn" data-color="#FF6B6B" style="background:#FF6B6B;" aria-label="赤色"></button>
+          <button type="button" class="color-swatch-btn" data-color="#2EBD85" style="background:#2EBD85;" aria-label="みどり色"></button>
+          <button type="button" class="color-swatch-btn" data-color="#E68A00" style="background:#E68A00;" aria-label="オレンジ色"></button>
+
+          <span class="pill-label" style="margin-left:8px;">太さ:</span>
+          <button type="button" class="tool-btn" data-size="3">ほそ</button>
+          <button type="button" class="tool-btn is-active" data-size="6">ふつう</button>
+          <button type="button" class="tool-btn" data-size="11">ふと</button>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="boardDrawingCanvas" width="800" height="480" aria-label="せつめい用の手書き図キャンバス"></canvas>
+        </div>
+
+        <div class="action-bar">
+          <button type="button" id="canvasUndoBtn" class="btn-outline">↩️ 1つもどす</button>
+          <button type="button" id="canvasClearBtn" class="btn-outline">🗑️ ぜんぶ消す</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- リアルタイム励ましバー＆アクションバー -->
+    <div class="card">
+      <div class="readiness-bar">
+        <div class="readiness-checks" id="readinessChecks"></div>
+        <strong id="readinessFeedbackText"></strong>
+      </div>
+      <div class="action-bar">
+        <button type="button" id="saveBoardBtn" class="btn-primary">💾 ほぞんする</button>
+        <button type="button" id="presentBoardBtn" class="btn-accent">📺 はっぴょうモード（紙芝居）</button>
+        <button type="button" id="printBoardBtn" class="btn-success">🖨️ A4シート印刷 / PDF</button>
+        <button type="button" id="resetBoardBtn" class="btn-outline">🆕 あたらしく書く</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- タブ3：ほぞんしたシート（ポートフォリオ） -->
+  <section id="panelPortfolio" class="tab-panel" aria-labelledby="tabBtnPortfolio">
+    <div class="card">
+      <h2 class="section-heading">📚 ほぞんした ミニ先生シート</h2>
+      <div class="filter-bar">
+        <div class="pill-group">
+          <span class="pill-label">教科:</span>
+          <button type="button" class="pill-btn is-active" data-portfolio-subject="all">すべて</button>
+          <button type="button" class="pill-btn subject-math" data-portfolio-subject="math">📐 算数</button>
+          <button type="button" class="pill-btn subject-science" data-portfolio-subject="science">🔬 理科</button>
+        </div>
+        <div class="pill-group">
+          <span class="pill-label">学年:</span>
+          <button type="button" class="pill-btn is-active" data-portfolio-grade="all">全学年</button>
+          <button type="button" class="pill-btn" data-portfolio-grade="3">小3</button>
+          <button type="button" class="pill-btn" data-portfolio-grade="4">小4</button>
+          <button type="button" class="pill-btn" data-portfolio-grade="5">小5</button>
+          <button type="button" class="pill-btn" data-portfolio-grade="6">小6</button>
+        </div>
+      </div>
+
+      <div id="portfolioContainer"></div>
+    </div>
+  </section>
+</div>
+
+<!-- 紙芝居プレゼンモーダル -->
+<div id="presentationModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="presentationSlideTitle">
+  <div class="presentation-stage">
+    <div class="presentation-topbar">
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <span class="tag-badge tag-math" id="presentationProgressPill">1 / 6</span>
+        <strong id="presentationSlideTitle" style="font-size:20px;">紙芝居はっぴょうモード</strong>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="toggleDrawingZoomBtn" class="btn-soft">🔍 図を大きく見る</button>
+        <button type="button" id="closePresentationBtn" class="btn-outline">✖ とじる（Esc）</button>
+      </div>
+    </div>
+
+    <div class="presentation-body" id="presentationBody">
+      <div class="presentation-slide-box" id="presentationSlideContent"></div>
+      <div class="presentation-canvas-wrap" id="presentationCanvasWrap">
+        <canvas id="presentationCanvas" width="800" height="480" aria-label="発表用の図"></canvas>
+      </div>
+    </div>
+
+    <div class="reaction-layer" id="presentationReactionLayer"></div>
+
+    <div class="presentation-footer">
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" id="prevSlideBtn" class="btn-outline">◀ まえへ（←）</button>
+        <button type="button" id="nextSlideBtn" class="btn-primary">つぎへ（→ / Space） ▶</button>
+      </div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn-accent" data-reaction="👏 なるほど！">👏 なるほど！</button>
+        <button type="button" class="btn-success" data-reaction="💡 わかりやすい！">💡 わかりやすい！</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- A4印刷専用エリア -->
+<div id="printSheetArea" aria-hidden="true"></div>
+
+<!-- 通知トースト＆紙ふぶき -->
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 説明フレーム定義（算数・理科・シンプル3ステップ）
+ */
+const FRAME_TEMPLATES = {
+  math: {
+    key: 'math',
+    name: '算数 4ステップ',
+    steps: [
+      { label: '① もんだい・きづくこと', placeholder: '例：まず、なにをもとめる問題か／どこに目をつけたか書こう。' },
+      { label: '② まず（じゅんび）', placeholder: '例：まず、数を分けたり、図に表したりするじゅんびを書こう。' },
+      { label: '③ つぎに（けいさん・くふう）', placeholder: '例：つぎに、式や計算のくふう、図を使った考え方を書こう。' },
+      { label: '④ だから（こたえ・まとめ）', placeholder: '例：だから、答えは〇〇です。大切なポイントもひとこと！' }
+    ]
+  },
+  science: {
+    key: 'science',
+    name: '理科 4ステップ',
+    steps: [
+      { label: '① ぎもん・よそう', placeholder: '例：まず、なにを調べるのか／どうなると予想したか書こう。' },
+      { label: '② じっけんのやり方', placeholder: '例：つぎに、変える条件と 同じにする条件や 方法を書こう。' },
+      { label: '③ わかったけっか', placeholder: '例：実験の結果、どんな変化が見られたか書こう。' },
+      { label: '④ だから（こうさつ・まとめ）', placeholder: '例：だから、〇〇だということがわかりました！' }
+    ]
+  },
+  simple: {
+    key: 'simple',
+    name: 'シンプル 3ステップ',
+    steps: [
+      { label: '① まず', placeholder: '例：まず、はじめにする考えや じゅんびを書こう。' },
+      { label: '② つぎに', placeholder: '例：つぎに、とちゅうの計算や 調べた結果を書こう。' },
+      { label: '③ だから', placeholder: '例：だから、こうなります！（答えとまとめ）' }
+    ]
+  }
+};
+
+/**
+ * 教科別のつなぎ言葉チップ定義
+ */
+const CONNECTOR_CHIPS = {
+  math: [
+    'まず、',
+    'つぎに、',
+    'ここでくふうすると、',
+    '図のように、',
+    '分けて考えると、',
+    'だから、',
+    'つまり、',
+    '答えは〜になります。'
+  ],
+  science: [
+    'まず、〜と予想します。',
+    '変える条件は〜で、同じにする条件は〜です。',
+    'つぎに、',
+    '実験の結果、',
+    'このことから、',
+    'だから、',
+    '〜ということがわかりました。'
+  ]
+};
+
+/**
+ * 内蔵お題バンク（小3〜6 算数8問＋理科8問＝全16問）
+ */
+const TOPICS = [
+  {
+    id: 'math_g3_1',
+    subject: 'math',
+    grade: 3,
+    title: '28 + 35 の 暗算のくふう',
+    prompt: '28 + 35 を、筆算（ひっさん）を使わずに わかりやすく 計算する方法を 説明しよう。',
+    steps: [
+      'まず、28 は 30 に あと 2 で ちょうど になります。',
+      'つぎに、35 を「2 と 33」に 分けて、28 に 2 を たして 30 を 作ります。',
+      'のこりの 33 と 30 を たすと、30 + 33 = 63 になります。',
+      'だから、28 + 35 の 答えは 63 です。切りのよい数を作ると 計算しやすいです。'
+    ],
+    puzzleHint: 'まずは「28にあと2で30になる」ことに気づき、つぎに35を分けて30を作ろう！',
+    boardHint: '線分図（せんぶんず）や丸をかいて、「35から2を28にわたす」イメージを書くとバッチリ！',
+    recommendedGuide: 'segment'
+  },
+  {
+    id: 'math_g3_2',
+    subject: 'math',
+    grade: 3,
+    title: '12 × 4 の 計算のしかた',
+    prompt: '12 × 4 の 答えを、九九を使って もとめる方法を 説明しよう。',
+    steps: [
+      'まず、12 を「10 と 2」の 2つに 分けて 考えます。',
+      'つぎに、それぞれに 4 を かけます。10 × 4 = 40、2 × 4 = 8 です。',
+      'さいごに、2つの 答えを 合わせます。40 + 8 = 48 になります。',
+      'だから、12 × 4 = 48 です。数を分けると 九九で 計算できます。'
+    ],
+    puzzleHint: '最初に12を「10と2」に分けてから、それぞれに4をかけて最後にたそう！',
+    boardHint: '方眼に「よこ10、よこ2、たて4」の四角をかくと、わけがよく伝わるよ！',
+    recommendedGuide: 'grid'
+  },
+  {
+    id: 'math_g4_1',
+    subject: 'math',
+    grade: 4,
+    title: 'L字がたの 面積のもとめ方',
+    prompt: 'たて6cm・横8cmの長方形から、右上の たて2cm・横3cm を切り取ったL字がたの 面積のもとめ方を 説明しよう。',
+    steps: [
+      'まず、かけている部分があると考えて、大きな長方形として 全体の面積をもとめます。',
+      '大きな長方形は 6 × 8 = 48 平方センチメートル（㎠）になります。',
+      'つぎに、切り取られた部分の面積 2 × 3 = 6 ㎠ を、全体から ひきます。48 - 6 = 42 ㎠ です。',
+      'だから、L字がたの 面積は 42 ㎠ です。大きな形から ひくと かんたんにもとめられます。'
+    ],
+    puzzleHint: '「大きな長方形とみる」→「48㎠をもとめる」→「いらない6㎠をひく」→「42㎠」！',
+    boardHint: '方眼を使ってL字がたをかいて、右上に点線で「切り取った部分」をかくとすごくわかりやすいよ！',
+    recommendedGuide: 'grid'
+  },
+  {
+    id: 'math_g4_2',
+    subject: 'math',
+    grade: 4,
+    title: '25 × 12 を かんたんに 計算するくふう',
+    prompt: '25 × 12 を、100 を作って らくに 計算する方法を 説明しよう。',
+    steps: [
+      'まず、25 × 4 = 100 になることに 目をつけます。',
+      'つぎに、12 を「4 × 3」に 分けて、式を 25 × 4 × 3 に します。',
+      'さきに 25 × 4 を 計算して 100 にし、のこりの 3 を かけると 100 × 3 = 300 です。',
+      'だから、25 × 12 の 答えは 300 です。100 を作ると 暗算でも 計算できます。'
+    ],
+    puzzleHint: '25と組み合わせると100になる「4」を、12の中から見つけ出すのがスタートだよ！',
+    boardHint: '「12 → 4 × 3」と矢印でつなげて、25 × 4 を赤や青のまるで囲むと目立つよ！',
+    recommendedGuide: 'blank'
+  },
+  {
+    id: 'math_g5_1',
+    subject: 'math',
+    grade: 5,
+    title: '三角形の 面積の公式のわけ',
+    prompt: '底辺が 8cm、高さが 5cm の 三角形の面積が「8 × 5 ÷ 2」で もとめられる わけを 説明しよう。',
+    steps: [
+      'まず、同じ 三角形を もう1つ 用意して、さかさまにして ぴったり合わせます。',
+      'すると、底辺 8cm、高さ 5cm の 平行四辺形が できます。面積は 8 × 5 = 40 ㎠ です。',
+      'もとの三角形は、この平行四辺形の ちょうど半分なので、40 ÷ 2 = 20 ㎠ になります。',
+      'だから、三角形の面積は「底辺 × 高さ ÷ 2」で 20 ㎠ ともとめられます。'
+    ],
+    puzzleHint: '三角形を2つ合わせる → 平行四辺形の面積をもとめる → 半分にする（÷2） の順番だよ！',
+    boardHint: '方眼を使って三角形をかいたあと、さかさまの三角形を違う色でかき足してみよう！',
+    recommendedGuide: 'grid'
+  },
+  {
+    id: 'math_g5_2',
+    subject: 'math',
+    grade: 5,
+    title: '異分母分数の たし算（1/2 + 1/3）',
+    prompt: '1/2 + 1/3 を、そのまま 2/5 にせず、通分して 計算する わけと 方法を 説明しよう。',
+    steps: [
+      'まず、分母が 2 と 3 で ちがうため、1つ分の大きさが そろっていません。',
+      'つぎに、2 と 3 の最小公倍数の 6 に 分母をそろえます（通分）。1/2 = 3/6、1/3 = 2/6 です。',
+      '1/6 が 3こ と 2こ になるので、分子どうしを たして 3 + 2 = 5、つまり 5/6 になります。',
+      'だから、1/2 + 1/3 = 5/6 です。分母をそろえてから 分子をたすのが ポイントです。'
+    ],
+    puzzleHint: 'まずは「分母がちがうこと」を確認して、最小公倍数6に通分してから分子をたそう！',
+    boardHint: '線分図を6等分して、1/2（3こ分）と 1/3（2こ分）を色をかえてぬるとひと目でわかるよ！',
+    recommendedGuide: 'segment'
+  },
+  {
+    id: 'math_g6_1',
+    subject: 'math',
+    grade: 6,
+    title: '分数 ÷ 分数（3/4 ÷ 2/5）の 考え方',
+    prompt: '3/4 ÷ 2/5 を、わる数の分母と分子を 入れかえて かける理由を 説明しよう。',
+    steps: [
+      'まず、わり算では わられる数と わる数に 同じ数をかけても 答えは変わりません。',
+      'つぎに、わる数 2/5 を「1」にするため、両方に 逆数の 5/2 を かけます。',
+      '式は (3/4 × 5/2) ÷ (2/5 × 5/2) となり、うしろが 1 になるので、3/4 × 5/2 = 15/8 になります。',
+      'だから、分数のわり算は わる数の逆数をかけて 計算できます。答えは 15/8（1と7/8）です。'
+    ],
+    puzzleHint: '「わり算のきまり」→「わる数を1にするために逆数5/2をかける」→「式の変形」→「まとめ」！',
+    boardHint: '「わる数 2/5 × 5/2 = 1」の部分をまるで囲んで、なぜ入れかえるのかを示そう！',
+    recommendedGuide: 'segment'
+  },
+  {
+    id: 'math_g6_2',
+    subject: 'math',
+    grade: 6,
+    title: '比の性質を使った 量の求め方',
+    prompt: '牛乳とコーヒーを 3 : 2 の比で 混ぜます。牛乳が 120mL のとき、コーヒーは何mL必要か 説明しよう。',
+    steps: [
+      'まず、牛乳の比「3」が 120mL に あたることを 整理します。',
+      'つぎに、比の「1」にあたる量を もとめます。120 ÷ 3 = 40mL です。',
+      'コーヒーの比は「2」なので、1つ分の 40mL を 2倍して 40 × 2 = 80mL になります。',
+      'だから、コーヒーは 80mL 必要です。比の「1」分をもとめると わかりやすいです。'
+    ],
+    puzzleHint: '「3が120mL」と整理 → 「1あたりをもとめる（120÷3）」 → 「2つ分をもとめる（40×2）」の順だよ！',
+    boardHint: '線分図の上の線に「牛乳 3つ分＝120mL」、下の線に「コーヒー 2つ分＝？」をかこう！',
+    recommendedGuide: 'segment'
+  },
+  {
+    id: 'sci_g3_1',
+    subject: 'science',
+    grade: 3,
+    title: '電気を通すもの・通さないもの',
+    prompt: 'アルミはく・鉄のスプーン・プラスチックじょうぎ・木のわりばし のうち、電気を通すものの 特徴を 説明しよう。',
+    steps: [
+      'まず、かん電池と豆電球の 回路のあいだに 4つのものを つないで、明かりがつくか 予想します。',
+      'つぎに、1つずつ どう線に しっかりあてて、豆電球がつくかどうか 実験します。',
+      '結果、アルミはくと 鉄のスプーンでは 明かりがつき、プラスチックと 木では つきませんでした。',
+      'だから、鉄やアルミニウムなどの「金属」は 電気を通すことが わかりました。'
+    ],
+    puzzleHint: '理科の説明は「①予想 → ②実験 → ③結果 → ④考察（だから〜）」の順番が基本だよ！',
+    boardHint: 'かん電池・豆電球・調べるものを つないだ回路の図を ドットガイドにかいてみよう！',
+    recommendedGuide: 'dot'
+  },
+  {
+    id: 'sci_g3_2',
+    subject: 'science',
+    grade: 3,
+    title: 'かげのできる向きと 太陽の位置',
+    prompt: '太陽の位置が変わると、かげの向きは どう変わるのか、観察からわかったことを 説明しよう。',
+    steps: [
+      'まず、朝・昼・夕方で、太陽の位置と ぼうのかげの向きが どう変わるか 予想します。',
+      'つぎに、同じ場所に ぼうを立てて、2時間おきに 太陽の向きと かげの向きを 観察します。',
+      '結果、太陽が東にある朝は 西にかげができ、太陽が南の昼は 北にかげが できました。',
+      'だから、かげは いつも太陽の反対側にでき、太陽が動くと かげも動くことが わかりました。'
+    ],
+    puzzleHint: 'まずは予想、つぎに観察の方法、そのあと朝・昼の結果、最後に太陽とかげのきまりをまとめよう！',
+    boardHint: 'ぼうと太陽の絵をかいて、太陽の光が反対側にかげを作るようすを 直線ツールで表そう！',
+    recommendedGuide: 'blank'
+  },
+  {
+    id: 'sci_g4_1',
+    subject: 'science',
+    grade: 4,
+    title: '空気をあたためたときの 体積の変化',
+    prompt: '丸底フラスコの口に 石けん水のまくをはって お湯につけると どうなるか、理由とあわせて 説明しよう。',
+    steps: [
+      'まず、フラスコの中の空気を お湯であたためると、石けん水のまくが ふくらむと 予想します。',
+      'つぎに、口に石けん水のまくをはったフラスコを、お湯と 氷水に それぞれつけて 比べます。',
+      '結果、お湯につけると まくは上にふくらみ、氷水につけると まくは フラスコの中に へこみました。',
+      'だから、空気は あたためると体積が大きくなり、冷やすと小さくなることが わかりました。'
+    ],
+    puzzleHint: '「予想」→「お湯と氷水で比べる実験」→「まくがふくらむ/へこむ結果」→「体積の変化のまとめ」！',
+    boardHint: 'お湯のときの「ふくらんだまく」と氷水のときの「へこんだまく」を 左右に並べてかこう！',
+    recommendedGuide: 'dot'
+  },
+  {
+    id: 'sci_g4_2',
+    subject: 'science',
+    grade: 4,
+    title: 'かん電池の 直列つなぎと へい列つなぎ',
+    prompt: 'かん電池2こを 直列つなぎにすると、へい列つなぎより モーターが速く回るわけを 説明しよう。',
+    steps: [
+      'まず、かん電池2この つなぎ方を変えると、流れる電流の大きさが 変わるか 予想します。',
+      'つぎに、同じモーターと けん流計を使い、直列つなぎと へい列つなぎの 電流の大きさを 調べます。',
+      '結果、直列つなぎは 電池1このときの 約2倍の電流が流れ、へい列つなぎは 1こと ほぼ同じでした。',
+      'だから、直列つなぎにすると 大きな電流が流れて、モーターが 速く回ることが わかりました。'
+    ],
+    puzzleHint: '予想のあと、けん流計で電流の大きさを比べた方法と結果をならべて、理由をまとめよう！',
+    boardHint: '電池が1列につながる「直列つなぎ」と、わかれてつながる「へい列つなぎ」の配線図をかこう！',
+    recommendedGuide: 'dot'
+  },
+  {
+    id: 'sci_g5_1',
+    subject: 'science',
+    grade: 5,
+    title: '植物の発芽に必要な条件',
+    prompt: 'インゲンマメの種子が 発芽するために「水」が必要かどうか 調べる実験と 考察を 説明しよう。',
+    steps: [
+      'まず、種子が発芽するには 水が必要だと予想し、水あり・水なしの2つを 調べる計画を立てます。',
+      'つぎに、変える条件を「水だけ」にして、温度・空気・光などの 他の条件は 同じにします。',
+      '結果、水を与えた種子は 発芽しましたが、水を与えなかった種子は 発芽しませんでした。',
+      'だから、条件をそろえて比べた結果、種子の発芽には 水が必要だということが わかりました。'
+    ],
+    puzzleHint: '予想を立てたあと、「変える条件を1つだけにして他をそろえる」計画が大事！それから結果と考察へ。',
+    boardHint: '左に「水あり（同じ温度・空気）」、右に「水なし（同じ温度・空気）」のカップをかくとわかりやすい！',
+    recommendedGuide: 'dot'
+  },
+  {
+    id: 'sci_g5_2',
+    subject: 'science',
+    grade: 5,
+    title: 'ふりこが1往復する時間を 変える条件',
+    prompt: 'ふりこが1往復する時間は「おもりの重さ」と「ふりこの長さ」の どちらで変わるか 説明しよう。',
+    steps: [
+      'まず、おもりの重さや ふりこの長さを変えると、1往復する時間が 変わるか 予想します。',
+      'つぎに、ふれはばを同じにし、1つずつ条件を変えて 10往復の時間を 3回測り 平均をもとめます。',
+      '結果、おもりの重さを変えても 時間は変わらず、ふりこの長さを長くすると 時間が長くなりました。',
+      'だから、ふりこが1往復する時間は、おもりの重さではなく「ふりこの長さ」によって 決まります。'
+    ],
+    puzzleHint: '予想 → 10往復を3回測る実験方法 → 重さと長さそれぞれの結果 → 結論 の順番にしよう！',
+    boardHint: '短いふりこと 長いふりこの2つをかいて、長さのちがいを矢印で示そう！',
+    recommendedGuide: 'dot'
+  },
+  {
+    id: 'sci_g6_1',
+    subject: 'science',
+    grade: 6,
+    title: 'ものが燃えるはたらきのある気体',
+    prompt: 'ちっ素・酸素・二酸化炭素の中で、ろうそくを燃やすはたらきがある気体を 実験から 説明しよう。',
+    steps: [
+      'まず、空気の成分である ちっ素・酸素・二酸化炭素のうち、どれがものを燃やすか 予想します。',
+      'つぎに、3つの気体を それぞれ集気びんに集め、火のついたろうそくを入れて 燃え方を比べます。',
+      '結果、酸素の中では はげしく燃え、ちっ素と 二酸化炭素の中では 火がすぐに 消えました。',
+      'だから、空気中の気体のうち、ものを燃やすはたらきがあるのは「酸素」だと わかりました。'
+    ],
+    puzzleHint: '「3つの気体を予想」→「集気びんに入れる実験」→「燃え方の結果」→「酸素がはたらきをもつ結論」！',
+    boardHint: '集気びんを3つ並べて、「ちっ素：消える」「酸素：はげしく燃える」「二酸化炭素：消える」をかこう！',
+    recommendedGuide: 'dot'
+  },
+  {
+    id: 'sci_g6_2',
+    subject: 'science',
+    grade: 6,
+    title: 'てこがつり合うときの きまり',
+    prompt: '実験用てこの 左のうでの「支点から2の目もり」に おもり3こをつるしたとき、右の「3の目もり」におもり何こで つり合うか 説明しよう。',
+    steps: [
+      'まず、てこが水平につり合うには、おもりの重さと 支点からの距離に関係があると 予想します。',
+      'つぎに、左の「距離2 × おもり3こ」に対して、右の「距離3」につるすおもりの数を 変えて調べます。',
+      '結果、右の「距離3」に おもり2こをつるしたとき、てこは 水平に つり合いました。',
+      'だから、「支点からの距離 × おもりの重さ」の積が 左右で等しいとき（2×3 = 3×2）、てこはつり合います。'
+    ],
+    puzzleHint: '予想 → 左(2×3)に対して右を調べる方法 → 2こでつり合った結果 → 距離×重さのきまり！',
+    boardHint: '線分図ガイドを使って、真ん中に支点の三角（△）、左2の目もりに3こ、右3の目もりに2こをかこう！',
+    recommendedGuide: 'segment'
+  }
+];
+
+/**
+ * 初回おためし用のお手本シート（架空の名前「サンプル先生」を使用）
+ */
+const SAMPLE_BOARD_WORK = {
+  id: 'sample_work_math_g3_1',
+  topicId: 'math_g3_1',
+  title: '28 + 35 の 暗算のくふう（お手本）',
+  subject: 'math',
+  grade: 3,
+  frameKey: 'math',
+  authorName: 'サンプル先生',
+  prompt: '28 + 35 を、筆算（ひっさん）を使わずに わかりやすく 計算する方法を 説明しよう。',
+  stepTexts: [
+    'まず、28 は 30 に あと「2」で ちょうど切りのよい数になります。',
+    'つぎに、35 を「2 と 33」の 2つに分けて考えます。',
+    '分けて考えると、28 + 2 = 30 になり、のこりの 33 をたして 30 + 33 = 63 になります。',
+    'だから、28 + 35 の 答えは 63 です。30や100を作ると 暗算がはやくなります！'
+  ],
+  guideType: 'segment',
+  strokes: [
+    { tool: 'rect', color: '#4F7CFF', size: 5, points: [{ x: 90, y: 120 }, { x: 310, y: 185 }] },
+    { tool: 'rect', color: '#FFB547', size: 5, points: [{ x: 310, y: 120 }, { x: 360, y: 185 }] },
+    { tool: 'rect', color: '#2EBD85', size: 5, points: [{ x: 390, y: 120 }, { x: 670, y: 185 }] },
+    { tool: 'line', color: '#FF6B6B', size: 6, points: [{ x: 405, y: 205 }, { x: 335, y: 205 }] },
+    { tool: 'circle', color: '#4F7CFF', size: 6, points: [{ x: 80, y: 108 }, { x: 370, y: 198 }] }
+  ],
+  updatedAt: '2026-11-22T09:00:00.000Z'
+};
+
+/**
+ * ストレージキー定数
+ */
+const STORAGE_KEYS = {
+  works: 'mini_teacher_board_works_v1',
+  cleared: 'mini_teacher_board_cleared_v1',
+  sound: 'mini_teacher_board_sound_v1'
+};
+
+/**
+ * HTMLの特殊文字を安全にエスケープする
+ * @param {string} text 対象文字列
+ * @returns {string} エスケープ済み文字列
+ */
+function escapeHtml(text) {
+  if (text === null || text === undefined) {
+    return '';
+  }
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * テキストをHTMLエスケープした上で、定型のつなぎ言葉だけを安全にハイライトする
+ * @param {string} text 元の説明文
+ * @param {string} subject 教科（'math' または 'science'）
+ * @returns {string} ハイライト済みHTML文字列
+ */
+function highlightConnectors(text, subject) {
+  const safeText = escapeHtml(text || '');
+  if (!safeText) {
+    return '';
+  }
+  const baseWords = [
+    '変える条件は',
+    '同じにする条件は',
+    'ここでくふうすると、',
+    '分けて考えると、',
+    '図のように、',
+    '実験の結果、',
+    'このことから、',
+    'まず、',
+    'つぎに、',
+    'さいごに、',
+    'だから、',
+    'つまり、',
+    'すると、',
+    '結果、',
+    'さきに',
+    'まず',
+    'つぎに',
+    'だから'
+  ];
+  const subjectWords = (CONNECTOR_CHIPS[subject] || [])
+    .map(function (chip) {
+      return chip.replace(/〜.*$/g, '').trim();
+    })
+    .filter(function (word) {
+      return word.length >= 2;
+    });
+
+  const uniqueMap = {};
+  baseWords.concat(subjectWords).forEach(function (word) {
+    if (word) {
+      uniqueMap[word] = true;
+    }
+  });
+  const sortedWords = Object.keys(uniqueMap).sort(function (a, b) {
+    return b.length - a.length;
+  });
+  if (sortedWords.length === 0) {
+    return safeText;
+  }
+
+  const escapedRegexParts = sortedWords.map(function (word) {
+    return escapeHtml(word).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  });
+  const connectorRegex = new RegExp('(' + escapedRegexParts.join('|') + ')', 'g');
+  return safeText.replace(connectorRegex, '<span class="connector-mark">$1</span>');
+}
+
+/**
+ * 0からlength-1までの配列をシャッフルし、要素数2以上なら必ず元の順番と異なる並びを返す
+ * @param {number} length 配列の長さ
+ * @param {Function} [randomFn=Math.random] 0以上1未満を返す乱数関数
+ * @returns {number[]} シャッフルされたインデックス配列
+ */
+function shuffleIndices(length, randomFn) {
+  const generator = typeof randomFn === 'function' ? randomFn : Math.random;
+  const result = [];
+  for (let i = 0; i < length; i += 1) {
+    result.push(i);
+  }
+  if (length <= 1) {
+    return result;
+  }
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const pick = Math.floor(generator() * (i + 1));
+    const clampedPick = Math.max(0, Math.min(i, pick));
+    const temp = result[i];
+    result[i] = result[clampedPick];
+    result[clampedPick] = temp;
+  }
+  const isSameAsOriginal = result.every(function (val, idx) {
+    return val === idx;
+  });
+  if (isSameAsOriginal) {
+    const swapTemp = result[0];
+    result[0] = result[1];
+    result[1] = swapTemp;
+  }
+  return result;
+}
+
+/**
+ * パズルの並び替え結果を採点する
+ * @param {string[]} correctSteps 正解ステップ配列
+ * @param {(number|null)[]} arrangedIndices 児童が並べたカード番号配列
+ * @returns {{ results: boolean[], correctCount: number, totalCount: number, isAllCorrect: boolean, message: string }} 採点結果
+ */
+function evaluatePuzzleOrder(correctSteps, arrangedIndices) {
+  const totalCount = Array.isArray(correctSteps) ? correctSteps.length : 0;
+  const results = [];
+  let correctCount = 0;
+
+  for (let i = 0; i < totalCount; i += 1) {
+    const isMatch = Array.isArray(arrangedIndices) && arrangedIndices[i] === i;
+    results.push(isMatch);
+    if (isMatch) {
+      correctCount += 1;
+    }
+  }
+
+  const isAllCorrect = totalCount > 0 && correctCount === totalCount;
+  let message = '';
+  if (isAllCorrect) {
+    message = '大せいかい！ つなぎ言葉や 説明の順番が ぴったりだね！';
+  } else if (correctCount === 0) {
+    message = 'まだ ならびをかえるチャンス！ 「まず」のカードを ①に置いてみよう。';
+  } else {
+    message = totalCount + 'こ中 ' + correctCount + 'こ ぴったり！ 「？ もうすこし」のところを 見なおしてみよう。';
+  }
+
+  return {
+    results: results,
+    correctCount: correctCount,
+    totalCount: totalCount,
+    isAllCorrect: isAllCorrect,
+    message: message
+  };
+}
+
+/**
+ * お題配列や作品配列を学年と教科で絞り込む
+ * @param {Array} items フィルタ対象の配列
+ * @param {string|number} gradeFilter 学年フィルタ（'all' または 3〜6）
+ * @param {string} subjectFilter 教科フィルタ（'all', 'math', 'science'）
+ * @returns {Array} 絞り込み後の配列
+ */
+function filterTopics(items, gradeFilter, subjectFilter) {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+  return items.filter(function (item) {
+    const subjectOk = !subjectFilter || subjectFilter === 'all' || item.subject === subjectFilter;
+    const gradeOk = !gradeFilter || gradeFilter === 'all' || String(item.grade) === String(gradeFilter);
+    return subjectOk && gradeOk;
+  });
+}
+
+/**
+ * ボード下書きの完成度と励ましメッセージを評価する
+ * @param {Object} draft 下書きオブジェクト
+ * @param {Array} strokes 描画ストローク配列
+ * @returns {{ filledCount: number, totalSteps: number, hasConnector: boolean, hasDrawing: boolean, scoreLevel: number, feedbackText: string }} 評価結果
+ */
+function evaluateExplanationReadiness(draft, strokes) {
+  const stepTexts = draft && Array.isArray(draft.stepTexts) ? draft.stepTexts : [];
+  const totalSteps = stepTexts.length || 3;
+  const filledCount = stepTexts.filter(function (txt) {
+    return typeof txt === 'string' && txt.trim().length > 0;
+  }).length;
+
+  const combinedText = stepTexts.join(' ');
+  const connectorKeywords = ['まず', 'つぎに', 'だから', 'つまり', '結果', '予想', 'このことから', '分けて'];
+  const hasConnector = connectorKeywords.some(function (word) {
+    return combinedText.indexOf(word) !== -1;
+  });
+
+  const drawingStrokes = Array.isArray(strokes) ? strokes : (draft && Array.isArray(draft.strokes) ? draft.strokes : []);
+  const hasDrawing = drawingStrokes.some(function (stroke) {
+    return stroke && stroke.tool !== 'eraser' && Array.isArray(stroke.points) && stroke.points.length > 0;
+  });
+
+  let scoreLevel = 0;
+  if (filledCount === totalSteps) {
+    scoreLevel += 1;
+  }
+  if (hasConnector) {
+    scoreLevel += 1;
+  }
+  if (hasDrawing) {
+    scoreLevel += 1;
+  }
+
+  let feedbackText = '';
+  if (scoreLevel === 3) {
+    feedbackText = 'バッチリ！ ことば・つなぎ言葉・図が そろって すてきなミニ先生シートだね！';
+  } else if (filledCount === 0 && !hasDrawing) {
+    feedbackText = '「つなぎ言葉チップ」を押しながら、①からじゅんばんに 書いてみよう！';
+  } else if (filledCount < totalSteps) {
+    feedbackText = 'いい調子！ のこりのステップ（あと ' + (totalSteps - filledCount) + 'つ）も 書くと もっと伝わるよ！';
+  } else if (!hasConnector) {
+    feedbackText = 'ステップが全部かけたね！「まず」「だから」などの つなぎ言葉を入れると さらにわかりやすいよ！';
+  } else {
+    feedbackText = 'とても上手！ 右のキャンバスに かんたんな図もそえると 友だちが一発でわかるよ！';
+  }
+
+  return {
+    filledCount: filledCount,
+    totalSteps: totalSteps,
+    hasConnector: hasConnector,
+    hasDrawing: hasDrawing,
+    scoreLevel: scoreLevel,
+    feedbackText: feedbackText
+  };
+}
+
+/**
+ * localStorageの例外（Googleサイトiframe制限など）に備えた安全なストレージラッパーを作る
+ * @param {Storage|null|undefined} storageBackend localStorage相当のオブジェクト
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }} 安全ストレージ
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      const probeKey = '__mini_teacher_probe__';
+      storageBackend.setItem(probeKey, '1');
+      if (typeof storageBackend.removeItem === 'function') {
+        storageBackend.removeItem(probeKey);
+      }
+      canUseBackend = true;
+    } catch (error) {
+      canUseBackend = false;
+    }
+  }
+
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try {
+          return storageBackend.getItem(key);
+        } catch (error) {
+          canUseBackend = false;
+        }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const stringValue = String(value);
+      memoryMap.set(key, stringValue);
+      if (canUseBackend) {
+        try {
+          storageBackend.setItem(key, stringValue);
+          return true;
+        } catch (error) {
+          canUseBackend = false;
+        }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try {
+          storageBackend.removeItem(key);
+        } catch (error) {
+          canUseBackend = false;
+        }
+      }
+    }
+  };
+}
+
+/**
+ * 保存済み作品リストへ作品を追加または更新し、更新日時降順・上限件数以内で返す
+ * @param {Array} works 既存作品配列
+ * @param {Object} work 追加・更新する作品オブジェクト
+ * @param {number} [maxItems=50] 最大保存件数
+ * @returns {Array} 更新後の新しい作品配列
+ */
+function upsertSavedWork(works, work, maxItems) {
+  const limit = typeof maxItems === 'number' && maxItems > 0 ? maxItems : 50;
+  const currentList = Array.isArray(works) ? works : [];
+  const nextWork = Object.assign({}, work, {
+    id: work && work.id ? work.id : 'work_' + Date.now(),
+    updatedAt: work && work.updatedAt ? work.updatedAt : new Date().toISOString()
+  });
+
+  const filtered = currentList.filter(function (item) {
+    return item && item.id !== nextWork.id;
+  });
+  const combined = [nextWork].concat(filtered);
+  combined.sort(function (a, b) {
+    const timeA = a && a.updatedAt ? String(a.updatedAt) : '';
+    const timeB = b && b.updatedAt ? String(b.updatedAt) : '';
+    return timeB.localeCompare(timeA);
+  });
+  return combined.slice(0, limit);
+}
+
+/**
+ * 指定IDの作品を除いた新しい作品配列を返す
+ * @param {Array} works 既存作品配列
+ * @param {string} workId 削除対象ID
+ * @returns {Array} 削除後の作品配列
+ */
+function deleteSavedWork(works, workId) {
+  if (!Array.isArray(works)) {
+    return [];
+  }
+  return works.filter(function (item) {
+    return item && item.id !== workId;
+  });
+}
+
+/**
+ * 紙芝居プレゼンモード用のスライド配列を組み立てる
+ * @param {Object} draft 表示対象の下書きまたは作品データ
+ * @param {Object} frameTemplates FRAME_TEMPLATES定義
+ * @returns {Array} スライドオブジェクト配列（cover / step群 / summary）
+ */
+function buildPresentationSlides(draft, frameTemplates) {
+  const templates = frameTemplates || FRAME_TEMPLATES;
+  const frame = templates[draft && draft.frameKey] || templates.math;
+  const subjectLabel = draft && draft.subject === 'science' ? '理科' : '算数';
+  const gradeLabel = draft && draft.grade ? '小' + draft.grade : '小3〜6';
+  const title = (draft && draft.title && draft.title.trim()) ? draft.title.trim() : 'せつめいボード';
+  const prompt = (draft && draft.prompt && draft.prompt.trim()) ? draft.prompt.trim() : '';
+  const authorName = (draft && draft.authorName && draft.authorName.trim()) ? draft.authorName.trim() : 'ミニ先生';
+  const stepTexts = draft && Array.isArray(draft.stepTexts) ? draft.stepTexts : [];
+
+  const slides = [
+    {
+      type: 'cover',
+      badge: gradeLabel + '・' + subjectLabel + ' ミニ先生のはっぴょう',
+      title: title,
+      prompt: prompt || 'これから わかりやすく せつめいします！',
+      authorName: authorName,
+      subject: draft && draft.subject ? draft.subject : 'math'
+    }
+  ];
+
+  const summarySteps = [];
+  frame.steps.forEach(function (stepDef, index) {
+    const textValue = typeof stepTexts[index] === 'string' && stepTexts[index].trim()
+      ? stepTexts[index].trim()
+      : '（ここは 口頭で せつめいします）';
+    slides.push({
+      type: 'step',
+      stepIndex: index,
+      stepNumber: index + 1,
+      badge: stepDef.label,
+      text: textValue,
+      subject: draft && draft.subject ? draft.subject : 'math'
+    });
+    summarySteps.push({
+      label: stepDef.label,
+      text: textValue
+    });
+  });
+
+  slides.push({
+    type: 'summary',
+    badge: 'まとめ・ぜんぶの流れ',
+    title: title,
+    steps: summarySteps,
+    authorName: authorName,
+    subject: draft && draft.subject ? draft.subject : 'math'
+  });
+
+  return slides;
+}
+
+/**
+ * A4「ミニ先生せつめいシート」印刷用HTMLを生成する
+ * @param {Object} draft 印刷対象データ
+ * @param {Object} frameTemplates FRAME_TEMPLATES定義
+ * @param {string} drawingDataUrl キャンバスのPNGデータURL
+ * @returns {string} 印刷領域に挿入する安全なHTML文字列
+ */
+function buildPrintSheetHtml(draft, frameTemplates, drawingDataUrl) {
+  const templates = frameTemplates || FRAME_TEMPLATES;
+  const frame = templates[draft && draft.frameKey] || templates.math;
+  const subjectLabel = draft && draft.subject === 'science' ? '理科' : '算数';
+  const gradeLabel = draft && draft.grade ? '小学' + draft.grade + '年生' : '';
+  const title = (draft && draft.title && draft.title.trim()) ? draft.title.trim() : 'ミニ先生 せつめいシート';
+  const prompt = (draft && draft.prompt && draft.prompt.trim()) ? draft.prompt.trim() : 'せつめいする問題・テーマ';
+  const authorName = (draft && draft.authorName && draft.authorName.trim()) ? draft.authorName.trim() : '';
+  const stepTexts = draft && Array.isArray(draft.stepTexts) ? draft.stepTexts : [];
+
+  const stepsHtml = frame.steps.map(function (stepDef, index) {
+    const bodyText = typeof stepTexts[index] === 'string' ? stepTexts[index].trim() : '';
+    return (
+      '<div class="print-step-box">' +
+        '<div class="print-step-label">' + escapeHtml(stepDef.label) + '</div>' +
+        '<div class="print-step-text">' + escapeHtml(bodyText) + '</div>' +
+      '</div>'
+    );
+  }).join('');
+
+  const drawingHtml = drawingDataUrl
+    ? '<img src="' + escapeHtml(drawingDataUrl) + '" alt="せつめいの図" class="print-drawing-img">'
+    : '<div style="height: 36mm; display:flex; align-items:center; justify-content:center; color:#555;">（図・メモスペース）</div>';
+
+  return (
+    '<div class="print-sheet">' +
+      '<div class="print-header">' +
+        '<div class="print-title-block">' +
+          '<div class="print-meta">ミニ先生 せつめいシート ｜ ' + escapeHtml(gradeLabel) + ' ' + escapeHtml(subjectLabel) + '</div>' +
+          '<h1>' + escapeHtml(title) + '</h1>' +
+        '</div>' +
+        '<div class="print-name-box">ミニ先生：' + (authorName ? escapeHtml(authorName) : '　　　　　　　　') + '</div>' +
+      '</div>' +
+      '<div class="print-prompt-box">もんだい・テーマ：' + escapeHtml(prompt) + '</div>' +
+      '<div class="print-steps-list">' + stepsHtml + '</div>' +
+      '<div class="print-drawing-box">' +
+        '<div class="print-drawing-label">せつめいの 図・メモ</div>' +
+        drawingHtml +
+      '</div>' +
+      '<div class="print-reflection-box">' +
+        '<strong>ふりかえり・友だちからの「なるほど！」メモ：</strong>' +
+      '</div>' +
+    '</div>'
+  );
+}
+
+/**
+ * 1本のストロークをCanvas 2Dコンテキストへ描画する内部ヘルパー
+ * @param {CanvasRenderingContext2D} ctx 描画対象コンテキスト
+ * @param {Object} stroke ストロークオブジェクト
+ * @param {boolean} allowEraseMode destination-outを使用できるか
+ */
+function drawSingleStrokeOnContext(ctx, stroke, allowEraseMode) {
+  if (!stroke || !Array.isArray(stroke.points) || stroke.points.length === 0) {
+    return;
+  }
+  const points = stroke.points;
+  const lineSize = stroke.size || 6;
+
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.lineWidth = lineSize;
+
+  if (stroke.tool === 'eraser') {
+    if (allowEraseMode) {
+      ctx.globalCompositeOperation = 'destination-out';
+      ctx.strokeStyle = 'rgba(0,0,0,1)';
+      ctx.fillStyle = 'rgba(0,0,0,1)';
+      ctx.lineWidth = Math.max(14, lineSize * 2.6);
+    } else {
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.fillStyle = '#FFFFFF';
+      ctx.lineWidth = Math.max(14, lineSize * 2.6);
+    }
+  } else {
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = stroke.color || '#2B2D42';
+    ctx.fillStyle = stroke.color || '#2B2D42';
+  }
+
+  if (stroke.tool === 'pen' || stroke.tool === 'eraser') {
+    ctx.beginPath();
+    if (points.length === 1) {
+      ctx.arc(points[0].x, points[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.moveTo(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i += 1) {
+        ctx.lineTo(points[i].x, points[i].y);
+      }
+      ctx.stroke();
+    }
+  } else if (stroke.tool === 'line') {
+    const startPt = points[0];
+    const endPt = points[points.length - 1];
+    ctx.beginPath();
+    ctx.moveTo(startPt.x, startPt.y);
+    ctx.lineTo(endPt.x, endPt.y);
+    ctx.stroke();
+  } else if (stroke.tool === 'rect') {
+    const startPt = points[0];
+    const endPt = points[points.length - 1];
+    const rectX = Math.min(startPt.x, endPt.x);
+    const rectY = Math.min(startPt.y, endPt.y);
+    const rectW = Math.abs(endPt.x - startPt.x);
+    const rectH = Math.abs(endPt.y - startPt.y);
+    ctx.strokeRect(rectX, rectY, rectW, rectH);
+  } else if (stroke.tool === 'circle') {
+    const startPt = points[0];
+    const endPt = points[points.length - 1];
+    const centerX = (startPt.x + endPt.x) / 2;
+    const centerY = (startPt.y + endPt.y) / 2;
+    const radiusX = Math.max(2, Math.abs(endPt.x - startPt.x) / 2);
+    const radiusY = Math.max(2, Math.abs(endPt.y - startPt.y) / 2);
+    ctx.beginPath();
+    if (typeof ctx.ellipse === 'function') {
+      ctx.ellipse(centerX, centerY, radiusX, radiusY, 0, 0, Math.PI * 2);
+    } else {
+      ctx.arc(centerX, centerY, (radiusX + radiusY) / 2, 0, Math.PI * 2);
+    }
+    ctx.stroke();
+  }
+
+  ctx.restore();
+}
+
+/**
+ * 背景ガイド（無地・方眼・ドット・線分図）とストロークを指定コンテキストへ描画する
+ * 消しゴムが背景ガイドを消さないよう、可能時はオフスクリーンキャンバスで合成する
+ * @param {CanvasRenderingContext2D} ctx 描画先2Dコンテキスト
+ * @param {number} width 論理幅（例: 800）
+ * @param {number} height 論理高さ（例: 480）
+ * @param {Array} strokes ストローク配列
+ * @param {string} guideType 'blank' | 'grid' | 'dot' | 'segment'
+ * @param {Function} [scratchCanvasFactory] テスト・合成用のオフスクリーンCanvas生成関数
+ */
+function renderDrawingToContext(ctx, width, height, strokes, guideType, scratchCanvasFactory) {
+  if (!ctx) {
+    return;
+  }
+  const canvasW = width || 800;
+  const canvasH = height || 480;
+  const activeGuide = guideType || 'grid';
+
+  ctx.save();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, canvasW, canvasH);
+
+  // 背景ガイドの描画
+  if (activeGuide === 'grid') {
+    ctx.strokeStyle = '#E4ECFA';
+    ctx.lineWidth = 1;
+    const step = 40;
+    for (let x = step; x < canvasW; x += step) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, canvasH);
+      ctx.stroke();
+    }
+    for (let y = step; y < canvasH; y += step) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvasW, y);
+      ctx.stroke();
+    }
+  } else if (activeGuide === 'dot') {
+    ctx.fillStyle = '#C6D4F0';
+    const dotStep = 36;
+    for (let x = dotStep; x < canvasW; x += dotStep) {
+      for (let y = dotStep; y < canvasH; y += dotStep) {
+        ctx.beginPath();
+        ctx.arc(x, y, 2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  } else if (activeGuide === 'segment') {
+    ctx.strokeStyle = '#DCE5F7';
+    ctx.lineWidth = 2;
+    const rows = [140, 250, 360];
+    rows.forEach(function (yPos) {
+      ctx.beginPath();
+      ctx.moveTo(70, yPos);
+      ctx.lineTo(canvasW - 70, yPos);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(70, yPos - 14);
+      ctx.lineTo(70, yPos + 14);
+      ctx.moveTo(canvasW - 70, yPos - 14);
+      ctx.lineTo(canvasW - 70, yPos + 14);
+      ctx.stroke();
+    });
+  }
+  ctx.restore();
+
+  const strokeList = Array.isArray(strokes) ? strokes : [];
+  if (strokeList.length === 0) {
+    return;
+  }
+
+  // ストローク層オフスクリーンキャンバスの確保
+  let scratchCanvas = null;
+  try {
+    if (typeof scratchCanvasFactory === 'function') {
+      scratchCanvas = scratchCanvasFactory(canvasW, canvasH);
+    } else if (typeof document !== 'undefined' && typeof document.createElement === 'function') {
+      scratchCanvas = document.createElement('canvas');
+      scratchCanvas.width = canvasW;
+      scratchCanvas.height = canvasH;
+    }
+  } catch (error) {
+    scratchCanvas = null;
+  }
+
+  const scratchCtx = scratchCanvas && typeof scratchCanvas.getContext === 'function'
+    ? scratchCanvas.getContext('2d')
+    : null;
+
+  if (scratchCtx && typeof ctx.drawImage === 'function') {
+    if (typeof scratchCtx.clearRect === 'function') {
+      scratchCtx.clearRect(0, 0, canvasW, canvasH);
+    }
+    strokeList.forEach(function (stroke) {
+      drawSingleStrokeOnContext(scratchCtx, stroke, true);
+    });
+    ctx.drawImage(scratchCanvas, 0, 0, canvasW, canvasH);
+  } else {
+    // 最小環境フォールバック
+    strokeList.forEach(function (stroke) {
+      drawSingleStrokeOnContext(ctx, stroke, false);
+    });
+  }
+}
+
+/**
+ * 描画データをPNGデータURLへ変換する
+ * @param {Array} strokes ストローク配列
+ * @param {string} guideType ガイド種別
+ * @param {number} [width=900] 出力幅
+ * @param {number} [height=540] 出力高さ
+ * @returns {string} PNGデータURL（失敗時は空文字）
+ */
+function renderDrawingToDataUrl(strokes, guideType, width, height) {
+  if (typeof document === 'undefined' || typeof document.createElement !== 'function') {
+    return '';
+  }
+  const hasVisibleStroke = Array.isArray(strokes) && strokes.some(function (s) {
+    return s && s.tool !== 'eraser' && Array.isArray(s.points) && s.points.length > 0;
+  });
+  if (!hasVisibleStroke) {
+    return '';
+  }
+  const exportW = width || 900;
+  const exportH = height || 540;
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = exportW;
+  tempCanvas.height = exportH;
+  const tempCtx = tempCanvas.getContext('2d');
+  if (!tempCtx) {
+    return '';
+  }
+
+  // 論理座標(800x480)をスケーリングして高解像度出力
+  tempCtx.save();
+  tempCtx.scale(exportW / 800, exportH / 480);
+  renderDrawingToContext(tempCtx, 800, 480, strokes, guideType);
+  tempCtx.restore();
+
+  try {
+    return tempCanvas.toDataURL('image/png');
+  } catch (error) {
+    return '';
+  }
+}
+
+/**
+ * ブラウザUIコントローラー初期化
+ */
+(function initApp() {
+  if (typeof document === 'undefined' || typeof document.getElementById !== 'function') {
+    return;
+  }
+  if (!document.getElementById('tabBtnPuzzle')) {
+    return;
+  }
+
+  let rawLocalStorage = null;
+  try {
+    rawLocalStorage = window.localStorage;
+  } catch (error) {
+    rawLocalStorage = null;
+  }
+  const safeStorage = createSafeStorage(rawLocalStorage);
+
+  // アプリ全体の状態
+  const appState = {
+    activeTab: 'puzzle',
+    soundEnabled: safeStorage.getItem(STORAGE_KEYS.sound) !== 'false',
+    clearedTopicIds: [],
+    savedWorks: [],
+
+    // パズル状態
+    puzzleSubjectFilter: 'all',
+    puzzleGradeFilter: 'all',
+    puzzleTopicId: TOPICS[0].id,
+    puzzleShuffledIndices: [],
+    puzzleSlots: [null, null, null, null],
+    puzzleEvalResults: null,
+    puzzleHintVisible: false,
+
+    // ボード状態
+    boardDraft: {
+      id: '',
+      topicSource: 'builtin',
+      topicId: TOPICS[0].id,
+      title: TOPICS[0].title,
+      authorName: '',
+      subject: TOPICS[0].subject,
+      grade: TOPICS[0].grade,
+      frameKey: TOPICS[0].subject,
+      prompt: TOPICS[0].prompt,
+      stepTexts: ['', '', '', ''],
+      guideType: TOPICS[0].recommendedGuide || 'grid',
+      strokes: []
+    },
+    focusedStepIndex: 0,
+    boardHintVisible: false,
+
+    // キャンバス描画ツール状態
+    activeTool: 'pen',
+    activeColor: '#2B2D42',
+    activeSize: 6,
+    isDrawing: false,
+    activeStroke: null,
+
+    // 2段階確認タイマー
+    confirmTimers: {},
+
+    // ポートフォリオフィルタ
+    portfolioSubjectFilter: 'all',
+    portfolioGradeFilter: 'all',
+
+    // 紙芝居プレゼン状態
+    presentationTargetWork: null,
+    presentationSlides: [],
+    presentationIndex: 0,
+    presentationDrawingZoomed: false
+  };
+
+  // 保存済みデータの読み込み
+  try {
+    const rawWorks = safeStorage.getItem(STORAGE_KEYS.works);
+    if (rawWorks) {
+      const parsedWorks = JSON.parse(rawWorks);
+      if (Array.isArray(parsedWorks)) {
+        appState.savedWorks = parsedWorks;
+      }
+    }
+  } catch (error) {
+    appState.savedWorks = [];
+  }
+
+  try {
+    const rawCleared = safeStorage.getItem(STORAGE_KEYS.cleared);
+    if (rawCleared) {
+      const parsedCleared = JSON.parse(rawCleared);
+      if (Array.isArray(parsedCleared)) {
+        appState.clearedTopicIds = parsedCleared;
+      }
+    }
+  } catch (error) {
+    appState.clearedTopicIds = [];
+  }
+
+  // 効果音プレーヤー（Web Audio API）
+  let audioCtx = null;
+  function playToneSequence(toneList) {
+    if (!appState.soundEnabled) {
+      return;
+    }
+    try {
+      const AudioContextCtor = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextCtor) {
+        return;
+      }
+      if (!audioCtx) {
+        audioCtx = new AudioContextCtor();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+      const baseTime = audioCtx.currentTime;
+      toneList.forEach(function (tone) {
+        const osc = audioCtx.createOscillator();
+        const gainNode = audioCtx.createGain();
+        osc.type = tone.type || 'sine';
+        osc.frequency.setValueAtTime(tone.freq, baseTime + (tone.delay || 0));
+        gainNode.gain.setValueAtTime(0.001, baseTime + (tone.delay || 0));
+        gainNode.gain.linearRampToValueAtTime(tone.volume || 0.08, baseTime + (tone.delay || 0) + 0.02);
+        gainNode.gain.exponentialRampToValueAtTime(0.001, baseTime + (tone.delay || 0) + (tone.duration || 0.14));
+        osc.connect(gainNode);
+        gainNode.connect(audioCtx.destination);
+        osc.start(baseTime + (tone.delay || 0));
+        osc.stop(baseTime + (tone.delay || 0) + (tone.duration || 0.15));
+      });
+    } catch (error) {
+      // 音声再生不可環境では静かにスキップ
+    }
+  }
+
+  function playClickSound() {
+    playToneSequence([{ freq: 520, duration: 0.07, volume: 0.05, type: 'triangle' }]);
+  }
+
+  function playSuccessSound() {
+    playToneSequence([
+      { freq: 523.25, delay: 0, duration: 0.14, volume: 0.09 },
+      { freq: 659.25, delay: 0.11, duration: 0.14, volume: 0.09 },
+      { freq: 783.99, delay: 0.22, duration: 0.18, volume: 0.1 },
+      { freq: 1046.5, delay: 0.34, duration: 0.32, volume: 0.1 }
+    ]);
+  }
+
+  function playGentleRetrySound() {
+    playToneSequence([
+      { freq: 392, delay: 0, duration: 0.12, volume: 0.06 },
+      { freq: 349.23, delay: 0.12, duration: 0.16, volume: 0.06 }
+    ]);
+  }
+
+  // トースト通知
+  function showToast(message) {
+    const container = document.getElementById('toastContainer');
+    if (!container) {
+      return;
+    }
+    const toastEl = document.createElement('div');
+    toastEl.className = 'toast-item';
+    toastEl.textContent = message;
+    container.appendChild(toastEl);
+    setTimeout(function () {
+      if (toastEl.parentNode) {
+        toastEl.parentNode.removeChild(toastEl);
+      }
+    }, 2600);
+  }
+
+  // 紙ふぶき演出
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    if (!layer) {
+      return;
+    }
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B', '#9B72FF'];
+    for (let i = 0; i < 28; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 18) + '%';
+      piece.style.backgroundColor = colors[i % colors.length];
+      piece.style.animationDelay = (Math.random() * 0.2) + 's';
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) {
+          piece.parentNode.removeChild(piece);
+        }
+      }, 1150);
+    }
+  }
+
+  // 2段階確認ヘルパー
+  function handleTwoStepConfirm(buttonEl, confirmKey, armedLabel, defaultLabel, onConfirmed) {
+    if (appState.confirmTimers[confirmKey]) {
+      clearTimeout(appState.confirmTimers[confirmKey]);
+      delete appState.confirmTimers[confirmKey];
+      buttonEl.classList.remove('btn-confirm-armed');
+      buttonEl.textContent = defaultLabel;
+      onConfirmed();
+      return;
+    }
+    buttonEl.classList.add('btn-confirm-armed');
+    buttonEl.textContent = armedLabel;
+    appState.confirmTimers[confirmKey] = setTimeout(function () {
+      delete appState.confirmTimers[confirmKey];
+      buttonEl.classList.remove('btn-confirm-armed');
+      buttonEl.textContent = defaultLabel;
+    }, 5000);
+  }
+
+  // タブ切替
+  function switchTab(tabName) {
+    appState.activeTab = tabName;
+    document.querySelectorAll('.tab-button').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.tab === tabName);
+    });
+    document.getElementById('panelPuzzle').classList.toggle('is-active', tabName === 'puzzle');
+    document.getElementById('panelBoard').classList.toggle('is-active', tabName === 'board');
+    document.getElementById('panelPortfolio').classList.toggle('is-active', tabName === 'portfolio');
+
+    if (tabName === 'board') {
+      redrawBoardCanvas();
+    } else if (tabName === 'portfolio') {
+      renderPortfolio();
+    }
+  }
+
+  function updatePortfolioBadge() {
+    document.getElementById('portfolioCountBadge').textContent = String(appState.savedWorks.length);
+  }
+
+  function updateSoundButtonUI() {
+    const btn = document.getElementById('soundToggleBtn');
+    btn.textContent = appState.soundEnabled ? '🔊 音：オン' : '🔇 音：オフ';
+    btn.setAttribute('aria-pressed', appState.soundEnabled ? 'true' : 'false');
+  }
+
+  // =========================================================
+  // パズルモード描画・操作
+  // =========================================================
+  function getTopicById(topicId) {
+    return TOPICS.find(function (t) {
+      return t.id === topicId;
+    }) || TOPICS[0];
+  }
+
+  function startPuzzleForTopic(topicId) {
+    const topic = getTopicById(topicId);
+    appState.puzzleTopicId = topic.id;
+    appState.puzzleShuffledIndices = shuffleIndices(topic.steps.length);
+    appState.puzzleSlots = new Array(topic.steps.length).fill(null);
+    appState.puzzleEvalResults = null;
+    appState.puzzleHintVisible = false;
+    renderPuzzleView();
+  }
+
+  function renderPuzzleView() {
+    const clearedSet = new Set(appState.clearedTopicIds);
+    const totalTopics = TOPICS.length;
+    const clearedCount = appState.clearedTopicIds.length;
+    document.getElementById('puzzleProgressText').textContent = 'クリアしたお題：' + clearedCount + ' / ' + totalTopics;
+    document.getElementById('puzzleProgressFill').style.width = Math.round((clearedCount / totalTopics) * 100) + '%';
+
+    document.querySelectorAll('[data-puzzle-subject]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.puzzleSubject === appState.puzzleSubjectFilter);
+    });
+    document.querySelectorAll('[data-puzzle-grade]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.puzzleGrade === String(appState.puzzleGradeFilter));
+    });
+
+    const visibleTopics = filterTopics(TOPICS, appState.puzzleGradeFilter, appState.puzzleSubjectFilter);
+    const gridEl = document.getElementById('puzzleTopicGrid');
+    gridEl.innerHTML = '';
+
+    if (visibleTopics.length === 0) {
+      gridEl.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">えらんだ条件のお題がありません。「すべて」「全学年」を押してみてね。</div>';
+    } else {
+      visibleTopics.forEach(function (topic) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'topic-card-btn' + (topic.id === appState.puzzleTopicId ? ' is-selected' : '');
+        const subjectBadgeClass = topic.subject === 'science' ? 'tag-science' : 'tag-math';
+        const subjectText = topic.subject === 'science' ? '🔬 理科' : '📐 算数';
+        const clearedHtml = clearedSet.has(topic.id) ? '<span class="cleared-star">★ クリア</span>' : '';
+        btn.innerHTML =
+          '<div class="topic-meta-row">' +
+            '<span><span class="tag-badge ' + subjectBadgeClass + '">' + subjectText + '</span> <span class="tag-badge tag-grade">小' + topic.grade + '</span></span>' +
+            clearedHtml +
+          '</div>' +
+          '<strong>' + escapeHtml(topic.title) + '</strong>';
+        btn.addEventListener('click', function () {
+          playClickSound();
+          startPuzzleForTopic(topic.id);
+        });
+        gridEl.appendChild(btn);
+      });
+    }
+
+    const activeTopic = getTopicById(appState.puzzleTopicId);
+    const activeSubjectBadge = activeTopic.subject === 'science'
+      ? '<span class="tag-badge tag-science">🔬 理科</span>'
+      : '<span class="tag-badge tag-math">📐 算数</span>';
+    document.getElementById('puzzleActiveBadges').innerHTML =
+      activeSubjectBadge +
+      '<span class="tag-badge tag-grade">小' + activeTopic.grade + '</span>' +
+      (clearedSet.has(activeTopic.id) ? '<span class="cleared-star">★ クリアずみ</span>' : '');
+    document.getElementById('puzzleActiveTitle').textContent = activeTopic.title;
+    document.getElementById('puzzleActivePrompt').textContent = activeTopic.prompt;
+
+    // ヒント表示
+    const hintBox = document.getElementById('puzzleHintBox');
+    hintBox.style.display = appState.puzzleHintVisible ? 'block' : 'none';
+    hintBox.textContent = '💡 ヒント：' + activeTopic.puzzleHint;
+
+    // 上部スロット
+    const slotsEl = document.getElementById('puzzleSlots');
+    slotsEl.innerHTML = '';
+    const numberCircles = ['①', '②', '③', '④'];
+
+    appState.puzzleSlots.forEach(function (cardIndex, slotPos) {
+      const slotDiv = document.createElement('div');
+      let stateClass = '';
+      if (cardIndex !== null) {
+        stateClass += ' is-filled';
+      }
+      if (appState.puzzleEvalResults) {
+        stateClass += appState.puzzleEvalResults.results[slotPos] ? ' is-correct' : ' is-wrong';
+      }
+      slotDiv.className = 'puzzle-slot' + stateClass;
+
+      const badge = document.createElement('div');
+      badge.className = 'slot-number-badge';
+      badge.textContent = numberCircles[slotPos] || String(slotPos + 1);
+      slotDiv.appendChild(badge);
+
+      const contentDiv = document.createElement('div');
+      contentDiv.className = 'slot-content';
+      if (cardIndex === null) {
+        contentDiv.innerHTML = '<span class="slot-placeholder">下のバラバラカードをタップして入れよう</span>';
+      } else {
+        contentDiv.textContent = activeTopic.steps[cardIndex];
+      }
+      slotDiv.appendChild(contentDiv);
+
+      if (appState.puzzleEvalResults) {
+        const statusSpan = document.createElement('span');
+        const isOk = appState.puzzleEvalResults.results[slotPos];
+        statusSpan.className = 'slot-status-pill ' + (isOk ? 'status-ok' : 'status-ng');
+        statusSpan.textContent = isOk ? '〇 ぴったり！' : '？ もうすこし';
+        slotDiv.appendChild(statusSpan);
+      }
+
+      if (cardIndex !== null) {
+        const actionGroup = document.createElement('div');
+        actionGroup.className = 'slot-actions';
+
+        const upBtn = document.createElement('button');
+        upBtn.type = 'button';
+        upBtn.className = 'slot-mini-btn';
+        upBtn.textContent = '↑';
+        upBtn.setAttribute('aria-label', '1つ上へ');
+        upBtn.disabled = slotPos === 0;
+        upBtn.addEventListener('click', function () {
+          playClickSound();
+          const tmp = appState.puzzleSlots[slotPos - 1];
+          appState.puzzleSlots[slotPos - 1] = appState.puzzleSlots[slotPos];
+          appState.puzzleSlots[slotPos] = tmp;
+          appState.puzzleEvalResults = null;
+          renderPuzzleView();
+        });
+
+        const downBtn = document.createElement('button');
+        downBtn.type = 'button';
+        downBtn.className = 'slot-mini-btn';
+        downBtn.textContent = '↓';
+        downBtn.setAttribute('aria-label', '1つ下へ');
+        downBtn.disabled = slotPos === appState.puzzleSlots.length - 1;
+        downBtn.addEventListener('click', function () {
+          playClickSound();
+          const tmp = appState.puzzleSlots[slotPos + 1];
+          appState.puzzleSlots[slotPos + 1] = appState.puzzleSlots[slotPos];
+          appState.puzzleSlots[slotPos] = tmp;
+          appState.puzzleEvalResults = null;
+          renderPuzzleView();
+        });
+
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'slot-mini-btn';
+        removeBtn.textContent = 'もどす';
+        removeBtn.addEventListener('click', function () {
+          playClickSound();
+          appState.puzzleSlots[slotPos] = null;
+          appState.puzzleEvalResults = null;
+          renderPuzzleView();
+        });
+
+        actionGroup.appendChild(upBtn);
+        actionGroup.appendChild(downBtn);
+        actionGroup.appendChild(removeBtn);
+        slotDiv.appendChild(actionGroup);
+      }
+
+      slotsEl.appendChild(slotDiv);
+    });
+
+    // 下部カードプール
+    const poolEl = document.getElementById('puzzlePool');
+    poolEl.innerHTML = '';
+    const placedSet = new Set(appState.puzzleSlots.filter(function (v) { return v !== null; }));
+
+    const remainingIndices = appState.puzzleShuffledIndices.filter(function (idx) {
+      return !placedSet.has(idx);
+    });
+
+    if (remainingIndices.length === 0) {
+      poolEl.innerHTML = '<div style="grid-column:1/-1; padding: 10px; color: var(--color-text-muted); font-weight:700;">すべてのカードを上に並べたよ！「✅ こたえあわせ」を押してみよう！</div>';
+    } else {
+      remainingIndices.forEach(function (cardIdx) {
+        const cardBtn = document.createElement('button');
+        cardBtn.type = 'button';
+        cardBtn.className = 'pool-card-btn';
+        cardBtn.textContent = activeTopic.steps[cardIdx];
+        cardBtn.addEventListener('click', function () {
+          const emptySlotPos = appState.puzzleSlots.indexOf(null);
+          if (emptySlotPos !== -1) {
+            playClickSound();
+            appState.puzzleSlots[emptySlotPos] = cardIdx;
+            appState.puzzleEvalResults = null;
+            renderPuzzleView();
+          }
+        });
+        poolEl.appendChild(cardBtn);
+      });
+    }
+
+    // 結果バナー
+    const bannerEl = document.getElementById('puzzleResultBanner');
+    if (appState.puzzleEvalResults) {
+      bannerEl.style.display = 'flex';
+      bannerEl.className = 'puzzle-result-banner ' + (appState.puzzleEvalResults.isAllCorrect ? 'is-success' : 'is-retry');
+      bannerEl.innerHTML = '<span>' + escapeHtml(appState.puzzleEvalResults.message) + '</span>';
+      if (appState.puzzleEvalResults.isAllCorrect) {
+        const goBoardBtn = document.createElement('button');
+        goBoardBtn.type = 'button';
+        goBoardBtn.className = 'btn-primary';
+        goBoardBtn.textContent = '🧑‍🏫 このお題をミニ先生ボードで説明する →';
+        goBoardBtn.addEventListener('click', function () {
+          playClickSound();
+          loadTopicIntoBoard(activeTopic.id);
+          switchTab('board');
+        });
+        bannerEl.appendChild(goBoardBtn);
+      }
+    } else {
+      bannerEl.style.display = 'none';
+      bannerEl.innerHTML = '';
+    }
+  }
+
+  // =========================================================
+  // ミニ先生ボード描画・操作
+  // =========================================================
+  function populateTopicSelect() {
+    const selectEl = document.getElementById('boardTopicSelect');
+    selectEl.innerHTML = '';
+    TOPICS.forEach(function (topic) {
+      const opt = document.createElement('option');
+      opt.value = topic.id;
+      const subj = topic.subject === 'science' ? '理科' : '算数';
+      opt.textContent = '小' + topic.grade + ' ' + subj + '｜' + topic.title;
+      selectEl.appendChild(opt);
+    });
+  }
+
+  function loadTopicIntoBoard(topicId) {
+    const topic = getTopicById(topicId);
+    const frameKey = topic.subject === 'science' ? 'science' : 'math';
+    const frameStepCount = FRAME_TEMPLATES[frameKey].steps.length;
+    appState.boardDraft = {
+      id: '',
+      topicSource: 'builtin',
+      topicId: topic.id,
+      title: topic.title,
+      authorName: appState.boardDraft.authorName || '',
+      subject: topic.subject,
+      grade: topic.grade,
+      frameKey: frameKey,
+      prompt: topic.prompt,
+      stepTexts: new Array(frameStepCount).fill(''),
+      guideType: topic.recommendedGuide || 'grid',
+      strokes: []
+    };
+    appState.focusedStepIndex = 0;
+    appState.boardHintVisible = false;
+    renderBoardView();
+  }
+
+  function loadWorkIntoBoard(work) {
+    const frame = FRAME_TEMPLATES[work.frameKey] || FRAME_TEMPLATES.math;
+    const stepTexts = frame.steps.map(function (_s, idx) {
+      return work.stepTexts && typeof work.stepTexts[idx] === 'string' ? work.stepTexts[idx] : '';
+    });
+    appState.boardDraft = {
+      id: work.id || '',
+      topicSource: work.topicId ? 'builtin' : 'custom',
+      topicId: work.topicId || TOPICS[0].id,
+      title: work.title || '',
+      authorName: work.authorName || '',
+      subject: work.subject || 'math',
+      grade: work.grade || 4,
+      frameKey: frame.key,
+      prompt: work.prompt || '',
+      stepTexts: stepTexts,
+      guideType: work.guideType || 'grid',
+      strokes: Array.isArray(work.strokes) ? JSON.parse(JSON.stringify(work.strokes)) : []
+    };
+    appState.focusedStepIndex = 0;
+    appState.boardHintVisible = false;
+    renderBoardView();
+  }
+
+  function renderBoardView() {
+    const draft = appState.boardDraft;
+    document.getElementById('topicSourceBuiltinBtn').classList.toggle('is-active', draft.topicSource === 'builtin');
+    document.getElementById('topicSourceCustomBtn').classList.toggle('is-active', draft.topicSource === 'custom');
+    document.getElementById('builtinTopicSelectorRow').style.display = draft.topicSource === 'builtin' ? 'grid' : 'none';
+
+    document.getElementById('boardTopicSelect').value = draft.topicId || TOPICS[0].id;
+    document.getElementById('boardTitleInput').value = draft.title;
+    document.getElementById('boardAuthorInput').value = draft.authorName;
+    document.getElementById('boardSubjectSelect').value = draft.subject;
+    document.getElementById('boardGradeSelect').value = String(draft.grade);
+    document.getElementById('boardFrameSelect').value = draft.frameKey;
+    document.getElementById('boardPromptInput').value = draft.prompt;
+
+    // ボードヒント
+    const hintToggleWrap = document.getElementById('boardHintToggleWrap');
+    const hintBox = document.getElementById('boardHintBox');
+    if (draft.topicSource === 'builtin' && draft.topicId) {
+      const topic = getTopicById(draft.topicId);
+      hintToggleWrap.style.display = 'block';
+      hintBox.style.display = appState.boardHintVisible ? 'block' : 'none';
+      hintBox.textContent = '💡 書き方のヒント：' + topic.boardHint;
+    } else {
+      hintToggleWrap.style.display = 'none';
+    }
+
+    // つなぎ言葉チップ
+    const chipBar = document.getElementById('connectorChipBar');
+    chipBar.innerHTML = '<span class="pill-label">押すと入る つなぎ言葉：</span>';
+    const chips = CONNECTOR_CHIPS[draft.subject] || CONNECTOR_CHIPS.math;
+    chips.forEach(function (chipText) {
+      const chipBtn = document.createElement('button');
+      chipBtn.type = 'button';
+      chipBtn.className = 'chip-btn';
+      chipBtn.textContent = chipText;
+      chipBtn.addEventListener('click', function () {
+        playClickSound();
+        insertConnectorIntoFocusedStep(chipText);
+      });
+      chipBar.appendChild(chipBtn);
+    });
+
+    // ステップ入力欄
+    const frame = FRAME_TEMPLATES[draft.frameKey] || FRAME_TEMPLATES.math;
+    while (draft.stepTexts.length < frame.steps.length) {
+      draft.stepTexts.push('');
+    }
+    if (draft.stepTexts.length > frame.steps.length) {
+      draft.stepTexts = draft.stepTexts.slice(0, frame.steps.length);
+    }
+    if (appState.focusedStepIndex >= frame.steps.length) {
+      appState.focusedStepIndex = 0;
+    }
+
+    const container = document.getElementById('stepEditorsContainer');
+    container.innerHTML = '';
+    frame.steps.forEach(function (stepDef, idx) {
+      const card = document.createElement('div');
+      card.className = 'step-editor-card' + (appState.focusedStepIndex === idx ? ' is-focused' : '');
+
+      const header = document.createElement('div');
+      header.className = 'step-editor-header';
+      const labelEl = document.createElement('label');
+      labelEl.className = 'step-editor-title';
+      labelEl.setAttribute('for', 'stepTextarea_' + idx);
+      labelEl.textContent = stepDef.label;
+      header.appendChild(labelEl);
+      card.appendChild(header);
+
+      const textarea = document.createElement('textarea');
+      textarea.id = 'stepTextarea_' + idx;
+      textarea.className = 'step-textarea';
+      textarea.placeholder = stepDef.placeholder;
+      textarea.value = draft.stepTexts[idx] || '';
+
+      textarea.addEventListener('focus', function () {
+        appState.focusedStepIndex = idx;
+        document.querySelectorAll('.step-editor-card').forEach(function (el, cardIdx) {
+          el.classList.toggle('is-focused', cardIdx === idx);
+        });
+      });
+
+      textarea.addEventListener('input', function () {
+        appState.boardDraft.stepTexts[idx] = textarea.value;
+        updateReadinessBanner();
+      });
+
+      card.appendChild(textarea);
+      container.appendChild(card);
+    });
+
+    // ツールボタン選択状態
+    document.querySelectorAll('[data-guide]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.guide === draft.guideType);
+    });
+    document.querySelectorAll('[data-tool]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.tool === appState.activeTool);
+    });
+    document.querySelectorAll('[data-color]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.color === appState.activeColor);
+    });
+    document.querySelectorAll('[data-size]').forEach(function (btn) {
+      btn.classList.toggle('is-active', Number(btn.dataset.size) === appState.activeSize);
+    });
+
+    redrawBoardCanvas();
+    updateReadinessBanner();
+  }
+
+  function insertConnectorIntoFocusedStep(chipText) {
+    const idx = appState.focusedStepIndex;
+    const textarea = document.getElementById('stepTextarea_' + idx);
+    if (!textarea) {
+      return;
+    }
+    const current = textarea.value;
+    const startPos = typeof textarea.selectionStart === 'number' ? textarea.selectionStart : current.length;
+    const endPos = typeof textarea.selectionEnd === 'number' ? textarea.selectionEnd : current.length;
+    const updated = current.slice(0, startPos) + chipText + current.slice(endPos);
+    textarea.value = updated;
+    appState.boardDraft.stepTexts[idx] = updated;
+    textarea.focus();
+    if (typeof textarea.setSelectionRange === 'function') {
+      const nextCaret = startPos + chipText.length;
+      textarea.setSelectionRange(nextCaret, nextCaret);
+    }
+    updateReadinessBanner();
+  }
+
+  function updateReadinessBanner() {
+    const status = evaluateExplanationReadiness(appState.boardDraft, appState.boardDraft.strokes);
+    const checksEl = document.getElementById('readinessChecks');
+    checksEl.innerHTML =
+      '<span class="check-pill ' + (status.filledCount === status.totalSteps ? 'is-done' : '') + '">' +
+        (status.filledCount === status.totalSteps ? '〇' : '・') + ' ステップ ' + status.filledCount + '/' + status.totalSteps +
+      '</span>' +
+      '<span class="check-pill ' + (status.hasConnector ? 'is-done' : '') + '">' +
+        (status.hasConnector ? '〇' : '・') + ' つなぎ言葉' +
+      '</span>' +
+      '<span class="check-pill ' + (status.hasDrawing ? 'is-done' : '') + '">' +
+        (status.hasDrawing ? '〇' : '・') + ' 図・メモ' +
+      '</span>';
+    document.getElementById('readinessFeedbackText').textContent = status.feedbackText;
+  }
+
+  // =========================================================
+  // キャンバス描画エンジン（ポインター操作）
+  // =========================================================
+  function redrawBoardCanvas() {
+    const canvas = document.getElementById('boardDrawingCanvas');
+    if (!canvas) {
+      return;
+    }
+    const ctx = canvas.getContext('2d');
+    const strokesToRender = appState.activeStroke
+      ? appState.boardDraft.strokes.concat([appState.activeStroke])
+      : appState.boardDraft.strokes;
+    renderDrawingToContext(ctx, 800, 480, strokesToRender, appState.boardDraft.guideType);
+  }
+
+  function getCanvasLogicalPoint(canvas, clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = rect.width > 0 ? 800 / rect.width : 1;
+    const scaleY = rect.height > 0 ? 480 / rect.height : 1;
+    return {
+      x: Math.max(0, Math.min(800, (clientX - rect.left) * scaleX)),
+      y: Math.max(0, Math.min(480, (clientY - rect.top) * scaleY))
+    };
+  }
+
+  function bindCanvasEvents() {
+    const canvas = document.getElementById('boardDrawingCanvas');
+    if (!canvas) {
+      return;
+    }
+
+    canvas.addEventListener('pointerdown', function (event) {
+      event.preventDefault();
+      if (typeof canvas.setPointerCapture === 'function') {
+        try {
+          canvas.setPointerCapture(event.pointerId);
+        } catch (err) {}
+      }
+      const pt = getCanvasLogicalPoint(canvas, event.clientX, event.clientY);
+      appState.isDrawing = true;
+      appState.activeStroke = {
+        tool: appState.activeTool,
+        color: appState.activeColor,
+        size: appState.activeSize,
+        points: [pt]
+      };
+      redrawBoardCanvas();
+    });
+
+    canvas.addEventListener('pointermove', function (event) {
+      if (!appState.isDrawing || !appState.activeStroke) {
+        return;
+      }
+      event.preventDefault();
+      const pt = getCanvasLogicalPoint(canvas, event.clientX, event.clientY);
+      if (appState.activeStroke.tool === 'pen' || appState.activeStroke.tool === 'eraser') {
+        appState.activeStroke.points.push(pt);
+      } else {
+        appState.activeStroke.points = [appState.activeStroke.points[0], pt];
+      }
+      redrawBoardCanvas();
+    });
+
+    function finishStroke() {
+      if (!appState.isDrawing || !appState.activeStroke) {
+        return;
+      }
+      appState.boardDraft.strokes.push(appState.activeStroke);
+      appState.activeStroke = null;
+      appState.isDrawing = false;
+      redrawBoardCanvas();
+      updateReadinessBanner();
+    }
+
+    canvas.addEventListener('pointerup', finishStroke);
+    canvas.addEventListener('pointercancel', finishStroke);
+  }
+
+  // =========================================================
+  // ポートフォリオ（ほぞんしたシート）
+  // =========================================================
+  function saveCurrentBoardWork() {
+    const draft = appState.boardDraft;
+    const newId = draft.id || ('work_' + Date.now() + '_' + Math.floor(Math.random() * 1000));
+    const savedCopy = {
+      id: newId,
+      topicId: draft.topicSource === 'builtin' ? draft.topicId : '',
+      title: (draft.title || '').trim() || 'せつめいボード',
+      authorName: (draft.authorName || '').trim(),
+      subject: draft.subject,
+      grade: Number(draft.grade) || 4,
+      frameKey: draft.frameKey,
+      prompt: (draft.prompt || '').trim(),
+      stepTexts: draft.stepTexts.slice(),
+      guideType: draft.guideType,
+      strokes: JSON.parse(JSON.stringify(draft.strokes)),
+      updatedAt: new Date().toISOString()
+    };
+    appState.boardDraft.id = newId;
+    appState.savedWorks = upsertSavedWork(appState.savedWorks, savedCopy, 50);
+    safeStorage.setItem(STORAGE_KEYS.works, JSON.stringify(appState.savedWorks));
+    updatePortfolioBadge();
+    playSuccessSound();
+    showToast('シートを ほぞんしました！');
+  }
+
+  function renderPortfolio() {
+    document.querySelectorAll('[data-portfolio-subject]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.portfolioSubject === appState.portfolioSubjectFilter);
+    });
+    document.querySelectorAll('[data-portfolio-grade]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.portfolioGrade === String(appState.portfolioGradeFilter));
+    });
+
+    const container = document.getElementById('portfolioContainer');
+    container.innerHTML = '';
+
+    if (appState.savedWorks.length === 0) {
+      const emptyEl = document.createElement('div');
+      emptyEl.className = 'empty-state';
+      emptyEl.innerHTML =
+        '<p style="font-size:20px; font-weight:700; margin:0 0 12px;">まだ ほぞんした シートがありません</p>' +
+        '<p style="margin:0 0 16px;">「ミニ先生ボード」で せつめいを書いて「💾 ほぞんする」を押すと ここにたまっていくよ！</p>';
+      const sampleBtn = document.createElement('button');
+      sampleBtn.type = 'button';
+      sampleBtn.className = 'btn-soft';
+      sampleBtn.textContent = '✨ お手本シートを見てみる';
+      sampleBtn.addEventListener('click', function () {
+        playClickSound();
+        loadWorkIntoBoard(SAMPLE_BOARD_WORK);
+        switchTab('board');
+        showToast('お手本シートを開きました！');
+      });
+      emptyEl.appendChild(sampleBtn);
+      container.appendChild(emptyEl);
+      return;
+    }
+
+    const filtered = filterTopics(appState.savedWorks, appState.portfolioGradeFilter, appState.portfolioSubjectFilter);
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-state">えらんだ条件に合う シートがありません。</div>';
+      return;
+    }
+
+    const grid = document.createElement('div');
+    grid.className = 'works-grid';
+
+    filtered.forEach(function (work) {
+      const card = document.createElement('article');
+      card.className = 'work-card';
+
+      const subjBadge = work.subject === 'science'
+        ? '<span class="tag-badge tag-science">🔬 理科</span>'
+        : '<span class="tag-badge tag-math">📐 算数</span>';
+      const dateStr = work.updatedAt ? work.updatedAt.slice(0, 10) : '';
+      const authorText = work.authorName ? work.authorName : 'ミニ先生';
+
+      const metaDiv = document.createElement('div');
+      metaDiv.className = 'topic-meta-row';
+      metaDiv.innerHTML =
+        '<span>' + subjBadge + ' <span class="tag-badge tag-grade">小' + escapeHtml(work.grade) + '</span></span>' +
+        '<span style="font-size:14px; color:var(--color-text-muted);">' + escapeHtml(dateStr) + '</span>';
+      card.appendChild(metaDiv);
+
+      const titleEl = document.createElement('h3');
+      titleEl.style.margin = '0';
+      titleEl.style.fontSize = '19px';
+      titleEl.textContent = work.title || 'せつめいボード';
+      card.appendChild(titleEl);
+
+      const authorEl = document.createElement('div');
+      authorEl.style.fontSize = '15px';
+      authorEl.style.color = 'var(--color-text-muted)';
+      authorEl.textContent = 'ミニ先生：' + authorText;
+      card.appendChild(authorEl);
+
+      // サムネイルキャンバス
+      const thumbCanvas = document.createElement('canvas');
+      thumbCanvas.width = 400;
+      thumbCanvas.height = 240;
+      thumbCanvas.className = 'work-thumb-canvas';
+      const thumbCtx = thumbCanvas.getContext('2d');
+      if (thumbCtx) {
+        thumbCtx.save();
+        thumbCtx.scale(400 / 800, 240 / 480);
+        renderDrawingToContext(thumbCtx, 800, 480, work.strokes || [], work.guideType || 'grid');
+        thumbCtx.restore();
+      }
+      card.appendChild(thumbCanvas);
+
+      const actionsDiv = document.createElement('div');
+      actionsDiv.className = 'work-card-actions';
+
+      const openBtn = document.createElement('button');
+      openBtn.type = 'button';
+      openBtn.className = 'btn-primary';
+      openBtn.style.flex = '1';
+      openBtn.textContent = '✏️ ひらく';
+      openBtn.addEventListener('click', function () {
+        playClickSound();
+        loadWorkIntoBoard(work);
+        switchTab('board');
+        showToast('シートを編集画面に開きました！');
+      });
+
+      const presentBtn = document.createElement('button');
+      presentBtn.type = 'button';
+      presentBtn.className = 'btn-accent';
+      presentBtn.textContent = '📺 はっぴょう';
+      presentBtn.addEventListener('click', function () {
+        playClickSound();
+        openPresentationModal(work);
+      });
+
+      const printBtn = document.createElement('button');
+      printBtn.type = 'button';
+      printBtn.className = 'btn-success';
+      printBtn.textContent = '🖨️ 印刷';
+      printBtn.addEventListener('click', function () {
+        playClickSound();
+        triggerPrintSheet(work);
+      });
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.type = 'button';
+      deleteBtn.className = 'btn-outline';
+      deleteBtn.textContent = '🗑️ けす';
+      deleteBtn.addEventListener('click', function () {
+        handleTwoStepConfirm(deleteBtn, 'delete_' + work.id, 'ほんとうにけす？(もう1回)', '🗑️ けす', function () {
+          appState.savedWorks = deleteSavedWork(appState.savedWorks, work.id);
+          safeStorage.setItem(STORAGE_KEYS.works, JSON.stringify(appState.savedWorks));
+          updatePortfolioBadge();
+          renderPortfolio();
+          showToast('シートを削除しました');
+        });
+      });
+
+      actionsDiv.appendChild(openBtn);
+      actionsDiv.appendChild(presentBtn);
+      actionsDiv.appendChild(printBtn);
+      actionsDiv.appendChild(deleteBtn);
+      card.appendChild(actionsDiv);
+      grid.appendChild(card);
+    });
+
+    container.appendChild(grid);
+  }
+
+  // =========================================================
+  // 紙芝居プレゼンモード
+  // =========================================================
+  function openPresentationModal(targetDraft) {
+    appState.presentationTargetWork = JSON.parse(JSON.stringify(targetDraft));
+    appState.presentationSlides = buildPresentationSlides(appState.presentationTargetWork, FRAME_TEMPLATES);
+    appState.presentationIndex = 0;
+    appState.presentationDrawingZoomed = false;
+    document.getElementById('presentationModal').classList.add('is-open');
+    renderPresentationSlide();
+  }
+
+  function closePresentationModal() {
+    document.getElementById('presentationModal').classList.remove('is-open');
+  }
+
+  function renderPresentationSlide() {
+    const slides = appState.presentationSlides;
+    if (!slides || slides.length === 0) {
+      return;
+    }
+    const idx = Math.max(0, Math.min(slides.length - 1, appState.presentationIndex));
+    appState.presentationIndex = idx;
+    const slide = slides[idx];
+
+    document.getElementById('presentationProgressPill').textContent = (idx + 1) + ' / ' + slides.length;
+    document.getElementById('presentationSlideTitle').textContent = appState.presentationTargetWork.title || '紙芝居はっぴょうモード';
+
+    const zoomBtn = document.getElementById('toggleDrawingZoomBtn');
+    const bodyEl = document.getElementById('presentationBody');
+    const slideBox = document.getElementById('presentationSlideContent');
+    bodyEl.classList.toggle('is-drawing-zoomed', appState.presentationDrawingZoomed);
+    slideBox.style.display = appState.presentationDrawingZoomed ? 'none' : 'flex';
+    zoomBtn.textContent = appState.presentationDrawingZoomed ? '📝 せつめいも見る' : '🔍 図を大きく見る';
+
+    if (slide.type === 'cover') {
+      slideBox.innerHTML =
+        '<span class="presentation-step-badge">' + escapeHtml(slide.badge) + '</span>' +
+        '<h2 style="margin:0; font-size:30px; line-height:1.3;">' + escapeHtml(slide.title) + '</h2>' +
+        '<p class="presentation-main-text" style="font-size:21px; font-weight:500;">' + escapeHtml(slide.prompt) + '</p>' +
+        '<div style="font-size:19px; font-weight:700; color:var(--color-primary-dark);">はっぴょう：' + escapeHtml(slide.authorName) + '</div>';
+    } else if (slide.type === 'step') {
+      slideBox.innerHTML =
+        '<span class="presentation-step-badge">' + escapeHtml(slide.badge) + '</span>' +
+        '<p class="presentation-main-text">' + highlightConnectors(slide.text, slide.subject) + '</p>';
+    } else {
+      const listHtml = slide.steps.map(function (st) {
+        return (
+          '<div style="background:#FFFFFF; border:1px solid #CFDDFC; border-radius:10px; padding:8px 12px;">' +
+            '<div style="font-size:15px; font-weight:800; color:var(--color-primary-dark);">' + escapeHtml(st.label) + '</div>' +
+            '<div style="font-size:18px; font-weight:700;">' + highlightConnectors(st.text, slide.subject) + '</div>' +
+          '</div>'
+        );
+      }).join('');
+      slideBox.innerHTML =
+        '<span class="presentation-step-badge">' + escapeHtml(slide.badge) + '</span>' +
+        '<div style="display:flex; flex-direction:column; gap:8px;">' + listHtml + '</div>';
+    }
+
+    document.getElementById('prevSlideBtn').disabled = idx === 0;
+    document.getElementById('nextSlideBtn').disabled = idx === slides.length - 1;
+
+    const presCanvas = document.getElementById('presentationCanvas');
+    const presCtx = presCanvas.getContext('2d');
+    if (presCtx) {
+      renderDrawingToContext(
+        presCtx,
+        800,
+        480,
+        appState.presentationTargetWork.strokes || [],
+        appState.presentationTargetWork.guideType || 'grid'
+      );
+    }
+  }
+
+  function spawnReactionBubble(label) {
+    playSuccessSound();
+    const layer = document.getElementById('presentationReactionLayer');
+    const emoji = label.split(' ')[0] || '👏';
+    for (let i = 0; i < 4; i += 1) {
+      const bubble = document.createElement('div');
+      bubble.className = 'floating-reaction';
+      bubble.textContent = emoji;
+      bubble.style.left = (20 + Math.random() * 60) + '%';
+      bubble.style.animationDelay = (i * 0.08) + 's';
+      layer.appendChild(bubble);
+      setTimeout(function () {
+        if (bubble.parentNode) {
+          bubble.parentNode.removeChild(bubble);
+        }
+      }, 1200);
+    }
+    showToast(label);
+  }
+
+  // =========================================================
+  // 印刷処理
+  // =========================================================
+  function triggerPrintSheet(targetDraft) {
+    const drawingDataUrl = renderDrawingToDataUrl(
+      targetDraft.strokes || [],
+      targetDraft.guideType || 'grid',
+      900,
+      540
+    );
+    const printArea = document.getElementById('printSheetArea');
+    printArea.innerHTML = buildPrintSheetHtml(targetDraft, FRAME_TEMPLATES, drawingDataUrl);
+    if (typeof window.print === 'function') {
+      window.print();
+    }
+  }
+
+  // =========================================================
+  // イベントリスナー登録
+  // =========================================================
+  document.getElementById('soundToggleBtn').addEventListener('click', function () {
+    appState.soundEnabled = !appState.soundEnabled;
+    safeStorage.setItem(STORAGE_KEYS.sound, appState.soundEnabled ? 'true' : 'false');
+    updateSoundButtonUI();
+    if (appState.soundEnabled) {
+      playClickSound();
+    }
+  });
+
+  document.getElementById('loadSampleBtn').addEventListener('click', function () {
+    playClickSound();
+    loadWorkIntoBoard(SAMPLE_BOARD_WORK);
+    switchTab('board');
+    showToast('お手本シートを読みこみました！紙芝居や図も見てみよう');
+  });
+
+  document.querySelectorAll('.tab-button').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      playClickSound();
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  // パズルフィルタ・ボタン
+  document.querySelectorAll('[data-puzzle-subject]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      playClickSound();
+      appState.puzzleSubjectFilter = btn.dataset.puzzleSubject;
+      renderPuzzleView();
+    });
+  });
+
+  document.querySelectorAll('[data-puzzle-grade]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      playClickSound();
+      appState.puzzleGradeFilter = btn.dataset.puzzleGrade;
+      renderPuzzleView();
+    });
+  });
+
+  document.getElementById('checkPuzzleBtn').addEventListener('click', function () {
+    const activeTopic = getTopicById(appState.puzzleTopicId);
+    if (appState.puzzleSlots.some(function (v) { return v === null; })) {
+      playGentleRetrySound();
+      showToast('①〜④に ぜんぶのカードを入れてから こたえあわせしよう！');
+      return;
+    }
+    const evalResult = evaluatePuzzleOrder(activeTopic.steps, appState.puzzleSlots);
+    appState.puzzleEvalResults = evalResult;
+    if (evalResult.isAllCorrect) {
+      playSuccessSound();
+      triggerConfetti();
+      if (appState.clearedTopicIds.indexOf(activeTopic.id) === -1) {
+        appState.clearedTopicIds.push(activeTopic.id);
+        safeStorage.setItem(STORAGE_KEYS.cleared, JSON.stringify(appState.clearedTopicIds));
+      }
+    } else {
+      playGentleRetrySound();
+    }
+    renderPuzzleView();
+  });
+
+  document.getElementById('reshufflePuzzleBtn').addEventListener('click', function () {
+    playClickSound();
+    startPuzzleForTopic(appState.puzzleTopicId);
+  });
+
+  document.getElementById('togglePuzzleHintBtn').addEventListener('click', function () {
+    playClickSound();
+    appState.puzzleHintVisible = !appState.puzzleHintVisible;
+    renderPuzzleView();
+  });
+
+  document.getElementById('sendPuzzleToBoardBtn').addEventListener('click', function () {
+    playClickSound();
+    loadTopicIntoBoard(appState.puzzleTopicId);
+    switchTab('board');
+    showToast('パズルのお題を ボードにセットしました！');
+  });
+
+  // ボード入力・設定変更
+  document.getElementById('topicSourceBuiltinBtn').addEventListener('click', function () {
+    playClickSound();
+    appState.boardDraft.topicSource = 'builtin';
+    loadTopicIntoBoard(appState.boardDraft.topicId || TOPICS[0].id);
+  });
+
+  document.getElementById('topicSourceCustomBtn').addEventListener('click', function () {
+    playClickSound();
+    appState.boardDraft.topicSource = 'custom';
+    appState.boardDraft.id = '';
+    appState.boardDraft.title = '';
+    appState.boardDraft.prompt = '';
+    renderBoardView();
+  });
+
+  document.getElementById('boardTopicSelect').addEventListener('change', function (e) {
+    playClickSound();
+    loadTopicIntoBoard(e.target.value);
+  });
+
+  document.getElementById('boardTitleInput').addEventListener('input', function (e) {
+    appState.boardDraft.title = e.target.value;
+  });
+
+  document.getElementById('boardAuthorInput').addEventListener('input', function (e) {
+    appState.boardDraft.authorName = e.target.value;
+  });
+
+  document.getElementById('boardSubjectSelect').addEventListener('change', function (e) {
+    appState.boardDraft.subject = e.target.value;
+    if (appState.boardDraft.frameKey !== 'simple') {
+      appState.boardDraft.frameKey = e.target.value === 'science' ? 'science' : 'math';
+    }
+    renderBoardView();
+  });
+
+  document.getElementById('boardGradeSelect').addEventListener('change', function (e) {
+    appState.boardDraft.grade = Number(e.target.value) || 4;
+  });
+
+  document.getElementById('boardFrameSelect').addEventListener('change', function (e) {
+    playClickSound();
+    appState.boardDraft.frameKey = e.target.value;
+    renderBoardView();
+  });
+
+  document.getElementById('boardPromptInput').addEventListener('input', function (e) {
+    appState.boardDraft.prompt = e.target.value;
+  });
+
+  document.getElementById('toggleBoardHintBtn').addEventListener('click', function () {
+    playClickSound();
+    appState.boardHintVisible = !appState.boardHintVisible;
+    renderBoardView();
+  });
+
+  // キャンバスツール操作
+  document.querySelectorAll('[data-guide]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      playClickSound();
+      appState.boardDraft.guideType = btn.dataset.guide;
+      renderBoardView();
+    });
+  });
+
+  document.querySelectorAll('[data-tool]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      playClickSound();
+      appState.activeTool = btn.dataset.tool;
+      renderBoardView();
+    });
+  });
+
+  document.querySelectorAll('[data-color]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      playClickSound();
+      appState.activeColor = btn.dataset.color;
+      if (appState.activeTool === 'eraser') {
+        appState.activeTool = 'pen';
+      }
+      renderBoardView();
+    });
+  });
+
+  document.querySelectorAll('[data-size]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      playClickSound();
+      appState.activeSize = Number(btn.dataset.size) || 6;
+      renderBoardView();
+    });
+  });
+
+  document.getElementById('canvasUndoBtn').addEventListener('click', function () {
+    if (appState.boardDraft.strokes.length > 0) {
+      playClickSound();
+      appState.boardDraft.strokes.pop();
+      redrawBoardCanvas();
+      updateReadinessBanner();
+    }
+  });
+
+  document.getElementById('canvasClearBtn').addEventListener('click', function () {
+    const btn = document.getElementById('canvasClearBtn');
+    handleTwoStepConfirm(btn, 'clearCanvas', 'ほんとうに全部消す？(もう1回)', '🗑️ ぜんぶ消す', function () {
+      appState.boardDraft.strokes = [];
+      redrawBoardCanvas();
+      updateReadinessBanner();
+      showToast('図をきれいに消しました');
+    });
+  });
+
+  // ボードアクションバー
+  document.getElementById('saveBoardBtn').addEventListener('click', saveCurrentBoardWork);
+
+  document.getElementById('presentBoardBtn').addEventListener('click', function () {
+    playClickSound();
+    openPresentationModal(appState.boardDraft);
+  });
+
+  document.getElementById('printBoardBtn').addEventListener('click', function () {
+    playClickSound();
+    triggerPrintSheet(appState.boardDraft);
+  });
+
+  document.getElementById('resetBoardBtn').addEventListener('click', function () {
+    const btn = document.getElementById('resetBoardBtn');
+    handleTwoStepConfirm(btn, 'resetBoard', '新しく書き直す？(もう1回)', '🆕 あたらしく書く', function () {
+      if (appState.boardDraft.topicSource === 'builtin') {
+        loadTopicIntoBoard(appState.boardDraft.topicId);
+      } else {
+        const frameCount = (FRAME_TEMPLATES[appState.boardDraft.frameKey] || FRAME_TEMPLATES.math).steps.length;
+        appState.boardDraft.id = '';
+        appState.boardDraft.title = '';
+        appState.boardDraft.prompt = '';
+        appState.boardDraft.stepTexts = new Array(frameCount).fill('');
+        appState.boardDraft.strokes = [];
+        renderBoardView();
+      }
+      showToast('新しいシートにしました！');
+    });
+  });
+
+  // ポートフォリオフィルタ
+  document.querySelectorAll('[data-portfolio-subject]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      playClickSound();
+      appState.portfolioSubjectFilter = btn.dataset.portfolioSubject;
+      renderPortfolio();
+    });
+  });
+
+  document.querySelectorAll('[data-portfolio-grade]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      playClickSound();
+      appState.portfolioGradeFilter = btn.dataset.portfolioGrade;
+      renderPortfolio();
+    });
+  });
+
+  // 紙芝居モーダルイベント
+  document.getElementById('closePresentationBtn').addEventListener('click', closePresentationModal);
+  document.getElementById('toggleDrawingZoomBtn').addEventListener('click', function () {
+    playClickSound();
+    appState.presentationDrawingZoomed = !appState.presentationDrawingZoomed;
+    renderPresentationSlide();
+  });
+  document.getElementById('prevSlideBtn').addEventListener('click', function () {
+    if (appState.presentationIndex > 0) {
+      playClickSound();
+      appState.presentationIndex -= 1;
+      renderPresentationSlide();
+    }
+  });
+  document.getElementById('nextSlideBtn').addEventListener('click', function () {
+    if (appState.presentationIndex < appState.presentationSlides.length - 1) {
+      playClickSound();
+      appState.presentationIndex += 1;
+      renderPresentationSlide();
+    }
+  });
+
+  document.querySelectorAll('[data-reaction]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      spawnReactionBubble(btn.dataset.reaction);
+    });
+  });
+
+  document.addEventListener('keydown', function (event) {
+    const modal = document.getElementById('presentationModal');
+    if (!modal || !modal.classList.contains('is-open')) {
+      return;
+    }
+    if (event.key === 'Escape') {
+      closePresentationModal();
+    } else if (event.key === 'ArrowRight' || event.key === ' ') {
+      event.preventDefault();
+      if (appState.presentationIndex < appState.presentationSlides.length - 1) {
+        playClickSound();
+        appState.presentationIndex += 1;
+        renderPresentationSlide();
+      }
+    } else if (event.key === 'ArrowLeft') {
+      event.preventDefault();
+      if (appState.presentationIndex > 0) {
+        playClickSound();
+        appState.presentationIndex -= 1;
+        renderPresentationSlide();
+      }
+    }
+  });
+
+  // 初期描画実行
+  updateSoundButtonUI();
+  updatePortfolioBadge();
+  populateTopicSelect();
+  bindCanvasEvents();
+  startPuzzleForTopic(TOPICS[0].id);
+  loadTopicIntoBoard(TOPICS[0].id);
+})();
+</script>
+</body>
+</html>

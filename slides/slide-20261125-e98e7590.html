@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>初心者でもよくわかる！Google AI Pro（Gemini有料プラン）でできること完全ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（教育AIカンパニー標準）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #263354 0%, #161E31 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* 各スライドの基本スタイル */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 30px 48px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.08) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .section-pill.red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 11px 18px;
+      font-size: 15.5px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: #F8FAFF;
+      border: 1px dashed #B8CAFF;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.orange {
+      background: #FFF9F0;
+      border-color: #F6C376;
+      color: #8A4600;
+    }
+
+    .example-box.green {
+      background: #F2FBF7;
+      border-color: #8CE0BD;
+      color: #0F5E3E;
+    }
+
+    .example-box.purple {
+      background: #F8F5FF;
+      border-color: #C3B2FF;
+      color: #4326B8;
+    }
+
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* 表紙スタイル */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF4FF 58%, #FFF5E5 100%);
+      padding: 38px 52px 24px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1.05fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 41px;
+      line-height: 1.25;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-word {
+      color: #D97706;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 20px 0;
+      font-size: 19px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      font-size: 14.5px;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pillar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .pillar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--color-border);
+      background: #F9FBFF;
+    }
+
+    .pillar-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-primary);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #3B68F0;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 発表者メモパネル */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    /* スライド一覧モーダル */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：Google AI Proでできること完全ガイド"
+        data-notes="このスライドでは、Googleの有料プラン『Google AI Pro』（旧称：Google One AI プレミアム／Gemini Advanced）で何ができるようになるのか、5つの分野に分けて初心者の方にもわかりやすく解説します。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">✨ 専門用語なしでスッキリわかる！初心者向け入門スライド</div>
+            <h1 class="cover-title">
+              はじめての<br>
+              <span class="accent-word">Google AI Pro</span><br>
+              できること完全ガイド
+            </h1>
+            <p class="cover-subtitle">
+              最先端のGeminiモデルから、いつもの仕事アプリ連携、<br>
+              動画生成、5TB大容量ストレージ＆YouTube特典まで丸わかり！
+            </p>
+            <div class="cover-meta">
+              <div>💰 <strong>料金</strong>：月額 2,900円（税込）／ 年額 29,000円（税込）</div>
+              <div>👨‍👩‍👧‍👦 <strong>家族共有</strong>：追加料金なしで最大5人の家族とストレージ等をシェア可能</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div style="font-size: 16px; font-weight: 800; color: #1E3A8A; text-align: center; padding-bottom: 4px; border-bottom: 1.5px solid #DCE4F5;">
+              📌 このスライドでわかる「5つの柱」
+            </div>
+            <div class="pillar-list">
+              <div class="pillar-item">
+                <div class="pillar-num">1</div>
+                <div>
+                  <strong style="font-size: 15.5px; color: #1E3A8A;">Geminiアプリ・高度なAI機能</strong>
+                  <div style="font-size: 13px; color: #52607A;">賢いモデル・長文丸ごと読込・自動Web調査</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #D97706;">2</div>
+                <div>
+                  <strong style="font-size: 15.5px; color: #9A4E00;">Google Workspace・リサーチ連携</strong>
+                  <div style="font-size: 13px; color: #52607A;">Gmailやドキュメント、専用ノートの中でAIが活躍</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #7C5CFC;">3</div>
+                <div>
+                  <strong style="font-size: 15.5px; color: #4C2EC9;">画像・動画の生成（クリエイティブ）</strong>
+                  <div style="font-size: 13px; color: #52607A;">言葉から動画やイラストを作成・写真もAI編集</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #2EBD85;">4</div>
+                <div>
+                  <strong style="font-size: 15.5px; color: #146E4B;">開発者向け特典（モノづくり支援）</strong>
+                  <div style="font-size: 13px; color: #52607A;">Antigravity等の開発ツール優遇＆APIクレジット</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #EF5350;">5</div>
+                <div>
+                  <strong style="font-size: 15.5px; color: #B71C1C;">5TBストレージ・生活系サービス特典</strong>
+                  <div style="font-size: 13px; color: #52607A;">5,000GBの保存容量＋YouTube広告なし＋家電・健康</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 初心者向け Google AI Pro 解説スライド</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：そもそも無料版と何がちがうの？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="全体像：無料版とGoogle AI Proのちがい"
+        data-notes="まずは全体像です。無料版のGeminiでも日常の質問には答えてくれますが、Google AI Proにすることで『脳みその賢さ』『一度に読める資料の量』『使える場所』『おまけの特典』が一気にプロ仕様へアップグレードされます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">00 ｜ はじめに（全体像）</span>
+          <h2 class="slide-title">そもそも「無料版のGemini」と何がちがうの？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            一言でいうと、無料版が<strong>「気軽に聞けるアシスタント」</strong>なら、Google AI Proは<strong>「頭脳・記憶力・道具・大容量金庫がすべてそろったプロ仕様の相棒」</strong>です。
+          </div>
+
+          <div class="grid-2" style="flex: 1;">
+            <!-- 無料版 -->
+            <div class="card" style="border: 2px solid #CBD5E1; background: #F8FAFC;">
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: #E2E8F0; color: #334155; font-size: 13px; font-weight: 800; width: fit-content;">
+                無料版 Gemini
+              </div>
+              <h3 class="card-title" style="color: #334155;">日常のちょっとした質問・相談向け</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon" style="background: #E2E8F0; color: #475569;">●</span>
+                  <div><strong>基本モデル中心</strong>：素早い回答は得意だが、複雑な相談には回数制限がかかりやすい</div>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="background: #E2E8F0; color: #475569;">●</span>
+                  <div><strong>読める量に限り</strong>：分厚い資料や長い動画を丸ごと読み込ませるのは難しい</div>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="background: #E2E8F0; color: #475569;">●</span>
+                  <div><strong>Gemini画面の中だけ</strong>：Gmailやドキュメントには自分でコピペして貼り付ける必要がある</div>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="background: #E2E8F0; color: #475569;">●</span>
+                  <div><strong>保存容量は15GB</strong>：スマホの写真や動画、メールですぐにいっぱいになりがち</div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- Google AI Pro -->
+            <div class="card" style="border: 2.5px solid var(--color-accent); background: linear-gradient(180deg, #FFF9F0 0%, #FFFFFF 35%); box-shadow: 0 12px 28px rgba(255, 159, 28, 0.15);">
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: var(--color-accent); color: #FFFFFF; font-size: 13px; font-weight: 800; width: fit-content;">
+                🌟 Google AI Pro（月額 2,900円）
+              </div>
+              <h3 class="card-title" style="color: #9A4E00;">仕事・創作・生活がまるごとパワーアップ！</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-orange">★</span>
+                  <div><strong>最先端の頭脳＆利用枠4倍</strong>：難しい課題もじっくり考える最上位モデルをたっぷり使える</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-orange">★</span>
+                  <div><strong>本10冊分の資料を一気読み</strong>：約1,500ページのPDFや長時間の動画も一瞬で理解・要約</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-orange">★</span>
+                  <div><strong>いつものアプリにAIが常駐</strong>：Gmail・ドキュメント・スプレッドシートの中で直接お手伝い</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-orange">★</span>
+                  <div><strong>5TB保存容量＋YouTube広告なし</strong>：スマホ容量不足も解消し、エンタメや家電特典も付属！</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ポイント</span>
+            <span>単に「AIチャットが賢くなる」だけでなく、<strong>Googleのあらゆる便利サービスがセットになった総合パック</strong>です。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>00 ｜ 無料版とGoogle AI Proのちがい</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：① Geminiアプリ・高度なAI機能
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="① Geminiアプリ・高度なAI機能"
+        data-notes="1つ目の柱は『Geminiアプリ・高度なAI機能』です。専門用語で『100万トークン』や『Deep Research』と言われますが、初心者の方にとっては『分厚い資料を丸ごと読める』『何百ものWebサイトを代わりに調べてレポートにしてくれる』という圧倒的な時短機能になります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ Geminiアプリ・高度なAI機能</span>
+          <h2 class="slide-title">① 脳みそが超優秀に！大量の資料読みや調べ物もおまかせ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <!-- 機能1 -->
+            <div class="card">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">🧠</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">最新フラッグシップモデル ＆ 利用上限4倍</div>
+                  <h3 class="card-title">じっくり考える「思考モード」がたっぷり使える</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--color-text);">
+                複雑な計画づくり、論理的な文章作成、プログラミングなどに強い高性能モデルを利用可能。無料版の<strong>約4倍の回数・分量</strong>を使えるので途中で止まりにくくなります。
+              </p>
+              <div class="example-box">
+                💡 <strong>たとえば…</strong>「運動会の進行案を3パターン比較して、雨天時の動きも作って」といった複雑な相談も一発で整理！
+              </div>
+            </div>
+
+            <!-- 機能2 -->
+            <div class="card">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45D00;">📚</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">超大容量コンテキスト（100万トークン超）</div>
+                  <h3 class="card-title">1,500ページのPDFや長い動画も「丸ごと一気読み」</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--color-text);">
+                「トークン」とはAIが一度に記憶できる文字量のこと。100万トークンは<strong>文庫本なら約10冊分、PDFなら約1,500ページ分</strong>に相当し、丸ごと添付して質問できます。
+              </p>
+              <div class="example-box orange">
+                💡 <strong>たとえば…</strong> 分厚いマニュアルPDFや1時間の会議録音をそのまま渡して「大事な変更点を3つ教えて」で即解決！
+              </div>
+            </div>
+
+            <!-- 機能3 -->
+            <div class="card">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="icon-badge" style="background: var(--color-success-soft); color: #146E4B;">🔍</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #146E4B;">Deep Research（ディープ・リサーチ）</div>
+                  <h3 class="card-title">数百のWebサイトを自動調査してレポート作成</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--color-text);">
+                調べたいテーマを伝えると、AIが自分で調査計画を立て、<strong>何百ものWebページを巡回して情報を集め、出典リンク付きの詳しい報告書</strong>にまとめてくれます。
+              </p>
+              <div class="example-box green">
+                💡 <strong>たとえば…</strong>「全国の小学校での生成AI活用事例と注意点を調べて表にまとめて」と頼めば数分で本格レポートが完成！
+              </div>
+            </div>
+
+            <!-- 機能4 -->
+            <div class="card">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #4C2EC9;">💎</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #7C5CFC;">カスタムGem（ジェム）＆ Gemini in Chrome</div>
+                  <h3 class="card-title">自分専用のAI係を作って、ブラウザでもすぐ呼び出す</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--color-text);">
+                毎回同じ指示を書かなくても、ルールを覚えた専用AI（Gem）を保存できます。またChromeブラウザで開いているページをその場で要約・操作させることも可能です。
+              </p>
+              <div class="example-box purple">
+                💡 <strong>たとえば…</strong>「やさしい言葉でおたよりを添削する係」「冷蔵庫の食材から献立を作る係」をワンクリックで呼び出し！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ Geminiアプリ・高度なAI機能</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：② Google Workspace・リサーチツール連携
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="② Google Workspace・リサーチツール連携"
+        data-notes="2つ目の柱は『Google Workspaceとリサーチツールの連携』です。わざわざGeminiのページを開いてコピー＆ペーストしなくても、いつも使っているGmailやGoogleドキュメントの画面の中にキラキラのGeminiボタンが現れて、その場で仕事を手伝ってくれます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ Google Workspace・リサーチツール連携</span>
+          <h2 class="slide-title">② いつものメール・文書・専用ノートの中にAIがやってくる！</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: var(--color-accent);">
+            画面を行ったり来たりして<strong>「コピー＆ペースト」する手間はゼロ！</strong>普段使っているGoogleアプリの中にGeminiボタンが登場します。
+          </div>
+
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：Workspaceアプリ内連携 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">Gemini in Workspace（アプリ内AI）</div>
+              <h3 class="card-title">Gmail・ドキュメント・表計算の中で直接お手伝い</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-blue">✉️</span>
+                  <div>
+                    <strong>Gmail</strong>：長いやり取りを3行で要約したり、「丁寧にお礼と日程変更を伝える返信を書いて」とその場で下書きを作成。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">📄</span>
+                  <div>
+                    <strong>Google ドキュメント</strong>：白紙のページから案内文や企画書の下書きを作ったり、書いた文章を「もっと分かりやすく直して」と校正。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">📊</span>
+                  <div>
+                    <strong>スプレッドシート・スライド・Vids</strong>：表の整理やグラフ化、プレゼン資料の構成、さらに説明動画（Google Vids）の自動構成まで支援！
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 右：Gemini Notebook (NotebookLM) -->
+            <div class="card" style="border-top: 5px solid var(--color-accent); background: linear-gradient(180deg, #FFFDF9 0%, #FFFFFF 100%);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #D97706;">Gemini Notebook（旧 NotebookLM）の大幅拡張</div>
+              <h3 class="card-title">自分の資料だけをもとに答える「嘘をつきにくいAIノート」</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.48; color: var(--color-text);">
+                自分がアップロードしたPDF・文書・Webリンク・YouTube動画<strong>「だけ」を根拠にして質問に答える</strong>大人気ツールの利用枠が<strong>最大5倍</strong>に広がります！
+              </p>
+              <ul class="clean-list">
+                <li>
+                  <span class="bullet-icon bullet-orange">🎯</span>
+                  <div><strong>根拠がすぐわかる</strong>：「資料の何ページに書いてあるか」を番号付きで教えてくれるので安心！</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-orange">🎧</span>
+                  <div><strong>音声概要（ラジオ風解説）</strong>：難しい資料を入れると、AIの2人が対話形式でわかりやすく解説する音声番組を自動生成！通勤中の耳学問にも最適。</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">初心者ポイント</span>
+            <span>「ネットの曖昧な情報ではなく、<strong>手元の指導書や会議資料だけで正確に答えてほしい</strong>」ときは <strong>Gemini Notebook</strong> が大活躍します！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ Google Workspace・リサーチツール連携</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：③ 画像・動画の生成（クリエイティブ機能）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="③ 画像・動画の生成（クリエイティブ機能）"
+        data-notes="3つ目の柱は『画像・動画の生成』です。絵心や動画編集ソフトの知識がなくても、日本語で『こんなイラストがほしい』『こんな動画を作って』と伝えるだけで、高品質な素材を作ることができます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">03 ｜ 画像・動画の生成（クリエイティブ機能）</span>
+          <h2 class="slide-title">③ 言葉で伝えるだけで、イラストも本格的な動画も作れる！</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <!-- カード1：動画生成＆Google Flow -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #4C2EC9;">🎬</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">Veo ＆ Google Flow</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">AI動画生成＆毎月1,000クレジット</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                最先端の動画生成AI（Veoなど）を使い、文章や1枚のイラストから<strong>なめらかに動く動画クリップ</strong>を作れます。
+              </p>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                さらにAI映像制作スタジオ<strong>「Google Flow」で使えるクレジットが毎月1,000クレジット</strong>付与されます。
+              </p>
+              <div class="example-box purple">
+                💡 授業の導入ムービーや、行事紹介のショート動画づくりに！
+              </div>
+            </div>
+
+            <!-- カード2：高度な画像生成 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">🎨</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">最新画像生成モデル</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">挿絵・ポスター・図解イラスト</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                「水彩画風」「やさしい絵本風」「4コマ漫画風」など、タッチを指定してオリジナルの画像を何枚でも生成できます。
+              </p>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                会話しながら<strong>「帽子を赤色に変えて」「背景を教室にして」</strong>と手直しするのも簡単です。
+              </p>
+              <div class="example-box">
+                💡 フリー素材を探し回る時間をゼロにして、ぴったりの挿絵を即作成！
+              </div>
+            </div>
+
+            <!-- カード3：GoogleフォトAI編集 -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45D00;">📸</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">Google フォトの生成AI編集</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">スマホ写真のAI加工・動画化</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                いつも使っている「Google フォト」アプリ内で、生成AIを使った高度な写真編集機能の利用上限が広がります。
+              </p>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                背景に写り込んだ不要なものを自然に消したり、<strong>思い出の写真をAIでリミックス・動画化</strong>したりできます。
+              </p>
+              <div class="example-box orange">
+                💡 家族写真や行事のスナップ写真を、タップ操作だけでキレイに補正！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ここが安心</span>
+            <span>特別なデザインソフトを買わなくても、<strong>普段の日本語チャットとGoogleフォトだけで画像・動画づくりが完結</strong>します。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 画像・動画の生成（クリエイティブ機能）</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：④ 開発者向け特典
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="④ 開発者向け特典（アプリ・ツール制作支援）"
+        data-notes="4つ目の柱は『開発者向け特典』です。『開発者向けってことはプログラマーだけに関係あるの？』と思われがちですが、実は今お使いのAntigravityのように、日本語で指示して学習アプリやスライドを自動で作るAIエージェントの利用枠が増えるという、先生にとっても大きなメリットがあります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">04 ｜ 開発者向け特典（モノづくり・アプリ制作支援）</span>
+          <h2 class="slide-title">④ 「こんなアプリや教材がほしい！」を形にする制作パワーも優遇</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: var(--color-success);">
+            「プログラミングは専門外…」という方でも大丈夫！<strong>日本語で頼むだけでアプリや教材を作ってくれるAIツール</strong>の利用枠が大きく優遇されます。
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- Antigravity -->
+            <div class="card" style="border: 2px solid var(--color-success); background: linear-gradient(180deg, #F2FBF7 0%, #FFFFFF 40%);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">🌟 いま使っているこの環境も！</div>
+              <h3 class="card-title" style="font-size: 18px; color: #146E4B;">Google Antigravity の利用枠＆優先通信</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                チャットで指示するだけで、AI社員（エージェント）が<strong>学習アプリ、ワークシート、今回のHTMLスライドなどを自動で作ってくれる開発環境</strong>です。
+              </p>
+              <div class="example-box green">
+                💡 Google AI Proなら、混雑時も優先的にサクサク動き、利用できる回数枠も広がります！
+              </div>
+            </div>
+
+            <!-- Google AI Studio & APIクレジット -->
+            <div class="card">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">実験＆自作アプリ連携</div>
+              <h3 class="card-title" style="font-size: 18px;">Google AI Studio ＆ 毎月のAPIクレジット</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                最新AIモデルを細かく調整して試せる「Google AI Studio」の利用上限がアップ。さらに<strong>毎月クラウドクレジット（約$10相当など）</strong>がもらえます。
+              </p>
+              <div class="example-box">
+                💡 自作のWebアプリやGAS（Google自動化スクリプト）にGeminiの頭脳を組み込む実験が追加費用なしで可能！
+              </div>
+            </div>
+
+            <!-- Colab & Developer Program -->
+            <div class="card">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">データ処理＆学習サポート</div>
+              <h3 class="card-title" style="font-size: 18px;">Google Colab ＆ Developer Program</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--color-text);">
+                ブラウザ上でプログラムを動かせる「Google Colab」でのAIコード補助や、Google公式の開発者プログラム（Premium特典）がセットになっています。
+              </p>
+              <div class="example-box orange">
+                💡「これから少しずつ自動化やアプリ作りを学んでみたい」という方のステップアップにも最適！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner green">
+            <span class="banner-badge">初心者ポイント</span>
+            <span>コードを書けなくても、<strong>Antigravityで「九九の練習アプリを作って」「プリントを作って」と頼める枠が増える</strong>のが最大の恩恵です！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 開発者向け特典（モノづくり支援）</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：⑤ ストレージ・生活系サービスの付帯特典
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="⑤ ストレージ・生活系サービスの付帯特典"
+        data-notes="5つ目の柱は『ストレージと生活系サービスの付帯特典』です。実はここが一番驚かれるポイントで、5TB（5,000GB）のクラウド保存容量や、YouTubeの広告なし視聴（Premium Lite）、スマートホーム、健康管理まで追加料金なしで付いてきます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">05 ｜ ストレージ・生活系サービスの付帯特典</span>
+          <h2 class="slide-title">⑤ AIだけじゃない！5TB保存容量やYouTube特典まで全部セット</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <!-- 5TB ストレージ -->
+            <div class="card" style="border-left: 6px solid var(--color-primary);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">☁️ 5TB（5,000GB）の超大容量ストレージ</h3>
+                <span style="background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">無料版の約333倍！</span>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5;">
+                Google ドライブ、Gmail、Google フォトで共通して使える<strong>5TBの巨大な保管庫</strong>が付きます。スマホの4K動画や大量の写真をバックアップしても余裕たっぷり！
+              </p>
+              <div class="example-box">
+                👨‍👩‍👧‍👦 <strong>家族最大5人（合計6人）で分け合える！</strong>（※中身は各自のプライバシーが守られ、他人からは見えません）
+              </div>
+            </div>
+
+            <!-- YouTube Premium Lite -->
+            <div class="card" style="border-left: 6px solid var(--color-danger);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">▶️ YouTube Premium Lite が無料付帯</h3>
+                <span style="background: var(--color-danger-soft); color: #B71C1C; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">追加料金なし</span>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5;">
+                YouTubeのほとんどの動画（学習動画、ニュース、料理、趣味のチャンネルなど）を<strong>広告なしでスムーズに視聴できる個人プラン</strong>がセットになっています。
+              </p>
+              <div class="example-box orange">
+                💡 調べ物や学習動画を見るときの「広告待ちストレス」から解放されます！
+              </div>
+            </div>
+
+            <!-- Google Home Premium -->
+            <div class="card" style="border-left: 6px solid var(--color-accent);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">🏠 Google Home Premium（スマートホーム）</h3>
+                <span style="background: var(--color-accent-soft); color: #9A4E00; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">旧 Nest Aware 統合</span>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5;">
+                お家のスマートカメラ（Nest Cam等）の<strong>過去30日間の録画履歴保存</strong>や、AIによる賢い検知通知、声での家電操作自動化などが追加費用なしで使えます。
+              </p>
+              <div class="example-box">
+                💡 留守番中の子どもやペットの見守り、防犯対策にもそのまま役立ちます。
+              </div>
+            </div>
+
+            <!-- Google Health Premium -->
+            <div class="card" style="border-left: 6px solid var(--color-success);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">🏃 Google Health Premium（健康管理）</h3>
+                <span style="background: var(--color-success-soft); color: #146E4B; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">旧 Fitbit Premium 等</span>
+              </div>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5;">
+                スマートウォッチやスマホと連携し、<strong>睡眠の質の詳しい分析や、AIコーチによる毎日の運動・体調アドバイス</strong>を受けられる健康サポート特典です。
+              </p>
+              <div class="example-box green">
+                💡 忙しい毎日の睡眠チェックやリフレッシュ習慣づくりをAIがサポート！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ ストレージ・生活系サービスの付帯特典</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：まとめ ＆ こんな人におすすめ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="まとめ：Google AI Pro 5つの魅力と活用ステップ"
+        data-notes="最後のまとめスライドです。Google AI Proの1から5までの特徴を振り返りながら、どんな人におすすめか、そして今日からまず何を試せばよいかを整理しています。ご清聴ありがとうございました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">06 ｜ まとめ ＆ 活用ガイド</span>
+          <h2 class="slide-title">まとめ：1〜5がぜんぶ揃って「仕事・創作・生活」がまるごと快適に</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 12px;">
+          <!-- 1〜5のワンラインおさらい -->
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px;">
+            <div class="card" style="padding: 12px 14px; border-top: 4px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">① Geminiアプリ</div>
+              <strong style="font-size: 14.5px; color: #1E3A8A;">賢い頭脳＆上限4倍</strong>
+              <div style="font-size: 12.5px; color: #52607A; line-height: 1.4;">1,500ページ一気読み＆Deep Researchで自動調査</div>
+            </div>
+            <div class="card" style="padding: 12px 14px; border-top: 4px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">② アプリ連携</div>
+              <strong style="font-size: 14.5px; color: #9A4E00;">コピペ不要で時短</strong>
+              <div style="font-size: 12.5px; color: #52607A; line-height: 1.4;">Gmail・文書内で直接執筆＆Notebook上限5倍</div>
+            </div>
+            <div class="card" style="padding: 12px 14px; border-top: 4px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">③ 画像・動画生成</div>
+              <strong style="font-size: 14.5px; color: #4C2EC9;">言葉から作品制作</strong>
+              <div style="font-size: 12.5px; color: #52607A; line-height: 1.4;">Veo動画生成・Flow毎月1,000枠・フォトAI編集</div>
+            </div>
+            <div class="card" style="padding: 12px 14px; border-top: 4px solid var(--color-success);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">④ 開発者特典</div>
+              <strong style="font-size: 14.5px; color: #146E4B;">アプリ制作も優遇</strong>
+              <div style="font-size: 12.5px; color: #52607A; line-height: 1.4;">Antigravity優先枠＆AI Studio月間クレジット</div>
+            </div>
+            <div class="card" style="padding: 12px 14px; border-top: 4px solid var(--color-danger);">
+              <div style="font-size: 12px; font-weight: 800; color: #B71C1C;">⑤ 生活＆容量特典</div>
+              <strong style="font-size: 14.5px; color: #B71C1C;">5TB＋YouTube特典</strong>
+              <div style="font-size: 12.5px; color: #52607A; line-height: 1.4;">家族共有OKの5,000GB＋広告なし＋家電・健康</div>
+            </div>
+          </div>
+
+          <!-- 初心者が最初に試したい3ステップ -->
+          <div style="background: #EEF3FF; border-radius: 16px; padding: 14px 18px; border: 1.5px solid #C9D8FF;">
+            <div style="font-size: 15px; font-weight: 800; color: #1E3A8A; margin-bottom: 10px;">
+              🚀 初心者がまず試したい「おすすめの最初の一歩」3選
+            </div>
+            <div class="grid-3">
+              <div style="background: #FFFFFF; border-radius: 12px; padding: 12px 14px; border: 1px solid #DCE4F5;">
+                <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">STEP 1 ｜ まずは資料を渡してみる</div>
+                <strong style="font-size: 14.5px; color: #1E3A8A;">長いPDFやWeb調査を頼む</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 4px; line-height: 1.42;">
+                  読むのが大変なPDFをGeminiやNotebookに入れて「小学生でもわかるように3行で教えて」と頼んでみましょう。
+                </div>
+              </div>
+              <div style="background: #FFFFFF; border-radius: 12px; padding: 12px 14px; border: 1px solid #DCE4F5;">
+                <div style="font-size: 12px; font-weight: 800; color: #D97706;">STEP 2 ｜ いつものアプリで呼ぶ</div>
+                <strong style="font-size: 14.5px; color: #9A4E00;">Gmail・ドキュメントの✨を押す</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 4px; line-height: 1.42;">
+                  メールや文書画面の右上にあるGeminiマーク（✨）を押して、下書きや要約をその場で作ってもらいましょう。
+                </div>
+              </div>
+              <div style="background: #FFFFFF; border-radius: 12px; padding: 12px 14px; border: 1px solid #DCE4F5;">
+                <div style="font-size: 12px; font-weight: 800; color: #146E4B;">STEP 3 ｜ 特典を有効化する</div>
+                <strong style="font-size: 14.5px; color: #146E4B;">5TB家族共有＆YouTube特典</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 4px; line-height: 1.42;">
+                  Google Oneの設定画面から、YouTube Premium Liteなどの付帯特典を忘れずに有効化してフル活用しましょう！
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 17px; padding: 10px 20px;">
+            <span>※特典内容や利用上限は地域やアップデートにより変更される場合があります。最新情報は Google One 公式ページをご確認ください。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ ＆ 活用ガイド</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        /* 発表者メモを更新 */
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        /* 一覧モーダルのハイライト更新 */
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /**
+       * 発表者メモの表示／非表示を切り替える
+       */
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      /**
+       * スライド一覧モーダルの表示／非表示を切り替える
+       */
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      /**
+       * 全画面表示を切り替える
+       */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {
+            /* ブラウザ制限時は無視 */
+          });
+        } else {
+          document.exitFullscreen().catch(function () {
+            /* 終了失敗時は無視 */
+          });
+        }
+      }
+
+      /* ボタンイベント登録 */
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* タッチスワイプ操作（iPad等向け） */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        updateStageScale();
+      });
+
+      /* 初期化 */
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1829 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google AI Pro「④ 開発者向け特典（モノづくり支援）」徹底深掘りガイド｜使い方と使用例</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（教育AIカンパニー標準）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #173835 0%, #141D2E 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(46, 189, 133, 0.1) 0%, rgba(46, 189, 133, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .section-pill.red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27.5px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 13px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.purple {
+      background: linear-gradient(90deg, #F3EFFF 0%, #FDFBFF 100%);
+      border-color: var(--color-purple);
+      color: #3E21A8;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+    }
+
+    .key-banner.purple .banner-badge {
+      background: var(--color-purple);
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-success);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: #F8FAFF;
+      border: 1px dashed #B8CAFF;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.orange {
+      background: #FFF9F0;
+      border-color: #F6C376;
+      color: #8A4600;
+    }
+
+    .example-box.green {
+      background: #F2FBF7;
+      border-color: #8CE0BD;
+      color: #0F5E3E;
+    }
+
+    .example-box.purple {
+      background: #F8F5FF;
+      border-color: #C3B2FF;
+      color: #4326B8;
+    }
+
+    .prompt-box {
+      background: #1E293B;
+      color: #F8FAFC;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      border-left: 4px solid var(--color-success);
+    }
+
+    .icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    /* 表紙スタイル */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #E9F9F2 54%, #EEF3FF 100%);
+      padding: 36px 50px 24px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.12fr 1.08fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: #146E4B;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 39px;
+      line-height: 1.25;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-word {
+      color: #146E4B;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 18px 0;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14px;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 16px 36px rgba(20, 110, 75, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-success);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #239E6D;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-success);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: #146E4B;
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：Google AI Pro 開発者向け特典（モノづくり支援）深掘りガイド"
+        data-notes="このスライドでは、Google AI Proの4つ目の柱である『開発者向け特典（モノづくり支援）』について、プログラミング未経験の方でも『どう使えばいいのか』『どんなアプリや自動化が作れるのか』がすぐわかるように、使い方と使用例を徹底的に深掘りします。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">🛠️🤖 テーマ別・徹底深掘りスライド（プログラミング知識不要！）</div>
+            <h1 class="cover-title">
+              Google AI Pro<br>
+              <span class="accent-word">「④ 開発者向け特典」</span><br>
+              使い方＆使用例ガイド
+            </h1>
+            <p class="cover-subtitle">
+              日本語で頼んでアプリやプリントを作る「Antigravity」から、<br>
+              毎月$10のAPI枠、月200CUの高性能クラウドPC「Colab」まで完全解説！
+            </p>
+            <div class="cover-meta">
+              <div>🤖 <strong>AIエージェント開発</strong>：Google Antigravity / `agy` CLI / Jules（利用枠が数倍に拡張）</div>
+              <div>💳 <strong>クラウド＆API特典</strong>：毎月 $10 のAPIクレジット ＋ Google Colab 毎月 200 CU 付与</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div style="font-size: 16px; font-weight: 800; color: #146E4B; text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #DCE4F5;">
+              📌 このスライドでわかる4大特典と実践例（全10ページ）
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div style="background: #F2FBF7; border: 1.5px solid #A7F3D0; border-radius: 14px; padding: 12px 14px;">
+                <div style="font-size: 13px; font-weight: 800; color: #146E4B; margin-bottom: 6px;">🤖 前半：アプリ＆教材を自動制作</div>
+                <ul class="clean-list" style="gap: 6px;">
+                  <li style="font-size: 13.5px;">● <strong>Antigravityの仕組みと優先枠</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>学校・仕事での4大使用例</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>Google AI Studioで即席アプリ試作</strong></li>
+                </ul>
+              </div>
+              <div style="background: #EEF3FF; border: 1.5px solid #C9D8FF; border-radius: 14px; padding: 12px 14px;">
+                <div style="font-size: 13px; font-weight: 800; color: #1E3A8A; margin-bottom: 6px;">⚡ 後半：APIクレジット＆業務自動化</div>
+                <ul class="clean-list" style="gap: 6px;">
+                  <li style="font-size: 13.5px;">● <strong>毎月$10クレジットの受け取り方</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>スプレッドシート×AI 自動化例</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>Google Colab（月200CU）と指示文集</strong></li>
+                </ul>
+              </div>
+            </div>
+            <div style="background: #FFF5E6; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: #9A4E00; font-weight: 700; text-align: center;">
+              💡 「開発者向け＝プログラマー専用」ではありません！日本語で頼むモノづくり特典です
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ Google AI Pro「④ 開発者向け特典」深掘りスライド</span>
+          <span class="page-number">1 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：全体マップ｜開発者向け特典「4つの道具」と使い分け
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="全体マップ：開発者向け特典「4つの道具」と使い分け"
+        data-notes="まずは全体マップです。『開発者向け特典』と聞くと難しそうですが、実は中身は4つの便利な道具とチケットです。今はAIがプログラムを書いてくれる時代なので、コードが書けない初心者の方でも『学習アプリを作る』『スプレッドシートの集計を自動化する』といったことにそのまま使えます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">01 ｜ 全体マップ（4つの特典の正体と使い分け）</span>
+          <h2 class="slide-title">初心者にも関係あるの？開発者向け特典「4つの道具」早見マップ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            今の時代は<strong>「人間が日本語でアイデアを伝え、AIがプログラムを書いて動かす」</strong>ため、初心者こそこの4つの特典でできることが一気に広がります！
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 13px; flex: 1;">
+            <!-- 1. Google Antigravity -->
+            <div class="card" style="padding: 14px 15px; border-top: 5px solid var(--color-success); background: linear-gradient(180deg, #F4FCF8 0%, #FFFFFF 40%);">
+              <div style="font-size: 11.5px; font-weight: 800; color: #146E4B;">① おまかせAI制作工場</div>
+              <h3 style="margin: 0; font-size: 17px; color: #146E4B;">Google Antigravity<br><span style="font-size: 12px; color: #52607A;">(＋ agy CLI / Jules)</span></h3>
+              <div style="background: var(--color-success-soft); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; color: #146E4B; text-align: center;">
+                🤖 アプリ・教材・HPを自動制作
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text);">
+                チャットで「こんなアプリやプリントを作って」と頼むだけで、AI社員がファイル作成から動作確認まで全部実行！
+              </p>
+              <div class="example-box green" style="font-size: 12px; padding: 7px 9px;">
+                <strong>Pro特典</strong>：無料版の数倍の利用枠（約5時間ごとに回復）＆優先通信
+              </div>
+            </div>
+
+            <!-- 2. Google AI Studio -->
+            <div class="card" style="padding: 14px 15px; border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 11.5px; font-weight: 800; color: var(--color-primary);">② ブラウザ上のAI実験室</div>
+              <h3 style="margin: 0; font-size: 17px; color: #1E3A8A;">Google AI Studio<br><span style="font-size: 12px; color: #52607A;">(Playground & Build)</span></h3>
+              <div style="background: var(--color-primary-soft); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; color: #1E3A8A; text-align: center;">
+                🧪 即席Webアプリ試作＆実験
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text);">
+                インストール不要でブラウザから最新AIモデルを細かく調整したり、その場でミニアプリをプレビュー生成できる実験場。
+              </p>
+              <div class="example-box" style="font-size: 12px; padding: 7px 9px;">
+                <strong>Pro特典</strong>：1日の利用上限（レート制限）が大幅に緩和
+              </div>
+            </div>
+
+            <!-- 3. 毎月$10 APIクレジット -->
+            <div class="card" style="padding: 14px 15px; border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 11.5px; font-weight: 800; color: #D97706;">③ 外部連携の無料チケット</div>
+              <h3 style="margin: 0; font-size: 17px; color: #9A4E00;">毎月 $10 APIクレジット<br><span style="font-size: 12px; color: #52607A;">(Google Developer Program)</span></h3>
+              <div style="background: var(--color-accent-soft); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; color: #9A4E00; text-align: center;">
+                💳 スプレッドシート等にAI組込
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text);">
+                スプレッドシートの自動化（GAS）や自作ツールから「Geminiの頭脳」を呼び出すための有料API利用枠が毎月もらえます。
+              </p>
+              <div class="example-box orange" style="font-size: 12px; padding: 7px 9px;">
+                <strong>Pro特典</strong>：毎月$10（約1,500円分）付与・12か月間繰り越しOK
+              </div>
+            </div>
+
+            <!-- 4. Google Colab -->
+            <div class="card" style="padding: 14px 15px; border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 11.5px; font-weight: 800; color: var(--color-purple);">④ 高性能クラウドパソコン</div>
+              <h3 style="margin: 0; font-size: 17px; color: #4C2EC9;">Google Colab<br><span style="font-size: 12px; color: #52607A;">(Colaboratory 有料枠相当)</span></h3>
+              <div style="background: var(--color-purple-soft); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; color: #4C2EC9; text-align: center;">
+                💻 データ集計・グラフ・重いAI処理
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text);">
+                自分のパソコンに負担をかけず、Googleの超高性能コンピュータ（GPU）を借りて大量データ分析やAI処理を実行！
+              </p>
+              <div class="example-box purple" style="font-size: 12px; padding: 7px 9px;">
+                <strong>Pro特典</strong>：毎月 200 CU（コンピューティング単位）が標準付帯！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner green">
+            <span class="banner-badge">迷ったらこれ！</span>
+            <span>「教材アプリやプリントを作る」なら<strong>①Antigravity</strong>、「スプレッドシートで大量アンケートを自動処理」なら<strong>③APIクレジット</strong>！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ 全体マップ（4つの特典の正体と使い分け）</span>
+          <span class="page-number">2 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：【深掘り①】Google Antigravity とは？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="深掘り①：Google Antigravity（AIエージェント開発環境）"
+        data-notes="1つ目の深掘りは、いま社長がお使いになっているこの『Google Antigravity』です。普通のGeminiチャットと何が違うかというと、チャットは文章で答えるだけですが、Antigravityはパソコン内のフォルダを読み書きし、複数のAI社員（サブエージェント）が協力して完成品ファイルまで自動で作ってくれる点です。Google AI Proに入っていると、この利用枠が数倍に増え、約5時間ごとに自動回復します。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">02 ｜ 深掘り①：Google Antigravity（AIエージェント環境）</span>
+          <h2 class="slide-title">① Google Antigravity｜日本語で頼むだけの「AIモノづくり工場」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：普通のGeminiチャットとの違い -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">🤔 普通のGeminiチャットと何がちがうの？</div>
+              <h3 class="card-title">「アドバイス係」ではなく「実際に手を動かすAI社員」</h3>
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 4px;">
+                <div style="background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; padding: 10px 12px;">
+                  <div style="font-size: 13px; font-weight: 800; color: #475569;">💬 普通のAIチャット（Web版Geminiなど）</div>
+                  <div style="font-size: 13.5px; color: #334155; margin-top: 3px; line-height: 1.45;">
+                    「こういうコードを書けばアプリになりますよ」と<strong>画面に文字を出すだけ</strong>。自分でファイルを保存して貼り付ける手間が必要。
+                  </div>
+                </div>
+                <div style="background: #F2FBF7; border: 2px solid var(--color-success); border-radius: 10px; padding: 10px 12px;">
+                  <div style="font-size: 13px; font-weight: 800; color: #146E4B;">🚀 Google Antigravity（いま使っているこの環境！）</div>
+                  <div style="font-size: 13.5px; color: #1E293B; margin-top: 3px; line-height: 1.45;">
+                    「九九アプリを作って」と頼むと、AIエージェントが<strong>自分で企画書を書き、イラストを生成し、HTMLファイルを作成・保存し、ブラウザで動作確認まで自動で完了</strong>させてくれます！
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右：Google AI Pro での優遇内容 -->
+            <div class="card" style="border-top: 5px solid var(--color-success); background: linear-gradient(180deg, #F6FDF9 0%, #FFFFFF 45%);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">🌟 Google AI Pro 契約者の3大メリット</div>
+              <h3 class="card-title" style="color: #146E4B;">利用枠が数倍に広がり、5時間ごとにパワー回復！</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-green">1</span>
+                  <div>
+                    <strong>約5時間ごとに自動回復する大容量枠</strong><br>
+                    無料版（Individual）はすぐに制限に達してしまいますが、Proプランなら<strong>無料版の数倍のコンピュート枠</strong>が使え、しかも約5時間ごとに枠がリフレッシュされます。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-green">2</span>
+                  <div>
+                    <strong>最新モデル選択 ＆ 優先トラフィック</strong><br>
+                    高性能な最新Geminiモデルや思考モードを選び、アクセスが集中する時間帯でも優先的にサクサク動かせます。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-green">3</span>
+                  <div>
+                    <strong>Antigravity CLI（`agy`）＆ Jules も連動</strong><br>
+                    旧Gemini CLIの後継であるターミナル用「Antigravity CLI」や、裏側でプログラム修正を自律実行する「Jules」も同じPro枠で利用可能！
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner green">
+            <span class="banner-badge">ここがすごい</span>
+            <span>このスライド自体も、<strong>Google Antigravity があなたの指示を受けて自動で調査・デザイン・HTML保存まで行った成果物</strong>です！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 深掘り①：Google Antigravity（AIエージェント環境）</span>
+          <span class="page-number">3 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：【深掘り②】Antigravity の使い方と「4つの実践使用例」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="深掘り②：Antigravity の使い方と4つの使用例"
+        data-notes="では、Antigravityを使って具体的にどんなモノづくりができるのか、学校や仕事での4つの代表例をご紹介します。使い方はとてもシンプルで、チャット欄に日本語で『誰向けの、何を作ってほしいか』を書くだけです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">03 ｜ 深掘り②：Antigravity の使い方と実践使用例</span>
+          <h2 class="slide-title">Antigravity で何が作れる？コード不要の「4大モノづくり使用例」</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 使い方3ステップバー -->
+          <div style="background: #146E4B; color: #FFFFFF; border-radius: 12px; padding: 9px 18px; display: flex; align-items: center; justify-content: space-between; font-size: 14.5px; font-weight: 800;">
+            <span>🛠️ 基本の使い方：</span>
+            <span style="background: rgba(255,255,255,0.18); padding: 4px 12px; border-radius: 8px;">STEP 1：チャットに日本語で依頼</span>
+            <span>➡</span>
+            <span style="background: rgba(255,255,255,0.18); padding: 4px 12px; border-radius: 8px;">STEP 2：AI社員が自動作成・保存</span>
+            <span>➡</span>
+            <span style="background: #FFB547; color: #1E293B; padding: 4px 12px; border-radius: 8px;">STEP 3：完成ファイルをダブルクリックで開く！</span>
+          </div>
+
+          <div class="grid-2x2">
+            <!-- 使用例1 -->
+            <div class="card">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">🎮</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">使用例① ｜ 授業で使える体験型Webアプリ</div>
+                  <h3 class="card-title" style="font-size: 17px;">子どもがタッチして学べる学習アプリ</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                「時計の針を動かして時刻を読むアプリ」「分数の大きさをピザの図で比べるアプリ」「都道府県パズル」など、<strong>オフラインのChromebookやiPadでそのまま動く1ファイルHTMLアプリ</strong>を作成。
+              </p>
+              <div class="example-box">
+                💬 <strong>頼み方例</strong>：「小3算数『分数』の大きさを視覚的に比べられるクイズ付きアプリを作って」
+              </div>
+            </div>
+
+            <!-- 使用例2 -->
+            <div class="card">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45D00;">📝</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">使用例② ｜ 印刷用HTMLワークシート＆解答</div>
+                  <h3 class="card-title" style="font-size: 17px;">A4ぴったりに収まるプリント自動作成</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                Wordで図形やマス目がズレて苦労するプリント作りも、HTMLなら<strong>ふりがな・漢字マス目・図形・点線枠・赤字の解答例までA4サイズ1枚にピシッと整えて</strong>自動生成できます。
+              </p>
+              <div class="example-box orange">
+                💬 <strong>頼み方例</strong>：「小4算数『面積』の印刷用ワークシートを基礎・標準・発展の3段階で作って」
+              </div>
+            </div>
+
+            <!-- 使用例3 -->
+            <div class="card">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #4C2EC9;">📊</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">使用例③ ｜ 校務ツール・タイマー・席替えアプリ</div>
+                  <h3 class="card-title" style="font-size: 17px;">教室の大型テレビに映す便利ツール</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                「給食時間のカウントダウンタイマー」「ランダム発表ルーレット」「条件付き席替えツール」「提出物チェック表」など、<strong>自分が教室でほしかった道具をオーダーメイド</strong>できます。
+              </p>
+              <div class="example-box purple">
+                💬 <strong>頼み方例</strong>：「教室のテレビに映せる、残り時間が色で見えるグループ活動用タイマーを作って」
+              </div>
+            </div>
+
+            <!-- 使用例4 -->
+            <div class="card">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-success-soft); color: #146E4B;">🏭</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #146E4B;">使用例④ ｜ 複数ファイルの同時生成（教材工場）</div>
+                  <h3 class="card-title" style="font-size: 17px;">動画・アプリ・プリント・おたよりを一括生成</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                複数のAIサブエージェントを並列で動かし、<strong>「単元の導入30秒動画＋体験アプリ＋3段階プリント＋保護者向けおたより」を1回の指示でまとめて完成</strong>させる大仕事もこなせます。
+              </p>
+              <div class="example-box green">
+                💬 <strong>頼み方例</strong>：「小5理科『ふりこのきまり』の教材一式を教材工場スキルでまとめて作って」
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 深掘り②：Antigravity の使い方と実践使用例</span>
+          <span class="page-number">4 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：【深掘り③】Google AI Studio の使い方と使用例
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="深掘り③：Google AI Studio（AI実験室＆即席アプリ試作）"
+        data-notes="2つ目の道具は『Google AI Studio』です。これはインストール不要でブラウザから開ける『AIの実験室』です。特に初心者の方におすすめなのが『Build』機能で、『こんなミニアプリを作って』と入力すると画面の右側でその場ですぐにアプリが動き出します。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ 深掘り③：Google AI Studio の使い方と使用例</span>
+          <h2 class="slide-title">② Google AI Studio｜ブラウザですぐ試せる「AI実験室＆アプリ試作」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: var(--color-primary);">
+            ブラウザで <strong>aistudio.google.com</strong> を開くだけ！普段のGeminiよりも<strong>「細かい設定の実験」や「即席Webアプリ作り」</strong>ができる公式ツールです。
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 機能1：Build / Appプレビュー -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">⚡</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">使い方① Build（アプリ試作）</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">その場でWebアプリが動き出す</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">
+                メニューの「Build」や「Starter Apps」を開き、日本語で<strong>「英単語の4択クイズゲームを作って」</strong>と入力すると、数秒で画面の右側に動くアプリが表示されます！
+              </p>
+              <div class="example-box">
+                <strong>使用例</strong>：授業で使いたいミニゲームのアイデアを、会議中や空き時間の3分でサッと試作して確認！
+              </div>
+            </div>
+
+            <!-- 機能2：System Instructions -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #4C2EC9;">🎛️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">使い方② ルールと性格の固定</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">回答スタイルを細かくデザイン</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">
+                「System Instructions（システム指示）」欄に前提ルールを入れ、さらに<strong>「必ずJSONや表形式で出す」「創造性（Temperature）を低くして正確に答える」</strong>といった調整が可能です。
+              </p>
+              <div class="example-box purple">
+                <strong>使用例</strong>：「必ず小学校3年生までに習う漢字だけで回答するAI」のルールをじっくり調整・検証！
+              </div>
+            </div>
+
+            <!-- 機能3：大容量マルチモーダル実験 -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45D00;">🎥</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">使い方③ 動画・音声の丸ごと分析</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">Pro特典で1日の利用上限が拡大</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">
+                長い授業動画ファイルや会議の録音データをドラッグ＆ドロップで直接読み込み、<strong>「何分何秒で誰が何と言ったか文字起こしして」</strong>と高精度に分析させられます。
+              </p>
+              <div class="example-box orange">
+                <strong>使用例</strong>：研究授業の録画ビデオを読み込ませて、先生の発問と児童の反応をタイムスタンプ付きで記録！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ワンポイント</span>
+            <span>AI Studio で作ったプロンプトや設定は、右上の<strong>「Get code」ボタン1つでプログラム用コードに変換</strong>でき、次のAPI連携にそのまま使えます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 深掘り③：Google AI Studio の使い方と使用例</span>
+          <span class="page-number">5 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：【深掘り④】毎月$10の「Gemini APIクレジット」とは？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="深掘り④：毎月$10のGemini APIクレジットの仕組みと受け取り方"
+        data-notes="3つ目の特典は『毎月10米ドル（約1,500円相当）のGoogle Cloud / Gemini APIクレジット』です。そもそもAPIとは何かというと、Googleスプレッドシートや自作のアプリの中からGeminiの頭脳を呼び出すための『直通ホットライン』です。Google AI Studioの左メニューから簡単に受け取ることができます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">05 ｜ 深掘り④：毎月$10のAPIクレジット（仕組みと受け取り方）</span>
+          <h2 class="slide-title">③ 毎月$10（約1,500円分）もらえる「APIクレジット」って何に使うの？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：APIとクレジットのやさしい解説 -->
+            <div class="card" style="border: 2px solid var(--color-accent); background: linear-gradient(180deg, #FFF9F0 0%, #FFFFFF 38%);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #D97706;">🔑 初心者向け解説：「API（エーピーアイ）」とは？</div>
+              <h3 class="card-title" style="color: #9A4E00;">外部の表計算や自作ツールに「Geminiの頭脳」を繋ぐカギ</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                普段はGeminiの画面を開いてチャットしますが、<strong>「APIキー（合言葉）」</strong>を使うと、<strong>Googleスプレッドシートの関数や自動化プログラム（GAS）の中から直接Geminiを呼び出して何百件も一括処理</strong>できるようになります！
+              </p>
+
+              <div style="background: #FFFFFF; border: 1.5px solid #F6C376; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13.5px; border-bottom: 1px dashed #E2E8F0; padding-bottom: 5px;">
+                  <span>💰 <strong>毎月もらえる金額</strong></span>
+                  <strong style="color: #9A4E00;">毎月 $10 USD（約1,500円相当）</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13.5px; border-bottom: 1px dashed #E2E8F0; padding-bottom: 5px;">
+                  <span>📅 <strong>有効期限・繰り越し</strong></span>
+                  <strong style="color: var(--color-primary-dark);">未使用分は12か月間くりこし・蓄積OK！</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13.5px;">
+                  <span>📊 <strong>$10で処理できる量の目安</strong></span>
+                  <strong style="color: var(--color-success);">短い文章処理なら月 数万回 以上！</strong>
+                </div>
+              </div>
+              <div class="example-box orange">
+                💡 有料API枠なので、<strong>入力したデータがAIの学習に使われない（機密保持）設定</strong>で安全に業務自動化ができます！
+              </div>
+            </div>
+
+            <!-- 右：クレジットの受け取り方3ステップ -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">🛠️ クレジットの受け取り方・始め方（3ステップ）</div>
+              <h3 class="card-title">Google AI Studio の画面内からワンストップで有効化！</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-blue">1</span>
+                  <div>
+                    <strong>Google AI Studio にログイン</strong><br>
+                    Google AI Pro を契約している<strong>メインのGoogleアカウント（`@gmail.com`）</strong>で <code>aistudio.google.com</code> を開きます（※家族共有メンバーは対象外）。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">2</span>
+                  <div>
+                    <strong>左メニューからクレジットを受け取る（Claim）</strong><br>
+                    画面左側のメニューに表示される「クレジットの受け取り（Google Developer Program特典）」から、請求先アカウント（Cloud Billing）をリンクします。<br>
+                    <span style="font-size: 12.5px; color: var(--color-text-sub);">※プリペイド請求アカウント有効化のため初回のみ最小デポジット（$5等）の設定が求められる場合がありますが、消費は毎月の無料クレジットから優先して引かれます。</span>
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">3</span>
+                  <div>
+                    <strong>「Get API key」でカギをコピーして使う</strong><br>
+                    発行された文字列（APIキー）をコピーして、スプレッドシートや自作ツールに貼り付ければ準備完了です！
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ 深掘り④：毎月$10のAPIクレジット（仕組みと受け取り方）</span>
+          <span class="page-number">6 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：【深掘り⑤】APIクレジットの実践使用例（スプレッドシート自動化）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="深掘り⑤：APIクレジットの実践使用例（スプレッドシート×AI自動化）"
+        data-notes="では、毎月10ドルのAPIクレジットを使うとどんな魔法のような自動化ができるのでしょうか。一番おすすめなのは『Googleスプレッドシート（GAS）』との連携です。アンケートの自由記述100人分を一瞬で分類したり、一人ひとりの振り返りコメントをまとめて下書きしたりできます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">06 ｜ 深掘り⑤：APIクレジットの実践使用例（スプレッドシート×AI）</span>
+          <h2 class="slide-title">毎月$10のAPI枠でここまでできる！「スプレッドシート自動化」3大実例</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: var(--color-accent);">
+            1件ずつチャットにコピペしていた作業が、APIを使えば<strong>スプレッドシートのボタン1つで「100件まとめて30秒で完了」</strong>に変わります！
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 実例1：アンケート集計・分類 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">📋</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">使用例① ｜ Googleフォーム連携</div>
+                  <h3 class="card-title" style="font-size: 17px;">アンケート自由記述の自動分類</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">
+                行事後の保護者アンケートや児童の振り返りフォームで集まった<strong>何百件もの自由記述</strong>に対し、隣の列へ自動で<strong>「要約タグ」「ポジティブ／要望の分類」</strong>を書き込みます。
+              </p>
+              <div class="example-box">
+                ⏱️ <strong>時短効果</strong>：目視で1時間かかっていた自由記述の集計・傾向分析が約30秒で完了！
+              </div>
+            </div>
+
+            <!-- 実例2：個別フィードバック・コメント下書き -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45D00;">✍️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">使用例② ｜ 表から一括文章生成</div>
+                  <h3 class="card-title" style="font-size: 17px;">個別コメント・評価文の下書き</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">
+                スプレッドシートのA列に「頑張ったことメモ（例：毎日係の黒板消しが丁寧、算数の発表に積極的）」を入れておくと、B列に<strong>丁寧な文章に整えた下書きをクラス全員分一括生成</strong>！
+              </p>
+              <div class="example-box orange">
+                💡 <strong>安心ポイント</strong>：先生は出力された下書きを確認して微調整するだけで済むので負担が激減！（※個人名は入れず番号で処理）
+              </div>
+            </div>
+
+            <!-- 実例3：自分専用のWebツール・Bot -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-success-soft); color: #146E4B;">🤖</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #146E4B;">使用例③ ｜ AI組み込みアプリ</div>
+                  <h3 class="card-title" style="font-size: 17px;">AI添削つき学習Webアプリ</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5;">
+                単なる〇×クイズだけでなく、<strong>「記述した作文や感想に対して、AIがその場で優しくアドバイスを返してくれる学習アプリ」</strong>をGASのWebアプリ機能で作って配れます。
+              </p>
+              <div class="example-box green">
+                🚀 <strong>作り方のコツ</strong>：プログラム（GAS）自体はAntigravityに「APIキーを使うGASを書いて」と頼めば自動で作れます！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">初心者でも簡単</span>
+            <span>スプレッドシートの「拡張機能 ＞ Apps Script」を開き、<strong>AIに書いてもらったコードをコピペしてAPIキーを入れるだけ</strong>で今日から動かせます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ 深掘り⑤：APIクレジットの実践使用例（スプレッドシート×AI）</span>
+          <span class="page-number">7 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：【深掘り⑥】Google Colab（毎月200 CU）の使い方と使用例
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="深掘り⑥：Google Colab（毎月200 CU）の使い方と使用例"
+        data-notes="4つ目の特典は『Google Colab（コラボラトリー）』です。Google AI Proに入ると、通常は別料金のColab Pro相当にあたる『毎月200コンピューティング単位（CU）』が最初から付いてきます。自分のパソコンが非力でも、Googleの超高性能なコンピュータをブラウザ越しに借りてデータ分析やグラフ作成ができます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">07 ｜ 深掘り⑥：Google Colab（毎月 200 CU 付与）の使い方と使用例</span>
+          <h2 class="slide-title">④ Google Colab｜毎月200 CUもらえる「超高性能クラウドパソコン」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：Google Colabと200 CUの仕組み -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-purple);">💻 Google Colab（コラボラトリー）って何？</div>
+              <h3 class="card-title" style="color: #4C2EC9;">自分のPCを重くせずに、データ処理やAIを動かせる場所</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                ブラウザで <code>colab.research.google.com</code> を開くと、<strong>Googleのクラウド上にある超高性能パソコン（A100等の強力なGPU搭載）</strong>を借りてプログラムやデータ分析を実行できます。
+              </p>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-purple">★</span>
+                  <div>
+                    <strong>毎月 200 CU（コンピューティング単位）が標準付帯</strong><br>
+                    本来は有料プラン（Colab Pro相当）の高速マシン枠が毎月200単位付与され、重い処理を月数十時間分も高速実行できます。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-purple">★</span>
+                  <div>
+                    <strong>日本語で頼めばGeminiが自動でコード生成！</strong><br>
+                    Pythonの書き方を知らなくても、画面内の「Geminiで生成」欄に<strong>「このCSVファイルを読み込んで棒グラフを作って」</strong>と日本語で書くだけでOK！
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-purple">★</span>
+                  <div>
+                    <strong>タブを閉じても最大24時間バックグラウンド実行</strong><br>
+                    時間のかかる処理を開始したら、パソコンを閉じて帰宅してもクラウド側で最後まで処理を続けてくれます。
+                  </div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 右：初心者のための具体的な使用例3選 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">📊 初心者でもすぐ役立つ！Colab の3大使用例</div>
+              <h3 class="card-title">Excelでは大変な大量データ処理やグラフ作りが一瞬！</h3>
+              <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 2px;">
+                <div style="background: #F8FAFF; border: 1px solid #DCE4F5; border-radius: 10px; padding: 9px 12px;">
+                  <div style="font-size: 13.5px; font-weight: 800; color: #1E3A8A;">📈 使用例① アンケート・体力テスト等の美しいグラフ一括作成</div>
+                  <div style="font-size: 13px; color: #52607A; margin-top: 2px; line-height: 1.42;">
+                    CSVやExcelファイルをアップロードして「学年別の平均と分布をわかりやすいカラーグラフにして画像で保存して」と頼むだけで一括出力！
+                  </div>
+                </div>
+                <div style="background: #F8F5FF; border: 1px solid #D8CEFF; border-radius: 10px; padding: 9px 12px;">
+                  <div style="font-size: 13.5px; font-weight: 800; color: #4C2EC9;">🎙️ 使用例② 長時間の録音・動画の高精度な一括文字起こし</div>
+                  <div style="font-size: 13px; color: #52607A; margin-top: 2px; line-height: 1.42;">
+                    高性能GPU（A100等）を使って、1時間のインタビューや会議の音声ファイルを数分で高精度にテキスト化＆タイムスタンプ付与。
+                  </div>
+                </div>
+                <div style="background: #F2FBF7; border: 1px solid #A7F3D0; border-radius: 10px; padding: 9px 12px;">
+                  <div style="font-size: 13.5px; font-weight: 800; color: #146E4B;">🗂️ 使用例③ 大量のPDF・画像ファイルの一括変換・結合</div>
+                  <div style="font-size: 13px; color: #52607A; margin-top: 2px; line-height: 1.42;">
+                    「Googleドライブのこのフォルダにある50個のPDFを1つに結合して」「画像を全部プリント用のサイズに一括リサイズして」といった作業も自動処理！
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner purple">
+            <span class="banner-badge">エラーが出ても安心</span>
+            <span>もし実行してエラーが出ても、<strong>「エラーを説明」ボタンを押すだけでGeminiが原因を見つけて正しいコードに自動修正</strong>してくれます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ 深掘り⑥：Google Colab（毎月 200 CU 付与）の使い方と使用例</span>
+          <span class="page-number">8 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 9：【深掘り⑦】コピペで使える！「モノづくり・自動化」プロンプト4選
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="深掘り⑦：コピペで使えるモノづくり・自動化プロンプト4選"
+        data-notes="実際にAntigravityやAI Studio、Google Colabでモノづくりや自動化を頼むときのプロンプト（指示文）実例4選です。プログラミング用語は一切使わず、『誰が使うか』『どんな動きをしてほしいか』『1つのファイルで動くように』と伝えるだけでOKです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">08 ｜ 深掘り⑦：実践プロンプト集（コピペですぐ使える4つの型）</span>
+          <h2 class="slide-title">プログラミング知識ゼロでOK！「モノづくり・自動化」指示文4選</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <!-- 型1：Antigravity 学習アプリ -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="font-size: 17px;">① 【Antigravity】授業用ミニアプリを作る</h3>
+                <span style="font-size: 12px; font-weight: 800; color: #146E4B; background: var(--color-success-soft); padding: 2px 10px; border-radius: 999px;">オフライン1ファイル完結</span>
+              </div>
+              <div class="prompt-box">
+                「小学校2年生の算数『時計の読み方』を楽しく練習できるWebアプリを作って。<strong>1つのHTMLファイルでオフラインでも動くようにして</strong>、針をタッチで動かせるモードと、3段階のクイズモード、正解したときのごほうび演出をつけて。」
+              </div>
+              <div style="font-size: 12.5px; color: var(--color-text-sub);">
+                💡「1つのHTMLファイルでオフラインでも動くように」と添えると、どの端末でもダブルクリック一発で開けます！
+              </div>
+            </div>
+
+            <!-- 型2：Antigravity 校務ツール -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="font-size: 17px;">② 【Antigravity】教室用の便利ツールを作る</h3>
+                <span style="font-size: 12px; font-weight: 800; color: var(--color-primary); background: var(--color-primary-soft); padding: 2px 10px; border-radius: 999px;">大型テレビ投影向け</span>
+              </div>
+              <div class="prompt-box">
+                「教室の大型モニターに映して使う『グループ活動用タイマー＆今日のめあてボード』をHTMLで作って。<strong>遠くの席からでも読める大きな文字</strong>で、残り時間が円グラフで減っていく見た目にして、やさしいチャイム音のON/OFFボタンをつけて。」
+              </div>
+              <div style="font-size: 12.5px; color: var(--color-text-sub);">
+                💡 広告が出ない自分専用の安全なタイマーやルーレットが数分で手に入ります。
+              </div>
+            </div>
+
+            <!-- 型3：APIクレジット × GAS自動化 -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="font-size: 17px;">③ 【API×GAS】スプレッドシート一括自動化</h3>
+                <span style="font-size: 12px; font-weight: 800; color: #D97706; background: var(--color-accent-soft); padding: 2px 10px; border-radius: 999px;">毎月$10クレジット活用</span>
+              </div>
+              <div class="prompt-box">
+                「GoogleスプレッドシートのA列に入ったアンケート自由記述を読み取り、<strong>Gemini APIを使ってB列に『20文字の要約』、C列に『肯定的／要望／質問の分類』を自動で書き込むGAS（Apps Script）</strong>を書いて。貼り付け手順も初心者向けに教えて。」
+              </div>
+              <div style="font-size: 12.5px; color: var(--color-text-sub);">
+                💡「貼り付け手順も初心者向けに教えて」と頼めば、どのメニューを押せばいいかも丁寧に案内してくれます。
+              </div>
+            </div>
+
+            <!-- 型4：Google Colab データ分析 -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="font-size: 17px;">④ 【Google Colab】データを自動でグラフ化</h3>
+                <span style="font-size: 12px; font-weight: 800; color: var(--color-purple); background: var(--color-purple-soft); padding: 2px 10px; border-radius: 999px;">Colab内Geminiに入力</span>
+              </div>
+              <div class="prompt-box">
+                「アップロードした <code>survey.csv</code> を読み込んで、<strong>日本語が文字化けしないように設定したうえで、質問項目ごとの集計表と、おたよりにそのまま貼れるきれいなパステルカラーの円グラフ・棒グラフ</strong>を作成して画像として保存するコードを書いて。」
+              </div>
+              <div style="font-size: 12.5px; color: var(--color-text-sub);">
+                💡「日本語が文字化けしないように」と一言入れておくと、Colabでもきれいな日本語グラフが出力されます！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>08 ｜ 深掘り⑦：実践プロンプト集（コピペですぐ使える4つの型）</span>
+          <span class="page-number">9 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 10：まとめ｜レベル別・開発者特典の使いこなしロードマップ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="まとめ：レベル別・開発者特典の使いこなしロードマップ"
+        data-notes="最後のまとめスライドです。今日ご紹介した4つの開発者向け特典を、初心者の方がどの順番で試していけばよいか3ステップのロードマップにまとめました。まずは今お使いのAntigravityで小さな便利ツールやプリントを作るところから始めて、少しずつAPI自動化へと広げていきましょう！"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">09 ｜ まとめ ＆ ステップアップガイド</span>
+          <h2 class="slide-title">まとめ：無理なく楽しく進める「モノづくり3段階ロードマップ」</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 12px;">
+          <!-- 3段階ロードマップ -->
+          <div class="grid-3">
+            <div class="card" style="border-top: 5px solid var(--color-success); background: linear-gradient(180deg, #F2FBF7 0%, #FFFFFF 45%);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">STEP 1 ｜ 今日からすぐ！（難易度 ★☆☆）</div>
+              <h3 class="card-title" style="font-size: 17.5px; color: #146E4B;">Antigravity / AI Studio で「1ファイル教材」を作る</h3>
+              <p style="margin: 0; font-size: 13.5px; color: var(--color-text); line-height: 1.48;">
+                難しい設定は一切不要！いま開いているこの <strong>Antigravity</strong> や <strong>Google AI Studio（Build）</strong> に日本語で話しかけて、授業用のクイズアプリ・タイマー・印刷プリント・スライドを作ってもらいましょう。
+              </p>
+              <div class="example-box green">
+                🎯 <strong>目標</strong>：まずは自分が明日の授業や校務で使いたいミニツールを1つ作ってみる！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">STEP 2 ｜ 慣れてきたら（難易度 ★★☆）</div>
+              <h3 class="card-title" style="font-size: 17.5px; color: #9A4E00;">毎月$10クレジットで「スプレッドシート自動化」</h3>
+              <p style="margin: 0; font-size: 13.5px; color: var(--color-text); line-height: 1.48;">
+                Google AI Studio で<strong>毎月$10のクレジット</strong>を受け取ってAPIキーを発行。Antigravityに書いてもらったGASコードをスプレッドシートに貼り付けて、アンケート100件の一括要約を体験しましょう。
+              </p>
+              <div class="example-box orange">
+                🎯 <strong>目標</strong>：「1件ずつコピペしていた繰り返し作業」をボタン1つで一括処理にする！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: #7C5CFC;">STEP 3 ｜ さらに進んだら（難易度 ★★★）</div>
+              <h3 class="card-title" style="font-size: 17.5px; color: #4C2EC9;">Google Colab（月200 CU）でデータ分析・高度処理</h3>
+              <p style="margin: 0; font-size: 13.5px; color: var(--color-text); line-height: 1.48;">
+                大量のCSVデータのグラフ一括生成や、長時間音声の文字起こし、PDFの一括加工などを、<strong>Google Colab の高性能クラウドGPU（月200 CU枠）</strong>に任せてバックグラウンドで処理させましょう。
+              </p>
+              <div class="example-box purple">
+                🎯 <strong>目標</strong>：自分のパソコンを重くせずに、大量データ処理をクラウドに丸投げする！
+              </div>
+            </div>
+          </div>
+
+          <!-- 覚えておきたい安心チェックリスト -->
+          <div style="background: #FFFFFF; border: 1.5px solid var(--color-border); border-radius: 16px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; gap: 16px;">
+            <div style="font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); white-space: nowrap;">
+              🔒 安全に使うための3つの鉄則
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1;">
+              <div style="background: #F8FAFF; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; line-height: 1.4;">
+                <strong style="color: #1E3A8A;">① メイン契約アカウントで受け取る</strong><br>
+                APIクレジット等の開発者特典は契約者本人の <code>@gmail.com</code> アカウント専用です。
+              </div>
+              <div style="background: #FFF9F0; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; line-height: 1.4;">
+                <strong style="color: #9A4E00;">② APIキーは他人に公開しない</strong><br>
+                発行したAPIキーは自分専用のパスワードと同じ。外部公開用のHPには直接書かないようにします。
+              </div>
+              <div style="background: #F2FBF7; border-radius: 10px; padding: 8px 12px; font-size: 12.5px; line-height: 1.4;">
+                <strong style="color: #146E4B;">③ 個人情報は匿名・番号化する</strong><br>
+                アンケート等を処理する際は児童の実名を外して出席番号等にしておくとより安全です。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 17px; padding: 10px 20px;">
+            <span>🚀 「こんなツールがあったら便利なのに…」と思ったら、まずはこのチャットでそのまま頼んでみてください！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>09 ｜ まとめ ＆ ステップアップガイド</span>
+          <span class="page-number">10 / 10</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 10</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        /* 発表者メモを更新 */
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        /* 一覧モーダルのハイライト更新 */
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /**
+       * 発表者メモの表示／非表示を切り替える
+       */
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      /**
+       * スライド一覧モーダルの表示／非表示を切り替える
+       */
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      /**
+       * 全画面表示を切り替える
+       */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {
+            /* ブラウザ制限時は無視 */
+          });
+        } else {
+          document.exitFullscreen().catch(function () {
+            /* 終了失敗時は無視 */
+          });
+        }
+      }
+
+      /* ボタンイベント登録 */
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* タッチスワイプ操作（iPad等向け） */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        updateStageScale();
+      });
+
+      /* 初期化 */
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

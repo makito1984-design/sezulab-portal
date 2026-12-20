@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>➕ 数式クロス・ナンプレ（1〜9タイル虫食い算パズル）</title>
+  <style>
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #345EE0;
+      --color-primary-light: #EAF0FF;
+      --color-accent: #FFB547;
+      --color-accent-dark: #D48A1C;
+      --color-success: #2EBD85;
+      --color-success-dark: #1F9164;
+      --color-danger: #EF4444;
+      --color-danger-light: #FEE2E2;
+      --color-bg: #F4F7FF;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-muted: #5B6478;
+      --color-border: #D6E0F5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 4px 16px rgba(30, 41, 59, 0.08);
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); font-size: 16px; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+    .app-shell { max-width: 980px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--color-surface); border: 2px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 14px; }
+    button { font-family: var(--font-sans); cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; border-radius: var(--radius-md); user-select: none; transition: transform 0.1s ease; }
+    button:active { transform: scale(0.95); }
+    .btn-primary { min-height: 46px; padding: 8px 14px; background: var(--color-primary); color: #FFFFFF; font-size: 14.5px; box-shadow: 0 3px 0 var(--color-primary-dark); }
+    .btn-accent { min-height: 46px; padding: 8px 14px; background: var(--color-accent); color: #1E293B; font-size: 14.5px; box-shadow: 0 3px 0 var(--color-accent-dark); }
+    .btn-success { min-height: 46px; padding: 8px 14px; background: var(--color-success); color: #FFFFFF; font-size: 14.5px; box-shadow: 0 3px 0 var(--color-success-dark); }
+    .btn-ghost { min-height: 42px; padding: 6px 12px; background: #F4F7FF; color: var(--color-text); border: 2px solid var(--color-border); font-size: 13.5px; }
+    .btn-ghost.active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+    .top-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: linear-gradient(135deg, #FFFFFF 0%, #ECFDF5 100%); }
+    .brand-area { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 48px; height: 48px; border-radius: 14px; background: #D1FAE5; border: 2px solid #6EE7B7; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .brand-title { margin: 0; font-size: clamp(18px, 2.6vw, 23px); font-weight: 900; color: #047857; }
+    .tool-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .stats-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+    .stat-pill { background: #F8FAFF; border: 1.5px solid var(--color-border); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; font-weight: 900; color: var(--color-primary-dark); }
+
+    .play-grid { display: grid; grid-template-columns: 1fr 310px; gap: 14px; align-items: start; }
+    .board-card { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .hint-box { width: 100%; background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 800; color: #92400E; display: none; }
+    .hint-box.visible { display: block; }
+
+    /* 7×7 クロス式グリッド（数字3×3＋演算子＋＝＋答え） */
+    .cross-grid {
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr 34px 1fr 30px 1.05fr;
+      gap: 4px;
+      width: 100%;
+      max-width: 520px;
+      align-items: center;
+      justify-items: center;
+      user-select: none;
+    }
+    .cx-cell {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      border: 2.5px solid #64748B;
+      background: #FFFFFF;
+      font-size: clamp(22px, 4vw, 34px);
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cx-cell.given { background: #F1F5F9; color: #0F172A; cursor: default; }
+    .cx-cell.selected { background: #DBEAFE; border-color: var(--color-primary); box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.28); }
+    .cx-cell.hint-highlight { background: #FEF3C7; border-color: #F59E0B; }
+    .cx-cell.line-glow { background: #D1FAE5; border-color: #10B981; color: #065F46; }
+    .cx-cell.line-err { background: var(--color-danger-light); border-color: var(--color-danger); color: var(--color-danger); }
+
+    .cx-op {
+      font-size: clamp(16px, 2.5vw, 22px);
+      font-weight: 900;
+      color: #475569;
+      text-align: center;
+    }
+    .cx-res {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background: #F1F5F9;
+      border: 2px solid #94A3B8;
+      font-size: clamp(16px, 2.8vw, 23px);
+      font-weight: 900;
+      color: #1E293B;
+      transition: all 0.2s ease;
+    }
+    .cx-res.ok {
+      background: #10B981;
+      border-color: #059669;
+      color: #FFFFFF;
+      box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+      transform: scale(1.04);
+    }
+    .cx-res.err {
+      background: #FEE2E2;
+      border-color: #EF4444;
+      color: #DC2626;
+    }
+
+    /* 手持ち数字タイル（1〜9を1回ずつ） */
+    .pad-column { display: flex; flex-direction: column; gap: 12px; }
+    .tile-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .tile-btn {
+      min-height: 58px;
+      font-size: 24px;
+      font-weight: 900;
+      background: #F4F7FF;
+      color: var(--color-primary-dark);
+      border: 2px solid #BFD0FF;
+      box-shadow: 0 3px 0 #BFD0FF;
+    }
+    .tile-btn.used {
+      opacity: 0.35;
+      background: #E2E8F0;
+      border-color: #CBD5E1;
+      box-shadow: none;
+    }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 440px; background: #FFFFFF; border: 3px solid var(--color-accent); border-radius: 22px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+    .badge-title { display: inline-block; background: #FEF3C7; color: #B45309; border: 2px solid #F59E0B; border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 900; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #1E293B; color: #FFFFFF; padding: 11px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 1500; }
+    .toast.visible { opacity: 1; }
+    @media (max-width: 820px) { .play-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="card top-header">
+      <div class="brand-area">
+        <div class="brand-icon">➕</div>
+        <div>
+          <h1 class="brand-title">数式クロス・ナンプレ</h1>
+          <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+            1〜9の数字タイルを1回ずつ置いて、タテ3本・ヨコ3本の式をぜんぶ成立させよう！
+          </div>
+        </div>
+      </div>
+      <div class="tool-group">
+        <button type="button" class="btn-ghost active" id="lvlEasyBtn" data-level="easy">🌱 しょきゅう（＋−）</button>
+        <button type="button" class="btn-ghost" id="lvlMedBtn" data-level="medium">🌿 ちゅうきゅう（＋−×）</button>
+        <button type="button" class="btn-ghost" id="lvlHardBtn" data-level="hard">🌳 じょうきゅう（ヒント少）</button>
+        <button type="button" class="btn-accent" id="dailyBtn">📅 今日の1問</button>
+      </div>
+    </header>
+
+    <div class="card stats-bar">
+      <div class="tool-group">
+        <span class="stat-pill" id="modeBadge">🌱 たし算・ひき算クロス</span>
+        <span class="stat-pill" id="timerBadge">⏱️ 00:00</span>
+        <span class="stat-pill" id="solvedLinesBadge">成立：0 / 6 本</span>
+        <span class="stat-pill" id="streakBadge">🔥 連続クリア：0</span>
+      </div>
+      <span style="font-size: 12.5px; font-weight: 800; color: #047857;">※各ラインは「左→右」「上→下」の順番に計算します</span>
+    </div>
+
+    <div class="play-grid">
+      <section class="card board-card">
+        <div class="hint-box" id="hintBox"></div>
+        <div class="cross-grid" id="crossGrid"></div>
+        <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted); text-align: center;">
+          ✨ 式が1本でも正しく成立すると、右端・下端の答えが緑色にピカッと光ります！
+        </div>
+      </section>
+
+      <aside class="pad-column">
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 14px; font-weight: 900; color: var(--color-primary-dark);">🃏 手持ちの数字タイル（1〜9を1回ずつ）</div>
+          <div class="tile-grid" id="tileGrid"></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="btn-ghost" id="eraseBtn">🧹 外す</button>
+            <button type="button" class="btn-accent" id="hintBtn">💡 論理ヒント</button>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+          <button type="button" class="btn-primary" id="newPuzzleBtn">🎲 新しい問題をつくる</button>
+          <button type="button" class="btn-ghost" id="clearBoardBtn">🔄 タイルを全部もどす</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="clearModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size: 46px; line-height: 1;">🏆</div>
+      <h2 style="margin: 0; font-size: 24px; color: #047857;">6本の数式 コンプリート！</h2>
+      <div><span class="badge-title" id="clearRankBadge">🌟 数式クロスマスター</span></div>
+      <div style="font-size: 15px; font-weight: 800; color: var(--color-text-muted);" id="clearSummaryText"></div>
+      <div style="display: flex; gap: 8px; justify-content: center;">
+        <button type="button" class="btn-success" id="modalNextBtn">🎲 つぎの問題へ</button>
+        <button type="button" class="btn-ghost" id="modalCloseBtn">とじる</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "expr_cross_nanpre_v1";
+      const memoryStore = {};
+      function safeGetItem(k) { try { return window.localStorage.getItem(k); } catch (e) { return memoryStore[k] || null; } }
+      function safeSetItem(k, v) { memoryStore[k] = String(v); try { window.localStorage.setItem(k, String(v)); } catch (e) {} }
+
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function shuffleRng(arr, rng) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const t = c[i]; c[i] = c[j]; c[j] = t;
+        }
+        return c;
+      }
+
+      const LEVEL_CONFIGS = {
+        easy: { ops: ["+", "-"], givens: 3, label: "🌱 たし算・ひき算クロス" },
+        medium: { ops: ["+", "-", "×"], givens: 2, label: "🌿 ＋−× クロス" },
+        hard: { ops: ["+", "-", "×"], givens: 1, label: "🌳 ヒント少・上級クロス" }
+      };
+
+      /**
+       * 3項式 a op1 b op2 c を左から順番に評価する（途中・結果が負にならないよう生成時に保証）
+       */
+      function evalLeftToRight(a, op1, b, op2, c) {
+        let mid = op1 === "+" ? a + b : (op1 === "-" ? a - b : a * b);
+        return op2 === "+" ? mid + c : (op2 === "-" ? mid - c : mid * c);
+      }
+
+      function pickSafeOps(a, b, c, allowedOps, rng) {
+        for (let attempt = 0; attempt < 30; attempt++) {
+          const op1 = allowedOps[Math.floor(rng() * allowedOps.length)];
+          const op2 = allowedOps[Math.floor(rng() * allowedOps.length)];
+          const mid = op1 === "+" ? a + b : (op1 === "-" ? a - b : a * b);
+          if (mid < 1 || mid > 60) continue;
+          const res = op2 === "+" ? mid + c : (op2 === "-" ? mid - c : mid * c);
+          if (res >= 1 && res <= 90) {
+            return { op1: op1, op2: op2, target: res };
+          }
+        }
+        return { op1: "+", op2: "+", target: a + b + c };
+      }
+
+      function generateCrossPuzzle(levelKey, seed) {
+        const cfg = LEVEL_CONFIGS[levelKey] || LEVEL_CONFIGS.easy;
+        const rng = createRng(seed || Math.floor(Math.random() * 1000000000));
+        const nums = shuffleRng([1, 2, 3, 4, 5, 6, 7, 8, 9], rng);
+        const solution = [nums.slice(0, 3), nums.slice(3, 6), nums.slice(6, 9)];
+
+        const rowEqs = [];
+        for (let r = 0; r < 3; r++) {
+          rowEqs.push(pickSafeOps(solution[r][0], solution[r][1], solution[r][2], cfg.ops, rng));
+        }
+        const colEqs = [];
+        for (let c = 0; c < 3; c++) {
+          colEqs.push(pickSafeOps(solution[0][c], solution[1][c], solution[2][c], cfg.ops, rng));
+        }
+
+        const givens = Array.from({ length: 3 }, function () { return [false, false, false]; });
+        const coords = [];
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) coords.push([r, c]);
+        shuffleRng(coords, rng).slice(0, cfg.givens).forEach(function (pos) { givens[pos[0]][pos[1]] = true; });
+
+        return { levelKey: levelKey, solution: solution, rowEqs: rowEqs, colEqs: colEqs, givens: givens };
+      }
+
+      function inspectCrossBoard(puzzle, board) {
+        const rowStatus = [];
+        const colStatus = [];
+        let okLines = 0;
+
+        for (let r = 0; r < 3; r++) {
+          const a = board[r][0], b = board[r][1], c = board[r][2];
+          if (!a || !b || !c) rowStatus.push("incomplete");
+          else if (evalLeftToRight(a, puzzle.rowEqs[r].op1, b, puzzle.rowEqs[r].op2, c) === puzzle.rowEqs[r].target) {
+            rowStatus.push("ok"); okLines++;
+          } else rowStatus.push("err");
+        }
+        for (let c = 0; c < 3; c++) {
+          const a = board[0][c], b = board[1][c], d = board[2][c];
+          if (!a || !b || !d) colStatus.push("incomplete");
+          else if (evalLeftToRight(a, puzzle.colEqs[c].op1, b, puzzle.colEqs[c].op2, d) === puzzle.colEqs[c].target) {
+            colStatus.push("ok"); okLines++;
+          } else colStatus.push("err");
+        }
+
+        // 1〜9が重複なく全部使われているかもチェック
+        const used = new Set();
+        let filled = 0;
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+          if (board[r][c]) { filled++; used.add(board[r][c]); }
+        }
+        const isSolved = filled === 9 && used.size === 9 && okLines === 6;
+        return { rowStatus: rowStatus, colStatus: colStatus, okLines: okLines, usedSet: used, isSolved: isSolved };
+      }
+
+      function findCrossHint(puzzle, board) {
+        // 残り1マスで式が完成する行・列を優先案内
+        for (let r = 0; r < 3; r++) {
+          const empties = [];
+          for (let c = 0; c < 3; c++) if (!board[r][c]) empties.push([r, c]);
+          if (empties.length === 1) {
+            return { cells: empties, message: "💡 上から" + (r + 1) + "行目のヨコの式はあと1マス！逆算して残りのタイルを入れよう。" };
+          }
+        }
+        for (let c = 0; c < 3; c++) {
+          const empties = [];
+          for (let r = 0; r < 3; r++) if (!board[r][c]) empties.push([r, c]);
+          if (empties.length === 1) {
+            return { cells: empties, message: "💡 左から" + (c + 1) + "列目のタテの式はあと1マス！逆算して答えを求めよう。" };
+          }
+        }
+        // 掛け算を含む行・列を案内
+        for (let r = 0; r < 3; r++) {
+          if (puzzle.rowEqs[r].op1 === "×" || puzzle.rowEqs[r].op2 === "×") {
+            return { cells: [[r, 0], [r, 1], [r, 2]], message: "💡 上から" + (r + 1) + "行目はかけ算があるよ！答えの「" + puzzle.rowEqs[r].target + "」から大きい数の位置を予想してみよう。" };
+          }
+        }
+        return { cells: [[0, 0], [0, 1], [0, 2]], message: "💡 答えが一番大きい式や一番小さい式に注目して、使える数字をしぼってみよう！" };
+      }
+
+      let state = { levelKey: "easy", isDaily: false, puzzle: null, board: [], selected: [0, 0], elapsedSec: 0, streak: 0, solved: false, hintCells: [] };
+      try { const sv = JSON.parse(safeGetItem(STORAGE_KEY) || "null"); if (sv && typeof sv.streak === "number") state.streak = sv.streak; } catch (e) {}
+
+      const el = {
+        lvlEasyBtn: document.getElementById("lvlEasyBtn"),
+        lvlMedBtn: document.getElementById("lvlMedBtn"),
+        lvlHardBtn: document.getElementById("lvlHardBtn"),
+        dailyBtn: document.getElementById("dailyBtn"),
+        modeBadge: document.getElementById("modeBadge"),
+        timerBadge: document.getElementById("timerBadge"),
+        solvedLinesBadge: document.getElementById("solvedLinesBadge"),
+        streakBadge: document.getElementById("streakBadge"),
+        hintBox: document.getElementById("hintBox"),
+        crossGrid: document.getElementById("crossGrid"),
+        tileGrid: document.getElementById("tileGrid"),
+        eraseBtn: document.getElementById("eraseBtn"),
+        hintBtn: document.getElementById("hintBtn"),
+        newPuzzleBtn: document.getElementById("newPuzzleBtn"),
+        clearBoardBtn: document.getElementById("clearBoardBtn"),
+        clearModal: document.getElementById("clearModal"),
+        clearRankBadge: document.getElementById("clearRankBadge"),
+        clearSummaryText: document.getElementById("clearSummaryText"),
+        modalNextBtn: document.getElementById("modalNextBtn"),
+        modalCloseBtn: document.getElementById("modalCloseBtn"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      let toastTimer = null;
+      function showToast(m) { el.toastBox.textContent = m; el.toastBox.classList.add("visible"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.toastBox.classList.remove("visible"); }, 2200); }
+      function fmtTime(s) { return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+      let clockId = null;
+      function startClock() { clearInterval(clockId); clockId = setInterval(function () { if (!state.solved) { state.elapsedSec++; el.timerBadge.textContent = "⏱️ " + fmtTime(state.elapsedSec); } }, 1000); }
+
+      function startNew(levelKey, isDaily) {
+        state.levelKey = levelKey || state.levelKey;
+        state.isDaily = Boolean(isDaily);
+        const d = new Date();
+        const dailySeed = (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) * 71 + (state.levelKey === "easy" ? 1 : state.levelKey === "medium" ? 2 : 3);
+        state.puzzle = generateCrossPuzzle(state.levelKey, state.isDaily ? dailySeed : Math.floor(Math.random() * 1000000000));
+        state.board = Array.from({ length: 3 }, function (_, r) {
+          return Array.from({ length: 3 }, function (_, c) { return state.puzzle.givens[r][c] ? state.puzzle.solution[r][c] : 0; });
+        });
+        state.selected = [0, 0];
+        for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) if (!state.puzzle.givens[r][c]) { state.selected = [r, c]; break; }
+        state.elapsedSec = 0; state.solved = false; state.hintCells = [];
+        el.hintBox.classList.remove("visible"); el.clearModal.classList.remove("open");
+        startClock(); renderAll();
+      }
+
+      function renderAll() {
+        const p = state.puzzle;
+        const st = inspectCrossBoard(p, state.board);
+        el.lvlEasyBtn.classList.toggle("active", state.levelKey === "easy");
+        el.lvlMedBtn.classList.toggle("active", state.levelKey === "medium");
+        el.lvlHardBtn.classList.toggle("active", state.levelKey === "hard");
+        el.modeBadge.textContent = (state.isDaily ? "📅 今日の1問 " : "") + LEVEL_CONFIGS[state.levelKey].label;
+        el.timerBadge.textContent = "⏱️ " + fmtTime(state.elapsedSec);
+        el.solvedLinesBadge.textContent = "成立：" + st.okLines + " / 6 本";
+        el.streakBadge.textContent = "🔥 連続クリア：" + state.streak;
+
+        // 手持ちタイル 1〜9
+        el.tileGrid.innerHTML = "";
+        for (let num = 1; num <= 9; num++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tile-btn" + (st.usedSet.has(num) ? " used" : "");
+          btn.textContent = String(num);
+          btn.setAttribute("data-num", String(num));
+          el.tileGrid.appendChild(btn);
+        }
+
+        // 7×7 クロスグリッド描画
+        const hintSet = new Set(state.hintCells.map(function (pos) { return pos[0] + "," + pos[1]; }));
+        let html = "";
+        for (let gr = 0; gr < 7; gr++) {
+          for (let gc = 0; gc < 7; gc++) {
+            // 数字行 (gr=0,2,4)
+            if (gr % 2 === 0 && gr <= 4) {
+              const r = gr / 2;
+              if (gc % 2 === 0 && gc <= 4) {
+                const c = gc / 2;
+                const isGiven = p.givens[r][c];
+                const isSel = state.selected[0] === r && state.selected[1] === c;
+                const isHint = hintSet.has(r + "," + c);
+                const isGlow = st.rowStatus[r] === "ok" || st.colStatus[c] === "ok";
+                const isErr = st.rowStatus[r] === "err" || st.colStatus[c] === "err";
+                let cls = "cx-cell" + (isGiven ? " given" : "") + (isSel ? " selected" : "") + (isHint ? " hint-highlight" : "");
+                if (!isSel) {
+                  if (isErr) cls += " line-err";
+                  else if (isGlow) cls += " line-glow";
+                }
+                html += '<div class="' + cls + '" data-r="' + r + '" data-c="' + c + '">' + (state.board[r][c] || "") + '</div>';
+              } else if (gc === 1) {
+                html += '<div class="cx-op">' + p.rowEqs[r].op1 + '</div>';
+              } else if (gc === 3) {
+                html += '<div class="cx-op">' + p.rowEqs[r].op2 + '</div>';
+              } else if (gc === 5) {
+                html += '<div class="cx-op">＝</div>';
+              } else {
+                const rs = st.rowStatus[r];
+                html += '<div class="cx-res' + (rs === "ok" ? " ok" : (rs === "err" ? " err" : "")) + '">' + p.rowEqs[r].target + '</div>';
+              }
+            } else if (gr === 1 || gr === 3) {
+              // タテ演算子行
+              if (gc % 2 === 0 && gc <= 4) {
+                const c = gc / 2;
+                html += '<div class="cx-op">' + (gr === 1 ? p.colEqs[c].op1 : p.colEqs[c].op2) + '</div>';
+              } else {
+                html += '<div></div>';
+              }
+            } else if (gr === 5) {
+              // タテ ＝ 行
+              if (gc % 2 === 0 && gc <= 4) html += '<div class="cx-op">＝</div>';
+              else html += '<div></div>';
+            } else {
+              // タテ答え行 (gr === 6)
+              if (gc % 2 === 0 && gc <= 4) {
+                const c = gc / 2;
+                const cs = st.colStatus[c];
+                html += '<div class="cx-res' + (cs === "ok" ? " ok" : (cs === "err" ? " err" : "")) + '">' + p.colEqs[c].target + '</div>';
+              } else {
+                html += '<div></div>';
+              }
+            }
+          }
+        }
+        el.crossGrid.innerHTML = html;
+
+        if (st.isSolved && !state.solved) {
+          state.solved = true;
+          state.streak++;
+          safeSetItem(STORAGE_KEY, JSON.stringify({ streak: state.streak }));
+          el.streakBadge.textContent = "🔥 連続クリア：" + state.streak;
+          el.clearRankBadge.textContent = "🌟 6本同時成立マスター！";
+          el.clearSummaryText.textContent = "クリアタイム：" + fmtTime(state.elapsedSec) + " ／ 連続クリア：" + state.streak;
+          el.clearModal.classList.add("open");
+        }
+      }
+
+      function placeTile(num) {
+        if (state.solved) return;
+        const r = state.selected[0], c = state.selected[1];
+        if (state.puzzle.givens[r][c]) return;
+        // すでに他の自由マスに同じタイルがあればそこを外してから移動
+        for (let rr = 0; rr < 3; rr++) {
+          for (let cc = 0; cc < 3; cc++) {
+            if (state.board[rr][cc] === num) {
+              if (state.puzzle.givens[rr][cc]) {
+                showToast("⚠️ 「" + num + "」は最初から置かれているタイルです");
+                return;
+              }
+              state.board[rr][cc] = 0;
+            }
+          }
+        }
+        state.board[r][c] = num;
+        state.hintCells = [];
+        el.hintBox.classList.remove("visible");
+        renderAll();
+      }
+
+      [el.lvlEasyBtn, el.lvlMedBtn, el.lvlHardBtn].forEach(function (btn) {
+        btn.addEventListener("click", function () { startNew(btn.getAttribute("data-level"), false); });
+      });
+      el.dailyBtn.addEventListener("click", function () { startNew(state.levelKey, true); showToast("📅 今日の1問を出題しました！"); });
+      el.crossGrid.addEventListener("click", function (e) {
+        const cell = e.target.closest(".cx-cell");
+        if (!cell) return;
+        const r = Number(cell.getAttribute("data-r")), c = Number(cell.getAttribute("data-c"));
+        if (!state.puzzle.givens[r][c]) { state.selected = [r, c]; renderAll(); }
+      });
+      el.tileGrid.addEventListener("click", function (e) {
+        const b = e.target.closest("[data-num]");
+        if (b) placeTile(Number(b.getAttribute("data-num")));
+      });
+      el.eraseBtn.addEventListener("click", function () {
+        const r = state.selected[0], c = state.selected[1];
+        if (state.solved || state.puzzle.givens[r][c]) return;
+        state.board[r][c] = 0; renderAll();
+      });
+      el.hintBtn.addEventListener("click", function () {
+        if (state.solved) return;
+        const h = findCrossHint(state.puzzle, state.board);
+        state.hintCells = h.cells; el.hintBox.textContent = h.message; el.hintBox.classList.add("visible"); renderAll();
+      });
+      el.newPuzzleBtn.addEventListener("click", function () { startNew(state.levelKey, false); showToast("🎲 新しい問題を作成しました！"); });
+      el.clearBoardBtn.addEventListener("click", function () {
+        state.board = Array.from({ length: 3 }, function (_, r) { return Array.from({ length: 3 }, function (_, c) { return state.puzzle.givens[r][c] ? state.puzzle.solution[r][c] : 0; }); });
+        state.elapsedSec = 0; state.solved = false; state.hintCells = []; el.hintBox.classList.remove("visible"); renderAll();
+      });
+      el.modalNextBtn.addEventListener("click", function () { startNew(state.levelKey, false); });
+      el.modalCloseBtn.addEventListener("click", function () { el.clearModal.classList.remove("open"); });
+
+      startNew("easy", false);
+    })();
+  </script>
+</body>
+</html>

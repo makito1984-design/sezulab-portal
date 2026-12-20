@@ -1,0 +1,2627 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>「聞くAI」から「動くAI」へ｜生成AIと生成AIエージェントの違い ＆ Google Antigravity 入門</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #263354 0%, #161E31 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* 各スライドの基本スタイル */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 32px 48px 24px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* 背景装飾の控えめなドット・図形 */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.08) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 30px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 16px;
+      min-height: 0;
+      padding: 10px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・バッジ・メッセージバー・表）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3x2 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 13px 20px;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+      color: #FFFFFF;
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .hl-blue {
+      color: var(--color-primary-dark);
+      background: linear-gradient(transparent 62%, rgba(79, 124, 255, 0.22) 62%);
+      font-weight: 800;
+    }
+
+    .hl-orange {
+      color: #9A4E00;
+      background: linear-gradient(transparent 62%, rgba(255, 181, 71, 0.42) 62%);
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       スライド個別デザイン
+       ========================================================================== */
+
+    /* スライド1：表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF4FF 62%, #FFF5E5 100%);
+      padding: 42px 54px 28px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .cover-title {
+      margin: 0 0 16px 0;
+      font-size: 46px;
+      line-height: 1.24;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-word {
+      color: #D97706;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 26px 0;
+      font-size: 21px;
+      line-height: 1.5;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.9);
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      color: var(--color-text-sub);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 22px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    /* スライド2：導入・共感 */
+    .card-ok {
+      border-top: 6px solid var(--color-success);
+    }
+
+    .card-pain {
+      border-top: 6px solid var(--color-danger);
+      background: #FFFDFD;
+    }
+
+    .mini-example-box {
+      margin-top: 12px;
+      background: var(--color-bg);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 14px;
+      color: var(--color-text-sub);
+      line-height: 1.45;
+      border-left: 4px solid var(--color-success);
+    }
+
+    .card-pain .mini-example-box {
+      background: var(--color-danger-soft);
+      border-left-color: var(--color-danger);
+      color: #7F1D1D;
+    }
+
+    /* スライド3：生成AI vs 生成AIエージェント（たとえ話） */
+    .vs-container {
+      display: grid;
+      grid-template-columns: 1fr 64px 1fr;
+      gap: 10px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .vs-badge-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .vs-circle {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 14px rgba(30, 58, 138, 0.2);
+    }
+
+    .compare-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px 22px;
+      border: 2px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .compare-card.ai-classic {
+      border-color: #93B4FF;
+      background: linear-gradient(180deg, #F5F8FF 0%, #FFFFFF 36%);
+    }
+
+    .compare-card.ai-agent {
+      border-color: var(--color-accent);
+      background: linear-gradient(180deg, #FFF7E8 0%, #FFFFFF 36%);
+      box-shadow: 0 10px 26px rgba(255, 159, 28, 0.14);
+    }
+
+    .role-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .ai-classic .role-tag {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .ai-agent .role-tag {
+      background: var(--color-accent);
+      color: #FFFFFF;
+    }
+
+    .compare-headline {
+      margin: 0;
+      font-size: 23px;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+
+    .ai-agent .compare-headline {
+      color: #9A4E00;
+    }
+
+    .metaphor-box {
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .ai-classic .metaphor-box {
+      background: var(--color-primary-soft);
+      color: #1E3A8A;
+    }
+
+    .ai-agent .metaphor-box {
+      background: var(--color-accent-soft);
+      color: #7A3E00;
+    }
+
+    /* スライド4：5つの比較ポイント一覧表 */
+    .comp-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.06);
+    }
+
+    .comp-table th,
+    .comp-table td {
+      padding: 13px 18px;
+      text-align: left;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 15.5px;
+      line-height: 1.45;
+    }
+
+    .comp-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .comp-table thead th {
+      font-size: 16px;
+      font-weight: 800;
+      padding: 14px 18px;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .col-axis {
+      width: 19%;
+      background: #F1F5FF;
+      color: var(--color-primary-dark);
+      font-weight: 800;
+    }
+
+    .col-classic {
+      width: 39%;
+      background: #FFFFFF;
+    }
+
+    .col-classic-head {
+      background: #E8F0FF;
+      color: var(--color-primary-dark);
+    }
+
+    .col-agent {
+      width: 42%;
+      background: #FFFCF5;
+      font-weight: 700;
+    }
+
+    .col-agent-head {
+      background: #FFE8C2;
+      color: #854300;
+    }
+
+    .axis-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* スライド5：自律ループ */
+    .loop-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .step-cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-mini-card {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 16px;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+
+    /* スライド6：Google Antigravity とは */
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 14px 20px;
+      font-size: 17px;
+      line-height: 1.55;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+    }
+
+    .feature-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+    }
+
+    .feature-icon-wrap {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* スライド7：3ツール連携 */
+    .trio-flow {
+      display: grid;
+      grid-template-columns: 1fr 38px 1fr 38px 1fr;
+      gap: 8px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tool-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px 18px;
+      border: 2px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .tool-card.notebook {
+      border-top: 7px solid var(--color-purple);
+    }
+
+    .tool-card.gemini {
+      border-top: 7px solid var(--color-primary);
+    }
+
+    .tool-card.antigravity {
+      border-top: 7px solid var(--color-accent);
+      background: linear-gradient(180deg, #FFFBF2 0%, #FFFFFF 45%);
+    }
+
+    .tool-step-label {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .tool-goal-box {
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.45;
+    }
+
+    /* スライド8：教育AIカンパニー */
+    .company-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .rule-pill-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    /* スライド9：自作アプリ実績 */
+    .app-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+      border-left: 5px solid var(--color-primary);
+    }
+
+    .app-card.orange {
+      border-left-color: var(--color-accent);
+    }
+
+    .app-card.green {
+      border-left-color: var(--color-success);
+    }
+
+    .app-card-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .app-name {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+    }
+
+    .app-tag {
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      white-space: nowrap;
+    }
+
+    .app-desc {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--color-text-sub);
+    }
+
+    /* スライド10：教材工場 */
+    .factory-diagram {
+      display: grid;
+      grid-template-columns: 0.78fr 54px 0.72fr 54px 1.25fr;
+      gap: 8px;
+      align-items: center;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .output-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .output-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 14.5px;
+      line-height: 1.35;
+    }
+
+    .output-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* スライド11：4つの約束 */
+    .safety-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.04);
+    }
+
+    .safety-num {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* スライド12：まとめ */
+    .summary-points {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .summary-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-top: 5px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 16px 18px;
+    }
+
+    .summary-card.orange {
+      border-top-color: var(--color-accent);
+    }
+
+    .summary-card.green {
+      border-top-color: var(--color-success);
+    }
+
+    .roadmap-row {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .roadmap-step {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.2s ease;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-primary);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #3B68F0;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 発表者メモパネル */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    /* スライド一覧モーダル */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       フォールバック書き出しモード（?export=1&slide=N 用）
+       ========================================================================== */
+    body.export-mode {
+      width: 1280px;
+      height: 720px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    body.export-mode .presentation-viewport {
+      display: block;
+      width: 1280px;
+      height: 720px;
+      background: #FFFFFF;
+    }
+
+    body.export-mode .stage {
+      width: 1280px;
+      height: 720px;
+      transform: none !important;
+    }
+
+    body.export-mode .slide {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    body.export-mode .controls-bar,
+    body.export-mode .notes-drawer,
+    body.export-mode .overview-modal {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：「聞くAI」から「動くAI」へ"
+        data-notes="先生方、こんにちは。本日はChatGPTやGeminiを使ったことがある先生方に向けて、いま注目されている『生成AIエージェント』と、Google Antigravityについてわかりやすくお話しします。一言でいえば『チャットで聞くAI』から『自分で動いて教材まで完成させるAI』への進化です。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">小学校教員のための次世代AI入門</div>
+            <h1 class="cover-title">
+              「聞くAI」から<br>
+              <span class="accent-word">「動くAI」</span>へ
+            </h1>
+            <p class="cover-subtitle">
+              生成AIと生成AIエージェントの違い<br>
+              ＆ Google Antigravity 活用ガイド
+            </p>
+            <div class="cover-meta">
+              <span>対象：生成AIを使ったことがある小学校の先生</span>
+              <span>｜</span>
+              <span>2026年11月</span>
+            </div>
+          </div>
+
+          <div class="cover-visual" aria-hidden="true">
+            <svg viewBox="0 0 440 340" width="100%" height="305">
+              <!-- 左：これまでの生成AI（聞くAI） -->
+              <rect x="14" y="34" width="166" height="218" rx="18" fill="#EEF3FF" stroke="#93B4FF" stroke-width="2.5"/>
+              <text x="97" y="66" text-anchor="middle" font-size="16" font-weight="800" fill="#1E3A8A">これまでの生成AI</text>
+              <text x="97" y="88" text-anchor="middle" font-size="13" font-weight="700" fill="#4F7CFF">（聞くAI）</text>
+              <rect x="34" y="108" width="126" height="44" rx="10" fill="#FFFFFF" stroke="#B6CCFF" stroke-width="1.5"/>
+              <text x="97" y="135" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2D42">質問する 💬</text>
+              <path d="M97 156 L97 174" stroke="#4F7CFF" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+              <rect x="34" y="178" width="126" height="54" rx="10" fill="#FFFFFF" stroke="#B6CCFF" stroke-width="1.5"/>
+              <text x="97" y="201" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2D42">文章で答える</text>
+              <text x="97" y="220" text-anchor="middle" font-size="11" fill="#52607A">※作業は先生がやる</text>
+
+              <!-- 中央進化矢印 -->
+              <path d="M188 145 L224 145" stroke="#FF9F1C" stroke-width="5" stroke-linecap="round"/>
+              <polygon points="222,135 239,145 222,155" fill="#FF9F1C"/>
+
+              <!-- 右：AIエージェント（動くAI） -->
+              <rect x="244" y="16" width="184" height="256" rx="18" fill="#FFF7E8" stroke="#FF9F1C" stroke-width="3"/>
+              <text x="336" y="48" text-anchor="middle" font-size="16" font-weight="800" fill="#9A4E00">AIエージェント</text>
+              <text x="336" y="70" text-anchor="middle" font-size="13" font-weight="800" fill="#D97706">（動くAI：Antigravity）</text>
+
+              <rect x="262" y="86" width="148" height="36" rx="9" fill="#FFFFFF" stroke="#FFD08A" stroke-width="1.5"/>
+              <text x="336" y="109" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2D42">① 計画を立てる</text>
+
+              <rect x="262" y="130" width="148" height="36" rx="9" fill="#FFFFFF" stroke="#FFD08A" stroke-width="1.5"/>
+              <text x="336" y="153" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2D42">② プリント・アプリ作成</text>
+
+              <rect x="262" y="174" width="148" height="36" rx="9" fill="#FFFFFF" stroke="#FFD08A" stroke-width="1.5"/>
+              <text x="336" y="197" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2D42">③ 動作確認・手直し</text>
+
+              <rect x="262" y="218" width="148" height="38" rx="9" fill="#2EBD85"/>
+              <text x="336" y="242" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">完成品をフォルダに保存</text>
+
+              <!-- 下部キャプション -->
+              <text x="220" y="314" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">先生は「細かい作業」から「学びの設計」へ</text>
+
+              <defs>
+                <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                  <path d="M0,0 L8,4 L0,8 Z" fill="#4F7CFF"/>
+                </marker>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 小学校教員向け研修資料</span>
+          <span class="page-number">01 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：導入・共感
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="いまの生成AIと残っている「ひと手間」"
+        data-notes="先生方も、学級通信の下書きや所見の言い換え、授業の導入ネタ出しなどでChatGPTやGeminiを使ったことがあると思います。とても便利ですよね。でも、そのあと『Wordに貼り付けてレイアウトを整える』『子ども向けにふりがなを振り直す』といった作業は、まだ先生ご自身でやっていませんか？"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ いまの生成AIと、残っている「ひと手間」</span>
+          <h2 class="slide-title">先生方、生成AIを使ったあとに「この作業」残っていませんか？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1; min-height: 0;">
+            <!-- 左カード：できていること -->
+            <div class="card card-ok" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: #146E4B;">
+                  <span class="bullet-icon bullet-green" style="width: 30px; height: 30px; font-size: 16px;">〇</span>
+                  チャット型生成AIで「すでにできること」
+                </h3>
+                <ul class="clean-list" style="margin-top: 14px;">
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span><strong>学級通信・お便りの下書き</strong>（季節のあいさつや行事案内）</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span><strong>所見の言い換え・文章調整</strong>（ポジティブな表現への変換）</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span><strong>授業ネタ・発問の相談（壁打ち）</strong>（「小4理科の導入クイズを3つ」）</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span><strong>問題文やクイズのたたき台</strong>（漢字・計算の文章題案）</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mini-example-box">
+                <strong>「ゼロから考える負担」は大きく減った！</strong><br>
+                思いついたときにすぐ相談できる、心強いパートナーになっています。
+              </div>
+            </div>
+
+            <!-- 右カード：残っている手間 -->
+            <div class="card card-pain" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: #B71C1C;">
+                  <span class="bullet-icon bullet-red" style="width: 30px; height: 30px; font-size: 16px;">！</span>
+                  でも、まだ「人間がやる手間」が残っている…
+                </h3>
+                <ul class="clean-list" style="margin-top: 14px;">
+                  <li>
+                    <span class="bullet-icon bullet-red">1</span>
+                    <span>チャット画面の文章を <strong>Wordやスライドにコピペして整形</strong> する手間</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-red">2</span>
+                    <span>毎回 <strong>「小3で習う漢字だけ」「ふりがなを振って」</strong> とお願いし直す手間</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-red">3</span>
+                    <span>A4印刷用プリントや <strong>タブレットで動く学習アプリ</strong> には直接ならない</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-red">4</span>
+                    <span>誤字脱字・計算ミス・印刷のはみ出し確認は <strong>全部先生が目視</strong></span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mini-example-box">
+                <strong>「アイデア」はもらえるけれど、「配れる完成品」には遠い…</strong><br>
+                結局、職員室で1時間かけてプリントや教材に作り直していませんか？
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ここが転換点</span>
+            <span>これまでの生成AIは「画面の中で言葉で答える」まで。<strong style="color:#D97706;">その先の実作業まで動いてくれるのが「生成AIエージェント」</strong>です。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ いまの生成AIと、残っている「ひと手間」</span>
+          <span class="page-number">02 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：【核心①】生成AI vs 生成AIエージェント（たとえ話）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="生成AIと生成AIエージェントの違い（たとえ話）"
+        data-notes="ここからが今日一番お伝えしたい核心です。これまでの生成AIは『とても物知りな相談相手』でした。隣で良いアイデアはくれますが、プリントを作るのは先生です。一方、生成AIエージェントは『手足を持って動く実務スタッフ』です。目的を伝えれば、自分で調べ、ファイルを作り、テストまでして机の上に置いてくれます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ 生成AI vs 生成AIエージェント（核心①）</span>
+          <h2 class="slide-title">ひとことで言うと「相談相手」と「実務スタッフ」の違い</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="vs-container">
+            <!-- 左：これまでの生成AI -->
+            <div class="compare-card ai-classic">
+              <div>
+                <span class="role-tag">これまでの生成AI（ChatGPT / Gemini 等）</span>
+                <h3 class="compare-headline">物知りな「相談相手」</h3>
+              </div>
+
+              <!-- 図解SVG -->
+              <svg viewBox="0 0 460 150" width="100%" height="145" aria-hidden="true">
+                <rect x="8" y="14" width="130" height="116" rx="14" fill="#FFFFFF" stroke="#93B4FF" stroke-width="2"/>
+                <circle cx="73" cy="54" r="20" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2"/>
+                <text x="73" y="60" text-anchor="middle" font-size="16" font-weight="800" fill="#1E3A8A">先生</text>
+                <text x="73" y="102" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2D42">「アイデア教えて」</text>
+
+                <path d="M146 56 L284 56" stroke="#4F7CFF" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <polygon points="282,50 294,56 282,62" fill="#4F7CFF"/>
+                <text x="220" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#4F7CFF">1回の質問</text>
+
+                <path d="M294 92 L156 92" stroke="#1E3A8A" stroke-width="2.5"/>
+                <polygon points="158,86 146,92 158,98" fill="#1E3A8A"/>
+                <text x="220" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#1E3A8A">文章で返答（1回）</text>
+
+                <rect x="300" y="14" width="152" height="116" rx="14" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2"/>
+                <text x="376" y="54" text-anchor="middle" font-size="28">💬</text>
+                <text x="376" y="84" text-anchor="middle" font-size="15" font-weight="800" fill="#1E3A8A">チャット画面</text>
+                <text x="376" y="106" text-anchor="middle" font-size="12" fill="#52607A">テキストが出たら終わり</text>
+              </svg>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-blue">•</span><span><strong>1問1答</strong>で、チャット画面の中に文章やアイデアを出す</span></li>
+                <li><span class="bullet-icon bullet-blue">•</span><span>ファイルを作ったり、ボタンを押して確かめたりは<strong>しない</strong></span></li>
+              </ul>
+
+              <div class="metaphor-box">
+                <strong>🏫 学校でたとえると…</strong><br>
+                職員室の隣の席で「こんな導入がおもしろいですよ」と助言をくれる先輩。<strong>実際にプリントや教材に仕上げるのは先生自身。</strong>
+              </div>
+            </div>
+
+            <div class="vs-badge-col">
+              <div class="vs-circle">VS</div>
+            </div>
+
+            <!-- 右：生成AIエージェント -->
+            <div class="compare-card ai-agent">
+              <div>
+                <span class="role-tag">生成AIエージェント（Antigravity 等）</span>
+                <h3 class="compare-headline">手足を持って動く「実務スタッフ」</h3>
+              </div>
+
+              <!-- 図解SVG -->
+              <svg viewBox="0 0 460 150" width="100%" height="145" aria-hidden="true">
+                <rect x="6" y="14" width="114" height="116" rx="14" fill="#FFFFFF" stroke="#FFB547" stroke-width="2"/>
+                <circle cx="63" cy="54" r="20" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="2"/>
+                <text x="63" y="60" text-anchor="middle" font-size="16" font-weight="800" fill="#9A4E00">先生</text>
+                <text x="63" y="102" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2B2D42">「ゴールを依頼」</text>
+
+                <path d="M124 72 L152 72" stroke="#FF9F1C" stroke-width="3"/>
+                <polygon points="150,66 162,72 150,78" fill="#FF9F1C"/>
+
+                <!-- 自律ループ箱 -->
+                <rect x="164" y="10" width="170" height="128" rx="14" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="2.5"/>
+                <text x="249" y="34" text-anchor="middle" font-size="13" font-weight="800" fill="#9A4E00">自分で動いて進める</text>
+                <rect x="178" y="44" width="142" height="24" rx="6" fill="#FFFFFF"/>
+                <text x="249" y="60" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2B2D42">計画 → 調べる → 作る</text>
+                <rect x="178" y="75" width="142" height="24" rx="6" fill="#FFFFFF"/>
+                <text x="249" y="91" text-anchor="middle" font-size="11.5" font-weight="700" fill="#2B2D42">動かす → ミスを直す</text>
+                <text x="249" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="#D97706">↻ できるまで繰り返す</text>
+
+                <path d="M338 72 L362 72" stroke="#2EBD85" stroke-width="3"/>
+                <polygon points="360,66 372,72 360,78" fill="#2EBD85"/>
+
+                <rect x="374" y="14" width="80" height="116" rx="14" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2.5"/>
+                <text x="414" y="54" text-anchor="middle" font-size="26">📄</text>
+                <text x="414" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="#146E4B">完成品</text>
+                <text x="414" y="102" text-anchor="middle" font-size="11" fill="#146E4B">印刷・アプリ</text>
+              </svg>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-orange">•</span><span>ゴールに向けて <strong>計画→作成→確認→修正</strong> を自律実行</span></li>
+                <li><span class="bullet-icon bullet-orange">•</span><span>PC内の資料を読み、<strong>完成ファイル（HTML・PDF等）</strong> を納品</span></li>
+              </ul>
+
+              <div class="metaphor-box">
+                <strong>🏫 学校でたとえると…</strong><br>
+                「小4理科の教材一式よろしく」と頼むと、<strong>指導案やルールを確認して、印刷プリントとアプリを作って机に置いてくれる専属チーム。</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">覚え方</span>
+            <span>優秀な頭脳（生成AI）に、<strong>「手足（PCや道具を使う力）」</strong>と<strong>「段取り力（自分で確認して直す力）」</strong>がついたものがAIエージェントです！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 生成AI vs 生成AIエージェント</span>
+          <span class="page-number">03 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：【核心②】5つの決定的な違い（比較表）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="生成AIと生成AIエージェント：5つの決定的な違い"
+        data-notes="違いを5つの視点で整理しました。特に先生方にとって大きいのは『ルールの記憶』と『成果物』です。チャット型AIは新しい会話を開くたびに『小学生向けに』と言い直す必要がありますが、エージェントはフォルダ内のルールを毎回自動で読み込んでから作業し、そのまま印刷・配布できるファイルまで仕上げます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ 生成AI vs 生成AIエージェント（核心②）</span>
+          <h2 class="slide-title">5つの視点で見る「生成AI」と「生成AIエージェント」の決定的な違い</h2>
+        </header>
+
+        <div class="slide-body">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th class="col-axis">比較ポイント</th>
+                <th class="col-classic-head">💬 これまでの生成AI（チャット型）</th>
+                <th class="col-agent-head">🤖 生成AIエージェント（Antigravity 等）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-axis">① 役割</td>
+                <td class="col-classic">質問に答える <strong>「相談役・辞書」</strong></td>
+                <td class="col-agent">目的の達成までやり切る <span class="hl-orange">「実行役・制作チーム」</span></td>
+              </tr>
+              <tr>
+                <td class="col-axis">② 進め方</td>
+                <td class="col-classic">1回聞いて、1回返ってくる（受け身）</td>
+                <td class="col-agent"><strong>計画 → 実行 → 確認 → 修正</strong> を自動で回す（自律的）</td>
+              </tr>
+              <tr>
+                <td class="col-axis">③ 道具の操作</td>
+                <td class="col-classic">チャット欄の中で文章や画像を出す</td>
+                <td class="col-agent">PCのフォルダ読込・ファイル作成・Web検索・動作テストまで実行</td>
+              </tr>
+              <tr>
+                <td class="col-axis">④ ルールの記憶</td>
+                <td class="col-classic">会話が変わると前提条件を忘れやすい</td>
+                <td class="col-agent">フォルダ内の <span class="hl-orange">「学年漢字・UDルール・過去教材」</span> を毎回自動参照</td>
+              </tr>
+              <tr>
+                <td class="col-axis">⑤ 届く成果物</td>
+                <td class="col-classic">コピペ・整形して使う「下書き・素材」</td>
+                <td class="col-agent">そのまま配れる・動かせる <span class="hl-orange">「完成ファイル（HTML・PDF等）」</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner">
+            <span class="banner-badge">大事な視点</span>
+            <span>「どちらが上・下」ではなく、<strong>ちょっとした相談はチャット型AI、教材やアプリを形にして残すならAIエージェント</strong>と使い分けます。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 生成AI vs 生成AIエージェント</span>
+          <span class="page-number">04 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：【核心③】なぜ完成品まで作れる？「自律ループ」の仕組み
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="AIエージェントが動く「4つのステップ（自律ループ）」"
+        data-notes="では、なぜAIエージェントは完成品まで作れるのでしょうか。秘密は『自律ループ』にあります。計画して作り、自分で動かしてテストし、エラーやはみ出しを見つけたら人間に言われる前に自分で直します。先生の役割は、細かいコピペ係から『方向性を示すディレクター』へと変わります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ AIエージェントの仕組み（核心③）</span>
+          <h2 class="slide-title">なぜ完成品まで作れる？秘密は「自律ループ（4ステップ）」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="loop-layout">
+            <!-- 左：SVGループ図 -->
+            <div class="card" style="height: 100%; display: flex; align-items: center; justify-content: center; padding: 14px;">
+              <svg viewBox="0 0 540 400" width="100%" height="100%" aria-hidden="true">
+                <!-- 中央ラベル -->
+                <circle cx="270" cy="200" r="76" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2.5" stroke-dasharray="6 4"/>
+                <text x="270" y="192" text-anchor="middle" font-size="16" font-weight="900" fill="#1E3A8A">自律ループ</text>
+                <text x="270" y="214" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4F7CFF">OKになるまで</text>
+                <text x="270" y="232" text-anchor="middle" font-size="12.5" font-weight="700" fill="#4F7CFF">自分でチェック！</text>
+
+                <!-- Step 1: 上 -->
+                <rect x="175" y="14" width="190" height="72" rx="14" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2.5"/>
+                <text x="270" y="42" text-anchor="middle" font-size="16" font-weight="900" fill="#1E3A8A">① 計画する (Plan)</text>
+                <text x="270" y="66" text-anchor="middle" font-size="12.5" fill="#2B2D42">手順と構成を設計</text>
+
+                <!-- Step 2: 右 -->
+                <rect x="358" y="158" width="172" height="84" rx="14" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="2.5"/>
+                <text x="444" y="190" text-anchor="middle" font-size="16" font-weight="900" fill="#9A4E00">② 道具を使う</text>
+                <text x="444" y="212" text-anchor="middle" font-size="13" font-weight="700" fill="#D97706">(Act)</text>
+                <text x="444" y="231" text-anchor="middle" font-size="11.5" fill="#2B2D42">資料参照・ファイル作成</text>
+
+                <!-- Step 3: 下 -->
+                <rect x="175" y="312" width="190" height="74" rx="14" fill="#F3EFFF" stroke="#7C5CFC" stroke-width="2.5"/>
+                <text x="270" y="341" text-anchor="middle" font-size="16" font-weight="900" fill="#4C2EC9">③ 確かめる (Verify)</text>
+                <text x="270" y="365" text-anchor="middle" font-size="12.5" fill="#2B2D42">動作テスト・誤字確認</text>
+
+                <!-- Step 4: 左 -->
+                <rect x="10" y="158" width="172" height="84" rx="14" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2.5"/>
+                <text x="96" y="190" text-anchor="middle" font-size="16" font-weight="900" fill="#146E4B">④ 直して仕上げる</text>
+                <text x="96" y="212" text-anchor="middle" font-size="13" font-weight="700" fill="#2EBD85">(Refine)</text>
+                <text x="96" y="231" text-anchor="middle" font-size="11.5" fill="#2B2D42">修正してフォルダへ保存</text>
+
+                <!-- 矢印 1 -> 2 -->
+                <path d="M368 58 Q434 74 444 146" fill="none" stroke="#4F7CFF" stroke-width="3.5" marker-end="url(#loopArrow)"/>
+                <!-- 矢印 2 -> 3 -->
+                <path d="M444 246 Q434 328 374 344" fill="none" stroke="#FF9F1C" stroke-width="3.5" marker-end="url(#loopArrowOrange)"/>
+                <!-- 矢印 3 -> 4 -->
+                <path d="M172 344 Q108 328 96 250" fill="none" stroke="#7C5CFC" stroke-width="3.5" marker-end="url(#loopArrowPurple)"/>
+                <!-- 矢印 4 -> 1（次の改善・再確認） -->
+                <path d="M96 154 Q108 74 166 58" fill="none" stroke="#2EBD85" stroke-width="3.5" stroke-dasharray="6 4" marker-end="url(#loopArrowGreen)"/>
+
+                <defs>
+                  <marker id="loopArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#4F7CFF"/>
+                  </marker>
+                  <marker id="loopArrowOrange" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#FF9F1C"/>
+                  </marker>
+                  <marker id="loopArrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#7C5CFC"/>
+                  </marker>
+                  <marker id="loopArrowGreen" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+                    <path d="M0,0 L8,4 L0,8 Z" fill="#2EBD85"/>
+                  </marker>
+                </defs>
+              </svg>
+            </div>
+
+            <!-- 右：4ステップの解説 -->
+            <div class="step-cards-stack">
+              <div class="step-mini-card">
+                <div class="step-num" style="background: #4F7CFF;">1</div>
+                <div>
+                  <strong style="font-size: 16.5px; color: #1E3A8A;">計画する（Plan）</strong>
+                  <div style="font-size: 14.5px; color: #52607A; margin-top: 3px; line-height: 1.45;">
+                    「小4理科のワークシートとアプリを作って」から工程を設計。<strong>迷う点は作る前に先生へ質問</strong>します。
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-mini-card">
+                <div class="step-num" style="background: #FF9F1C;">2</div>
+                <div>
+                  <strong style="font-size: 16.5px; color: #9A4E00;">道具を使う（Act）</strong>
+                  <div style="font-size: 14.5px; color: #52607A; margin-top: 3px; line-height: 1.45;">
+                    フォルダ内のルールやテンプレートを読み込み、HTML・PDF・画像などの<strong>実ファイルを自動生成</strong>します。
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-mini-card">
+                <div class="step-num" style="background: #7C5CFC;">3</div>
+                <div>
+                  <strong style="font-size: 16.5px; color: #4C2EC9;">自分で確かめる（Verify）</strong>
+                  <div style="font-size: 14.5px; color: #52607A; margin-top: 3px; line-height: 1.45;">
+                    作ったアプリを動かしたり、PDFを画像として見返したりして<strong>「文字切れ・未習漢字・誤動作」を検品</strong>します。
+                  </div>
+                </div>
+              </div>
+
+              <div class="step-mini-card">
+                <div class="step-num" style="background: #2EBD85;">4</div>
+                <div>
+                  <strong style="font-size: 16.5px; color: #146E4B;">直して仕上げる（Refine）</strong>
+                  <div style="font-size: 14.5px; color: #52607A; margin-top: 3px; line-height: 1.45;">
+                    問題を見つけたら先生に言われる前に自分で修正し、合格した完成品を指定フォルダへ納品します。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">先生の役割の変化</span>
+            <span>細かい作業をする「作業員」から、<strong>「どんな学びを届けたいか指示し、最終決定するディレクター（監督）」</strong>へ！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ AIエージェントの仕組み</span>
+          <span class="page-number">05 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：Google Antigravity とは？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="Google Antigravity とは？"
+        data-notes="そのAIエージェントを誰でも安全に使いこなせるようにしたものが『Google Antigravity』です。プログラミングの専門知識がなくても、先生のPCのフォルダを開いて日本語で話しかけるだけで、教材やアプリを作成・テストし、安全に管理できます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">03 ｜ Google Antigravity とは？</span>
+          <h2 class="slide-title">Google Antigravity ＝ AIエージェントが働く「次世代の仕事場」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            <strong>Google Antigravity</strong> は、Google が提供する「AIエージェント中心」のプラットフォームです。<br>
+            プログラミングの知識がなくても、先生のPC内のフォルダを仕事場にして、<strong>日本語で頼むだけ</strong>で教材・学習アプリ・配布資料を完成品まで作ることができます。
+          </div>
+
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <!-- 特徴1 -->
+            <div class="feature-card">
+              <div class="feature-icon-wrap" style="background: var(--color-primary-soft);">
+                <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+                  <path d="M4 8a3 3 0 0 1 3-3h6l3 3h9a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V8z" fill="#4F7CFF"/>
+                  <path d="M10 17h12M10 21h8" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <h3 style="margin: 0; font-size: 19px; color: #1E3A8A;">① 先生のフォルダを丸ごと理解</h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #52607A;">
+                「授業のねらい」「学年ごとのルール」「過去に作った教材」を入れたフォルダを読み取り、<strong>先生の学級仕様</strong>で作業します。
+              </p>
+              <div style="margin-top: auto; background: #F4F7FF; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #1E3A8A; font-weight: 700;">
+                💡 毎回ゼロから説明し直す手間が不要！
+              </div>
+            </div>
+
+            <!-- 特徴2 -->
+            <div class="feature-card">
+              <div class="feature-icon-wrap" style="background: var(--color-accent-soft);">
+                <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+                  <rect x="4" y="6" width="24" height="17" rx="3" fill="#FF9F1C"/>
+                  <path d="M11 26h10M16 23v3" stroke="#9A4E00" stroke-width="2.4" stroke-linecap="round"/>
+                  <path d="M12 14l3 3 5-6" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3 style="margin: 0; font-size: 19px; color: #9A4E00;">② 制作から確認まで一気通貫</h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #52607A;">
+                Googleサイトに貼れる<strong>単一HTML学習アプリ</strong>、A4印刷用プリント、スライドPDFなどを書き出し、<strong>動作テストまで完結</strong>します。
+              </p>
+              <div style="margin-top: auto; background: #FFF7E8; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #9A4E00; font-weight: 700;">
+                💡 専門チーム（複数エージェント）の連携も可能！
+              </div>
+            </div>
+
+            <!-- 特徴3 -->
+            <div class="feature-card">
+              <div class="feature-icon-wrap" style="background: var(--color-success-soft);">
+                <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+                  <path d="M16 3l10 4v8c0 6.5-4.3 11.7-10 14-5.7-2.3-10-7.5-10-14V7l10-4z" fill="#2EBD85"/>
+                  <path d="M12 16l3 3 6-6" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <h3 style="margin: 0; font-size: 19px; color: #146E4B;">③ 安全設計と「承認」の仕組み</h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #52607A;">
+                作業は隔離された安全な環境（サンドボックス）で実行。<strong>仕様決定や外部通信・ファイル削除などは先生の承認</strong>なしに勝手に行いません。
+              </p>
+              <div style="margin-top: auto; background: #E9F9F2; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #146E4B; font-weight: 700;">
+                💡 「先生が主導権を持つ」安心設計！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ Google Antigravity とは？</span>
+          <span class="page-number">06 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：いつものAIとの使い分け「3ツール連携」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="いつものAIとの使い分け「3つの役割分担」"
+        data-notes="では、これまで使っていたGeminiやNotebookLMは使わなくなるのでしょうか？いいえ、それぞれの強みを活かす『3者連携』が最も効果的です。大量の資料から正確な根拠を抜くのはNotebook、スキマ時間の壁打ちはGemini、そしてプリントやアプリの形に仕上げるのがAntigravityです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">03 ｜ 現場でのスマートな使い分け</span>
+          <h2 class="slide-title">いつもの生成AIとどう使い分ける？「3つの役割分担」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="trio-flow">
+            <!-- STEP 1: Notebook -->
+            <div class="tool-card notebook">
+              <div>
+                <span class="tool-step-label" style="background: var(--color-purple-soft); color: #4C2EC9;">STEP 1 ｜ 根拠の抽出</span>
+                <h3 style="margin: 6px 0 4px; font-size: 21px; color: #4C2EC9;">📚 NotebookLM<br><span style="font-size: 13px; font-weight: 700; color: #6B7280;">（Gemini Notebook）</span></h3>
+                <p style="margin: 6px 0 0; font-size: 14px; font-weight: 800; color: #4C2EC9;">ウソをつかない「専属司書」</p>
+              </div>
+
+              <ul class="clean-list" style="gap: 8px;">
+                <li style="font-size: 14.5px;"><span class="bullet-icon" style="background:#F3EFFF;color:#4C2EC9;">✓</span><span>指導要領・指導書・学校要覧・地域資料をまとめて保管</span></li>
+                <li style="font-size: 14.5px;"><span class="bullet-icon" style="background:#F3EFFF;color:#4C2EC9;">✓</span><span>登録した資料<strong>だけ</strong>を根拠に正確な要点や評価規準を抽出</span></li>
+              </ul>
+
+              <div class="tool-goal-box" style="background: var(--color-purple-soft); color: #4C2EC9;">
+                🎯 出力：正確な要点・問題ネタ
+              </div>
+            </div>
+
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="32" height="32">
+                <path d="M4 18h24M21 10l9 8-9 8" fill="none" stroke="#4F7CFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- STEP 2: Gemini -->
+            <div class="tool-card gemini">
+              <div>
+                <span class="tool-step-label" style="background: var(--color-primary-soft); color: #1E3A8A;">STEP 2 ｜ 発想・壁打ち</span>
+                <h3 style="margin: 6px 0 4px; font-size: 21px; color: #1E3A8A;">💬 Gemini<br><span style="font-size: 13px; font-weight: 700; color: #6B7280;">（ChatGPT 等でもOK）</span></h3>
+                <p style="margin: 6px 0 0; font-size: 14px; font-weight: 800; color: #4F7CFF;">いつでも隣にいる「相談役」</p>
+              </div>
+
+              <ul class="clean-list" style="gap: 8px;">
+                <li style="font-size: 14.5px;"><span class="bullet-icon bullet-blue">✓</span><span>スキマ時間にスマホで「クラスに合う楽しい導入ネタ」を相談</span></li>
+                <li style="font-size: 14.5px;"><span class="bullet-icon bullet-blue">✓</span><span>所見の言い換え、保護者向け文面のトーン調整、アイデア広げ</span></li>
+              </ul>
+
+              <div class="tool-goal-box" style="background: var(--color-primary-soft); color: #1E3A8A;">
+                🎯 出力：企画メモ・声かけ案
+              </div>
+            </div>
+
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="32" height="32">
+                <path d="M4 18h24M21 10l9 8-9 8" fill="none" stroke="#FF9F1C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- STEP 3: Antigravity -->
+            <div class="tool-card antigravity">
+              <div>
+                <span class="tool-step-label" style="background: var(--color-accent-soft); color: #9A4E00;">STEP 3 ｜ 制作・資産化</span>
+                <h3 style="margin: 6px 0 4px; font-size: 21px; color: #9A4E00;">🏢 Antigravity<br><span style="font-size: 13px; font-weight: 700; color: #9A4E00;">（教育AIカンパニー）</span></h3>
+                <p style="margin: 6px 0 0; font-size: 14px; font-weight: 800; color: #D97706;">制作部隊を備えた「実務オフィス」</p>
+              </div>
+
+              <ul class="clean-list" style="gap: 8px;">
+                <li style="font-size: 14.5px;"><span class="bullet-icon bullet-orange">✓</span><span>根拠と企画を受け取り、<strong>A4プリント・動く学習アプリ・本時案</strong>を制作</span></li>
+                <li style="font-size: 14.5px;"><span class="bullet-icon bullet-orange">✓</span><span>学年漢字・UDフォント・検品を通してフォルダに保存</span></li>
+              </ul>
+
+              <div class="tool-goal-box" style="background: var(--color-accent-soft); color: #9A4E00;">
+                🎯 出力：HTML・PDF・教材一式
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">迷ったときの3秒ルール</span>
+            <span>「アイデア相談」は <strong>生成AI</strong> ／ 「大量資料から正確に調べる」は <strong>Notebook</strong> ／ <span class="hl-orange">「形にして印刷・動かす」なら Antigravity！</span></span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 現場でのスマートな使い分け</span>
+          <span class="page-number">07 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：【実践事例①】教育AIカンパニー
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="実践①：Antigravityの中に作った「教育AIカンパニー」"
+        data-notes="ここからは、実際にAntigravityを使って学校現場向けに構築している実践例をご紹介します。1つ目は、フォルダの中に『教育AIカンパニー』という仮想の会社を作った例です。先生が社長、AIが部長や開発部・教材部・品質管理を担当します。小学校向けのルールをフォルダに書いておくことで、毎回指示しなくても児童に配慮した教材が生まれます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">04 ｜ 小学校現場での実践事例①</span>
+          <h2 class="slide-title">実践①：ルールと役割を与えて「先生専用のAIチーム」をつくる</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="company-layout">
+            <!-- 左：SVG組織図 -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: center; padding: 16px 18px;">
+              <div style="font-size: 15px; font-weight: 800; color: #1E3A8A; margin-bottom: 8px;">📁 PCフォルダ内に構築した「教育AIカンパニー」</div>
+              <svg viewBox="0 0 540 360" width="100%" height="320" aria-hidden="true">
+                <!-- 社長（先生） -->
+                <rect x="170" y="6" width="200" height="52" rx="12" fill="#1E3A8A"/>
+                <text x="270" y="29" text-anchor="middle" font-size="16" font-weight="900" fill="#FFFFFF">👑 社長（先生）</text>
+                <text x="270" y="48" text-anchor="middle" font-size="11.5" fill="#DCE4F5">依頼・大事な場面の最終承認</text>
+
+                <line x1="270" y1="58" x2="270" y2="84" stroke="#4F7CFF" stroke-width="2.5"/>
+
+                <!-- 部長 -->
+                <rect x="145" y="84" width="250" height="48" rx="12" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2.5"/>
+                <text x="270" y="106" text-anchor="middle" font-size="15" font-weight="800" fill="#1E3A8A">📋 部長（AIディレクター）</text>
+                <text x="270" y="124" text-anchor="middle" font-size="11.5" fill="#52607A">依頼を整理して各部署へ振り分け</text>
+
+                <!-- 分岐線 -->
+                <line x1="270" y1="132" x2="270" y2="152" stroke="#4F7CFF" stroke-width="2"/>
+                <line x1="58" y1="152" x2="482" y2="152" stroke="#4F7CFF" stroke-width="2"/>
+                <line x1="58" y1="152" x2="58" y2="170" stroke="#4F7CFF" stroke-width="2"/>
+                <line x1="164" y1="152" x2="164" y2="170" stroke="#4F7CFF" stroke-width="2"/>
+                <line x1="270" y1="152" x2="270" y2="170" stroke="#4F7CFF" stroke-width="2"/>
+                <line x1="376" y1="152" x2="376" y2="170" stroke="#4F7CFF" stroke-width="2"/>
+                <line x1="482" y1="152" x2="482" y2="170" stroke="#4F7CFF" stroke-width="2"/>
+
+                <!-- 5部署 -->
+                <rect x="10" y="170" width="96" height="72" rx="10" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2"/>
+                <text x="58" y="196" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E3A8A">開発部</text>
+                <text x="58" y="216" text-anchor="middle" font-size="11" fill="#52607A">学習アプリ</text>
+                <text x="58" y="231" text-anchor="middle" font-size="11" fill="#52607A">HP制作</text>
+
+                <rect x="116" y="170" width="96" height="72" rx="10" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2"/>
+                <text x="164" y="196" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E3A8A">授業研究部</text>
+                <text x="164" y="216" text-anchor="middle" font-size="11" fill="#52607A">単元計画</text>
+                <text x="164" y="231" text-anchor="middle" font-size="11" fill="#52607A">本時案</text>
+
+                <rect x="222" y="170" width="96" height="72" rx="10" fill="#FFFFFF" stroke="#FF9F1C" stroke-width="2"/>
+                <text x="270" y="196" text-anchor="middle" font-size="13.5" font-weight="800" fill="#9A4E00">教材部</text>
+                <text x="270" y="216" text-anchor="middle" font-size="11" fill="#52607A">A4印刷用</text>
+                <text x="270" y="231" text-anchor="middle" font-size="11" fill="#52607A">ワークシート</text>
+
+                <rect x="328" y="170" width="96" height="72" rx="10" fill="#FFFFFF" stroke="#7C5CFC" stroke-width="2"/>
+                <text x="376" y="196" text-anchor="middle" font-size="13" font-weight="800" fill="#4C2EC9">クリエイティブ</text>
+                <text x="376" y="216" text-anchor="middle" font-size="11" fill="#52607A">挿絵・図解</text>
+                <text x="376" y="231" text-anchor="middle" font-size="11" fill="#52607A">動画プラン</text>
+
+                <rect x="434" y="170" width="96" height="72" rx="10" fill="#FFFFFF" stroke="#2EBD85" stroke-width="2"/>
+                <text x="482" y="196" text-anchor="middle" font-size="13.5" font-weight="800" fill="#146E4B">総務部</text>
+                <text x="482" y="216" text-anchor="middle" font-size="11" fill="#52607A">研修資料</text>
+                <text x="482" y="231" text-anchor="middle" font-size="11" fill="#52607A">お便り文案</text>
+
+                <!-- 合流線 -->
+                <line x1="58" y1="242" x2="58" y2="262" stroke="#2EBD85" stroke-width="2"/>
+                <line x1="164" y1="242" x2="164" y2="262" stroke="#2EBD85" stroke-width="2"/>
+                <line x1="270" y1="242" x2="270" y2="262" stroke="#2EBD85" stroke-width="2"/>
+                <line x1="376" y1="242" x2="376" y2="262" stroke="#2EBD85" stroke-width="2"/>
+                <line x1="482" y1="242" x2="482" y2="262" stroke="#2EBD85" stroke-width="2"/>
+                <line x1="58" y1="262" x2="482" y2="262" stroke="#2EBD85" stroke-width="2"/>
+                <line x1="270" y1="262" x2="270" y2="282" stroke="#2EBD85" stroke-width="2.5"/>
+
+                <!-- 品質管理 QA -->
+                <rect x="105" y="282" width="330" height="58" rx="12" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2.5"/>
+                <text x="270" y="307" text-anchor="middle" font-size="15" font-weight="900" fill="#146E4B">🔍 品質管理（QA：独立チェック）</text>
+                <text x="270" y="327" text-anchor="middle" font-size="11.5" fill="#146E4B">作った部署とは別の目で「漢字・誤字・動作・印刷崩れ」を検品</text>
+              </svg>
+            </div>
+
+            <!-- 右：仕込んだルールと育つ仕組み -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 11px;">
+              <div class="rule-pill-card">
+                <span class="bullet-icon bullet-blue" style="width: 34px; height: 34px; font-size: 16px;">漢</span>
+                <div>
+                  <strong style="font-size: 16px; color: #1E3A8A;">学年別の漢字・言葉づかいを自動配慮</strong>
+                  <div style="font-size: 14px; color: #52607A; margin-top: 3px; line-height: 1.45;">
+                    就業規則に「未習漢字はひらがな・ふりがな」「1文を短く」と書いてあるため、低学年向け教材も一発で作成。
+                  </div>
+                </div>
+              </div>
+
+              <div class="rule-pill-card">
+                <span class="bullet-icon bullet-green" style="width: 34px; height: 34px; font-size: 16px;">UD</span>
+                <div>
+                  <strong style="font-size: 16px; color: #146E4B;">UD（ユニバーサルデザイン）＆ 白黒印刷対応</strong>
+                  <div style="font-size: 14px; color: #52607A; margin-top: 3px; line-height: 1.45;">
+                    見やすいUDフォント、大きめ文字、色だけに頼らない〇×表示、教室の印刷機でつぶれない白黒前提の設計。
+                  </div>
+                </div>
+              </div>
+
+              <div class="rule-pill-card">
+                <span class="bullet-icon bullet-orange" style="width: 34px; height: 34px; font-size: 16px;">💻</span>
+                <div>
+                  <strong style="font-size: 16px; color: #9A4E00;">1ファイル完結・学校端末でそのまま動く</strong>
+                  <div style="font-size: 14px; color: #52607A; margin-top: 3px; line-height: 1.45;">
+                    インターネットがなくても動き、iPad・Chromebookのタッチ操作やGoogleサイト埋め込みにも対応。
+                  </div>
+                </div>
+              </div>
+
+              <div class="rule-pill-card" style="background: #FFFDF7; border-color: var(--color-accent);">
+                <span class="bullet-icon bullet-orange" style="width: 34px; height: 34px; font-size: 16px;">📈</span>
+                <div>
+                  <strong style="font-size: 16px; color: #9A4E00;">失敗を記録して「使うほど賢くなる」</strong>
+                  <div style="font-size: 14px; color: #52607A; margin-top: 3px; line-height: 1.45;">
+                    先生からの修正指示を「失敗と対策の記録」ファイルに蓄積。次回からは同じミスをしない専属チームに育ちます。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 小学校現場での実践事例①</span>
+          <span class="page-number">08 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 9：【実践事例②】自作・学習アプリ実績
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="実践②：プログラミングなしで生まれた「自作・学習アプリ」"
+        data-notes="2つ目の実践は、先生がプログラムを1行も書かずに作った『自作・学習アプリ』です。たとえば小1のさくらんぼ計算パズルやひらがななぞり練習、小2の九九マスター、特別支援の視点を活かした1もんしゅうちゅうプリント、さらには体育の作戦ボードや提出物QR管理まで、学級の実態に合わせて作ることができます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">04 ｜ 小学校現場での実践事例②</span>
+          <h2 class="slide-title">実践②：「こんな教材があったら」をその日に形にする自作アプリ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="padding: 11px 18px; font-size: 15.5px;">
+            「授業のこのつまずきに合うアプリがほしい」と日本語で伝えるだけで、<strong>Googleサイトに貼れる単一HTMLアプリ</strong>を企画〜動作テストまで制作した実例です。
+          </div>
+
+          <div class="grid-3x2" style="flex: 1; min-height: 0;">
+            <div class="app-card">
+              <div class="app-card-head">
+                <h3 class="app-name">さくらんぼ けいさん パズル</h3>
+                <span class="app-tag">小1・算数</span>
+              </div>
+              <p class="app-desc">ブロックを動かして「10のまとまり」を体感しながら、さくらんぼ図と答えを入力できるたしざん・ひきざんアプリ。</p>
+            </div>
+
+            <div class="app-card">
+              <div class="app-card-head">
+                <h3 class="app-name">ひらがな・カタカナ なぞり</h3>
+                <span class="app-tag">小1・国語</span>
+              </div>
+              <p class="app-desc">各文字の書き順アニメーションを見てから、iPadやタッチ画面の上で指やペンを使ってなぞり練習ができる教材。</p>
+            </div>
+
+            <div class="app-card orange">
+              <div class="app-card-head">
+                <h3 class="app-name">かけ算 九九マスター</h3>
+                <span class="app-tag" style="background:#FFF5E6;color:#9A4E00;">小2・算数</span>
+              </div>
+              <p class="app-desc">唱え方・音声よみあげ・のぼり/くだり/虫食い問題・9×9にがて表・王冠カード＆A4賞状印刷まで1画面に搭載。</p>
+            </div>
+
+            <div class="app-card green">
+              <div class="app-card-head">
+                <h3 class="app-name">1もんしゅうちゅう プリント</h3>
+                <span class="app-tag" style="background:#E9F9F2;color:#146E4B;">UDL支援</span>
+              </div>
+              <p class="app-desc">1問ずつの集中表示・音声読み上げ・4色背景切替・よみガイド付き。先生の紙プリントを個別最適アプリへ変換。</p>
+            </div>
+
+            <div class="app-card orange">
+              <div class="app-card-head">
+                <h3 class="app-name">たいいく作戦ボード</h3>
+                <span class="app-tag" style="background:#FFF5E6;color:#9A4E00;">全学年・体育</span>
+              </div>
+              <p class="app-desc">6種目のコート上で人形の動きを動かして録画・リプレイ共有。「言葉だけでは伝わりにくい動き」を視覚化。</p>
+            </div>
+
+            <div class="app-card green">
+              <div class="app-card-head">
+                <h3 class="app-name">提出物QRマネージャー</h3>
+                <span class="app-tag" style="background:#E9F9F2;color:#146E4B;">校務効率化</span>
+              </div>
+              <p class="app-desc">iPadカメラでプリントのQRを連続スキャンして提出管理。A4シール印刷にも対応し、朝のチェック時間を短縮。</p>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">ここが新しい</span>
+            <span>既製品のアプリに子どもを合わせるのではなく、<strong>「目の前のクラスの困りごとにぴったりの教材」</strong>を先生がプロデュースできます。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 小学校現場での実践事例②</span>
+          <span class="page-number">09 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 10：【実践事例③】「ワンソース・マルチユース」教材工場
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="実践③：1枚の単元メモから教材一式を作る「教材工場」"
+        data-notes="3つ目の実践は、生成AIエージェントならではの真価が発揮された『ワンソース・マルチユース教材工場』です。小4理科『電気のはたらき』の単元メモを1枚渡すだけで、開発部・教材部・クリエイティブ部が連携し、導入動画、実験シミュレーター、3段階ワークシート、家庭へのおたより、ポータル画面の5点を一気通貫で制作しました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">04 ｜ 小学校現場での実践事例③</span>
+          <h2 class="slide-title">実践③：1枚の単元メモから授業セットを一括生成「教材工場」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="factory-diagram">
+            <!-- 左：ワンソース -->
+            <div class="card" style="background: #EEF3FF; border: 2px solid var(--color-primary); text-align: center; padding: 20px 14px;">
+              <div style="font-size: 38px; margin-bottom: 6px;">📝</div>
+              <div style="font-size: 13px; font-weight: 800; color: #4F7CFF; margin-bottom: 4px;">ワンソース（入力は1つ）</div>
+              <h3 style="margin: 0 0 10px; font-size: 18px; color: #1E3A8A;">1枚の単元メモ</h3>
+              <div style="background: #FFFFFF; border-radius: 10px; padding: 10px; font-size: 13.5px; text-align: left; line-height: 1.5; color: #2B2D42;">
+                <strong>小4 理科「電気のはたらき」</strong><br>
+                ・目標と評価規準<br>
+                ・直列／並列の実験<br>
+                ・つまずきポイント
+              </div>
+            </div>
+
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 40 36" width="38" height="34">
+                <path d="M4 18h28M24 10l9 8-9 8" fill="none" stroke="#4F7CFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- 中央：Antigravity -->
+            <div class="card" style="background: linear-gradient(180deg, #FFF5E6 0%, #FFE8C2 100%); border: 2.5px solid var(--color-accent); text-align: center; padding: 20px 12px;">
+              <div style="font-size: 36px; margin-bottom: 6px;">⚙️</div>
+              <h3 style="margin: 0 0 8px; font-size: 17px; color: #9A4E00;">Antigravity<br>（複数部署が連携）</h3>
+              <div style="font-size: 12.5px; line-height: 1.55; color: #7A3E00; font-weight: 700;">
+                🎨 クリエイティブ部<br>
+                💻 開発部<br>
+                📄 教材部<br>
+                🔍 品質管理（QA）
+              </div>
+            </div>
+
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 40 36" width="38" height="34">
+                <path d="M4 18h28M24 10l9 8-9 8" fill="none" stroke="#FF9F1C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- 右：5つの完成成果物 -->
+            <div class="output-stack">
+              <div class="output-item">
+                <span class="output-num" style="background:#7C5CFC;">1</span>
+                <div>
+                  <strong>導入30秒ショート動画（MP4）</strong><br>
+                  <span style="font-size: 12.5px; color: #52607A;">授業のつかみで「なぜ明るさが違うの？」と興味を引く</span>
+                </div>
+              </div>
+
+              <div class="output-item">
+                <span class="output-num" style="background:#4F7CFF;">2</span>
+                <div>
+                  <strong>でんきラボ シミュレーター（単一HTML）</strong><br>
+                  <span style="font-size: 12.5px; color: #52607A;">5種類の回路の電流アニメーションで実験の予想・確認</span>
+                </div>
+              </div>
+
+              <div class="output-item">
+                <span class="output-num" style="background:#FF9F1C;">3</span>
+                <div>
+                  <strong>難易度3段階ワークシート＋解答例（A4印刷）</strong><br>
+                  <span style="font-size: 12.5px; color: #52607A;">基礎・標準・発展の習熟度別プリントをそのまま印刷</span>
+                </div>
+              </div>
+
+              <div class="output-item">
+                <span class="output-num" style="background:#2EBD85;">4</span>
+                <div>
+                  <strong>家庭学習のおたより（HTML / 文面）</strong><br>
+                  <span style="font-size: 12.5px; color: #52607A;">保護者へ単元の見通しや家庭での声かけポイントを共有</span>
+                </div>
+              </div>
+
+              <div class="output-item">
+                <span class="output-num" style="background:#1E3A8A;">5</span>
+                <div>
+                  <strong>教材工場ポータル画面（統合HTML）</strong><br>
+                  <span style="font-size: 12.5px; color: #52607A;">動画・アプリ・プリントを1画面から開いて授業で活用</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ワンソース・マルチユース</span>
+            <span>これまでのAIでは別々に作って手で揃えていた複数教材を、<strong>用語やデザインの一貫性を保ったまま一気通貫で制作</strong>できます。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 小学校現場での実践事例③</span>
+          <span class="page-number">10 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 11：安全・安心に使うための「4つの約束」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="学校現場で安全に使うための「4つの約束」"
+        data-notes="どんなに便利なAIエージェントでも、学校現場で使う以上は安全性が最優先です。文部科学省のガイドライン（Ver.2.0）でも『人間中心』が示されています。個人情報を入れない、AIの出力を鵜呑みにせず先生が最終確認する、著作権と自治体ルールを守る、そして重要な操作は先生の承認を通して行う。この4点を徹底しましょう。"
+      >
+        <header class="slide-header">
+          <span class="section-pill" style="background: var(--color-danger-soft); color: #B71C1C;">05 ｜ 安全・安心な活用のために</span>
+          <h2 class="slide-title">学校現場でAIエージェントを安全に使う「4つの約束」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2" style="flex: 1; min-height: 0;">
+            <div class="safety-card">
+              <div class="safety-num" style="background: #EF5350;">1</div>
+              <div>
+                <h3 style="margin: 0 0 8px; font-size: 19px; color: #B71C1C;">児童の個人情報は絶対に入れない</h3>
+                <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #2B2D42;">
+                  児童の本名・写真・成績・家庭の事情などはフォルダやチャットに入力しません。テスト例や名簿テストは<strong>「児童1」「架空の名前」</strong>に置き換えて使います。
+                </p>
+              </div>
+            </div>
+
+            <div class="safety-card">
+              <div class="safety-num" style="background: #4F7CFF;">2</div>
+              <div>
+                <h3 style="margin: 0 0 8px; font-size: 19px; color: #1E3A8A;">「人間中心」：最終確認と責任は先生</h3>
+                <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #2B2D42;">
+                  AIはもっともらしい間違い（ハルシネーション）をすることがあります。<strong>事実・計算・学習指導要領との整合・学年の漢字</strong>は必ず先生が目視確認します。
+                </p>
+              </div>
+            </div>
+
+            <div class="safety-card">
+              <div class="safety-num" style="background: #FF9F1C;">3</div>
+              <div>
+                <h3 style="margin: 0 0 8px; font-size: 19px; color: #9A4E00;">著作権・自治体ルールを守る</h3>
+                <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #2B2D42;">
+                  教科書の本文やイラストをそのまま転載せず、要点を参考に<strong>オリジナル教材</strong>として作成します。自治体・学校で認められた環境・範囲内で運用します。
+                </p>
+              </div>
+            </div>
+
+            <div class="safety-card">
+              <div class="safety-num" style="background: #2EBD85;">4</div>
+              <div>
+                <h3 style="margin: 0 0 8px; font-size: 19px; color: #146E4B;">重要な操作は「承認」を徹底する</h3>
+                <p style="margin: 0; font-size: 15px; line-height: 1.55; color: #2B2D42;">
+                  ファイルの削除や上書き、外部への公開・通信などはAI任せにしません。Antigravityの権限管理機能を使い、<strong>先生の確認と許可のあと</strong>に実行させます。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">文科省ガイドライン Ver.2.0 に沿って</span>
+            <span>AIへの丸投げではなく、<strong>「目の前の子どもを見る先生の専門性」を最大限に活かすための道具</strong>として活用します。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ 安全・安心な活用のために</span>
+          <span class="page-number">11 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 12：まとめ ＆ 明日からできる最初の一歩
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="まとめ ＆ 明日からできる最初の一歩"
+        data-notes="最後に今日のまとめです。生成AIは相談役、生成AIエージェントは計画から確認までやり切る実務スタッフ。Antigravityは先生専用の仕事場です。まずは『生成AIを使ったあとで自分が手作業でやっている面倒なコピペ作業』を1つ書き出すところから始めてみましょう。ご清聴ありがとうございました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">06 ｜ まとめ ＆ 最初の一歩</span>
+          <h2 class="slide-title">先生の時間を「事務作業」から「子どもと向き合う時間」へ</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <!-- 今日の3ポイント -->
+          <div class="summary-points">
+            <div class="summary-card">
+              <div style="font-size: 13px; font-weight: 800; color: #4F7CFF; margin-bottom: 4px;">POINT 1 ｜ 決定的な違い</div>
+              <h3 style="margin: 0 0 6px; font-size: 17.5px; color: #1E3A8A;">相談役 vs 実務スタッフ</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52607A;">
+                生成AIはチャットで答える相談役。AIエージェントは<strong>計画・作成・確認・修正まで自律的にやり切る</strong>実務スタッフです。
+              </p>
+            </div>
+
+            <div class="summary-card orange">
+              <div style="font-size: 13px; font-weight: 800; color: #D97706; margin-bottom: 4px;">POINT 2 ｜ Antigravity</div>
+              <h3 style="margin: 0 0 6px; font-size: 17.5px; color: #9A4E00;">先生のルールで動く仕事場</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52607A;">
+                フォルダ内の指導方針や配慮事項を読み取り、<strong>A4プリントや学習アプリを完成品として納品</strong>できます。
+              </p>
+            </div>
+
+            <div class="summary-card green">
+              <div style="font-size: 13px; font-weight: 800; color: #146E4B; margin-bottom: 4px;">POINT 3 ｜ 先生のこれから</div>
+              <h3 style="margin: 0 0 6px; font-size: 17.5px; color: #146E4B;">作業員からディレクターへ</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52607A;">
+                コピペやレイアウト整形をAIに任せ、先生は<strong>「どんな授業で子どもをワクワクさせるか」</strong>に力を注げます。
+              </p>
+            </div>
+          </div>
+
+          <!-- スモールステップ -->
+          <div style="background: #EEF3FF; border-radius: 16px; padding: 14px 18px; border: 1.5px solid #C9D8FF;">
+            <div style="font-size: 15px; font-weight: 800; color: #1E3A8A; margin-bottom: 10px;">
+              🚀 明日からできる「3つのスモールステップ」
+            </div>
+            <div class="roadmap-row">
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #4F7CFF;">Step 1（今週）</div>
+                <strong style="font-size: 15px; color: #1E3A8A;">「面倒な手作業」を1つ見つける</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  AIの回答をWordに直している作業や、毎回のふりがな直しをメモする。
+                </div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 26 26" width="24" height="24">
+                  <path d="M4 13h16M14 7l6 6-6 6" fill="none" stroke="#4F7CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #D97706;">Step 2（今月）</div>
+                <strong style="font-size: 15px; color: #9A4E00;">まずは1枚・1アプリ試す</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  Antigravityに「この単元のA4ワークシート1枚作って」と頼んでみる。
+                </div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 26 26" width="24" height="24">
+                  <path d="M4 13h16M14 7l6 6-6 6" fill="none" stroke="#2EBD85" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #146E4B;">Step 3（学期）</div>
+                <strong style="font-size: 15px; color: #146E4B;">自分のこだわりをルール化</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  学年配慮や好みの書式をフォルダに貯め、自分だけのAIチームに育てる。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 20px; padding: 12px 24px;">
+            <span>ご清聴ありがとうございました！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 小学校教員向け研修スライド</span>
+          <span class="page-number">12 / 12</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 12</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.96;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        /* 発表者メモを更新 */
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        /* 一覧モーダルのハイライト更新 */
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /**
+       * 発表者メモの表示／非表示を切り替える
+       */
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      /**
+       * スライド一覧モーダルの表示／非表示を切り替える
+       */
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      /**
+       * 全画面表示を切り替える
+       */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {
+            /* ブラウザ制限時は無視 */
+          });
+        } else {
+          document.exitFullscreen().catch(function () {
+            /* 終了失敗時は無視 */
+          });
+        }
+      }
+
+      /* ボタンイベント登録 */
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* タッチスワイプ操作（iPad等向け） */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      /* 印刷前後にステージの縮小を解除・復元する */
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        if (!document.body.classList.contains("export-mode")) {
+          updateStageScale();
+        }
+      });
+
+      /* URLパラメータによる書き出しモード判定 */
+      const urlParams = new URLSearchParams(window.location.search);
+      const isExportMode = urlParams.get("export") === "1";
+      const requestedSlideNumber = Number(urlParams.get("slide") || "1");
+      const initialSlideIndex = Number.isFinite(requestedSlideNumber) && requestedSlideNumber >= 1
+        ? Math.min(totalSlides - 1, Math.floor(requestedSlideNumber) - 1)
+        : 0;
+
+      /* 初期化 */
+      buildOverviewGrid();
+      if (isExportMode) {
+        document.body.classList.add("export-mode");
+        stageElement.style.transform = "none";
+      } else {
+        window.addEventListener("resize", updateStageScale);
+        updateStageScale();
+      }
+      showSlide(initialSlideIndex);
+    })();
+  </script>
+</body>
+</html>

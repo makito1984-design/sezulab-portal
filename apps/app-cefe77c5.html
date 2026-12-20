@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍰 分数・小数バランスナンプレ（通分・変換パズル）</title>
+  <style>
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #345EE0;
+      --color-primary-light: #EAF0FF;
+      --color-accent: #FFB547;
+      --color-accent-dark: #D48A1C;
+      --color-success: #2EBD85;
+      --color-success-dark: #1F9164;
+      --color-danger: #EF4444;
+      --color-danger-light: #FEE2E2;
+      --color-bg: #F4F7FF;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-muted: #5B6478;
+      --color-border: #D6E0F5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 4px 16px rgba(30, 41, 59, 0.08);
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 0; font-family: var(--font-sans); background: var(--color-bg); color: var(--color-text); font-size: 16px; line-height: 1.5; -webkit-tap-highlight-color: transparent; }
+    .app-shell { max-width: 980px; margin: 0 auto; padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+    .card { background: var(--color-surface); border: 2px solid var(--color-border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); padding: 14px; }
+    button { font-family: var(--font-sans); cursor: pointer; border: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-weight: 800; border-radius: var(--radius-md); user-select: none; transition: transform 0.1s ease; }
+    button:active { transform: scale(0.95); }
+    .btn-primary { min-height: 46px; padding: 8px 14px; background: var(--color-primary); color: #FFFFFF; font-size: 14.5px; box-shadow: 0 3px 0 var(--color-primary-dark); }
+    .btn-accent { min-height: 46px; padding: 8px 14px; background: var(--color-accent); color: #1E293B; font-size: 14.5px; box-shadow: 0 3px 0 var(--color-accent-dark); }
+    .btn-success { min-height: 46px; padding: 8px 14px; background: var(--color-success); color: #FFFFFF; font-size: 14.5px; box-shadow: 0 3px 0 var(--color-success-dark); }
+    .btn-ghost { min-height: 42px; padding: 6px 12px; background: #F4F7FF; color: var(--color-text); border: 2px solid var(--color-border); font-size: 13.5px; }
+    .btn-ghost.active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+    .top-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; background: linear-gradient(135deg, #FFFFFF 0%, #FDF2F8 100%); }
+    .brand-area { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 48px; height: 48px; border-radius: 14px; background: #FCE7F3; border: 2px solid #F9A8D4; display: flex; align-items: center; justify-content: center; font-size: 26px; }
+    .brand-title { margin: 0; font-size: clamp(18px, 2.6vw, 23px); font-weight: 900; color: #BE185D; }
+    .tool-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    .stats-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding: 10px 14px; }
+    .stat-pill { background: #F8FAFF; border: 1.5px solid var(--color-border); border-radius: 999px; padding: 4px 12px; font-size: 13.5px; font-weight: 900; color: var(--color-primary-dark); }
+
+    .play-grid { display: grid; grid-template-columns: 1fr 310px; gap: 14px; align-items: start; }
+    .board-card { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .hint-box { width: 100%; background: #FFFBEB; border: 2px solid #F59E0B; border-radius: 12px; padding: 10px 12px; font-size: 14px; font-weight: 800; color: #92400E; display: none; }
+    .hint-box.visible { display: block; }
+
+    /* 分数の縦組み表現 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+      vertical-align: middle;
+    }
+    .frac-num { border-bottom: 2px solid currentColor; padding: 0 5px 1px; min-width: 18px; text-align: center; }
+    .frac-den { padding: 1px 5px 0; min-width: 18px; text-align: center; }
+    .frac.small { font-size: 11px; }
+    .frac.small .frac-num { border-bottom-width: 1.5px; min-width: 12px; padding: 0 2px; }
+    .frac.small .frac-den { min-width: 12px; padding: 0 2px; }
+
+    /* 4×4 分数・小数ボード */
+    .frac-board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(4, 1fr);
+      width: 100%;
+      max-width: 470px;
+      aspect-ratio: 1 / 1;
+      border: 3.5px solid #1E293B;
+      border-radius: 10px;
+      background: #FFFFFF;
+      overflow: hidden;
+      user-select: none;
+    }
+    .fr-cell {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+    }
+    .fr-cell.cage-top { border-top: 3px solid #1E293B; }
+    .fr-cell.cage-bottom { border-bottom: 3px solid #1E293B; }
+    .fr-cell.cage-left { border-left: 3px solid #1E293B; }
+    .fr-cell.cage-right { border-right: 3px solid #1E293B; }
+    .fr-cell.selected { background: #DBEAFE !important; box-shadow: inset 0 0 0 3px var(--color-primary); z-index: 3; }
+    .fr-cell.hint-highlight { background: #FEF3C7 !important; box-shadow: inset 0 0 0 3px #F59E0B; }
+    .fr-cell.conflict { background: var(--color-danger-light) !important; }
+    .fr-cell.cage-ok { background: #ECFDF5; }
+
+    .fr-clue {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: 12px;
+      font-weight: 900;
+      color: #BE185D;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.9);
+      padding: 1px 4px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+    .fr-val {
+      font-size: clamp(18px, 3vw, 24px);
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      margin-top: 14px;
+    }
+    .fr-cell.conflict .fr-val { color: var(--color-danger); }
+
+    /* 量のイメージバー */
+    .vol-bar-track {
+      width: 68%;
+      height: 6px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .vol-bar-fill {
+      height: 100%;
+      background: #EC4899;
+      border-radius: 999px;
+    }
+
+    /* タイルパレット */
+    .pad-column { display: flex; flex-direction: column; gap: 12px; }
+    .frac-pad-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .frac-pad-btn {
+      min-height: 76px;
+      flex-direction: column;
+      background: #F4F7FF;
+      color: var(--color-primary-dark);
+      border: 2px solid #BFD0FF;
+      box-shadow: 0 3px 0 #BFD0FF;
+      font-size: 20px;
+      padding: 6px;
+    }
+    .frac-pad-sub {
+      font-size: 11px;
+      font-weight: 800;
+      color: #64748B;
+    }
+
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 1200; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { width: 100%; max-width: 440px; background: #FFFFFF; border: 3px solid var(--color-accent); border-radius: 22px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 12px; }
+    .badge-title { display: inline-block; background: #FEF3C7; color: #B45309; border: 2px solid #F59E0B; border-radius: 999px; padding: 4px 14px; font-size: 14px; font-weight: 900; }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: #1E293B; color: #FFFFFF; padding: 11px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 1500; }
+    .toast.visible { opacity: 1; }
+    @media (max-width: 820px) { .play-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="card top-header">
+      <div class="brand-area">
+        <div class="brand-icon">🍰</div>
+        <div>
+          <h1 class="brand-title">分数・小数バランスナンプレ</h1>
+          <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+            通分・約分・分数⇔小数の変換を遊びながらマスターする 4×4 ナンプレ！
+          </div>
+        </div>
+      </div>
+      <div class="tool-group">
+        <button type="button" class="btn-ghost active" id="lvlEasyBtn" data-level="easy">🌱 分数（分母6）</button>
+        <button type="button" class="btn-ghost" id="lvlMedBtn" data-level="medium">🌿 分数（分母8）</button>
+        <button type="button" class="btn-ghost" id="lvlHardBtn" data-level="hard">🌳 小数×分数ミックス</button>
+        <button type="button" class="btn-accent" id="dailyBtn">📅 今日の1問</button>
+      </div>
+    </header>
+
+    <div class="card stats-bar">
+      <div class="tool-group">
+        <span class="stat-pill" id="modeBadge">🌱 分数（1/6, 1/3, 1/2, 2/3）</span>
+        <span class="stat-pill" id="timerBadge">⏱️ 00:00</span>
+        <span class="stat-pill" id="mistakeBadge">ミス：0回</span>
+        <span class="stat-pill" id="streakBadge">🔥 連続クリア：0</span>
+      </div>
+      <div class="tool-group">
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; cursor: pointer;">
+          <input type="checkbox" id="chkShowCommonDen" checked> 通分ガイド表示
+        </label>
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; cursor: pointer;">
+          <input type="checkbox" id="chkAutoCheck" checked> うっかりチェック
+        </label>
+      </div>
+    </div>
+
+    <div class="play-grid">
+      <section class="card board-card">
+        <div class="hint-box" id="hintBox"></div>
+        <div class="frac-board" id="fracBoard"></div>
+        <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted); text-align: center;" id="ruleText">
+          💡 ルール：タテ・ヨコに4種類のタイルを1回ずつ入れ、太枠の合計をピタッと合わせよう！
+        </div>
+      </section>
+
+      <aside class="pad-column">
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="font-size: 14px; font-weight: 900; color: #BE185D;">🍰 使うタイル（4種類）</div>
+          <div class="frac-pad-grid" id="fracPadGrid"></div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="btn-ghost" id="eraseBtn">🧹 消す</button>
+            <button type="button" class="btn-accent" id="hintBtn">💡 通分ヒント</button>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+          <button type="button" class="btn-primary" id="newPuzzleBtn">🎲 新しい問題をつくる</button>
+          <button type="button" class="btn-ghost" id="clearBoardBtn">🔄 この問題をやり直す</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="clearModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size: 46px; line-height: 1;">🏆</div>
+      <h2 style="margin: 0; font-size: 24px; color: #BE185D;">バランス ばっちりクリア！</h2>
+      <div><span class="badge-title" id="clearRankBadge">🌟 分数・小数マスター</span></div>
+      <div style="font-size: 15px; font-weight: 800; color: var(--color-text-muted);" id="clearSummaryText"></div>
+      <div style="display: flex; gap: 8px; justify-content: center;">
+        <button type="button" class="btn-success" id="modalNextBtn">🎲 つぎの問題へ</button>
+        <button type="button" class="btn-ghost" id="modalCloseBtn">とじる</button>
+      </div>
+    </div>
+  </div>
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "frac_balance_nanpre_v1";
+      const memoryStore = {};
+      function safeGetItem(k) { try { return window.localStorage.getItem(k); } catch (e) { return memoryStore[k] || null; } }
+      function safeSetItem(k, v) { memoryStore[k] = String(v); try { window.localStorage.setItem(k, String(v)); } catch (e) {} }
+
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0; a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function shuffleRng(arr, rng) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const t = c[i]; c[i] = c[j]; c[j] = t;
+        }
+        return c;
+      }
+
+      function gcd(a, b) {
+        let x = Math.abs(a), y = Math.abs(b);
+        while (y !== 0) { const t = x % y; x = y; y = t; }
+        return x || 1;
+      }
+
+      function fracHtml(num, den, small) {
+        const g = gcd(num, den);
+        const n = num / g, d = den / g;
+        if (d === 1) return "<span>" + n + "</span>";
+        return '<span class="frac' + (small ? ' small' : '') + '"><span class="frac-num">' + n + '</span><span class="frac-den">' + d + '</span></span>';
+      }
+
+      // すべての計算を整数分子（単位: 1/commonDen）で正確に管理（浮動小数点誤差ゼロ）
+      const LEVEL_CONFIGS = {
+        easy: {
+          commonDen: 6,
+          isMix: false,
+          label: "🌱 分数（1/6, 1/3, 1/2, 2/3）",
+          tiles: [
+            { id: 1, units: 1, label: "1/6", html: fracHtml(1, 6), sub: "6分の1", pct: 17 },
+            { id: 2, units: 2, label: "1/3", html: fracHtml(1, 3), sub: "= 2/6", pct: 33 },
+            { id: 3, units: 3, label: "1/2", html: fracHtml(1, 2), sub: "= 3/6", pct: 50 },
+            { id: 4, units: 4, label: "2/3", html: fracHtml(2, 3), sub: "= 4/6", pct: 67 }
+          ]
+        },
+        medium: {
+          commonDen: 8,
+          isMix: false,
+          label: "🌿 分数（1/8, 1/4, 3/8, 1/2）",
+          tiles: [
+            { id: 1, units: 1, label: "1/8", html: fracHtml(1, 8), sub: "8分の1", pct: 13 },
+            { id: 2, units: 2, label: "1/4", html: fracHtml(1, 4), sub: "= 2/8", pct: 25 },
+            { id: 3, units: 3, label: "3/8", html: fracHtml(3, 8), sub: "8分の3", pct: 38 },
+            { id: 4, units: 4, label: "1/2", html: fracHtml(1, 2), sub: "= 4/8", pct: 50 }
+          ]
+        },
+        hard: {
+          commonDen: 4,
+          isMix: true,
+          label: "🌳 小数×分数ミックス（0.25〜1）",
+          tiles: [
+            { id: 1, units: 1, label: "0.25", html: "<span>0.25</span>", sub: "= 1/4", pct: 25 },
+            { id: 2, units: 2, label: "1/2", html: fracHtml(1, 2), sub: "= 0.5", pct: 50 },
+            { id: 3, units: 3, label: "0.75", html: "<span>0.75</span>", sub: "= 3/4", pct: 75 },
+            { id: 4, units: 4, label: "1", html: "<span>1</span>", sub: "= 4/4", pct: 100 }
+          ]
+        }
+      };
+
+      function formatTargetClueHtml(units, commonDen, isMix) {
+        if (isMix) {
+          const val = (units / commonDen).toFixed(2).replace(/\.?0+$/, "");
+          return "<span>計" + val + "</span>";
+        }
+        return "<span>計</span>" + fracHtml(units, commonDen, true);
+      }
+
+      function generateLatin4(rng) {
+        const base = [[1, 2, 3, 4], [2, 3, 4, 1], [3, 4, 1, 2], [4, 1, 2, 3]];
+        const rOrd = shuffleRng([0, 1, 2, 3], rng);
+        const cOrd = shuffleRng([0, 1, 2, 3], rng);
+        const sOrd = shuffleRng([1, 2, 3, 4], rng);
+        return rOrd.map(function (r) { return cOrd.map(function (c) { return sOrd[base[r][c] - 1]; }); });
+      }
+
+      function generateFracPuzzle(levelKey, seed) {
+        const cfg = LEVEL_CONFIGS[levelKey] || LEVEL_CONFIGS.easy;
+        const n = 4;
+        const rng = createRng(seed || Math.floor(Math.random() * 1000000000));
+        const solution = generateLatin4(rng);
+
+        const visited = Array.from({ length: n }, function () { return Array(n).fill(false); });
+        const cellToCage = Array.from({ length: n }, function () { return Array(n).fill(-1); });
+        const cages = [];
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (visited[r][c]) continue;
+            const cageId = cages.length;
+            const cells = [[r, c]];
+            visited[r][c] = true;
+            cellToCage[r][c] = cageId;
+            const targetLen = rng() < 0.16 ? 1 : 2;
+            while (cells.length < targetLen) {
+              const dList = shuffleRng(dirs, rng);
+              let added = false;
+              for (let d = 0; d < dList.length; d++) {
+                const nr = r + dList[d][0], nc = c + dList[d][1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n && !visited[nr][nc]) {
+                  visited[nr][nc] = true;
+                  cellToCage[nr][nc] = cageId;
+                  cells.push([nr, nc]);
+                  added = true;
+                  break;
+                }
+              }
+              if (!added) break;
+            }
+            cells.sort(function (a, b) { return a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]; });
+            const targetUnits = cells.reduce(function (acc, pos) {
+              const tileId = solution[pos[0]][pos[1]];
+              return acc + cfg.tiles[tileId - 1].units;
+            }, 0);
+            cages.push({ id: cageId, cells: cells, clueCell: cells[0], targetUnits: targetUnits });
+          }
+        }
+        return { levelKey: levelKey, size: n, cfg: cfg, solution: solution, cages: cages, cellToCage: cellToCage };
+      }
+
+      function inspectFracBoard(puzzle, board) {
+        const n = puzzle.size;
+        const conflicts = Array.from({ length: n }, function () { return Array(n).fill(false); });
+        const solvedCages = new Set();
+        let filled = 0, hasError = false;
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const v = board[r][c];
+            if (!v) continue;
+            filled++;
+            for (let k = 0; k < n; k++) {
+              if (k !== c && board[r][k] === v) { conflicts[r][c] = true; hasError = true; }
+              if (k !== r && board[k][c] === v) { conflicts[r][c] = true; hasError = true; }
+            }
+          }
+        }
+        puzzle.cages.forEach(function (cage) {
+          let sumU = 0, full = true;
+          cage.cells.forEach(function (pos) {
+            const v = board[pos[0]][pos[1]];
+            if (!v) full = false;
+            else sumU += puzzle.cfg.tiles[v - 1].units;
+          });
+          if (sumU > cage.targetUnits || (full && sumU !== cage.targetUnits)) {
+            hasError = true;
+            cage.cells.forEach(function (pos) { conflicts[pos[0]][pos[1]] = true; });
+          } else if (full && sumU === cage.targetUnits) {
+            solvedCages.add(cage.id);
+          }
+        });
+        return { conflicts: conflicts, solvedCages: solvedCages, isSolved: filled === n * n && !hasError };
+      }
+
+      function findFracHint(puzzle, board) {
+        const den = puzzle.cfg.commonDen;
+        for (let i = 0; i < puzzle.cages.length; i++) {
+          const cage = puzzle.cages[i];
+          const empties = cage.cells.filter(function (pos) { return !board[pos[0]][pos[1]]; });
+          if (empties.length === 1) {
+            return {
+              cells: cage.cells,
+              message: "💡 ハイライトしたブロックに注目！分母を「" + den + "」にそろえると合計は " + cage.targetUnits + "/" + den + " になるよ。"
+            };
+          }
+        }
+        const firstEmptyCage = puzzle.cages.find(function (c) { return c.cells.some(function (pos) { return !board[pos[0]][pos[1]]; }); });
+        if (firstEmptyCage) {
+          return {
+            cells: firstEmptyCage.cells,
+            message: "💡 ハイライトしたブロックの合計は、通分すると「" + firstEmptyCage.targetUnits + "/" + den + "」だよ！どのタイルの組み合わせかな？"
+          };
+        }
+        return { cells: [], message: "💡 赤くなったマスを見直してみよう！" };
+      }
+
+      let state = { levelKey: "easy", isDaily: false, puzzle: null, board: [], selected: [0, 0], showCommonDen: true, autoCheck: true, mistakes: 0, elapsedSec: 0, streak: 0, solved: false, hintCells: [] };
+      try { const sv = JSON.parse(safeGetItem(STORAGE_KEY) || "null"); if (sv && typeof sv.streak === "number") state.streak = sv.streak; } catch (e) {}
+
+      const el = {
+        lvlEasyBtn: document.getElementById("lvlEasyBtn"),
+        lvlMedBtn: document.getElementById("lvlMedBtn"),
+        lvlHardBtn: document.getElementById("lvlHardBtn"),
+        dailyBtn: document.getElementById("dailyBtn"),
+        modeBadge: document.getElementById("modeBadge"),
+        timerBadge: document.getElementById("timerBadge"),
+        mistakeBadge: document.getElementById("mistakeBadge"),
+        streakBadge: document.getElementById("streakBadge"),
+        chkShowCommonDen: document.getElementById("chkShowCommonDen"),
+        chkAutoCheck: document.getElementById("chkAutoCheck"),
+        hintBox: document.getElementById("hintBox"),
+        fracBoard: document.getElementById("fracBoard"),
+        fracPadGrid: document.getElementById("fracPadGrid"),
+        eraseBtn: document.getElementById("eraseBtn"),
+        hintBtn: document.getElementById("hintBtn"),
+        newPuzzleBtn: document.getElementById("newPuzzleBtn"),
+        clearBoardBtn: document.getElementById("clearBoardBtn"),
+        clearModal: document.getElementById("clearModal"),
+        clearRankBadge: document.getElementById("clearRankBadge"),
+        clearSummaryText: document.getElementById("clearSummaryText"),
+        modalNextBtn: document.getElementById("modalNextBtn"),
+        modalCloseBtn: document.getElementById("modalCloseBtn"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      let toastTimer = null;
+      function showToast(m) { el.toastBox.textContent = m; el.toastBox.classList.add("visible"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { el.toastBox.classList.remove("visible"); }, 2200); }
+      function fmtTime(s) { return String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0"); }
+      let clockId = null;
+      function startClock() { clearInterval(clockId); clockId = setInterval(function () { if (!state.solved) { state.elapsedSec++; el.timerBadge.textContent = "⏱️ " + fmtTime(state.elapsedSec); } }, 1000); }
+
+      function startNew(levelKey, isDaily) {
+        state.levelKey = levelKey || state.levelKey;
+        state.isDaily = Boolean(isDaily);
+        const d = new Date();
+        const dailySeed = (d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate()) * 83 + (state.levelKey === "easy" ? 1 : state.levelKey === "medium" ? 2 : 3);
+        state.puzzle = generateFracPuzzle(state.levelKey, state.isDaily ? dailySeed : Math.floor(Math.random() * 1000000000));
+        state.board = Array.from({ length: 4 }, function () { return [0, 0, 0, 0]; });
+        state.selected = [0, 0]; state.mistakes = 0; state.elapsedSec = 0; state.solved = false; state.hintCells = [];
+        el.hintBox.classList.remove("visible"); el.clearModal.classList.remove("open");
+        startClock(); renderAll();
+      }
+
+      function renderAll() {
+        const p = state.puzzle, n = 4;
+        const st = inspectFracBoard(p, state.board);
+
+        el.lvlEasyBtn.classList.toggle("active", state.levelKey === "easy");
+        el.lvlMedBtn.classList.toggle("active", state.levelKey === "medium");
+        el.lvlHardBtn.classList.toggle("active", state.levelKey === "hard");
+        el.modeBadge.textContent = (state.isDaily ? "📅 今日の1問 " : "") + p.cfg.label;
+        el.timerBadge.textContent = "⏱️ " + fmtTime(state.elapsedSec);
+        el.mistakeBadge.textContent = "ミス：" + state.mistakes + "回";
+        el.streakBadge.textContent = "🔥 連続クリア：" + state.streak;
+
+        // タイルボタン描画
+        el.fracPadGrid.innerHTML = "";
+        p.cfg.tiles.forEach(function (tile) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "frac-pad-btn";
+          btn.setAttribute("data-tile", String(tile.id));
+          btn.innerHTML = tile.html +
+            (state.showCommonDen ? ('<span class="frac-pad-sub">' + tile.sub + '</span>') : '') +
+            '<div class="vol-bar-track"><div class="vol-bar-fill" style="width:' + tile.pct + '%;"></div></div>';
+          el.fracPadGrid.appendChild(btn);
+        });
+
+        const hintSet = new Set(state.hintCells.map(function (pos) { return pos[0] + "," + pos[1]; }));
+        let html = "";
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cageId = p.cellToCage[r][c];
+            const cage = p.cages[cageId];
+            const isTop = r === 0 || p.cellToCage[r - 1][c] !== cageId;
+            const isBottom = r === n - 1 || p.cellToCage[r + 1][c] !== cageId;
+            const isLeft = c === 0 || p.cellToCage[r][c - 1] !== cageId;
+            const isRight = c === n - 1 || p.cellToCage[r][c + 1] !== cageId;
+            const isClue = cage.clueCell[0] === r && cage.clueCell[1] === c;
+            const isSel = state.selected[0] === r && state.selected[1] === c;
+            const isHint = hintSet.has(r + "," + c);
+            const isConf = state.autoCheck && st.conflicts[r][c];
+            const isOk = state.autoCheck && st.solvedCages.has(cageId) && !isConf;
+
+            let cls = "fr-cell";
+            if (isTop) cls += " cage-top";
+            if (isBottom) cls += " cage-bottom";
+            if (isLeft) cls += " cage-left";
+            if (isRight) cls += " cage-right";
+            if (isSel) cls += " selected";
+            if (isHint) cls += " hint-highlight";
+            if (isConf) cls += " conflict";
+            else if (isOk) cls += " cage-ok";
+
+            const v = state.board[r][c];
+            const tileObj = v ? p.cfg.tiles[v - 1] : null;
+            let inner = isClue ? ('<div class="fr-clue">' + formatTargetClueHtml(cage.targetUnits, p.cfg.commonDen, p.cfg.isMix) + '</div>') : "";
+            if (tileObj) {
+              inner += '<div class="fr-val">' + tileObj.html + '</div>' +
+                '<div class="vol-bar-track"><div class="vol-bar-fill" style="width:' + tileObj.pct + '%;"></div></div>';
+            }
+            html += '<div class="' + cls + '" data-r="' + r + '" data-c="' + c + '">' + inner + '</div>';
+          }
+        }
+        el.fracBoard.innerHTML = html;
+
+        if (st.isSolved && !state.solved) {
+          state.solved = true;
+          state.streak++;
+          safeSetItem(STORAGE_KEY, JSON.stringify({ streak: state.streak }));
+          el.streakBadge.textContent = "🔥 連続クリア：" + state.streak;
+          el.clearRankBadge.textContent = state.mistakes === 0 ? "🌟 ノーミス通分マスター！" : "✨ バランスナンプレクリア！";
+          el.clearSummaryText.textContent = "タイム：" + fmtTime(state.elapsedSec) + " ／ ミス：" + state.mistakes + "回";
+          el.clearModal.classList.add("open");
+        }
+      }
+
+      [el.lvlEasyBtn, el.lvlMedBtn, el.lvlHardBtn].forEach(function (btn) {
+        btn.addEventListener("click", function () { startNew(btn.getAttribute("data-level"), false); });
+      });
+      el.dailyBtn.addEventListener("click", function () { startNew(state.levelKey, true); showToast("📅 今日の1問を出題しました！"); });
+      el.chkShowCommonDen.addEventListener("change", function () { state.showCommonDen = el.chkShowCommonDen.checked; renderAll(); });
+      el.chkAutoCheck.addEventListener("change", function () { state.autoCheck = el.chkAutoCheck.checked; renderAll(); });
+      el.fracBoard.addEventListener("click", function (e) {
+        const cell = e.target.closest(".fr-cell");
+        if (cell) { state.selected = [Number(cell.getAttribute("data-r")), Number(cell.getAttribute("data-c"))]; renderAll(); }
+      });
+      el.fracPadGrid.addEventListener("click", function (e) {
+        const b = e.target.closest("[data-tile]");
+        if (!b || state.solved) return;
+        const r = state.selected[0], c = state.selected[1];
+        state.board[r][c] = Number(b.getAttribute("data-tile"));
+        state.hintCells = []; el.hintBox.classList.remove("visible");
+        if (state.autoCheck && inspectFracBoard(state.puzzle, state.board).conflicts[r][c]) state.mistakes++;
+        renderAll();
+      });
+      el.eraseBtn.addEventListener("click", function () {
+        if (state.solved) return;
+        state.board[state.selected[0]][state.selected[1]] = 0; renderAll();
+      });
+      el.hintBtn.addEventListener("click", function () {
+        if (state.solved) return;
+        const h = findFracHint(state.puzzle, state.board);
+        state.hintCells = h.cells; el.hintBox.textContent = h.message; el.hintBox.classList.add("visible"); renderAll();
+      });
+      el.newPuzzleBtn.addEventListener("click", function () { startNew(state.levelKey, false); showToast("🎲 新しい問題を作成しました！"); });
+      el.clearBoardBtn.addEventListener("click", function () {
+        state.board = Array.from({ length: 4 }, function () { return [0, 0, 0, 0]; });
+        state.mistakes = 0; state.elapsedSec = 0; state.solved = false; state.hintCells = []; el.hintBox.classList.remove("visible"); renderAll();
+      });
+      el.modalNextBtn.addEventListener("click", function () { startNew(state.levelKey, false); });
+      el.modalCloseBtn.addEventListener("click", function () { el.clearModal.classList.remove("open"); });
+
+      startNew("easy", false);
+    })();
+  </script>
+</body>
+</html>

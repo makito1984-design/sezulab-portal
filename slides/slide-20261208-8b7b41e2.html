@@ -1,0 +1,2543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>「差分の差分法（DID）」入門｜経済の視点から教育現場での活用まで</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #263354 0%, #161E31 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* 各スライドの基本スタイル */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 30px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* 背景装飾の控えめなドット・図形 */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.08) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 11px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .section-pill.red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 14px;
+      min-height: 0;
+      padding: 10px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・バッジ・メッセージバー・表）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 19px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-split-left {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-split-right {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-size: 15.8px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+      color: #FFFFFF;
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+      color: #FFFFFF;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .card-blue-top {
+      border-top: 6px solid var(--color-primary);
+    }
+
+    .card-orange-top {
+      border-top: 6px solid var(--color-accent);
+      background: #FFFDF9;
+    }
+
+    .card-green-top {
+      border-top: 6px solid var(--color-success);
+      background: #F9FEFB;
+    }
+
+    .card-red-top {
+      border-top: 6px solid var(--color-danger);
+      background: #FFFBFB;
+    }
+
+    .card-purple-top {
+      border-top: 6px solid var(--color-purple);
+      background: #FCFAFF;
+    }
+
+    .mini-note-box {
+      margin-top: 10px;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.8px;
+      line-height: 1.48;
+      border-left: 4px solid var(--color-primary);
+      background: var(--color-primary-soft);
+      color: #1E3A8A;
+    }
+
+    .mini-note-box.orange {
+      border-left-color: var(--color-accent);
+      background: var(--color-accent-soft);
+      color: #7A3E00;
+    }
+
+    .mini-note-box.green {
+      border-left-color: var(--color-success);
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .mini-note-box.red {
+      border-left-color: var(--color-danger);
+      background: var(--color-danger-soft);
+      color: #8B1C1C;
+    }
+
+    /* ==========================================================================
+       スライド個別スタイル
+       ========================================================================== */
+
+    /* スライド1：表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF4FF 58%, #FFF5E5 100%);
+      padding: 38px 50px 24px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.08fr 1.02fr;
+      gap: 30px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 42px;
+      line-height: 1.24;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-word {
+      color: #D97706;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 22px 0;
+      font-size: 18.5px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 11px 16px;
+      font-size: 14px;
+      color: var(--color-text-sub);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 18px 20px 14px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* データ比較テーブル */
+    .data-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+    }
+
+    .data-table th,
+    .data-table td {
+      padding: 11px 12px;
+      text-align: center;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 15px;
+      line-height: 1.38;
+    }
+
+    .data-table th:first-child,
+    .data-table td:first-child {
+      text-align: left;
+      padding-left: 16px;
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .data-table thead th {
+      background: #EEF3FF;
+      color: var(--color-primary-dark);
+      font-size: 14px;
+      font-weight: 800;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .row-treat td {
+      background: #F8FAFF;
+      font-weight: 700;
+    }
+
+    .row-ctrl td {
+      background: #FFFFFF;
+      color: var(--color-text-sub);
+    }
+
+    .diff-pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14.5px;
+      white-space: nowrap;
+    }
+
+    .diff-pill.blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .diff-pill.gray {
+      background: #EEF2F7;
+      color: #475569;
+    }
+
+    .diff-pill.orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .diff-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    /* 計算ステップカード */
+    .calc-box {
+      background: linear-gradient(135deg, #FFF7E8 0%, #FFFFFF 100%);
+      border: 2px solid var(--color-accent);
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .calc-formula {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #FFFFFF;
+      border: 1.5px solid #FDE2B8;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+
+    .calc-result {
+      background: var(--color-accent);
+      color: #FFFFFF;
+      padding: 3px 12px;
+      border-radius: 8px;
+      font-size: 20px;
+    }
+
+    /* グラフコンテナ */
+    .chart-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      box-shadow: 0 6px 16px rgba(30, 58, 138, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .chart-caption {
+      width: 100%;
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* NG / OK 比較カード */
+    .card-ng {
+      border: 2px solid #F7BABA;
+      border-top: 6px solid var(--color-danger);
+      background: linear-gradient(180deg, #FFF7F7 0%, #FFFFFF 35%);
+    }
+
+    .card-ok {
+      border: 2px solid #AEEBD0;
+      border-top: 6px solid var(--color-success);
+      background: linear-gradient(180deg, #F2FCF7 0%, #FFFFFF 35%);
+    }
+
+    /* 3カラム特徴カード */
+    .feature-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+    }
+
+    .icon-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+
+    /* ステップ横並び */
+    .step-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .step-item {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 11px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .step-item.gray {
+      border-left-color: #64748B;
+    }
+
+    .step-item.orange {
+      border-left-color: var(--color-accent);
+      background: #FFFBF3;
+    }
+
+    /* 対応表（スライド11） */
+    .map-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #FFFFFF;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      box-shadow: 0 6px 18px rgba(30, 58, 138, 0.06);
+    }
+
+    .map-table th,
+    .map-table td {
+      padding: 13px 18px;
+      text-align: left;
+      vertical-align: middle;
+      border-bottom: 1px solid var(--color-border);
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .map-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .map-table thead th {
+      font-size: 15.5px;
+      font-weight: 800;
+      padding: 14px 18px;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .col-point {
+      width: 24%;
+      background: #F1F5FF;
+      color: var(--color-primary-dark);
+      font-weight: 800;
+    }
+
+    .col-econ {
+      width: 38%;
+      background: #FFFDF9;
+      color: #6B3E00;
+    }
+
+    .col-econ-head {
+      background: #FFF1D6;
+      color: #8A4B00;
+    }
+
+    .col-edu {
+      width: 38%;
+      background: #F7FDF9;
+      color: #146E4B;
+      font-weight: 700;
+    }
+
+    .col-edu-head {
+      background: #DCFCE7;
+      color: #146E4B;
+    }
+
+    /* まとめ・ロードマップ（スライド12） */
+    .summary-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-top: 5px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 14px 18px;
+    }
+
+    .summary-card.orange {
+      border-top-color: var(--color-accent);
+    }
+
+    .summary-card.green {
+      border-top-color: var(--color-success);
+    }
+
+    .roadmap-row {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .roadmap-step {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.2s ease;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-primary);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #3B68F0;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 発表者メモパネル */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    /* スライド一覧モーダル */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       書き出し補助モード（?export=1&slide=N 用）
+       ========================================================================== */
+    body.export-mode {
+      width: 1280px;
+      height: 720px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    body.export-mode .presentation-viewport {
+      display: block;
+      width: 1280px;
+      height: 720px;
+      background: #FFFFFF;
+    }
+
+    body.export-mode .stage {
+      width: 1280px;
+      height: 720px;
+      transform: none !important;
+    }
+
+    body.export-mode .slide {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    body.export-mode .controls-bar,
+    body.export-mode .notes-drawer,
+    body.export-mode .overview-modal {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：差分の差分法（DID）入門"
+        data-notes="本日は『差分の差分法（DID）』について、まずは経済学の視点と身近な具体例から仕組みをつかみ、そのあと学校教育の具体例に落とし込んでわかりやすく整理していきます。難しい数式を使わずに、グラフと2回の引き算だけで本質が理解できる構成です。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">📊 データリテラシー・校内研修スライド</div>
+            <h1 class="cover-title">
+              「<span class="accent-word">差分の差分法</span>（DID）」入門
+            </h1>
+            <p class="cover-subtitle">
+              まずは<strong>経済の視点・具体例</strong>からしくみをつかみ、<br>
+              <strong>教育現場での活用</strong>までスッキリ理解する
+            </p>
+            <div class="cover-meta">
+              <span>🎯 対象：小学校教員・校内研修</span>
+              <span>📐 構成：全12枚（経済 → 教育）</span>
+              <span>💡 キーワード：因果推論・平行トレンド・効果検証</span>
+            </div>
+          </div>
+
+          <div class="cover-visual" aria-label="差分の差分法のイメージグラフ">
+            <div style="font-size: 14px; font-weight: 800; color: #1E3A8A;">
+              ひと目でわかる「差分の差分法」のしくみ
+            </div>
+            <svg viewBox="0 0 460 300" width="100%" height="auto" role="img" aria-label="施策あり群と施策なし群の前後変化と純粋な効果の図">
+              <defs>
+                <marker id="arrowOrangeCover" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+                  <path d="M0,1 L8,4 L0,7 Z" fill="#FF9F1C"/>
+                </marker>
+              </defs>
+              <!-- 背景グリッド -->
+              <rect x="46" y="20" width="388" height="222" rx="10" fill="#F8FAFF" stroke="#DCE4F5" stroke-width="1.5"/>
+              <line x1="46" y1="80" x2="434" y2="80" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+              <line x1="46" y1="140" x2="434" y2="140" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+              <line x1="46" y1="200" x2="434" y2="200" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+
+              <!-- 施策開始の縦線 -->
+              <line x1="205" y1="24" x2="205" y2="242" stroke="#4F7CFF" stroke-width="2" stroke-dasharray="6 4"/>
+              <rect x="151" y="26" width="108" height="24" rx="12" fill="#4F7CFF"/>
+              <text x="205" y="42" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">施策をスタート</text>
+
+              <!-- 軸ラベル -->
+              <text x="108" y="264" text-anchor="middle" font-size="13" font-weight="800" fill="#52607A">導入前（Before）</text>
+              <text x="296" y="264" text-anchor="middle" font-size="13" font-weight="800" fill="#1E3A8A">導入後（After）</text>
+              <text x="26" y="135" text-anchor="middle" font-size="12" font-weight="800" fill="#52607A" transform="rotate(-90 26 135)">売上・点数など</text>
+
+              <!-- 対照群（施策なし） -->
+              <line x1="108" y1="168" x2="296" y2="138" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+              <circle cx="108" cy="168" r="6" fill="#64748B"/>
+              <circle cx="296" cy="138" r="6" fill="#64748B"/>
+              <text x="108" y="154" text-anchor="middle" font-size="11.5" font-weight="700" fill="#64748B">施策なし（比較相手）</text>
+              <text x="284" y="128" text-anchor="end" font-size="11" font-weight="700" fill="#64748B">共通の波で少し上昇</text>
+
+              <!-- 反事実（もし施策がなかったら） -->
+              <line x1="108" y1="202" x2="296" y2="172" stroke="#4F7CFF" stroke-width="2.5" stroke-dasharray="7 5"/>
+              <circle cx="296" cy="172" r="5" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2.5"/>
+              <text x="280" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="#4F7CFF">施策なしならここだったはず</text>
+
+              <!-- 処置群（施策あり） -->
+              <line x1="108" y1="202" x2="296" y2="78" stroke="#1E3A8A" stroke-width="4.5" stroke-linecap="round"/>
+              <circle cx="108" cy="202" r="6.5" fill="#1E3A8A"/>
+              <circle cx="296" cy="78" r="7" fill="#1E3A8A"/>
+              <text x="108" y="224" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">施策あり（実施側）</text>
+
+              <!-- 純粋な効果の矢印とラベル（右側専用エリアに配置） -->
+              <line x1="312" y1="168" x2="312" y2="85" stroke="#FF9F1C" stroke-width="4.5" marker-end="url(#arrowOrangeCover)"/>
+              <rect x="324" y="102" width="104" height="44" rx="9" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="2"/>
+              <text x="376" y="121" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B45D00">ここが純粋な効果</text>
+              <text x="376" y="138" text-anchor="middle" font-size="11" font-weight="800" fill="#7A4000">（差分の差分）</text>
+            </svg>
+            <div style="font-size: 12.5px; color: #52607A; font-weight: 700;">
+              「もともとの差」も「時代の波」も、2回の引き算でスッキリ取り除く！
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 経済から教育へつなぐデータ活用入門</span>
+          <span class="page-number">1 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：なぜ経済学で生まれたのか？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="経済の視点：なぜ差分の差分法が必要なのか？"
+        data-notes="まずは経済学の視点からスタートします。ある政策やキャンペーンに本当に効果があったか調べる時、薬の治験のようにくじ引きでランダム実験ができれば理想ですが、税金や最低賃金、お店の施策では現実的に困難です。さらにデータには『もともとの実力差』と『景気や季節の波』という2つのノイズが必ず混ざります。これらを同時に打ち消す知恵が、差分の差分法です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">01 ｜ 経済の視点から見る差分の差分法</span>
+          <h2 class="slide-title">なぜ経済学で生まれたのか？——「実験の壁」と「2つのノイズ」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: #FF9F1C;">
+            経済やビジネスでは<strong>「本当にその政策・キャンペーンのおかげで成果が出たのか？」</strong>を知りたいものの、単純な比較だけでは正しい効果が見えません。
+          </div>
+
+          <div class="grid-2">
+            <!-- 左：実験の壁 -->
+            <div class="card card-orange-top" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: #9A4E00;">
+                  <span class="icon-badge" style="background: #FFF5E6;">🚧</span>
+                  壁①：くじ引き実験（RCT）ができない
+                </h3>
+                <ul class="clean-list">
+                  <li>
+                    <span class="bullet-icon bullet-orange">1</span>
+                    <span>薬の治験なら「飲む人・飲まない人」をくじ引きでランダムに分けられる</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-orange">2</span>
+                    <span>しかし<strong>法律・増税・最低賃金・地域商品券</strong>などは、国民をくじ引きで分けるわけにはいかない</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-orange">3</span>
+                    <span>そのため、<strong>「すでに起きた現実のデータ」</strong>から効果を見抜く工夫が必要になる</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mini-note-box orange">
+                <strong>ポイント：</strong>現実の社会・経済データから「原因と結果（因果関係）」を探る研究を<strong>因果推論</strong>と呼びます。
+              </div>
+            </div>
+
+            <!-- 右：2つのノイズ -->
+            <div class="card card-blue-top" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <h3 class="card-title" style="color: #1E3A8A;">
+                  <span class="icon-badge" style="background: #EEF3FF;">🌊</span>
+                  壁②：データに「2つのノイズ」が混ざる
+                </h3>
+                <ul class="clean-list">
+                  <li>
+                    <span class="bullet-icon bullet-blue">A</span>
+                    <span><strong>もともとの実力差：</strong>大都市と地方、駅前の店と郊外の店では、最初から売上や規模が違う</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-blue">B</span>
+                    <span><strong>時代の波（共通の変動）：</strong>好景気・物価上昇・夏休みやボーナス時期など、何もしなくても数字が動く</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-blue">!</span>
+                    <span>単純に「前後だけ」や「2つの店だけ」を比べると、このノイズを施策の効果と勘違いしてしまう</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mini-note-box">
+                <strong>解決のアイデア：</strong>「施策をした側」と「似た条件でしなかった側」の<strong>伸びの差</strong>を引き算する！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">ひとことで言うと</span>
+            <span>差分の差分法（DID）とは、<strong>「前後の変化（1回目の差分）」を「相手の変化と引き算（2回目の差分）」</strong>して、2つのノイズを同時に消す方法！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ 経済の視点から見る差分の差分法</span>
+          <span class="page-number">2 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：経済の具体例① スーパーのクーポン導入
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="経済の具体例①：スーパーのクーポン導入と売上"
+        data-notes="身近なビジネスの例で見てみましょう。スーパーのA店だけに割引クーポンを導入し、立地や規模が似ているB店はそのままにしました。A店は6月から7月で＋300万円増えましたが、クーポンなしのB店もボーナス時期や猛暑の追い風で＋200万円増えています。つまり何もしなくても＋200万円は増える波が来ていたのです。300万から200万を引いた＋100万円が、クーポンの純粋な効果だとわかります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">01 ｜ 経済の視点から見る差分の差分法</span>
+          <h2 class="slide-title">経済の具体例①：A店だけ「クーポン」を出したら売上はいくら増えた？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-split-left">
+            <!-- 左：表と3ステップ計算 -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+              <div style="font-size: 14.5px; color: #52607A; line-height: 1.5;">
+                スーパーチェーンが<strong>A店だけ</strong>に7月から割引クーポンを導入。<br>
+                立地・規模が似ている<strong>B店</strong>はそのままにして1か月の売上を比較しました。
+              </div>
+
+              <table class="data-table" aria-label="スーパーA店とB店の売上比較表">
+                <thead>
+                  <tr>
+                    <th>店舗</th>
+                    <th>導入前（6月）</th>
+                    <th>導入後（7月）</th>
+                    <th>前後の変化（差分①）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-treat">
+                    <td><strong>A店（クーポンあり）</strong></td>
+                    <td>1,000万円</td>
+                    <td>1,300万円</td>
+                    <td><span class="diff-pill blue">＋300万円</span></td>
+                  </tr>
+                  <tr class="row-ctrl">
+                    <td><strong>B店（クーポンなし）</strong></td>
+                    <td>1,200万円</td>
+                    <td>1,400万円</td>
+                    <td><span class="diff-pill gray">＋200万円</span></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="calc-box">
+                <div style="font-size: 14.5px; font-weight: 800; color: #9A4E00;">
+                  🔍 B店の「＋200万円」は、ボーナス・猛暑など“共通の追い風”！
+                </div>
+                <div class="calc-formula">
+                  <span>A店の伸び</span>
+                  <span style="color: #1E3A8A;">＋300万円</span>
+                  <span>−</span>
+                  <span>共通の波（B店）</span>
+                  <span style="color: #64748B;">＋200万円</span>
+                  <span>＝</span>
+                  <span class="calc-result">＋100万円</span>
+                </div>
+                <div style="font-size: 13.5px; color: #52607A; line-height: 1.45;">
+                  「300万円も儲かった！」とぬか喜びせず、<strong>クーポンの純粋な効果は＋100万円</strong>だと冷静に判断できます（広告費が150万円なら赤字！）。
+                </div>
+              </div>
+            </div>
+
+            <!-- 右：SVG折れ線グラフ -->
+            <div class="chart-card">
+              <div class="chart-caption">
+                <span>📈 グラフで見る「もしクーポンがなかったら」</span>
+                <span style="font-size: 12px; color: #52607A;">単位：万円</span>
+              </div>
+              <svg viewBox="0 0 430 330" width="100%" height="auto" role="img" aria-label="A店とB店の6月から7月の売上推移グラフ">
+                <defs>
+                  <marker id="arrowEcon" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+                    <path d="M0,1 L8,4 L0,7 Z" fill="#FF9F1C"/>
+                  </marker>
+                </defs>
+                <!-- 軸とグリッド -->
+                <rect x="64" y="18" width="340" height="248" rx="10" fill="#F8FAFF" stroke="#DCE4F5" stroke-width="1.5"/>
+                <!-- Y目盛り：1500=40, 1400=80, 1300=120, 1200=160, 1100=200, 1000=240 -->
+                <line x1="64" y1="40" x2="404" y2="40" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+                <line x1="64" y1="80" x2="404" y2="80" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+                <line x1="64" y1="120" x2="404" y2="120" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+                <line x1="64" y1="160" x2="404" y2="160" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+                <line x1="64" y1="200" x2="404" y2="200" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+                <line x1="64" y1="240" x2="404" y2="240" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+
+                <text x="56" y="44" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">1,500</text>
+                <text x="56" y="84" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">1,400</text>
+                <text x="56" y="124" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">1,300</text>
+                <text x="56" y="164" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">1,200</text>
+                <text x="56" y="204" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">1,100</text>
+                <text x="56" y="244" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">1,000</text>
+
+                <!-- Xラベル -->
+                <text x="122" y="290" text-anchor="middle" font-size="13.5" font-weight="800" fill="#52607A">6月（導入前）</text>
+                <text x="286" y="290" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E3A8A">7月（導入後）</text>
+
+                <!-- B店（クーポンなし）：1200(y=160) -> 1400(y=80) -->
+                <line x1="122" y1="160" x2="286" y2="80" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="122" cy="160" r="6" fill="#64748B"/>
+                <circle cx="286" cy="80" r="6" fill="#64748B"/>
+                <text x="122" y="144" text-anchor="middle" font-size="11.5" font-weight="800" fill="#64748B">B店 1,200</text>
+                <text x="286" y="64" text-anchor="middle" font-size="12" font-weight="800" fill="#64748B">B店 1,400</text>
+                <rect x="148" y="84" width="96" height="22" rx="6" fill="#EEF2F7"/>
+                <text x="196" y="99" text-anchor="middle" font-size="11" font-weight="800" fill="#475569">共通の波 ＋200</text>
+
+                <!-- A店・反事実：1000(y=240) -> 1200(y=160) -->
+                <line x1="122" y1="240" x2="286" y2="160" stroke="#4F7CFF" stroke-width="2.5" stroke-dasharray="6 5"/>
+                <circle cx="286" cy="160" r="5.5" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2.5"/>
+                <text x="282" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#4F7CFF">クーポンなしなら 1,200</text>
+
+                <!-- A店・実測：1000(y=240) -> 1300(y=120) -->
+                <line x1="122" y1="240" x2="286" y2="120" stroke="#1E3A8A" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="122" cy="240" r="6.5" fill="#1E3A8A"/>
+                <circle cx="286" cy="120" r="7" fill="#1E3A8A"/>
+                <text x="122" y="258" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">A店 1,000</text>
+                <text x="274" y="114" text-anchor="end" font-size="12" font-weight="800" fill="#1E3A8A">A店 1,300</text>
+
+                <!-- 純粋な効果：y=160 -> y=120（右側専用エリアに配置） -->
+                <line x1="302" y1="158" x2="302" y2="126" stroke="#FF9F1C" stroke-width="4.5" marker-end="url(#arrowEcon)"/>
+                <rect x="312" y="116" width="88" height="48" rx="8" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="2"/>
+                <text x="356" y="135" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9A4E00">クーポン効果</text>
+                <text x="356" y="155" text-anchor="middle" font-size="13.5" font-weight="900" fill="#D97706">＋100万円</text>
+              </svg>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">ビジネスの教訓</span>
+            <span>「B店の方がもともと売上は大きい（元の差）」ことも、「7月は全体が伸びた（季節の波）」ことも、<strong>両方きれいに打ち消せる！</strong></span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ 経済の視点から見る差分の差分法</span>
+          <span class="page-number">3 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：経済の具体例② 最低賃金と雇用（カード＆クルーガー研究）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="経済の具体例②：最低賃金と雇用（ノーベル賞研究）"
+        data-notes="経済学で最も有名な実例をご紹介します。1990年代のアメリカで、デビッド・カードとアラン・クルーガーが行った『最低賃金と雇用』の研究です。当時は『最低賃金を上げると人件費が増えてバイトが減る』のが常識でした。二人は最低賃金を上げたニュージャージー州と、すぐ隣で据え置いたペンシルベニア州のファストフード店を差分の差分法で比較。結果、景気の影響を差し引いても雇用は減っていなかったことがわかり、経済学の常識を塗り替え、カード氏は後にノーベル経済学賞を受賞しました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">01 ｜ 経済の視点から見る差分の差分法</span>
+          <h2 class="slide-title">経済の具体例②：最低賃金を上げるとバイトは減る？（ノーベル賞研究）</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            <strong>カード＆クルーガー研究（1994年）</strong>：差分の差分法を一躍有名にし、デビッド・カード氏の<strong>ノーベル経済学賞（2021年）</strong>受賞にもつながった歴史的実例です。
+          </div>
+
+          <div class="grid-2">
+            <!-- 左：2つの州の比較図解 -->
+            <div class="chart-card" style="justify-content: space-between;">
+              <div class="chart-caption">
+                <span>🗺️ 隣り合う2つの州で起きた「自然実験」</span>
+                <span style="font-size: 12px; color: #52607A;">対象：ファストフード店</span>
+              </div>
+              <svg viewBox="0 0 480 250" width="100%" height="auto" role="img" aria-label="ペンシルベニア州とニュージャージー州の比較図">
+                <!-- ペンシルベニア州（左） -->
+                <rect x="16" y="26" width="206" height="176" rx="18" fill="#F1F5F9" stroke="#94A3B8" stroke-width="2.5"/>
+                <rect x="34" y="42" width="170" height="28" rx="8" fill="#64748B"/>
+                <text x="119" y="61" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">ペンシルベニア州（比較側）</text>
+                <text x="119" y="100" text-anchor="middle" font-size="14" font-weight="800" fill="#334155">最低賃金：そのまま据え置き</text>
+                <text x="119" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#64748B">時給 4.25ドル → 4.25ドル</text>
+                <rect x="36" y="142" width="166" height="44" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+                <text x="119" y="161" text-anchor="middle" font-size="12" font-weight="700" fill="#64748B">景気後退などの</text>
+                <text x="119" y="178" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">「共通の波」を測るモノサシ</text>
+
+                <!-- 州境ライン -->
+                <line x1="240" y1="20" x2="240" y2="212" stroke="#4F7CFF" stroke-width="3" stroke-dasharray="6 5"/>
+                <rect x="218" y="96" width="44" height="26" rx="13" fill="#4F7CFF"/>
+                <text x="240" y="113" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">州境</text>
+
+                <!-- ニュージャージー州（右） -->
+                <rect x="258" y="26" width="206" height="176" rx="18" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2.5"/>
+                <rect x="276" y="42" width="170" height="28" rx="8" fill="#1E3A8A"/>
+                <text x="361" y="61" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">ニュージャージー州（実施側）</text>
+                <text x="361" y="100" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">最低賃金：引き上げ！</text>
+                <text x="361" y="124" text-anchor="middle" font-size="13" font-weight="800" fill="#D97706">時給 4.25ドル → 5.05ドル</text>
+                <rect x="278" y="142" width="166" height="44" rx="10" fill="#FFF7E8" stroke="#FF9F1C" stroke-width="1.5"/>
+                <text x="361" y="161" text-anchor="middle" font-size="12" font-weight="700" fill="#9A4E00">景気の波＋引き上げ効果</text>
+                <text x="361" y="178" text-anchor="middle" font-size="12.5" font-weight="800" fill="#B45D00">前後の従業員数を調査</text>
+
+                <!-- 下部注記 -->
+                <text x="240" y="236" text-anchor="middle" font-size="13" font-weight="800" fill="#1E3A8A">
+                  隣り合っていて経済状況や景気がよく似ている 2州を比較！
+                </text>
+              </svg>
+            </div>
+
+            <!-- 右：常識を覆した発見 -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+              <div class="card card-red-top" style="padding: 15px 18px;">
+                <h3 class="card-title" style="color: #B71C1C; font-size: 17.5px; margin-bottom: 6px;">
+                  💭 当時の経済学の「常識」
+                </h3>
+                <p style="margin: 0; font-size: 14.8px; line-height: 1.5; color: #52607A;">
+                  「最低賃金を上げれば、お店は人件費を払えなくなって<strong>アルバイトの雇用が必ず減るはずだ</strong>」と信じられていた。
+                </p>
+              </div>
+
+              <div class="card card-green-top" style="padding: 15px 18px;">
+                <h3 class="card-title" style="color: #146E4B; font-size: 17.5px; margin-bottom: 6px;">
+                  💡 差分の差分法で見えた「現実」
+                </h3>
+                <ul class="clean-list">
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span>ペンシルベニア州の雇用変化（当時の景気後退の波）を差し引いて比較した</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <span>結果、<strong>最低賃金を上げた州でも雇用は減っていなかった</strong>（むしろわずかに増加傾向）</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div class="mini-note-box">
+                <strong>なぜ画期的だった？：</strong>「思い込み」や「理論だけ」で政策を決めず、<strong>現実のデータから冷静に検証する（EBPM：証拠に基づく政策立案）</strong>流れを一気に広げました。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ここまでのまとめ</span>
+            <span>差分の差分法は、<strong>「似た相手（隣の州・似た店）の変化をモノサシにする」</strong>ことで、現実社会の政策効果を測れる強力な武器！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ 経済の視点から見る差分の差分法</span>
+          <span class="page-number">4 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：大前提「平行トレンド仮定」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="大前提：平行トレンド仮定とは？"
+        data-notes="差分の差分法を使うときに最も重要なルールが1つだけあります。それが『平行トレンド仮定』です。難しい名前に聞こえますが、意味はシンプルで『もし施策がなかったら、2つのグループは同じペースで増減していたはず』という前提です。左の図のように導入前の動きが平行なら信頼できますが、右の図のように導入前から勢いが違っていたら、施策の効果とは言い切れません。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">01 ｜ 経済の視点から見る差分の差分法</span>
+          <h2 class="slide-title">これだけは外せない大前提：「平行トレンド仮定」とは？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            <strong>平行トレンド仮定</strong> ＝ 「もし政策やキャンペーンがなかったら、<strong>2つのグループは同じペースで推移していたはずだ</strong>」と言えること。
+          </div>
+
+          <div class="grid-2">
+            <!-- 左：成り立つパターン（OK） -->
+            <div class="card card-ok" style="display: flex; flex-direction: column; justify-content: space-between; gap: 8px;">
+              <h3 class="card-title" style="color: #146E4B; font-size: 18px; margin-bottom: 2px;">
+                ⭕ 成り立つ例：導入前が「平行」に動いている
+              </h3>
+              <svg viewBox="0 0 460 205" width="100%" height="auto" role="img" aria-label="平行トレンドが成り立つグラフ">
+                <rect x="34" y="10" width="406" height="162" rx="10" fill="#FFFFFF" stroke="#D1FAE5" stroke-width="1.5"/>
+                <line x1="270" y1="14" x2="270" y2="170" stroke="#2EBD85" stroke-width="2" stroke-dasharray="5 4"/>
+                <text x="270" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="#146E4B">施策スタート</text>
+
+                <!-- 比較側 -->
+                <polyline points="75,112 165,102 255,92 385,78" fill="none" stroke="#94A3B8" stroke-width="3.5"/>
+                <circle cx="75" cy="112" r="4.5" fill="#64748B"/>
+                <circle cx="165" cy="102" r="4.5" fill="#64748B"/>
+                <circle cx="255" cy="92" r="4.5" fill="#64748B"/>
+                <circle cx="385" cy="78" r="4.5" fill="#64748B"/>
+
+                <!-- 実施側（導入前は平行、導入後にグッと上昇） -->
+                <polyline points="75,146 165,136 255,126 385,56" fill="none" stroke="#1E3A8A" stroke-width="4"/>
+                <line x1="255" y1="126" x2="385" y2="112" stroke="#4F7CFF" stroke-width="2" stroke-dasharray="5 4"/>
+                <circle cx="75" cy="146" r="5" fill="#1E3A8A"/>
+                <circle cx="165" cy="136" r="5" fill="#1E3A8A"/>
+                <circle cx="255" cy="126" r="5" fill="#1E3A8A"/>
+                <circle cx="385" cy="56" r="6" fill="#1E3A8A"/>
+
+                <!-- 平行マーク -->
+                <rect x="112" y="148" width="108" height="20" rx="6" fill="#E9F9F2"/>
+                <text x="166" y="162" text-anchor="middle" font-size="11" font-weight="800" fill="#146E4B">導入前は平行！</text>
+
+                <!-- 効果矢印 -->
+                <line x1="400" y1="110" x2="400" y2="60" stroke="#FF9F1C" stroke-width="4"/>
+                <text x="394" y="138" text-anchor="end" font-size="11.5" font-weight="800" fill="#D97706">信頼できる効果</text>
+
+                <text x="75" y="190" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52607A">4月</text>
+                <text x="165" y="190" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52607A">5月</text>
+                <text x="255" y="190" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52607A">6月</text>
+                <text x="385" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#1E3A8A">7月（後）</text>
+              </svg>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48; color: #146E4B; font-weight: 700;">
+                高さ（もともとの差）は違っていてもOK！<strong>「上がり下がりの傾き（ペース）」が同じ</strong>なら、導入後の差を施策の効果と言えます。
+              </p>
+            </div>
+
+            <!-- 右：成り立たないパターン（NG） -->
+            <div class="card card-ng" style="display: flex; flex-direction: column; justify-content: space-between; gap: 8px;">
+              <h3 class="card-title" style="color: #B71C1C; font-size: 18px; margin-bottom: 2px;">
+                ❌ 成り立たない例：導入前から勢いが違う
+              </h3>
+              <svg viewBox="0 0 460 205" width="100%" height="auto" role="img" aria-label="平行トレンドが崩れているグラフ">
+                <rect x="34" y="10" width="406" height="162" rx="10" fill="#FFFFFF" stroke="#FECACA" stroke-width="1.5"/>
+                <line x1="270" y1="14" x2="270" y2="170" stroke="#EF5350" stroke-width="2" stroke-dasharray="5 4"/>
+                <text x="270" y="28" text-anchor="middle" font-size="11" font-weight="800" fill="#B71C1C">施策スタート</text>
+
+                <!-- 比較側（横ばい） -->
+                <polyline points="75,112 165,112 255,110 385,108" fill="none" stroke="#94A3B8" stroke-width="3.5"/>
+                <circle cx="75" cy="112" r="4.5" fill="#64748B"/>
+                <circle cx="165" cy="112" r="4.5" fill="#64748B"/>
+                <circle cx="255" cy="110" r="4.5" fill="#64748B"/>
+                <circle cx="385" cy="108" r="4.5" fill="#64748B"/>
+
+                <!-- 実施側（もともと急上昇中） -->
+                <polyline points="75,156 165,126 255,96 385,56" fill="none" stroke="#EF5350" stroke-width="4"/>
+                <circle cx="75" cy="156" r="5" fill="#EF5350"/>
+                <circle cx="165" cy="126" r="5" fill="#EF5350"/>
+                <circle cx="255" cy="96" r="5" fill="#EF5350"/>
+                <circle cx="385" cy="56" r="6" fill="#EF5350"/>
+
+                <rect x="92" y="42" width="166" height="22" rx="6" fill="#FFEEEE"/>
+                <text x="175" y="57" text-anchor="middle" font-size="11" font-weight="800" fill="#B71C1C">前から勝手に急上昇中…</text>
+
+                <text x="385" y="138" text-anchor="end" font-size="11.5" font-weight="800" fill="#B71C1C">施策なしでも上がったかも？</text>
+
+                <text x="75" y="190" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52607A">4月</text>
+                <text x="165" y="190" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52607A">5月</text>
+                <text x="255" y="190" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52607A">6月</text>
+                <text x="385" y="190" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B71C1C">7月（後）</text>
+              </svg>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48; color: #8B1C1C; font-weight: 700;">
+                施策を始める前から伸び方が違う場合、導入後に伸びても<strong>「元の勢いのまま伸びただけ」</strong>と区別できなくなります。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">確認のコツ</span>
+            <span>「導入前1回」だけでなく、<strong>導入前のデータを2〜3時点さかのぼって平行か確認する</strong>と、ぐっと説得力が高まります！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ 経済の視点から見る差分の差分法</span>
+          <span class="page-number">5 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：経済から教育へ（学校現場との共通点）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="経済から教育へ：学校現場との3つの共通点"
+        data-notes="ここから後半、学校教育の場面に移ります。実は学校現場の悩みは経済とそっくりです。1つ目に、子どもをくじ引きで分けて指導を制限することはできません。2つ目に、クラスや学校ごとにもともとの学力差があります。3つ目に、時間がたてば子どもは自然に成長しますし、テストの難易度も毎回変わります。だからこそ、経済学の差分の差分法が教育現場でもそのまま活きるのです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">02 ｜ 教育現場での差分の差分法</span>
+          <h2 class="slide-title">実は「学校現場」は経済とまったく同じ悩みを持っている</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: #2EBD85;">
+            「新しいドリルや指導法、本当に効果があったのかな？」と考えるとき、学校には<strong>経済とまったく同じ3つの特徴</strong>があります。
+          </div>
+
+          <div class="grid-3">
+            <!-- 共通点1 -->
+            <div class="feature-card card-blue-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div class="icon-badge" style="background: #EEF3FF;">🎲</div>
+                  <h3 style="margin: 0; font-size: 17.5px; color: #1E3A8A;">① くじ引き実験が難しい</h3>
+                </div>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: #52607A;">
+                  同じクラスの中で「Aさんには良い教材を使い、Bさんには使わない」といったランダム実験は、<strong>教育の公平性</strong>から行いにくい。
+                </p>
+              </div>
+              <div class="mini-note-box">
+                <strong>経済と同じ：</strong>法律や税金をくじ引きで分けられないのと同じ！
+              </div>
+            </div>
+
+            <!-- 共通点2 -->
+            <div class="feature-card card-orange-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div class="icon-badge" style="background: #FFF5E6;">🏫</div>
+                  <h3 style="margin: 0; font-size: 17.5px; color: #9A4E00;">② もともとの差がある</h3>
+                </div>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: #52607A;">
+                  1組と2組、あるいはA小学校とB小学校では、<strong>もともと平均点や学習習慣に違いがある</strong>のが当たり前。
+                </p>
+              </div>
+              <div class="mini-note-box orange">
+                <strong>経済と同じ：</strong>駅前店と郊外店の売上規模の違いと同じ！
+              </div>
+            </div>
+
+            <!-- 共通点3 -->
+            <div class="feature-card card-green-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div class="icon-badge" style="background: #E9F9F2;">🌱</div>
+                  <h3 style="margin: 0; font-size: 17.5px; color: #146E4B;">③ 共通の「波」が混ざる</h3>
+                </div>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.55; color: #52607A;">
+                  学期が進めば子どもは<strong>自然に成長</strong>するし、単元によって<strong>テストの難易度</strong>も毎回変わる（優しい単元なら全員の点が上がる）。
+                </p>
+              </div>
+              <div class="mini-note-box green">
+                <strong>経済と同じ：</strong>景気やボーナス・猛暑の追い風と同じ！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner green">
+            <span class="banner-badge">ここがポイント</span>
+            <span>クラスや学校を<strong>「前後の伸びの差」で比べる差分の差分法</strong>を使えば、自然成長やテスト難易度を取り除いた本当の効果が見える！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 教育現場での差分の差分法</span>
+          <span class="page-number">6 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：教育の具体例① 算数アプリ導入（データと2つの見誤り）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="教育の具体例①：算数アプリ導入と「2つの見誤り」"
+        data-notes="いちばん身近なクラス単位の例で見てみましょう。4年1組だけに新しい算数ドリルアプリを1か月導入し、4年2組はこれまで通りの紙ドリルで学習しました。5月と6月のテスト平均点は表の通りです。ここでよくある失敗が2つあります。1つ目は1組の前後だけ見て『＋12点すごい！』と思うこと。テストが簡単だっただけかもしれません。2つ目は6月の結果だけ見て『82点対80点でたった＋2点か』と思うこと。もともと2組が5点高かったことを見落としています。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">02 ｜ 教育現場での差分の差分法</span>
+          <h2 class="slide-title">教育の具体例①：4年1組に「新しい算数アプリ」を導入したら？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: #2EBD85;">
+            <strong>状況設定：</strong>4年<strong>1組だけ</strong>に新しい算数ドリルアプリを1か月導入。<strong>2組</strong>はこれまで通りの紙ドリルで学習し、5月・6月のテスト平均点を比べました。
+          </div>
+
+          <div class="grid-split-left">
+            <!-- 左：テスト結果テーブル -->
+            <div style="display: flex; flex-direction: column; justify-content: center; gap: 14px;">
+              <table class="data-table" aria-label="4年1組と2組の算数テスト平均点比較">
+                <thead>
+                  <tr>
+                    <th>クラス</th>
+                    <th>導入前（5月）</th>
+                    <th>導入後（6月）</th>
+                    <th>前後の伸び（差分①）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="row-treat">
+                    <td><strong>4年1組（アプリ導入）</strong></td>
+                    <td>70点</td>
+                    <td>82点</td>
+                    <td><span class="diff-pill blue">＋12点</span></td>
+                  </tr>
+                  <tr class="row-ctrl">
+                    <td><strong>4年2組（これまで通り）</strong></td>
+                    <td>75点</td>
+                    <td>80点</td>
+                    <td><span class="diff-pill gray">＋5点</span></td>
+                  </tr>
+                </tbody>
+              </table>
+
+              <div class="card" style="background: #F8FAFF; padding: 14px 18px;">
+                <div style="font-size: 14.5px; font-weight: 800; color: #1E3A8A; margin-bottom: 6px;">
+                  🤔 この表を見て、あなたならアプリの効果を何点と答えますか？
+                </div>
+                <div style="display: flex; gap: 12px; flex-wrap: wrap; font-size: 14px; font-weight: 700; color: #52607A;">
+                  <span>A. ＋12点？</span>
+                  <span>B. ＋2点？</span>
+                  <span style="color: #D97706;">C. それとも ＋7点？</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右：よくある2つの見誤り -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 12px;">
+              <div class="card card-ng" style="padding: 15px 18px;">
+                <h3 class="card-title" style="color: #B71C1C; font-size: 17px; margin-bottom: 6px;">
+                  ❌ 見誤り①：1組の前後だけ見る（＋12点！）
+                </h3>
+                <p style="margin: 0; font-size: 14.2px; line-height: 1.5; color: #52607A;">
+                  アプリを使っていない2組も＋5点上がっています。<strong>6月のテストが易しかっただけ・自然な成長分</strong>まで、アプリの手柄にしてしまっています（過大評価）。
+                </p>
+              </div>
+
+              <div class="card card-ng" style="padding: 15px 18px;">
+                <h3 class="card-title" style="color: #B71C1C; font-size: 17px; margin-bottom: 6px;">
+                  ❌ 見誤り②：導入後の2クラスだけ比べる（＋2点？）
+                </h3>
+                <p style="margin: 0; font-size: 14.2px; line-height: 1.5; color: #52607A;">
+                  6月は「82点 vs 80点」で差は2点ですが、<strong>もともと2組の方が5点高かった</strong>事実が無視されており、アプリの効果を小さく見積もりすぎています（過小評価）。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">次のスライドへ</span>
+            <span>この2つの見誤りを一気に解決するのが<strong>差分の差分法</strong>！グラフと式で「＋7点」の正体を見てみましょう。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 教育現場での差分の差分法</span>
+          <span class="page-number">7 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：教育の具体例① グラフと式で見る「＋7点」の正体
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="教育の具体例①：グラフと式で見る「純粋な効果 ＋7点」"
+        data-notes="グラフにすると一目瞭然です。アプリを使っていない2組は75点から80点へ＋5点伸びました。これが『テストの易しさや自然な成長』の分です。もし1組もアプリを使わなかったら、同じように70点＋5点＝75点になっていたはずです。しかし実際の1組は82点まで伸びました。点線の75点と実測の82点の差、つまり＋7点が、アプリ本来の効果と推定できます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">02 ｜ 教育現場での差分の差分法</span>
+          <h2 class="slide-title">2つのノイズを消すと見える！アプリ本来の効果は「＋7点」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-split-right">
+            <!-- 左：SVGグラフ -->
+            <div class="chart-card">
+              <div class="chart-caption">
+                <span>📊 4年1組 vs 4年2組の点数グラフ</span>
+                <span style="font-size: 12px; color: #52607A;">単位：点</span>
+              </div>
+              <svg viewBox="0 0 430 335" width="100%" height="auto" role="img" aria-label="4年1組と2組の5月から6月のテスト平均点推移グラフ">
+                <defs>
+                  <marker id="arrowEdu" markerWidth="8" markerHeight="8" refX="4" refY="4" orient="auto">
+                    <path d="M0,1 L8,4 L0,7 Z" fill="#FF9F1C"/>
+                  </marker>
+                </defs>
+                <!-- 背景エリア：85=40, 80=100, 75=160, 70=220, 65=280 (1点=12px) -->
+                <rect x="54" y="18" width="352" height="266" rx="10" fill="#F8FAFF" stroke="#DCE4F5" stroke-width="1.5"/>
+                <line x1="54" y1="40" x2="406" y2="40" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+                <line x1="54" y1="100" x2="406" y2="100" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+                <line x1="54" y1="160" x2="406" y2="160" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+                <line x1="54" y1="220" x2="406" y2="220" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+                <line x1="54" y1="280" x2="406" y2="280" stroke="#E5ECF8" stroke-dasharray="4 4"/>
+
+                <text x="46" y="44" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">85点</text>
+                <text x="46" y="104" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">80点</text>
+                <text x="46" y="164" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">75点</text>
+                <text x="46" y="224" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">70点</text>
+                <text x="46" y="284" text-anchor="end" font-size="11.5" font-weight="700" fill="#64748B">65点</text>
+
+                <!-- Xラベル -->
+                <text x="122" y="308" text-anchor="middle" font-size="13.5" font-weight="800" fill="#52607A">5月（導入前）</text>
+                <text x="282" y="308" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E3A8A">6月（導入後）</text>
+
+                <!-- 2組（紙ドリル）：75(y=160) -> 80(y=100) -->
+                <line x1="122" y1="160" x2="282" y2="100" stroke="#94A3B8" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="122" cy="160" r="6" fill="#64748B"/>
+                <circle cx="282" cy="100" r="6" fill="#64748B"/>
+                <text x="114" y="144" text-anchor="middle" font-size="11.5" font-weight="800" fill="#64748B">2組 75点</text>
+                <text x="280" y="122" text-anchor="middle" font-size="11.5" font-weight="800" fill="#64748B">2組 80点</text>
+                <rect x="134" y="92" width="102" height="22" rx="6" fill="#EEF2F7"/>
+                <text x="185" y="107" text-anchor="middle" font-size="10.5" font-weight="800" fill="#475569">自然成長等 ＋5点</text>
+
+                <!-- 1組・反事実：70(y=220) -> 75(y=160) -->
+                <line x1="122" y1="220" x2="282" y2="160" stroke="#4F7CFF" stroke-width="2.5" stroke-dasharray="6 5"/>
+                <circle cx="282" cy="160" r="5.5" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2.5"/>
+                <text x="278" y="182" text-anchor="middle" font-size="11" font-weight="800" fill="#4F7CFF">アプリなしなら 75点</text>
+
+                <!-- 1組・実測：70(y=220) -> 82(y=76) -->
+                <line x1="122" y1="220" x2="282" y2="76" stroke="#1E3A8A" stroke-width="4.5" stroke-linecap="round"/>
+                <circle cx="122" cy="220" r="6.5" fill="#1E3A8A"/>
+                <circle cx="282" cy="76" r="7" fill="#1E3A8A"/>
+                <text x="122" y="242" text-anchor="middle" font-size="12" font-weight="800" fill="#1E3A8A">1組 70点</text>
+                <text x="282" y="60" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">1組 82点</text>
+
+                <!-- 純粋な効果：y=160 -> y=76（右側専用エリアに配置） -->
+                <line x1="300" y1="156" x2="300" y2="83" stroke="#FF9F1C" stroke-width="5" marker-end="url(#arrowEdu)"/>
+                <rect x="310" y="92" width="90" height="54" rx="10" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="2"/>
+                <text x="355" y="112" text-anchor="middle" font-size="10.5" font-weight="800" fill="#9A4E00">アプリの効果</text>
+                <text x="355" y="135" text-anchor="middle" font-size="16" font-weight="900" fill="#D97706">＋7点！</text>
+              </svg>
+            </div>
+
+            <!-- 右：3ステップ計算 -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 11px;">
+              <div class="step-row">
+                <div class="step-item">
+                  <div>
+                    <div style="font-size: 12px; font-weight: 800; color: #4F7CFF;">STEP 1 ｜ 1組（アプリ導入）の伸び</div>
+                    <div style="font-size: 14.5px; color: #52607A; margin-top: 2px;">5月（70点）→ 6月（82点）</div>
+                  </div>
+                  <span class="diff-pill blue" style="font-size: 17px;">＋12点</span>
+                </div>
+
+                <div class="step-item gray">
+                  <div>
+                    <div style="font-size: 12px; font-weight: 800; color: #64748B;">STEP 2 ｜ 2組（従来通り）の伸び＝共通の波</div>
+                    <div style="font-size: 14.5px; color: #52607A; margin-top: 2px;">5月（75点）→ 6月（80点）※自然成長・テスト易化</div>
+                  </div>
+                  <span class="diff-pill gray" style="font-size: 17px;">＋5点</span>
+                </div>
+
+                <div class="step-item orange">
+                  <div>
+                    <div style="font-size: 12px; font-weight: 800; color: #D97706;">STEP 3 ｜ 差分の差分（1組の伸び − 2組の伸び）</div>
+                    <div style="font-size: 14.5px; color: #7A4000; font-weight: 700; margin-top: 2px;">もし1組がアプリなしなら「70＋5＝75点」のはず！</div>
+                  </div>
+                  <span class="diff-pill orange" style="font-size: 19px;">＋7点</span>
+                </div>
+              </div>
+
+              <div class="calc-box">
+                <div style="font-size: 13.5px; font-weight: 800; color: #9A4E00;">📐 1行で書く計算式</div>
+                <div class="calc-formula" style="font-size: 17px;">
+                  <span>(82 − 70)</span>
+                  <span>−</span>
+                  <span>(80 − 75)</span>
+                  <span>＝</span>
+                  <span>12 − 5</span>
+                  <span>＝</span>
+                  <span class="calc-result">＋7点</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner green">
+            <span class="banner-badge">スッキリ納得</span>
+            <span><strong>「元のクラス差（5点）」</strong>も<strong>「テストの易しさ・自然成長（＋5点）」</strong>も両方リセットして、純粋なアプリ効果だけを取り出せました！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 教育現場での差分の差分法</span>
+          <span class="page-number">8 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 9：教育の具体例② 学校・自治体単位での活用
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="教育の具体例②：学校全体・自治体単位の施策を比べる"
+        data-notes="クラス単位だけでなく、学校全体や自治体レベルの取組でも同じ考え方が使えます。経済の例で見た『隣り合う2つの州の比較』を、そのまま『先行導入校と来年度導入校の比較』に置き換えるイメージです。たとえばICT支援員の配置、少人数学級、タブレットの家庭持ち帰りなど、全国的なGIGA推進の波や学期の忙しさを差し引いて効果を検証できるので、教育委員会や校内研究での報告にも大きな説得力を持ちます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">02 ｜ 教育現場での差分の差分法</span>
+          <h2 class="slide-title">教育の具体例②：学校全体・自治体単位の施策を比べる</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: #4F7CFF;">
+            経済の<strong>「隣り合う2つの州」</strong>と同じ発想で、<strong>「今年度 先行導入したA校」</strong>と<strong>「地域環境が似ていて来年度導入のB校」</strong>を比べます。
+          </div>
+
+          <div class="grid-3">
+            <!-- 事例1 -->
+            <div class="feature-card card-blue-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div class="icon-badge" style="background: #EEF3FF;">💻</div>
+                  <h3 style="margin: 0; font-size: 17px; color: #1E3A8A;">ICT支援員の毎週配置</h3>
+                </div>
+                <ul class="clean-list" style="gap: 7px;">
+                  <li>
+                    <span class="bullet-icon bullet-blue">比</span>
+                    <span>A小（今年度配置）vs B小（未配置）</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-blue">測</span>
+                    <span>端末活用率・先生の教材準備時間</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mini-note-box">
+                <strong>消せる波：</strong>全国的なGIGA推進の追い風や、学期ごとの忙しさの波を差し引ける！
+              </div>
+            </div>
+
+            <!-- 事例2 -->
+            <div class="feature-card card-orange-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div class="icon-badge" style="background: #FFF5E6;">👩‍🏫</div>
+                  <h3 style="margin: 0; font-size: 17px; color: #9A4E00;">少人数学級・TT導入</h3>
+                </div>
+                <ul class="clean-list" style="gap: 7px;">
+                  <li>
+                    <span class="bullet-icon bullet-orange">比</span>
+                    <span>先行導入した学年・学校 vs 従来校</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-orange">測</span>
+                    <span>算数の定着率・「質問しやすい」意識</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mini-note-box orange">
+                <strong>消せる波：</strong>学力調査の年度ごとの難易度差や、地域全体の学習環境の変化を除外！
+              </div>
+            </div>
+
+            <!-- 事例3 -->
+            <div class="feature-card card-green-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div class="icon-badge" style="background: #E9F9F2;">📚</div>
+                  <h3 style="margin: 0; font-size: 17px; color: #146E4B;">朝10分学習・持ち帰り</h3>
+                </div>
+                <ul class="clean-list" style="gap: 7px;">
+                  <li>
+                    <span class="bullet-icon bullet-green">比</span>
+                    <span>1学期に先行実施した校 vs 2学期実施校</span>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">測</span>
+                    <span>家庭学習時間・読書量・基礎計算スコア</span>
+                  </li>
+                </ul>
+              </div>
+              <div class="mini-note-box green">
+                <strong>現場に優しい：</strong>「時期をずらして全校に導入する」形なら、公平性も守りやすい！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">校内研究・行政への価値</span>
+            <span>「なんとなく良さそう」から一歩進み、<strong>予算要求や次年度の継続判断をデータで説明できる</strong>ようになります。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 教育現場での差分の差分法</span>
+          <span class="page-number">9 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 10：学校現場で気をつけたい「3つの注意点」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="学校現場で気をつけたい3つの注意点"
+        data-notes="とても便利な差分の差分法ですが、学校現場は人間どうしの関わりが深いため、数字を見るときに気をつけたいポイントが3つあります。1つ目は導入前から元の伸び方が違っていなかったかという平行トレンドの確認。2つ目は同じ時期に担任交代や別教材、学級閉鎖など別の出来事が重なっていないか。3つ目は隣のクラスにやり方がうつっていないかという波及効果です。この3点を意識するだけで、誤解をぐっと減らせます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">03 ｜ 現場で使うときの注意点とまとめ</span>
+          <h2 class="slide-title">数字をうのみにしない！学校現場で気をつけたい「3つの注意点」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <!-- 注意点1 -->
+            <div class="feature-card card-red-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div class="icon-badge" style="background: #FFEEEE;">📉</div>
+                  <h3 style="margin: 0; font-size: 17px; color: #B71C1C;">① 元の伸び方がズレていないか？</h3>
+                </div>
+                <p style="margin: 0 0 8px; font-size: 14.2px; line-height: 1.5; color: #52607A;">
+                  導入前から「1組は毎月ぐんぐん伸び、2組は横ばい」だったなら、アプリのおかげとは言い切れません（平行トレンドの崩れ）。
+                </p>
+              </div>
+              <div class="mini-note-box red">
+                <strong>対策：</strong>導入前のテストを<strong>2〜3回分さかのぼって</strong>、動きが似ていたか確認する。
+              </div>
+            </div>
+
+            <!-- 注意点2 -->
+            <div class="feature-card card-orange-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div class="icon-badge" style="background: #FFF5E6;">⚡</div>
+                  <h3 style="margin: 0; font-size: 17px; color: #9A4E00;">② 同時期に「別の出来事」はないか？</h3>
+                </div>
+                <p style="margin: 0 0 8px; font-size: 14.2px; line-height: 1.5; color: #52607A;">
+                  同じ月に1組だけ「担任交代」「別の人気プリント導入」「学級閉鎖」が起きると、アプリの効果と混ざってしまいます。
+                </p>
+              </div>
+              <div class="mini-note-box orange">
+                <strong>対策：</strong>期間中に起きた<strong>行事・体調・指導変更</strong>を簡単にメモし、数字と一緒に振り返る。
+              </div>
+            </div>
+
+            <!-- 注意点3 -->
+            <div class="feature-card card-purple-top">
+              <div>
+                <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 10px;">
+                  <div class="icon-badge" style="background: #F3EFFF;">💬</div>
+                  <h3 style="margin: 0; font-size: 17px; color: #4C2EC9;">③ 隣に「うつって」いないか？</h3>
+                </div>
+                <p style="margin: 0 0 8px; font-size: 14.2px; line-height: 1.5; color: #52607A;">
+                  2組の子が1組の友達からアプリを聞いて家で使ったり、2組の先生が工夫を取り入れたりすると、差が小さく見えます（波及効果）。
+                </p>
+              </div>
+              <div class="mini-note-box" style="border-left-color: #7C5CFC; background: #F3EFFF; color: #4C2EC9;">
+                <strong>対策：</strong>隣クラス間の共有は良いことでもある！<strong>「効果は控えめに出やすい」</strong>と知って読む。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">大事な姿勢</span>
+            <span>データは「正解を決めつける道具」ではなく、<strong>「子どもの学びを多角的に見るためのレンズ」</strong>。現場の観察とセットで活かしましょう！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 現場で使うときの注意点とまとめ</span>
+          <span class="page-number">10 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 11：1枚でスッキリ整理！「経済」と「教育」の対応表
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="1枚で整理：経済と教育の完全対応表"
+        data-notes="ここまでの内容を1枚の対応表にまとめました。経済の『スーパーのクーポン』や『最低賃金』と、教育の『算数アプリ』や『ICT支援員配置』は、構造が1対1でピタッと重なります。取り除きたい元の差も、取り除きたい共通の波も、まったく同じ発想で処理できることがわかります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">03 ｜ 現場で使うときの注意点とまとめ</span>
+          <h2 class="slide-title">1枚でスッキリ整理！「経済」と「教育」の完全対応表</h2>
+        </header>
+
+        <div class="slide-body">
+          <table class="map-table" aria-label="経済と教育における差分の差分法の対応表">
+            <thead>
+              <tr>
+                <th class="col-point">見るポイント</th>
+                <th class="col-econ-head">💹 経済の例（スーパー・最低賃金）</th>
+                <th class="col-edu-head">🏫 教育の例（算数アプリ・支援員）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-point">効果を調べたい施策</td>
+                <td class="col-econ">割引クーポン導入 ／ 最低賃金引き上げ</td>
+                <td class="col-edu">新しい学習アプリ ／ 朝学習 ／ ICT支援員配置</td>
+              </tr>
+              <tr>
+                <td class="col-point">比べる相手（対照群）</td>
+                <td class="col-econ">似た立地の未導入店舗 ／ 隣り合う州</td>
+                <td class="col-edu">同じ学年の別クラス ／ 環境が似た未導入校</td>
+              </tr>
+              <tr>
+                <td class="col-point">消したい「元の差」</td>
+                <td class="col-econ">お店の規模・立地・客層のもともとの差</td>
+                <td class="col-edu">クラス・学校のもともとの学力や習慣の差</td>
+              </tr>
+              <tr>
+                <td class="col-point">消したい「共通の波」</td>
+                <td class="col-econ">景気・ボーナス・季節・物価変動</td>
+                <td class="col-edu">自然な成長・テスト難易度の変化・行事</td>
+              </tr>
+              <tr>
+                <td class="col-point">差分の差分でわかること</td>
+                <td class="col-econ">施策による<strong>純粋な売上増・雇用変化</strong></td>
+                <td class="col-edu">指導・教材による<strong>純粋な学力や意識の変化</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">つながる知識</span>
+            <span>「相手の変化を引き算する」というたった1つの発想で、<strong>経済ニュースの読み解きも、学校の授業改善も</strong>ぐっと正確になります！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 現場で使うときの注意点とまとめ</span>
+          <span class="page-number">11 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 12：まとめ ＆ 明日からの3ステップ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="まとめ ＆ 校内研究・授業改善への3ステップ"
+        data-notes="最後に今日のまとめです。差分の差分法は、2つの引き算で『元の差』と『共通の波』を同時に消すシンプルな手法です。経済学の現場で磨かれ、学校教育の効果検証にもそのまま活かせます。明日からはまず、テストの前後だけでなく『比べていないクラスはどう動いたか』を思い浮かべることから始めてみてください。ご清聴ありがとうございました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">03 ｜ 現場で使うときの注意点とまとめ</span>
+          <h2 class="slide-title">まとめ：データの「見方」がひとつ増えると、授業改善が面白くなる</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 13px;">
+          <!-- 今日の3ポイント -->
+          <div class="grid-3">
+            <div class="summary-card">
+              <div style="font-size: 13px; font-weight: 800; color: #4F7CFF; margin-bottom: 4px;">POINT 1 ｜ しくみ</div>
+              <h3 style="margin: 0 0 6px; font-size: 17px; color: #1E3A8A;">2回の引き算でノイズを消す</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5; color: #52607A;">
+                「前後の伸び」から「比較相手の伸び」を引くだけで、<strong>もともとの差</strong>も<strong>共通の波</strong>も同時にリセットできる。
+              </p>
+            </div>
+
+            <div class="summary-card orange">
+              <div style="font-size: 13px; font-weight: 800; color: #D97706; margin-bottom: 4px;">POINT 2 ｜ 経済 → 教育</div>
+              <h3 style="margin: 0 0 6px; font-size: 17px; color: #9A4E00;">ランダム実験なしでも測れる</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5; color: #52607A;">
+                クーポンや最低賃金と同じ発想で、<strong>算数アプリ・朝学習・ICT支援員</strong>など学校の取組の効果も見える化できる。
+              </p>
+            </div>
+
+            <div class="summary-card green">
+              <div style="font-size: 13px; font-weight: 800; color: #146E4B; margin-bottom: 4px;">POINT 3 ｜ 使うコツ</div>
+              <h3 style="margin: 0 0 6px; font-size: 17px; color: #146E4B;">平行トレンドと現場の目をセットに</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5; color: #52607A;">
+                導入前の動きが平行か・別イベントや波及がないかを確認し、<strong>子どもの表情やノートの変化</strong>とあわせて判断する。
+              </p>
+            </div>
+          </div>
+
+          <!-- 明日から試せる3ステップ -->
+          <div style="background: #EEF3FF; border-radius: 16px; padding: 13px 18px; border: 1.5px solid #C9D8FF;">
+            <div style="font-size: 14.8px; font-weight: 800; color: #1E3A8A; margin-bottom: 9px;">
+              🚀 校内研究・授業改善で活かす「3つのスモールステップ」
+            </div>
+            <div class="roadmap-row">
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #4F7CFF;">Step 1（視点をもつ）</div>
+                <strong style="font-size: 14.5px; color: #1E3A8A;">「比べる相手」を思い浮かべる</strong>
+                <div style="font-size: 12.8px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  「平均点が上がった！」の前に、他のクラスやテストの難易度も一緒に確認する。
+                </div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 26 26" width="24" height="24">
+                  <path d="M4 13h16M14 7l6 6-6 6" fill="none" stroke="#4F7CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #D97706;">Step 2（記録を残す）</div>
+                <strong style="font-size: 14.5px; color: #9A4E00;">導入前2〜3回の推移をメモ</strong>
+                <div style="font-size: 12.8px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  新しい教材や指導を試す前に、普段の点数やアンケート推移を残しておく。
+                </div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 26 26" width="24" height="24">
+                  <path d="M4 13h16M14 7l6 6-6 6" fill="none" stroke="#2EBD85" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #146E4B;">Step 3（共有する）</div>
+                <strong style="font-size: 14.5px; color: #146E4B;">時期をずらして学年全体へ</strong>
+                <div style="font-size: 12.8px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  効果が見えた工夫は次の単元で全クラスへ広げ、全員の学びを底上げする。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 19px; padding: 11px 24px;">
+            <span>ご清聴ありがとうございました！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 差分の差分法（DID）入門スライド</span>
+          <span class="page-number">12 / 12</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 12</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.96;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        /* 発表者メモを更新 */
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        /* 一覧モーダルのハイライト更新 */
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /**
+       * 発表者メモの表示／非表示を切り替える
+       */
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      /**
+       * スライド一覧モーダルの表示／非表示を切り替える
+       */
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      /**
+       * 全画面表示を切り替える
+       */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {
+            /* ブラウザ制限時は無視 */
+          });
+        } else {
+          document.exitFullscreen().catch(function () {
+            /* 終了失敗時は無視 */
+          });
+        }
+      }
+
+      /* ボタンイベント登録 */
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* タッチスワイプ操作（iPad等向け） */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      /* 印刷前後にステージの縮小を解除・復元する */
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        if (!document.body.classList.contains("export-mode")) {
+          updateStageScale();
+        }
+      });
+
+      /* URLパラメータによる書き出しモード判定 */
+      const urlParams = new URLSearchParams(window.location.search);
+      const isExportMode = urlParams.get("export") === "1";
+      const requestedSlideNumber = Number(urlParams.get("slide") || "1");
+      const initialSlideIndex = Number.isFinite(requestedSlideNumber) && requestedSlideNumber >= 1
+        ? Math.min(totalSlides - 1, Math.floor(requestedSlideNumber) - 1)
+        : 0;
+
+      /* 初期化 */
+      buildOverviewGrid();
+      if (isExportMode) {
+        document.body.classList.add("export-mode");
+        stageElement.style.transform = "none";
+      } else {
+        window.addEventListener("resize", updateStageScale);
+        updateStageScale();
+      }
+      showSlide(initialSlideIndex);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ひらがな・カタカナ なぞり れんしゅう</title>
+  <style>
+    /* ==========================================================================
+       基本スタイル・デザインシステム変数
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #3861DB;
+      --color-primary-light: #E8EFFF;
+      --color-katakana: #FF7A59;
+      --color-katakana-dark: #D95535;
+      --color-katakana-light: #FFF0EB;
+      --color-accent: #FFB547;
+      --color-accent-dark: #E59824;
+      --color-accent-light: #FFF4E2;
+      --color-success: #2EBD85;
+      --color-success-light: #E5F9F0;
+      --color-danger: #FF6B6B;
+      --color-danger-light: #FFEBEB;
+      --color-bg: #F7F9FF;
+      --color-card: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-muted: #5C627D;
+      --color-border: #D9E2F5;
+      --font-ui: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --font-kyokasho: "UD Digi Kyokasho N-R", "YuKyokasho", "Hiragino Maru Gothic ProN", "BIZ UDPGothic", serif;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 6px 20px rgba(43, 45, 66, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100%;
+      background-color: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-ui);
+      font-size: 20px;
+      line-height: 1.4;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 12px 14px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .screen.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--color-card);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 14px 16px;
+      border: 2px solid #EDF1FA;
+    }
+
+    button {
+      font-family: var(--font-ui);
+      cursor: pointer;
+      border: none;
+      outline: none;
+      transition: transform 0.12s ease, background-color 0.15s ease;
+    }
+    button:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 20px;
+      font-weight: 800;
+      min-height: 52px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 0 var(--color-primary-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-accent {
+      background: var(--color-accent);
+      color: #2B2D42;
+      font-size: 20px;
+      font-weight: 800;
+      min-height: 52px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      box-shadow: 0 4px 0 var(--color-accent-dark);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-size: 18px;
+      font-weight: 700;
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      border: 2px solid var(--color-border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-ghost.active-toggle {
+      background: var(--color-primary-light);
+      border-color: var(--color-primary);
+      color: var(--color-primary-dark);
+    }
+
+    /* ==========================================================================
+       トップバー
+       ========================================================================== */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .app-title-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: clamp(19px, 3vw, 23px);
+      font-weight: 800;
+      color: var(--color-primary-dark);
+    }
+
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stamp-pill {
+      background: var(--color-accent-light);
+      border: 2px solid var(--color-accent);
+      color: #7A4B00;
+      font-weight: 800;
+      font-size: 18px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 48px;
+    }
+
+    /* ==========================================================================
+       スタート画面
+       ========================================================================== */
+    .script-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .script-tab {
+      min-height: 58px;
+      font-size: 22px;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      background: #EEF2FC;
+      color: var(--color-text-muted);
+      border: 3px solid transparent;
+    }
+    .script-tab.active.hiragana {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--color-primary-dark);
+    }
+    .script-tab.active.katakana {
+      background: var(--color-katakana);
+      color: #FFFFFF;
+      box-shadow: 0 4px 0 var(--color-katakana-dark);
+    }
+
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .filter-tab {
+      min-height: 48px;
+      font-size: 18px;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      background: #F4F7FF;
+      color: var(--color-text-muted);
+      border: 2px solid var(--color-border);
+    }
+    .filter-tab.active {
+      background: #FFFFFF;
+      color: var(--color-primary-dark);
+      border-color: var(--color-primary);
+    }
+
+    .group-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+    }
+    .group-btn {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      padding: 12px 10px;
+      min-height: 92px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 4px 0 #DCE4F5;
+      color: var(--color-text);
+    }
+    .group-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-primary-light);
+    }
+    .group-btn.all-done {
+      border-color: var(--color-success);
+      background: var(--color-success-light);
+    }
+    .group-chars {
+      font-family: var(--font-kyokasho);
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+    .group-label {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text-muted);
+    }
+
+    /* ==========================================================================
+       れんしゅう画面
+       ========================================================================== */
+    .practice-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .char-selector-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .char-chip {
+      min-width: 52px;
+      min-height: 52px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      font-family: var(--font-kyokasho);
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--color-text);
+      position: relative;
+    }
+    .char-chip.active {
+      background: var(--color-primary);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 var(--color-primary-dark);
+    }
+    .char-chip.done::after {
+      content: "🌸";
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      font-size: 15px;
+    }
+
+    .practice-main {
+      display: grid;
+      grid-template-columns: 1fr 270px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* 練習マス（正方形） */
+    .canvas-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px;
+    }
+
+    .board-wrapper {
+      position: relative;
+      width: min(100%, 360px);
+      aspect-ratio: 1 / 1;
+      background: #FFFFFF;
+      border: 4px solid var(--color-primary);
+      border-radius: 18px;
+      overflow: hidden;
+      touch-action: none;
+      box-shadow: inset 0 0 12px rgba(79, 124, 255, 0.08);
+    }
+
+    .board-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .board-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* はなまるオーバーレイ */
+    .hanamaru-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      background: rgba(255, 255, 255, 0.35);
+      animation: popIn 0.3s ease;
+    }
+    .hanamaru-overlay.visible {
+      display: flex;
+    }
+
+    .status-bar {
+      min-height: 36px;
+      font-size: 20px;
+      font-weight: 800;
+      text-align: center;
+      color: var(--color-primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .status-bar.ok {
+      color: #167A52;
+      background: var(--color-success-light);
+      padding: 4px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--color-success);
+    }
+    .status-bar.retry {
+      color: #C93B3B;
+      background: var(--color-danger-light);
+      padding: 4px 16px;
+      border-radius: 999px;
+      border: 2px solid var(--color-danger);
+    }
+
+    /* 右サイドパネル（お手本カード＆操作ボタン） */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .info-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+    }
+
+    .big-sample-char {
+      font-family: var(--font-kyokasho);
+      font-size: 64px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--color-text);
+    }
+
+    .pair-switch-btn {
+      background: #F4F7FF;
+      border: 2px solid var(--color-border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      min-height: 54px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--color-text-muted);
+    }
+    .pair-switch-btn .pair-char {
+      font-family: var(--font-kyokasho);
+      font-size: 26px;
+      color: var(--color-primary-dark);
+      line-height: 1.1;
+    }
+
+    .control-stack {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+
+    .control-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .next-char-box {
+      display: none;
+    }
+    .next-char-box.visible {
+      display: block;
+      animation: popIn 0.25s ease;
+    }
+
+    /* 紙ふぶき */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 999;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      animation: confettiFall 0.9s ease-out forwards;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { r: 6.5; opacity: 0.95; }
+      50% { r: 8.5; opacity: 0.65; }
+    }
+    .guide-pulse {
+      animation: pulseDot 1.1s infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.85); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(260px) rotate(320deg); opacity: 0; }
+    }
+
+    @media (max-width: 720px) {
+      .practice-main {
+        grid-template-columns: 1fr;
+      }
+      .side-panel {
+        width: 100%;
+      }
+      .control-stack {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- トップバー -->
+    <header class="top-bar">
+      <div class="app-title-badge">
+        <span>✏️</span>
+        <span>ひらがな・カタカナ なぞり れんしゅう</span>
+      </div>
+      <div class="top-controls">
+        <div class="stamp-pill" aria-label="あつめた ほし">
+          <span>⭐</span>
+          <span id="totalStarsDisplay">0</span>
+          <span>こ</span>
+        </div>
+        <button type="button" class="btn-ghost" id="soundToggleBtn" aria-label="おとの きりかえ">
+          🔊 おと オン
+        </button>
+      </div>
+    </header>
+
+    <!-- 1. スタート画面 -->
+    <section class="screen active" id="startScreen">
+      <div class="card">
+        <div class="script-tabs" role="tablist">
+          <button type="button" class="script-tab hiragana active" id="tabHiragana" role="tab" aria-selected="true">
+            あ ひらがな
+          </button>
+          <button type="button" class="script-tab katakana" id="tabKatakana" role="tab" aria-selected="false">
+            ア カタカナ
+          </button>
+        </div>
+
+        <div class="filter-tabs" role="tablist">
+          <button type="button" class="filter-tab active" id="tabOrder50">
+            50おん から えらぶ
+          </button>
+          <button type="button" class="filter-tab" id="tabSimilar">
+            にている かたち から えらぶ
+          </button>
+        </div>
+
+        <div class="group-grid" id="groupGrid"></div>
+      </div>
+    </section>
+
+    <!-- 2. れんしゅう画面 -->
+    <section class="screen" id="practiceScreen">
+      <div class="practice-header">
+        <button type="button" class="btn-ghost" id="backHomeBtn">🏠 もどる</button>
+        <div class="char-selector-bar" id="charSelectorBar"></div>
+        <div style="width: 84px;"></div>
+      </div>
+
+      <div class="practice-main">
+        <!-- 左：なぞりマス -->
+        <div class="card canvas-card">
+          <div class="status-bar" id="statusBar">①の まるから なぞってみよう！</div>
+
+          <div class="board-wrapper" id="boardWrapper">
+            <!-- 十字リーダーと書き順SVG -->
+            <svg class="board-svg" id="guideSvg" viewBox="0 0 100 100" aria-hidden="true">
+              <!-- 外枠の十字リーダー -->
+              <line x1="50" y1="0" x2="50" y2="100" stroke="#CBD7F0" stroke-width="0.9" stroke-dasharray="3 3" />
+              <line x1="0" y1="50" x2="100" y2="50" stroke="#CBD7F0" stroke-width="0.9" stroke-dasharray="3 3" />
+              <g id="templateLayer"></g>
+              <g id="completedStrokeLayer"></g>
+              <g id="animLayer"></g>
+              <g id="numberLayer"></g>
+            </svg>
+
+            <canvas class="board-canvas" id="drawCanvas"></canvas>
+
+            <!-- はなまる -->
+            <div class="hanamaru-overlay" id="hanamaruOverlay">
+              <svg viewBox="0 0 120 120" width="180" height="180" aria-label="はなまる">
+                <circle cx="60" cy="60" r="36" fill="none" stroke="#FF6B6B" stroke-width="5" opacity="0.88" />
+                <path d="M60 12 C68 4, 78 14, 72 24 C86 18, 96 30, 86 40 C102 42, 104 58, 92 64 C104 74, 96 90, 82 86 C86 100, 72 108, 62 98 C54 110, 38 106, 40 92 C26 98, 16 86, 26 76 C12 72, 14 54, 28 52 C16 40, 26 24, 40 30 C38 14, 52 8, 60 12 Z" fill="none" stroke="#FF6B6B" stroke-width="4" opacity="0.85" />
+                <text x="60" y="68" text-anchor="middle" font-size="22" font-weight="800" fill="#FF6B6B">できた！</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- 右：お手本と操作ボタン -->
+        <div class="side-panel">
+          <div class="card info-card">
+            <div>
+              <div style="font-size: 15px; font-weight: 700; color: var(--color-text-muted);" id="strokeCountLabel"></div>
+              <div class="big-sample-char" id="bigSampleChar">あ</div>
+            </div>
+            <button type="button" class="pair-switch-btn" id="pairSwitchBtn" title="ひらがなと カタカナを きりかえる">
+              <span id="pairSwitchHint">カタカナは</span>
+              <span class="pair-char" id="pairSwitchChar">ア</span>
+            </button>
+          </div>
+
+          <div class="card control-stack">
+            <button type="button" class="btn-primary" id="playAnimBtn">▶ おてほんを みる</button>
+
+            <div class="control-row-2">
+              <button type="button" class="btn-ghost" id="undoBtn">↩ もどす</button>
+              <button type="button" class="btn-ghost" id="clearBtn">🗑 けす</button>
+            </div>
+
+            <button type="button" class="btn-ghost active-toggle" id="guideToggleBtn">
+              🧭 かきじゅん ガイド：オン
+            </button>
+            <button type="button" class="btn-ghost active-toggle" id="traceToggleBtn">
+              👀 うすい おてほん：オン
+            </button>
+
+            <div class="next-char-box" id="nextCharBox">
+              <button type="button" class="btn-accent" style="width: 100%;" id="nextCharBtn">
+                つぎの もじへ ▶
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 安全なデータ保存（Googleサイトiframeサンドボックス環境対応）
+         ======================================================================== */
+      const STORAGE_KEY = "hiragana_katakana_nazori_v1";
+      let memoryData = { stars: 0, doneChars: [] };
+
+      function loadProgress() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed.stars === "number" && Array.isArray(parsed.doneChars)) {
+              memoryData = parsed;
+              return parsed;
+            }
+          }
+        } catch (err) {
+          // Googleサイト埋め込み等でlocalStorageが制限された場合はメモリ値を使う
+        }
+        return memoryData;
+      }
+
+      function saveProgress() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(memoryData));
+        } catch (err) {
+          // 制限環境でもエラーを出さずに続行
+        }
+      }
+
+      /* ========================================================================
+         2. 効果音（Web Audio API）
+         ======================================================================== */
+      let soundEnabled = true;
+      let audioContext = null;
+
+      function getAudioContext() {
+        if (!soundEnabled) return null;
+        if (!audioContext) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) audioContext = new AudioCtx();
+        }
+        if (audioContext && audioContext.state === "suspended") {
+          audioContext.resume().catch(function () {});
+        }
+        return audioContext;
+      }
+
+      function playTone(freq, duration, type, volume, delay) {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const startTime = ctx.currentTime + (delay || 0);
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, startTime);
+        gain.gain.setValueAtTime(volume || 0.11, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      }
+
+      function playSound(kind) {
+        if (!soundEnabled) return;
+        if (kind === "stroke") {
+          playTone(580, 0.08, "sine", 0.1, 0);
+        } else if (kind === "complete") {
+          playTone(523, 0.1, "triangle", 0.12, 0);
+          playTone(659, 0.1, "triangle", 0.12, 0.09);
+          playTone(784, 0.22, "triangle", 0.13, 0.18);
+        } else if (kind === "retry") {
+          playTone(270, 0.12, "sine", 0.08, 0);
+        }
+      }
+
+      /* ========================================================================
+         3. ひらがな46文字・カタカナ46文字 書き順SVGパスデータ (0..100 座標系)
+         ======================================================================== */
+      const STROKE_DATA = {
+        /* --- ひらがな 46文字 --- */
+        "あ": ["M 24 28 Q 48 24 72 24", "M 50 14 Q 44 50 48 84", "M 66 42 Q 50 68 32 78 Q 16 82 20 62 Q 26 42 54 44 Q 82 46 80 70 Q 78 86 58 88"],
+        "い": ["M 26 26 Q 22 58 34 76 Q 38 78 44 64", "M 66 32 Q 76 48 76 68"],
+        "う": ["M 40 16 Q 52 20 60 26", "M 28 42 Q 50 32 68 42 Q 78 52 66 72 Q 56 84 38 88"],
+        "え": ["M 40 16 Q 52 20 60 26", "M 24 38 L 66 34 Q 44 60 24 80 Q 44 62 56 64 Q 62 80 72 80 Q 80 80 84 74"],
+        "お": ["M 22 30 Q 42 26 60 24", "M 42 14 L 42 74 Q 42 84 30 82 Q 20 78 24 64 Q 32 48 58 48 Q 82 48 80 70 Q 78 86 60 86", "M 70 24 Q 78 30 84 36"],
+        "か": ["M 20 38 Q 42 32 54 34 Q 62 36 58 64 Q 54 82 46 82 L 38 72", "M 44 18 Q 36 54 22 82", "M 70 30 Q 80 42 84 56"],
+        "き": ["M 26 32 Q 48 28 68 24", "M 24 50 Q 48 46 72 42", "M 44 16 L 62 64", "M 26 68 Q 34 86 66 84"],
+        "く": ["M 64 16 L 30 48 L 68 84"],
+        "け": ["M 24 22 Q 20 54 26 80 L 34 68", "M 48 38 Q 66 36 80 34", "M 66 18 Q 66 64 50 84"],
+        "こ": ["M 30 28 Q 52 24 72 30 L 64 38", "M 26 66 Q 34 82 76 78"],
+        "さ": ["M 24 36 Q 50 32 74 28", "M 42 18 L 64 62", "M 28 68 Q 38 86 68 84"],
+        "し": ["M 34 18 L 34 66 Q 34 84 56 82 Q 74 78 82 60"],
+        "す": ["M 18 32 Q 50 26 82 26", "M 56 14 L 56 54 Q 56 68 44 68 Q 34 66 36 54 Q 40 44 52 46 Q 62 50 58 72 Q 54 84 40 88"],
+        "せ": ["M 18 42 Q 50 36 82 34", "M 66 18 L 66 56 L 56 50", "M 38 22 L 38 70 Q 38 84 74 80"],
+        "そ": ["M 30 22 L 62 20 L 24 52 Q 54 44 76 46 Q 48 56 46 72 Q 46 84 68 84"],
+        "た": ["M 22 30 Q 42 28 56 24", "M 40 16 Q 34 52 22 84", "M 54 46 Q 68 42 78 44", "M 50 72 Q 62 84 80 80"],
+        "ち": ["M 22 32 Q 48 28 74 24", "M 44 16 Q 40 40 34 54 Q 56 44 72 54 Q 82 66 68 78 Q 56 86 38 84"],
+        "つ": ["M 20 42 Q 54 24 76 40 Q 86 52 72 70 Q 58 82 38 82"],
+        "て": ["M 20 30 Q 52 22 78 24 Q 44 44 44 64 Q 44 82 72 82"],
+        "と": ["M 34 18 Q 40 36 48 48", "M 72 34 Q 44 48 34 64 Q 30 78 52 80 L 78 78"],
+        "な": ["M 20 30 Q 40 28 54 24", "M 38 16 Q 32 48 20 74", "M 64 26 Q 74 32 82 38", "M 62 46 L 62 72 Q 62 84 48 84 Q 38 82 42 72 Q 48 64 78 76"],
+        "に": ["M 24 22 Q 20 54 26 82 L 34 70", "M 48 34 Q 64 30 76 32", "M 46 68 Q 58 80 80 78"],
+        "ぬ": ["M 26 24 Q 32 54 46 74", "M 62 18 Q 54 56 32 76 Q 18 80 20 62 Q 24 40 54 38 Q 82 38 82 64 Q 82 82 66 82 Q 54 80 58 68 Q 66 62 84 74"],
+        "ね": ["M 30 16 L 30 86", "M 18 38 L 40 34 L 22 64 Q 46 34 66 36 Q 80 40 78 68 Q 76 82 62 82 Q 52 80 56 68 Q 64 62 84 74"],
+        "の": ["M 52 28 Q 46 58 32 74 Q 18 76 20 54 Q 24 28 54 26 Q 82 26 82 54 Q 82 78 58 84"],
+        "は": ["M 24 22 Q 20 54 26 82 L 34 70", "M 46 34 Q 64 32 78 28", "M 66 18 L 66 72 Q 66 84 52 84 Q 42 82 46 70 Q 52 62 82 76"],
+        "ひ": ["M 20 34 L 38 28 Q 26 62 38 76 Q 52 86 68 68 Q 76 54 70 30 Q 76 54 84 72"],
+        "ふ": ["M 42 18 Q 52 22 58 28", "M 46 40 Q 58 54 52 72 L 42 68", "M 26 60 Q 20 72 18 80", "M 72 56 Q 80 68 84 78"],
+        "へ": ["M 16 58 Q 34 32 42 36 Q 60 54 86 72"],
+        "ほ": ["M 24 22 Q 20 54 26 82 L 34 70", "M 46 28 Q 64 26 78 24", "M 46 48 Q 64 46 78 44", "M 64 26 L 64 72 Q 64 84 50 84 Q 40 82 44 70 Q 50 62 80 76"],
+        "ま": ["M 24 30 Q 50 26 74 24", "M 24 48 Q 50 44 72 42", "M 54 16 L 54 72 Q 54 84 38 84 Q 28 82 32 70 Q 38 62 76 76"],
+        "み": ["M 24 26 L 48 22 L 34 62 Q 22 78 18 68 Q 20 54 48 54 Q 78 56 84 70", "M 72 44 Q 68 70 54 86"],
+        "む": ["M 22 32 Q 42 28 58 26", "M 42 16 L 42 62 Q 42 72 30 70 Q 22 66 26 56 Q 34 48 44 58 L 42 78 Q 42 86 68 84 Q 82 82 80 62", "M 70 28 Q 78 36 84 44"],
+        "め": ["M 28 24 Q 34 54 48 74", "M 64 18 Q 56 56 34 76 Q 20 80 22 62 Q 26 40 56 38 Q 84 40 80 66 Q 76 82 54 86"],
+        "も": ["M 52 16 Q 40 54 44 74 Q 48 86 68 82 Q 80 76 76 58", "M 28 36 Q 48 34 66 32", "M 26 56 Q 48 54 66 52"],
+        "や": ["M 20 46 Q 48 28 74 34 Q 86 42 76 60 Q 66 72 52 70", "M 54 16 Q 60 24 64 32", "M 36 22 Q 44 54 54 84"],
+        "ゆ": ["M 30 22 Q 26 54 30 76 Q 42 40 66 38 Q 84 40 80 64 Q 76 80 54 80", "M 54 18 Q 58 58 44 86"],
+        "よ": ["M 52 34 Q 66 32 78 30", "M 50 18 L 50 72 Q 50 84 36 84 Q 24 82 28 70 Q 34 62 76 76"],
+        "ら": ["M 40 16 Q 52 20 60 26", "M 34 36 L 30 62 Q 54 46 70 54 Q 80 64 68 78 Q 56 86 38 86"],
+        "り": ["M 30 20 Q 26 48 32 66 L 40 56", "M 64 20 Q 70 54 50 86"],
+        "る": ["M 28 22 L 64 20 L 26 56 Q 54 42 74 52 Q 84 64 70 80 Q 54 88 42 82 Q 34 76 42 68 Q 52 64 58 76"],
+        "れ": ["M 30 16 L 30 86", "M 18 38 L 40 34 L 22 64 Q 46 34 66 36 Q 74 42 72 72 Q 72 84 84 78"],
+        "ろ": ["M 28 22 L 64 20 L 26 56 Q 54 42 74 52 Q 84 66 66 80 Q 52 86 38 86"],
+        "わ": ["M 30 16 L 30 86", "M 18 38 L 40 34 L 22 64 Q 48 34 70 38 Q 84 46 78 68 Q 72 82 52 84"],
+        "を": ["M 24 28 Q 48 24 72 22", "M 48 16 Q 42 36 32 48 Q 50 40 58 50 L 58 68", "M 76 44 Q 42 56 32 70 Q 30 84 56 84 L 78 82"],
+        "ん": ["M 48 18 Q 34 54 20 82 Q 38 56 54 58 Q 60 76 68 78 Q 78 78 84 64"],
+
+        /* --- カタカナ 46文字 --- */
+        "ア": ["M 20 24 L 80 24 L 58 48", "M 50 38 Q 48 66 26 84"],
+        "イ": ["M 68 18 Q 46 42 20 58", "M 52 40 L 52 86"],
+        "ウ": ["M 50 14 L 50 28", "M 24 28 L 24 50", "M 24 28 L 76 28 Q 74 64 38 86"],
+        "エ": ["M 26 26 L 74 26", "M 50 26 L 50 76", "M 18 76 L 82 76"],
+        "オ": ["M 20 34 L 80 34", "M 56 16 L 56 84 L 42 74", "M 56 34 Q 38 58 18 72"],
+        "カ": ["M 22 34 L 76 34 Q 76 66 68 82 L 54 72", "M 50 16 Q 44 56 22 82"],
+        "キ": ["M 24 34 L 74 28", "M 18 56 L 82 48", "M 46 16 L 58 86"],
+        "ク": ["M 46 16 Q 34 38 20 52", "M 42 28 L 74 28 Q 64 64 28 86"],
+        "ケ": ["M 40 16 Q 32 40 18 56", "M 34 36 L 82 36", "M 58 36 Q 54 66 32 86"],
+        "コ": ["M 24 26 L 74 26 L 74 76", "M 22 76 L 74 76"],
+        "サ": ["M 18 38 L 82 38", "M 36 20 L 36 58", "M 66 18 L 66 52 Q 66 74 36 86"],
+        "シ": ["M 26 24 L 40 34", "M 20 44 L 34 54", "M 28 82 Q 60 66 82 34"],
+        "ス": ["M 24 26 L 72 26 Q 54 60 20 82", "M 54 54 L 80 80"],
+        "セ": ["M 18 44 L 82 32 L 62 56", "M 38 18 L 38 74 Q 38 82 78 80"],
+        "ソ": ["M 26 26 L 40 46", "M 76 22 Q 60 62 30 84"],
+        "タ": ["M 46 16 Q 34 38 20 52", "M 42 28 L 74 28 Q 62 64 26 86", "M 38 44 L 58 58"],
+        "チ": ["M 70 18 Q 46 24 24 26", "M 18 48 L 82 48", "M 52 24 Q 52 66 30 86"],
+        "ツ": ["M 22 24 L 32 42", "M 46 20 L 54 38", "M 80 24 Q 66 64 32 84"],
+        "テ": ["M 26 24 L 74 24", "M 18 46 L 82 46", "M 52 46 Q 50 70 32 86"],
+        "ト": ["M 40 16 L 40 86", "M 40 44 L 74 60"],
+        "ナ": ["M 18 40 L 82 40", "M 52 16 Q 52 60 28 86"],
+        "ニ": ["M 26 32 L 74 32", "M 18 72 L 82 72"],
+        "ヌ": ["M 26 26 L 72 26 Q 54 60 22 82", "M 36 44 L 74 74"],
+        "ネ": ["M 46 14 L 54 26", "M 22 34 L 76 34 Q 54 56 20 72", "M 50 52 L 50 86", "M 54 54 L 78 72"],
+        "ノ": ["M 68 20 Q 52 62 24 84"],
+        "ハ": ["M 38 26 Q 30 58 18 80", "M 62 26 L 82 80"],
+        "ヒ": ["M 32 48 L 76 34", "M 32 20 L 32 74 Q 32 82 78 80"],
+        "フ": ["M 22 26 L 76 26 Q 64 62 28 82"],
+        "ヘ": ["M 16 58 Q 34 32 42 36 Q 60 54 86 72"],
+        "ホ": ["M 20 34 L 80 34", "M 50 16 L 50 84 L 38 74", "M 32 50 Q 24 64 18 76", "M 68 50 L 82 76"],
+        "マ": ["M 20 28 L 78 28 L 52 58", "M 38 50 L 66 78"],
+        "ミ": ["M 28 24 L 68 34", "M 26 48 L 68 58", "M 22 72 L 74 84"],
+        "ム": ["M 52 20 L 22 76 L 76 70", "M 64 52 L 82 82"],
+        "メ": ["M 68 20 Q 52 58 24 84", "M 34 40 L 72 72"],
+        "モ": ["M 26 30 L 72 30", "M 20 52 L 80 52", "M 48 30 L 48 74 Q 48 82 76 80"],
+        "ヤ": ["M 18 44 L 82 32 L 60 58", "M 38 18 L 54 86"],
+        "ユ": ["M 26 28 L 70 28 L 64 76", "M 18 76 L 82 76"],
+        "ヨ": ["M 24 26 L 74 26 L 74 78", "M 26 52 L 74 52", "M 22 78 L 74 78"],
+        "ラ": ["M 28 22 L 72 22", "M 22 44 L 78 44 Q 66 72 32 86"],
+        "リ": ["M 32 22 L 32 58", "M 68 20 Q 68 62 42 86"],
+        "ル": ["M 36 22 Q 34 62 18 82", "M 58 20 L 58 80 L 84 56"],
+        "レ": ["M 32 20 L 32 80 L 82 50"],
+        "ロ": ["M 24 26 L 24 80", "M 24 26 L 76 26 L 76 76", "M 24 76 L 76 76"],
+        "ワ": ["M 24 26 L 24 56", "M 24 26 L 76 26 Q 74 64 36 86"],
+        "ヲ": ["M 22 26 L 76 26", "M 24 48 L 72 48", "M 76 26 Q 66 64 30 86"],
+        "ン": ["M 24 26 L 44 42", "M 24 82 Q 58 66 82 32"]
+      };
+
+      /* ひらがな ↔ カタカナ 対応表 */
+      const HIRA_LIST = "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん".split("");
+      const KATA_LIST = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン".split("");
+
+      function toCounterpart(ch) {
+        const hi = HIRA_LIST.indexOf(ch);
+        if (hi !== -1) return { char: KATA_LIST[hi], isHira: true };
+        const ki = KATA_LIST.indexOf(ch);
+        if (ki !== -1) return { char: HIRA_LIST[ki], isHira: false };
+        return null;
+      }
+
+      /* グループ定義 */
+      const GROUPS = {
+        hiragana: {
+          order50: [
+            { label: "あぎょう", chars: ["あ", "い", "う", "え", "お"] },
+            { label: "かぎょう", chars: ["か", "き", "く", "け", "こ"] },
+            { label: "さぎょう", chars: ["さ", "し", "す", "せ", "そ"] },
+            { label: "たぎょう", chars: ["た", "ち", "つ", "て", "と"] },
+            { label: "なぎょう", chars: ["な", "に", "ぬ", "ね", "の"] },
+            { label: "はぎょう", chars: ["は", "ひ", "ふ", "へ", "ほ"] },
+            { label: "まぎょう", chars: ["ま", "み", "む", "め", "も"] },
+            { label: "やぎょう", chars: ["や", "ゆ", "よ"] },
+            { label: "らぎょう", chars: ["ら", "り", "る", "れ", "ろ"] },
+            { label: "わ・を・ん", chars: ["わ", "を", "ん"] }
+          ],
+          similar: [
+            { label: "にている かたち①", chars: ["あ", "お"] },
+            { label: "にている かたち②", chars: ["ぬ", "め"] },
+            { label: "にている かたち③", chars: ["わ", "ね", "れ"] },
+            { label: "にている かたち④", chars: ["は", "ほ", "ま"] },
+            { label: "にている かたち⑤", chars: ["る", "ろ"] },
+            { label: "にている かたち⑥", chars: ["さ", "ち", "き"] }
+          ]
+        },
+        katakana: {
+          order50: [
+            { label: "アぎょう", chars: ["ア", "イ", "ウ", "エ", "オ"] },
+            { label: "カぎょう", chars: ["カ", "キ", "ク", "ケ", "コ"] },
+            { label: "サぎょう", chars: ["サ", "シ", "ス", "セ", "ソ"] },
+            { label: "タぎょう", chars: ["タ", "チ", "ツ", "テ", "ト"] },
+            { label: "ナぎょう", chars: ["ナ", "ニ", "ヌ", "ネ", "ノ"] },
+            { label: "ハぎょう", chars: ["ハ", "ヒ", "フ", "ヘ", "ホ"] },
+            { label: "マぎょう", chars: ["マ", "ミ", "ム", "メ", "モ"] },
+            { label: "ヤぎょう", chars: ["ヤ", "ユ", "ヨ"] },
+            { label: "ラぎょう", chars: ["ラ", "リ", "ル", "レ", "ロ"] },
+            { label: "ワ・ヲ・ン", chars: ["ワ", "ヲ", "ン"] }
+          ],
+          similar: [
+            { label: "にている かたち①", chars: ["シ", "ツ", "ン", "ソ"] },
+            { label: "にている かたち②", chars: ["ク", "ケ", "タ"] },
+            { label: "にている かたち③", chars: ["ウ", "ワ", "フ"] },
+            { label: "にている かたち④", chars: ["ア", "マ"] },
+            { label: "にている かたち⑤", chars: ["コ", "ユ", "ヨ"] },
+            { label: "にている かたち⑥", chars: ["ヌ", "ス", "メ"] }
+          ]
+        }
+      };
+
+      /* ========================================================================
+         4. アプリ状態とDOM参照
+         ======================================================================== */
+      const progress = loadProgress();
+      const state = {
+        script: "hiragana", // "hiragana" | "katakana"
+        filter: "order50",  // "order50" | "similar"
+        currentGroupChars: ["あ", "い", "う", "え", "お"],
+        currentChar: "あ",
+        guideEnabled: true,
+        traceEnabled: true,
+        currentStrokeIndex: 0,
+        userStrokes: [], // 自由モード時の手書き線配列
+        isDrawing: false,
+        currentPoints: [],
+        isAnimating: false,
+        isCompleted: false
+      };
+
+      const el = {
+        totalStarsDisplay: document.getElementById("totalStarsDisplay"),
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        startScreen: document.getElementById("startScreen"),
+        practiceScreen: document.getElementById("practiceScreen"),
+        tabHiragana: document.getElementById("tabHiragana"),
+        tabKatakana: document.getElementById("tabKatakana"),
+        tabOrder50: document.getElementById("tabOrder50"),
+        tabSimilar: document.getElementById("tabSimilar"),
+        groupGrid: document.getElementById("groupGrid"),
+        backHomeBtn: document.getElementById("backHomeBtn"),
+        charSelectorBar: document.getElementById("charSelectorBar"),
+        statusBar: document.getElementById("statusBar"),
+        boardWrapper: document.getElementById("boardWrapper"),
+        guideSvg: document.getElementById("guideSvg"),
+        templateLayer: document.getElementById("templateLayer"),
+        completedStrokeLayer: document.getElementById("completedStrokeLayer"),
+        animLayer: document.getElementById("animLayer"),
+        numberLayer: document.getElementById("numberLayer"),
+        drawCanvas: document.getElementById("drawCanvas"),
+        hanamaruOverlay: document.getElementById("hanamaruOverlay"),
+        strokeCountLabel: document.getElementById("strokeCountLabel"),
+        bigSampleChar: document.getElementById("bigSampleChar"),
+        pairSwitchBtn: document.getElementById("pairSwitchBtn"),
+        pairSwitchHint: document.getElementById("pairSwitchHint"),
+        pairSwitchChar: document.getElementById("pairSwitchChar"),
+        playAnimBtn: document.getElementById("playAnimBtn"),
+        undoBtn: document.getElementById("undoBtn"),
+        clearBtn: document.getElementById("clearBtn"),
+        guideToggleBtn: document.getElementById("guideToggleBtn"),
+        traceToggleBtn: document.getElementById("traceToggleBtn"),
+        nextCharBox: document.getElementById("nextCharBox"),
+        nextCharBtn: document.getElementById("nextCharBtn"),
+        confettiLayer: document.getElementById("confettiLayer")
+      };
+
+      const ctx = el.drawCanvas.getContext("2d");
+
+      /* ========================================================================
+         5. スタート画面の描画
+         ======================================================================== */
+      function showScreen(name) {
+        el.startScreen.classList.toggle("active", name === "start");
+        el.practiceScreen.classList.toggle("active", name === "practice");
+      }
+
+      function updateStarsDisplay() {
+        el.totalStarsDisplay.textContent = String(progress.stars);
+      }
+
+      function renderStartScreen() {
+        el.tabHiragana.classList.toggle("active", state.script === "hiragana");
+        el.tabKatakana.classList.toggle("active", state.script === "katakana");
+        el.tabOrder50.classList.toggle("active", state.filter === "order50");
+        el.tabSimilar.classList.toggle("active", state.filter === "similar");
+
+        el.groupGrid.innerHTML = "";
+        const list = GROUPS[state.script][state.filter];
+        list.forEach(function (group) {
+          const doneCount = group.chars.filter(function (c) {
+            return progress.doneChars.indexOf(c) !== -1;
+          }).length;
+          const allDone = doneCount === group.chars.length;
+
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "group-btn" + (allDone ? " all-done" : "");
+          btn.innerHTML =
+            '<span class="group-chars">' + group.chars.join("") + "</span>" +
+            '<span class="group-label">' + group.label + " (" + doneCount + "/" + group.chars.length + ")</span>";
+          btn.addEventListener("click", function () {
+            startGroup(group.chars);
+          });
+          el.groupGrid.appendChild(btn);
+        });
+      }
+
+      function startGroup(chars) {
+        state.currentGroupChars = chars.slice();
+        selectChar(chars[0]);
+        showScreen("practice");
+        resizeCanvas();
+      }
+
+      /* ========================================================================
+         6. 練習画面の描画・SVGガイド
+         ======================================================================== */
+      function selectChar(ch) {
+        state.currentChar = ch;
+        state.currentStrokeIndex = 0;
+        state.userStrokes = [];
+        state.isCompleted = false;
+        state.isAnimating = false;
+        el.hanamaruOverlay.classList.remove("visible");
+        el.nextCharBox.classList.remove("visible");
+        el.animLayer.innerHTML = "";
+        renderPracticeHeader();
+        renderInfoPanel();
+        renderSvgGuides();
+        clearCanvasDrawings();
+        updateStatusMessage();
+      }
+
+      function renderPracticeHeader() {
+        el.charSelectorBar.innerHTML = "";
+        state.currentGroupChars.forEach(function (ch) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          const isDone = progress.doneChars.indexOf(ch) !== -1;
+          btn.className =
+            "char-chip" +
+            (ch === state.currentChar ? " active" : "") +
+            (isDone ? " done" : "");
+          btn.textContent = ch;
+          btn.addEventListener("click", function () {
+            selectChar(ch);
+          });
+          el.charSelectorBar.appendChild(btn);
+        });
+      }
+
+      function renderInfoPanel() {
+        const strokes = STROKE_DATA[state.currentChar] || [];
+        el.strokeCountLabel.textContent = strokes.length + "かく の もじ";
+        el.bigSampleChar.textContent = state.currentChar;
+
+        const pair = toCounterpart(state.currentChar);
+        if (pair) {
+          el.pairSwitchHint.textContent = pair.isHira ? "カタカナは" : "ひらがなは";
+          el.pairSwitchChar.textContent = pair.char;
+        }
+      }
+
+      function getSvgNS() {
+        return "http://www.w3.org/2000/svg";
+      }
+
+      function createSvgPath(d, stroke, width, opacity) {
+        const p = document.createElementNS(getSvgNS(), "path");
+        p.setAttribute("d", d);
+        p.setAttribute("fill", "none");
+        p.setAttribute("stroke", stroke);
+        p.setAttribute("stroke-width", String(width));
+        p.setAttribute("stroke-linecap", "round");
+        p.setAttribute("stroke-linejoin", "round");
+        if (opacity !== undefined) p.setAttribute("opacity", String(opacity));
+        return p;
+      }
+
+      function getStrokeStartPoint(d) {
+        const temp = createSvgPath(d, "none", 1);
+        el.guideSvg.appendChild(temp);
+        const pt = temp.getPointAtLength(0);
+        el.guideSvg.removeChild(temp);
+        return pt;
+      }
+
+      function renderSvgGuides() {
+        const strokes = STROKE_DATA[state.currentChar] || [];
+        el.templateLayer.innerHTML = "";
+        el.completedStrokeLayer.innerHTML = "";
+        el.numberLayer.innerHTML = "";
+
+        // 1. うすいお手本
+        if (state.traceEnabled) {
+          strokes.forEach(function (d, idx) {
+            const isCurrent = state.guideEnabled && !state.isCompleted && idx === state.currentStrokeIndex;
+            const color = isCurrent ? "#9BB7FF" : "#DCE3F2";
+            el.templateLayer.appendChild(createSvgPath(d, color, 8.5, 0.9));
+          });
+        }
+
+        // 2. ガイドモードでクリア済みの画を清書表示
+        if (state.guideEnabled) {
+          for (let i = 0; i < state.currentStrokeIndex; i++) {
+            el.completedStrokeLayer.appendChild(createSvgPath(strokes[i], "#2B2D42", 8.2, 0.95));
+          }
+        }
+
+        // 3. 書き順番号と始点丸
+        if (state.guideEnabled && !state.isCompleted) {
+          strokes.forEach(function (d, idx) {
+            const pt = getStrokeStartPoint(d);
+            const isCurrent = idx === state.currentStrokeIndex;
+
+            const circle = document.createElementNS(getSvgNS(), "circle");
+            circle.setAttribute("cx", String(pt.x));
+            circle.setAttribute("cy", String(pt.y));
+            circle.setAttribute("r", isCurrent ? "6.5" : "4.8");
+            circle.setAttribute("fill", isCurrent ? "#4F7CFF" : "#A0ACC8");
+            if (isCurrent) circle.setAttribute("class", "guide-pulse");
+            el.numberLayer.appendChild(circle);
+
+            const txt = document.createElementNS(getSvgNS(), "text");
+            txt.setAttribute("x", String(pt.x));
+            txt.setAttribute("y", String(pt.y + 2.2));
+            txt.setAttribute("text-anchor", "middle");
+            txt.setAttribute("font-size", isCurrent ? "6.2" : "4.8");
+            txt.setAttribute("font-weight", "800");
+            txt.setAttribute("fill", "#FFFFFF");
+            txt.textContent = String(idx + 1);
+            el.numberLayer.appendChild(txt);
+          });
+        }
+      }
+
+      function updateStatusMessage(customKind, customMsg) {
+        if (customMsg) {
+          el.statusBar.className = "status-bar " + (customKind || "");
+          el.statusBar.textContent = customMsg;
+          return;
+        }
+        el.statusBar.className = "status-bar";
+        if (state.isCompleted) {
+          el.statusBar.className = "status-bar ok";
+          el.statusBar.textContent = "💮 じょうずに かけたね！";
+        } else if (state.guideEnabled) {
+          el.statusBar.textContent = (state.currentStrokeIndex + 1) + "かくめ：あおい まるから なぞろう！";
+        } else {
+          el.statusBar.textContent = "じゆうに かいてみよう！";
+        }
+      }
+
+      /* ========================================================================
+         7. おてほんアニメーション再生
+         ======================================================================== */
+      function playStrokeAnimation() {
+        if (state.isAnimating) return;
+        const strokes = STROKE_DATA[state.currentChar] || [];
+        if (strokes.length === 0) return;
+
+        state.isAnimating = true;
+        el.animLayer.innerHTML = "";
+        let idx = 0;
+
+        function animateNext() {
+          if (!state.isAnimating || idx >= strokes.length) {
+            setTimeout(function () {
+              el.animLayer.innerHTML = "";
+              state.isAnimating = false;
+            }, 450);
+            return;
+          }
+
+          const path = createSvgPath(strokes[idx], "#FFB547", 8.5, 0.95);
+          el.animLayer.appendChild(path);
+          const totalLen = path.getTotalLength();
+          path.style.strokeDasharray = String(totalLen);
+          path.style.strokeDashoffset = String(totalLen);
+
+          const duration = Math.max(420, Math.min(850, totalLen * 6));
+          const startTime = performance.now();
+
+          function frame(now) {
+            if (!state.isAnimating) return;
+            const elapsed = now - startTime;
+            const ratio = Math.min(1, elapsed / duration);
+            path.style.strokeDashoffset = String(totalLen * (1 - ratio));
+            if (ratio < 1) {
+              requestAnimationFrame(frame);
+            } else {
+              idx += 1;
+              setTimeout(animateNext, 180);
+            }
+          }
+          requestAnimationFrame(frame);
+        }
+        animateNext();
+      }
+
+      /* ========================================================================
+         8. キャンバス描画と「やさしめ」書き順判定
+         ======================================================================== */
+      function resizeCanvas() {
+        const rect = el.boardWrapper.getBoundingClientRect();
+        const size = Math.max(200, Math.round(rect.width));
+        const dpr = window.devicePixelRatio || 1;
+        el.drawCanvas.width = size * dpr;
+        el.drawCanvas.height = size * dpr;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        redrawUserStrokes();
+      }
+
+      function clearCanvasDrawings() {
+        const rect = el.boardWrapper.getBoundingClientRect();
+        ctx.clearRect(0, 0, rect.width || 400, rect.height || 400);
+      }
+
+      function redrawUserStrokes() {
+        clearCanvasDrawings();
+        const rect = el.boardWrapper.getBoundingClientRect();
+        const scale = (rect.width || 360) / 100;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#2B2D42";
+        ctx.lineWidth = Math.max(10, 7.8 * scale);
+
+        state.userStrokes.forEach(function (pts) {
+          drawPolyline(pts, scale);
+        });
+        if (state.currentPoints.length > 0) {
+          drawPolyline(state.currentPoints, scale);
+        }
+      }
+
+      function drawPolyline(pts, scale) {
+        if (pts.length === 0) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x * scale, pts[0].y * scale);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i].x * scale, pts[i].y * scale);
+        }
+        if (pts.length === 1) {
+          ctx.lineTo(pts[0].x * scale + 0.1, pts[0].y * scale + 0.1);
+        }
+        ctx.stroke();
+      }
+
+      function getNormalizedPoint(e) {
+        const rect = el.drawCanvas.getBoundingClientRect();
+        const x = ((e.clientX - rect.left) / rect.width) * 100;
+        const y = ((e.clientY - rect.top) / rect.height) * 100;
+        return { x: Math.max(0, Math.min(100, x)), y: Math.max(0, Math.min(100, y)) };
+      }
+
+      function calcPointsLength(pts) {
+        let len = 0;
+        for (let i = 1; i < pts.length; i++) {
+          const dx = pts[i].x - pts[i - 1].x;
+          const dy = pts[i].y - pts[i - 1].y;
+          len += Math.sqrt(dx * dx + dy * dy);
+        }
+        return len;
+      }
+
+      function handlePointerDown(e) {
+        if (state.isCompleted && state.guideEnabled) return;
+        state.isAnimating = false;
+        el.animLayer.innerHTML = "";
+        el.drawCanvas.setPointerCapture(e.pointerId);
+        state.isDrawing = true;
+        state.currentPoints = [getNormalizedPoint(e)];
+        redrawUserStrokes();
+      }
+
+      function handlePointerMove(e) {
+        if (!state.isDrawing) return;
+        state.currentPoints.push(getNormalizedPoint(e));
+        redrawUserStrokes();
+      }
+
+      function handlePointerUp() {
+        if (!state.isDrawing) return;
+        state.isDrawing = false;
+
+        if (!state.guideEnabled) {
+          if (state.currentPoints.length > 0) {
+            state.userStrokes.push(state.currentPoints.slice());
+          }
+          state.currentPoints = [];
+          redrawUserStrokes();
+          return;
+        }
+
+        // やさしめ書き順判定
+        const strokes = STROKE_DATA[state.currentChar] || [];
+        const targetD = strokes[state.currentStrokeIndex];
+        const tempPath = createSvgPath(targetD, "none", 1);
+        el.guideSvg.appendChild(tempPath);
+        const startPt = tempPath.getPointAtLength(0);
+        const targetLen = tempPath.getTotalLength();
+        el.guideSvg.removeChild(tempPath);
+
+        const drawnStart = state.currentPoints[0];
+        const distFromStart = Math.hypot(drawnStart.x - startPt.x, drawnStart.y - startPt.y);
+        const drawnLen = calcPointsLength(state.currentPoints);
+
+        // 短い点（「あ・お」の点など）は少し動かすだけでOK、長い線は目標長の35%以上
+        const requiredLen = targetLen < 22 ? 4 : Math.max(10, targetLen * 0.35);
+
+        state.currentPoints = [];
+        clearCanvasDrawings();
+
+        if (distFromStart <= 25 && drawnLen >= requiredLen) {
+          state.currentStrokeIndex += 1;
+          if (state.currentStrokeIndex >= strokes.length) {
+            completeCharacter();
+          } else {
+            playSound("stroke");
+            renderSvgGuides();
+            updateStatusMessage();
+          }
+        } else if (distFromStart > 25) {
+          playSound("retry");
+          updateStatusMessage("retry", (state.currentStrokeIndex + 1) + "の あおい まるから かいてみよう！");
+        } else {
+          playSound("retry");
+          updateStatusMessage("retry", "もうすこし ながく なぞってみよう！");
+        }
+      }
+
+      function completeCharacter() {
+        state.isCompleted = true;
+        playSound("complete");
+        el.hanamaruOverlay.classList.add("visible");
+        el.nextCharBox.classList.add("visible");
+        renderSvgGuides();
+        updateStatusMessage();
+        launchConfetti();
+
+        if (progress.doneChars.indexOf(state.currentChar) === -1) {
+          progress.doneChars.push(state.currentChar);
+        }
+        progress.stars += 1;
+        saveProgress();
+        updateStarsDisplay();
+        renderPracticeHeader();
+      }
+
+      function launchConfetti() {
+        const colors = ["#4F7CFF", "#FFB547", "#2EBD85", "#FF6B6B", "#A78BFA"];
+        el.confettiLayer.innerHTML = "";
+        for (let i = 0; i < 20; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.left = Math.random() * 100 + "%";
+          piece.style.top = (Math.random() * 20) + "%";
+          piece.style.backgroundColor = colors[i % colors.length];
+          piece.style.animationDelay = (Math.random() * 0.2) + "s";
+          el.confettiLayer.appendChild(piece);
+        }
+        setTimeout(function () {
+          el.confettiLayer.innerHTML = "";
+        }, 1100);
+      }
+
+      /* ========================================================================
+         9. イベントリスナー設定
+         ======================================================================== */
+      el.soundToggleBtn.addEventListener("click", function () {
+        soundEnabled = !soundEnabled;
+        el.soundToggleBtn.textContent = soundEnabled ? "🔊 おと オン" : "🔇 おと オフ";
+      });
+
+      el.tabHiragana.addEventListener("click", function () {
+        state.script = "hiragana";
+        renderStartScreen();
+      });
+
+      el.tabKatakana.addEventListener("click", function () {
+        state.script = "katakana";
+        renderStartScreen();
+      });
+
+      el.tabOrder50.addEventListener("click", function () {
+        state.filter = "order50";
+        renderStartScreen();
+      });
+
+      el.tabSimilar.addEventListener("click", function () {
+        state.filter = "similar";
+        renderStartScreen();
+      });
+
+      el.backHomeBtn.addEventListener("click", function () {
+        renderStartScreen();
+        showScreen("start");
+      });
+
+      el.pairSwitchBtn.addEventListener("click", function () {
+        const pair = toCounterpart(state.currentChar);
+        if (!pair) return;
+        state.currentGroupChars = state.currentGroupChars.map(function (c) {
+          const p = toCounterpart(c);
+          return p ? p.char : c;
+        });
+        selectChar(pair.char);
+      });
+
+      el.playAnimBtn.addEventListener("click", playStrokeAnimation);
+
+      el.undoBtn.addEventListener("click", function () {
+        if (state.guideEnabled) {
+          if (state.isCompleted) {
+            state.isCompleted = false;
+            el.hanamaruOverlay.classList.remove("visible");
+            el.nextCharBox.classList.remove("visible");
+          }
+          if (state.currentStrokeIndex > 0) {
+            state.currentStrokeIndex -= 1;
+            renderSvgGuides();
+            updateStatusMessage();
+          }
+        } else if (state.userStrokes.length > 0) {
+          state.userStrokes.pop();
+          redrawUserStrokes();
+        }
+      });
+
+      el.clearBtn.addEventListener("click", function () {
+        selectChar(state.currentChar);
+      });
+
+      el.guideToggleBtn.addEventListener("click", function () {
+        state.guideEnabled = !state.guideEnabled;
+        el.guideToggleBtn.classList.toggle("active-toggle", state.guideEnabled);
+        el.guideToggleBtn.textContent = state.guideEnabled
+          ? "🧭 かきじゅん ガイド：オン"
+          : "🧭 かきじゅん ガイド：オフ";
+        selectChar(state.currentChar);
+      });
+
+      el.traceToggleBtn.addEventListener("click", function () {
+        state.traceEnabled = !state.traceEnabled;
+        el.traceToggleBtn.classList.toggle("active-toggle", state.traceEnabled);
+        el.traceToggleBtn.textContent = state.traceEnabled
+          ? "👀 うすい おてほん：オン"
+          : "👀 うすい おてほん：オフ";
+        renderSvgGuides();
+      });
+
+      el.nextCharBtn.addEventListener("click", function () {
+        const idx = state.currentGroupChars.indexOf(state.currentChar);
+        if (idx !== -1 && idx < state.currentGroupChars.length - 1) {
+          selectChar(state.currentGroupChars[idx + 1]);
+        } else {
+          renderStartScreen();
+          showScreen("start");
+        }
+      });
+
+      el.drawCanvas.addEventListener("pointerdown", handlePointerDown);
+      el.drawCanvas.addEventListener("pointermove", handlePointerMove);
+      el.drawCanvas.addEventListener("pointerup", handlePointerUp);
+      el.drawCanvas.addEventListener("pointercancel", handlePointerUp);
+      window.addEventListener("resize", resizeCanvas);
+
+      // 初期化
+      updateStarsDisplay();
+      renderStartScreen();
+    })();
+  </script>
+</body>
+</html>

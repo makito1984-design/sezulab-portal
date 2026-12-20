@@ -1,0 +1,3731 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🖨️ せんせいの プリント工場（小1〜小6 全1,026字漢字＆算数・A4/B5対応）</title>
+  <style id="dynamicPageSizeStyle">
+    @page {
+      size: A4 portrait;
+      margin: 8mm;
+    }
+  </style>
+  <style>
+    /* ==========================================================================
+       基本デザインシステム（design_system.md 準拠）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #345EE0;
+      --color-primary-light: #EAF0FF;
+      --color-accent: #FFB547;
+      --color-accent-light: #FFF6E5;
+      --color-success: #2EBD85;
+      --color-success-light: #E7FAF2;
+      --color-danger: #FF6B6B;
+      --color-answer-red: #DC2626;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-muted: #5C6478;
+      --color-border: #D9E2F5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.08);
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --font-kyokasho: "UD Digi Kyokasho N-R", "UD デジタル 教科書体 N-R", "YuKyokasho", "游教科書体", "Klee One", "Hiragino Mincho ProN", serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 1300px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      user-select: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      min-height: 48px;
+      padding: 8px 16px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 15px;
+      box-shadow: 0 3px 0 var(--color-primary-dark);
+    }
+    .btn-success {
+      min-height: 48px;
+      padding: 8px 16px;
+      background: var(--color-success);
+      color: #FFFFFF;
+      font-size: 15px;
+      box-shadow: 0 3px 0 #1F9164;
+    }
+    .btn-accent {
+      min-height: 48px;
+      padding: 8px 16px;
+      background: var(--color-accent);
+      color: var(--color-text);
+      font-size: 15px;
+      box-shadow: 0 3px 0 #D48A1C;
+    }
+    .btn-danger {
+      min-height: 48px;
+      padding: 8px 14px;
+      background: var(--color-danger);
+      color: #FFFFFF;
+      font-size: 15px;
+      box-shadow: 0 3px 0 #D14747;
+    }
+    .btn-ghost {
+      min-height: 44px;
+      padding: 8px 12px;
+      background: #F4F7FF;
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+      font-size: 14px;
+    }
+    .btn-ghost.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary-dark);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      font-family: var(--font-sans);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-text);
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      min-height: 44px;
+    }
+
+    /* ヘッダー */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF4FF 100%);
+    }
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--color-primary-light);
+      border: 2px solid #BFD0FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: clamp(19px, 2.8vw, 24px);
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+
+    /* メイン2ペインレイアウト */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .controls-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .preview-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      margin-bottom: 6px;
+    }
+    .subject-toggle-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .grade-pills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* ==========================================================================
+       A4 / B5 プリント用紙スタイル（プレビューと印刷・PDF出力で完全共通）
+       ========================================================================== */
+    .paper-viewport {
+      background: #CBD5E1;
+      border-radius: 16px;
+      padding: 14px;
+      overflow-x: auto;
+    }
+    .worksheet-page {
+      margin: 0 auto;
+      background: #FFFFFF;
+      color: #111827;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-family: var(--font-sans);
+      overflow: hidden;
+    }
+    /* A4 縦・横（余白を最小限にしてマス目・数字を最大化） */
+    .worksheet-page.paper-a4.orient-portrait {
+      width: 210mm;
+      height: 297mm;
+      padding: 6mm 7mm;
+      gap: 5px;
+    }
+    .worksheet-page.paper-a4.orient-landscape {
+      width: 297mm;
+      height: 210mm;
+      padding: 5.5mm 7mm;
+      gap: 4px;
+    }
+    /* B5 縦・横（JIS B5 182mm × 257mm：余白最小限＆自動フィット） */
+    .worksheet-page.paper-b5.orient-portrait {
+      width: 182mm;
+      height: 257mm;
+      padding: 5.5mm 6mm;
+      gap: 4px;
+    }
+    .worksheet-page.paper-b5.orient-landscape {
+      width: 257mm;
+      height: 182mm;
+      padding: 5mm 6mm;
+      gap: 3.5px;
+    }
+
+    .ws-header {
+      flex-shrink: 0;
+      border-bottom: 2px solid #1E293B;
+      padding-bottom: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .orient-landscape .ws-header {
+      padding-bottom: 3px;
+      gap: 3px;
+    }
+    .ws-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .ws-main-title {
+      font-size: 16.5pt;
+      font-weight: 900;
+      margin: 0;
+      line-height: 1.2;
+    }
+    .paper-b5 .ws-main-title {
+      font-size: 14pt;
+    }
+    .ws-answer-badge {
+      border: 2px solid var(--color-answer-red);
+      color: var(--color-answer-red);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10.5pt;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    /* ヘッダー上段：日付・タイム・得点 */
+    .ws-meta-sub-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 10pt;
+      font-weight: 800;
+    }
+    .paper-b5 .ws-meta-sub-row {
+      font-size: 9pt;
+    }
+    .ws-meta-box {
+      border: 1.5px solid #334155;
+      border-radius: 6px;
+      padding: 2px 9px;
+      min-width: 78px;
+      text-align: center;
+      background: #FFFFFF;
+    }
+
+    /* 苗字と名前が余裕を持って書ける大きな名前欄（独立行・高さ十分） */
+    .ws-name-row {
+      display: flex;
+      align-items: stretch;
+      width: 100%;
+      border: 1.8px solid #1E293B;
+      border-radius: 7px;
+      background: #FFFFFF;
+      min-height: 12mm;
+      overflow: hidden;
+    }
+    .paper-b5 .ws-name-row {
+      min-height: 10.5mm;
+    }
+    .ws-name-class-part {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 10px;
+      border-right: 1.5px dashed #64748B;
+      font-size: 10.5pt;
+      font-weight: 800;
+      white-space: nowrap;
+      background: #F8FAFC;
+    }
+    .paper-b5 .ws-name-class-part {
+      font-size: 9.2pt;
+      padding: 2px 7px;
+    }
+    .ws-name-write-part {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 2px 10px;
+      font-size: 10.5pt;
+      font-weight: 800;
+      position: relative;
+    }
+    .paper-b5 .ws-name-write-part {
+      font-size: 9.2pt;
+      padding: 2px 8px;
+    }
+    .ws-name-write-label {
+      color: #334155;
+      margin-right: 8px;
+      white-space: nowrap;
+    }
+    .ws-name-write-space {
+      flex: 1;
+      border-bottom: 1px dotted #94A3B8;
+      height: 7.5mm;
+    }
+    .paper-b5 .ws-name-write-space {
+      height: 6.5mm;
+    }
+
+    .ws-instruction {
+      flex-shrink: 0;
+      font-size: 10.5pt;
+      font-weight: 800;
+      background: #F8FAFC;
+      border-left: 4px solid #334155;
+      padding: 3px 9px;
+      line-height: 1.35;
+    }
+    .paper-b5 .ws-instruction {
+      font-size: 9.2pt;
+      padding: 2px 8px;
+    }
+
+    /* ==========================================================================
+       算数プリントグリッド（問題数×A4/B5 自動ページフィット＆文字サイズ連動）
+       ========================================================================== */
+    .math-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      row-gap: var(--math-gap-y, 7px);
+      column-gap: var(--math-gap-x, 14px);
+      padding-top: 2px;
+    }
+    .math-problem-item {
+      border: 1px dashed #CBD5E1;
+      border-radius: 7px;
+      padding: var(--math-pad-y, 6px) var(--math-pad-x, 10px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 4px;
+      break-inside: avoid;
+    }
+    .math-grid.spacious .math-problem-item {
+      justify-content: flex-start;
+      border: 1.5px solid #94A3B8;
+      padding: var(--math-pad-y, 8px) var(--math-pad-x, 10px);
+    }
+    .auto-flow-page .math-grid.spacious .math-problem-item {
+      min-height: 36mm;
+    }
+    .paper-b5.auto-flow-page .math-grid.spacious .math-problem-item {
+      min-height: 30mm;
+    }
+    .math-row-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--math-font, 14pt);
+      font-weight: 800;
+      flex-wrap: wrap;
+      line-height: 1.25;
+    }
+    .math-q-no {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: var(--ws-qno, 22px);
+      height: var(--ws-qno, 22px);
+      border-radius: 50%;
+      border: 1.5px solid #334155;
+      font-size: var(--ws-qno-font, 9.5pt);
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+    .math-answer-val {
+      color: var(--color-answer-red);
+      font-weight: 900;
+    }
+
+    /* 分数の縦組み表現 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.05;
+      font-size: var(--math-frac-font, 11pt);
+    }
+    .frac-num {
+      border-bottom: 1.8px solid currentColor;
+      padding: 0 4px 1px;
+      min-width: 15px;
+      text-align: center;
+    }
+    .frac-den {
+      padding: 1px 4px 0;
+      min-width: 15px;
+      text-align: center;
+    }
+
+    /* 筆算ボックス（CSS Grid 2列で演算記号を左端固定・数字を一の位で正確に右揃え） */
+    .vertical-problem-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      width: 100%;
+    }
+    .vertical-calc-box {
+      display: inline-grid;
+      grid-template-columns: auto minmax(2.2em, auto);
+      column-gap: 0.3em;
+      align-items: baseline;
+      font-family: "BIZ UDPGothic", "Hiragino Sans", "Meiryo", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--math-vcalc-font, 18pt);
+      font-weight: 800;
+      line-height: 1.18;
+      margin: 2px auto 0;
+    }
+    .vcalc-op {
+      text-align: left;
+      padding-left: 2px;
+      font-weight: 900;
+    }
+    .vcalc-num {
+      text-align: right;
+      letter-spacing: 0.08em;
+      padding-right: 2px;
+    }
+    .vcalc-bar {
+      grid-column: 1 / -1;
+      border-bottom: 2px solid #1E293B;
+      margin: 2px 0 1px;
+    }
+    .vertical-calc-ans {
+      grid-column: 1 / -1;
+      text-align: right;
+      letter-spacing: 0.08em;
+      padding-right: 2px;
+      color: var(--color-answer-red);
+      padding-top: 2px;
+      font-weight: 900;
+    }
+    .vertical-div-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: flex-end;
+      margin: 0 auto;
+    }
+    .vertical-div-quotient {
+      color: var(--color-answer-red);
+      font-family: "BIZ UDPGothic", "Hiragino Sans", "Meiryo", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--math-vcalc-font, 17pt);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: 0.08em;
+      padding-right: 6px;
+      min-height: 1.08em;
+    }
+    .vertical-div-box {
+      display: inline-flex;
+      align-items: center;
+      font-family: "BIZ UDPGothic", "Hiragino Sans", "Meiryo", monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: var(--math-vcalc-font, 17pt);
+      font-weight: 800;
+      line-height: 1.18;
+    }
+    .vertical-div-inner {
+      border-top: 2px solid #1E293B;
+      border-left: 2px solid #1E293B;
+      border-top-left-radius: 6px;
+      padding: 1px 8px 1px 6px;
+      margin-left: 3px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ==========================================================================
+       漢字 読み・書きテストグリッド（問題数×A4/B5 自動ページフィット＆文字サイズ連動）
+       ========================================================================== */
+    .kanji-test-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      row-gap: var(--ktest-gap-y, 6px);
+      column-gap: var(--ktest-gap-x, 11px);
+    }
+    .kanji-test-item {
+      border: 1.5px solid #94A3B8;
+      border-radius: 7px;
+      padding: var(--ktest-pad-y, 5px) var(--ktest-pad-x, 8px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      break-inside: avoid;
+    }
+    .kanji-sentence {
+      font-size: var(--ktest-font, 11pt);
+      font-weight: 700;
+      line-height: 1.38;
+      flex: 1;
+    }
+    .kanji-target-clue {
+      font-weight: 900;
+      text-decoration: underline;
+      text-underline-offset: 2.5px;
+      margin: 0 2px;
+    }
+    .kanji-answer-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+    .kanji-answer-square {
+      width: var(--ktest-box, 18mm);
+      height: var(--ktest-box, 18mm);
+      border: 1.8px solid #1E293B;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #FFFFFF;
+    }
+    .kanji-okuri-cell {
+      width: var(--ktest-okuri-box, 10mm);
+      height: var(--ktest-okuri-box, 10mm);
+      border: 1.5px solid #475569;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #FFFFFF;
+    }
+    .kanji-okuri-glyph {
+      font-family: var(--font-kyokasho);
+      font-size: var(--ktest-okuri-glyph, 16pt);
+      font-weight: 500;
+      line-height: 1;
+      color: var(--color-answer-red);
+      z-index: 1;
+    }
+    .kanji-answer-square.read-box {
+      width: var(--ktest-read-w, 26mm);
+      height: var(--ktest-read-h, 13mm);
+      border-radius: 5px;
+    }
+    .kanji-read-ans {
+      color: var(--color-answer-red);
+      font-weight: 900;
+      font-size: var(--ktest-read-font, 12pt);
+      line-height: 1.1;
+    }
+
+    /* 十字リーダー線（なぞりマス・書き取り解答マス共通） */
+    .kanji-cross-guide::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      border-left: 1px dashed #94A3B8;
+      pointer-events: none;
+    }
+    .kanji-cross-guide::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      border-top: 1px dashed #94A3B8;
+      pointer-events: none;
+    }
+
+    /* テスト解答用の漢字グリフ */
+    .kanji-glyph {
+      font-family: var(--font-kyokasho);
+      font-size: var(--ktest-glyph, 30pt);
+      font-weight: 500;
+      line-height: 1;
+      z-index: 1;
+      display: block;
+    }
+    .kanji-glyph.red-ans {
+      color: var(--color-answer-red);
+    }
+
+    /* ==========================================================================
+       国語 漢字なぞり練習マス（ページ自動フィット＆お手本特大・教科書体）
+       ========================================================================== */
+    .kanji-drill-list {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--drill-gap-y, 7px);
+      width: 100%;
+    }
+    .kanji-drill-row {
+      flex: 1;
+      min-height: 0;
+      border: 1.5px solid #475569;
+      border-radius: 7px;
+      padding: var(--drill-pad-y, 5px) var(--drill-pad-x, 7px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      width: 100%;
+      break-inside: avoid;
+    }
+    .kanji-drill-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+      padding-right: 4px;
+    }
+    .kanji-drill-reading {
+      font-weight: 900;
+      font-size: var(--drill-read-font, 11.5pt);
+      line-height: 1.25;
+    }
+    .kanji-drill-example {
+      font-size: var(--drill-ex-font, 9.5pt);
+      font-weight: 700;
+      color: #334155;
+      line-height: 1.3;
+    }
+    .kanji-drill-squares {
+      display: flex;
+      gap: var(--drill-sq-gap, 3px);
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .drill-cell {
+      width: var(--drill-cell, 22mm);
+      height: var(--drill-cell, 22mm);
+      border: 1.6px solid #334155;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .drill-cell .drill-kanji-glyph {
+      font-family: var(--font-kyokasho);
+      font-size: var(--drill-glyph, 50pt);
+      font-weight: 500;
+      line-height: 1;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      letter-spacing: 0;
+      color: #111827;
+    }
+    .drill-cell.model-cell {
+      border: 2px solid #1E293B;
+      background: #F8FAFC;
+    }
+    .drill-cell.trace-cell .drill-kanji-glyph {
+      color: #CBD5E1;
+    }
+    .drill-cell .drill-kanji-glyph.red-ans {
+      color: var(--color-answer-red);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 1500;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+
+    /* 収録漢字えらびモーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1200;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.25);
+    }
+    .kanji-chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
+      gap: 6px;
+      overflow-y: auto;
+      padding: 4px;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      background: #FAFCFF;
+    }
+    .kanji-chip-btn {
+      min-height: 52px;
+      padding: 4px;
+      flex-direction: column;
+      gap: 1px;
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 10px;
+      color: var(--color-text);
+    }
+    .kanji-chip-btn.selected {
+      background: var(--color-primary-light);
+      border-color: var(--color-primary);
+      color: var(--color-primary-dark);
+    }
+
+    /* 印刷専用コンテナ（A4/B5 綺麗に1枚印刷＆PDF書き出し） */
+    #printWorksheetArea {
+      display: none;
+    }
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .app-shell, .modal-backdrop, .toast {
+        display: none !important;
+      }
+      #printWorksheetArea {
+        display: block !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+      #printWorksheetArea .worksheet-page {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-shadow: none !important;
+        margin: 0 !important;
+        padding: 1mm 1.5mm !important;
+        overflow: hidden !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      /* 1ページ自動フィット：余白5mm時の印刷可能領域いっぱいに広げ2ページ目溢れを防止 */
+      #printWorksheetArea .worksheet-page.paper-a4.orient-portrait {
+        height: 281mm !important;
+      }
+      #printWorksheetArea .worksheet-page.paper-a4.orient-landscape {
+        height: 194mm !important;
+      }
+      #printWorksheetArea .worksheet-page.paper-b5.orient-portrait {
+        height: 241mm !important;
+      }
+      #printWorksheetArea .worksheet-page.paper-b5.orient-landscape {
+        height: 166mm !important;
+      }
+      #printWorksheetArea .worksheet-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+
+    @media (max-width: 980px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="card top-header">
+      <div class="brand-area">
+        <div class="brand-icon">🖨️</div>
+        <div>
+          <h1 class="brand-title">せんせいの プリント工場</h1>
+          <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+            小1〜小6 全1,026字の「国語：漢字」＆「算数：計算」をA4／B5で綺麗に印刷・PDF化！
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <button type="button" class="btn-primary" id="printQuestionsBtn">🖨️ 問題だけ印刷/PDF</button>
+        <button type="button" class="btn-danger" id="printAnswersBtn">🔴 解答だけ印刷/PDF</button>
+        <button type="button" class="btn-success" id="printBothBtn">📑 問題＋解答 2枚印刷</button>
+      </div>
+    </header>
+
+    <div class="workspace-grid">
+      <!-- ===================================================================
+           左カラム：作成設定パネル
+           =================================================================== -->
+      <aside class="controls-column">
+        <!-- ① 教科＆学年 -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 12px;">
+          <div>
+            <div class="section-title">1️⃣ 教科をえらぶ</div>
+            <div class="subject-toggle-grid">
+              <button type="button" class="btn-ghost active" id="subjMathBtn" data-subject="math">🔢 算数（計算）</button>
+              <button type="button" class="btn-ghost" id="subjKanjiBtn" data-subject="kanji">✍️ 国語（漢字）</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="section-title">2️⃣ 学年をえらぶ</div>
+            <div class="grade-pills-grid" id="gradeSelectGrid">
+              <button type="button" class="btn-ghost active" data-grade="1">1年生</button>
+              <button type="button" class="btn-ghost" data-grade="2">2年生</button>
+              <button type="button" class="btn-ghost" data-grade="3">3年生</button>
+              <button type="button" class="btn-ghost" data-grade="4">4年生</button>
+              <button type="button" class="btn-ghost" data-grade="5">5年生</button>
+              <button type="button" class="btn-ghost" data-grade="6">6年生</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ② 算数オプション -->
+        <div class="card" id="mathOptionsPanel" style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="section-title">3️⃣ 算数の単元・問題数</div>
+          <div>
+            <label style="font-size: 13px; font-weight: 800; display: block; margin-bottom: 4px;">単元をえらぶ</label>
+            <select id="mathUnitSelect" class="form-select" style="width: 100%;"></select>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div>
+              <label style="font-size: 13px; font-weight: 800; display: block; margin-bottom: 4px;">問題数</label>
+              <select id="mathCountSelect" class="form-select" style="width: 100%;">
+                <option value="10">10問</option>
+                <option value="12">12問</option>
+                <option value="16">16問</option>
+                <option value="20" selected>20問</option>
+                <option value="30">30問</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 13px; font-weight: 800; display: block; margin-bottom: 4px;">レイアウト</label>
+              <select id="mathLayoutSelect" class="form-select" style="width: 100%;">
+                <option value="standard" selected>標準2列</option>
+                <option value="spacious">筆算・計算欄付き</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- ② 漢字オプション -->
+        <div class="card" id="kanjiOptionsPanel" style="display: none; flex-direction: column; gap: 10px;">
+          <div class="section-title">3️⃣ 漢字の形式・問題数</div>
+          <div class="subject-toggle-grid">
+            <button type="button" class="btn-ghost active" id="kanjiTestFormatBtn" data-kfmt="test">📝 読み・書きテスト</button>
+            <button type="button" class="btn-ghost" id="kanjiDrillFormatBtn" data-kfmt="drill">✍️ なぞり練習マス</button>
+          </div>
+
+          <div id="kanjiTestDirRow" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div>
+              <label style="font-size: 13px; font-weight: 800; display: block; margin-bottom: 4px;">出題の向き</label>
+              <select id="kanjiDirectionSelect" class="form-select" style="width: 100%;">
+                <option value="write" selected>書き取り（漢字を書く）</option>
+                <option value="read">読み（ひらがなを書く）</option>
+                <option value="mix">読み・書きミックス</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 13px; font-weight: 800; display: block; margin-bottom: 4px;">問題数</label>
+              <select id="kanjiTestCountSelect" class="form-select" style="width: 100%;">
+                <option value="10">10問</option>
+                <option value="15">15問</option>
+                <option value="20" selected>20問</option>
+                <option value="30">30問（まとめテスト）</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="kanjiDrillCountRow" style="display: none; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div>
+              <label style="font-size: 13px; font-weight: 800; display: block; margin-bottom: 4px;">1枚あたりの漢字数</label>
+              <select id="kanjiDrillCountSelect" class="form-select" style="width: 100%;">
+                <option value="6" selected>6字</option>
+                <option value="8">8字</option>
+                <option value="10">10字</option>
+                <option value="12">12字</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size: 13px; font-weight: 800; display: block; margin-bottom: 4px;">練習する回数</label>
+              <select id="kanjiDrillRepsSelect" class="form-select" style="width: 100%;">
+                <option value="6" selected>6回（見本1＋なぞり2＋自力3）</option>
+                <option value="8">8回（見本1＋なぞり2＋自力5）</option>
+                <option value="10">10回（見本1＋なぞり2＋自力7）</option>
+                <option value="12">12回（見本1＋なぞり2＋自力9）</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="border-top: 1.5px dashed var(--color-border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+            <button type="button" class="btn-primary" id="openKanjiPickerBtn" style="min-height: 44px; font-size: 14px;">
+              📖 収録漢字から出題する字をえらぶ
+            </button>
+            <div id="kanjiSelectionHint" style="font-size: 12px; font-weight: 800; color: var(--color-text-muted);">
+              現在：全漢字からランダム出題
+            </div>
+          </div>
+
+          <div style="border-top: 1.5px dashed var(--color-border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+            <div style="font-size: 13px; font-weight: 900;">✏️ 先生カスタム漢字を追加（任意）</div>
+            <textarea id="customKanjiTextarea" class="form-textarea" rows="3" style="width: 100%; font-size: 13px;" placeholder="例（1行1問：漢字,読み,例文）：&#10;桜,さくら,きれいな【桜】が さいた。&#10;春,はる,もうすぐ【春】になる。"></textarea>
+            <select id="customKanjiModeSelect" class="form-select" style="width: 100%; min-height: 38px; font-size: 13px;">
+              <option value="grade_only" selected>学年の全配当漢字（小1〜6 計1,026字）から出題</option>
+              <option value="mix_custom">学年の漢字 ＋ カスタム漢字を混ぜる</option>
+              <option value="custom_only">入力したカスタム漢字だけで作る</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ③ 再作成ボタン＆用紙・ヘッダー設定 -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+          <button type="button" class="btn-accent" id="regenerateBtn" style="min-height: 54px; font-size: 17px;">
+            🎲 問題をつくり直す（別パターン）
+          </button>
+
+          <div style="border-top: 1.5px dashed var(--color-border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+            <div class="section-title">4️⃣ 用紙サイズ・向き（印刷／PDF用）</div>
+            <div class="subject-toggle-grid">
+              <button type="button" class="btn-ghost active" id="paperSizeA4Btn" data-paper="A4">📄 A4</button>
+              <button type="button" class="btn-ghost" id="paperSizeB5Btn" data-paper="B5">📄 B5</button>
+            </div>
+            <div class="subject-toggle-grid">
+              <button type="button" class="btn-ghost active" id="paperOrientPortraitBtn" data-orient="portrait">↕️ たて向き</button>
+              <button type="button" class="btn-ghost" id="paperOrientLandscapeBtn" data-orient="landscape">↔️ よこ向き</button>
+            </div>
+            <div style="font-size: 11.5px; font-weight: 700; color: var(--color-text-muted);">
+              ※印刷ダイアログ側のサイズ・向きも合わせると余白少なく綺麗に1枚で収まります。
+            </div>
+          </div>
+
+          <div style="border-top: 1.5px dashed var(--color-border); padding-top: 8px; display: flex; flex-direction: column; gap: 6px;">
+            <div class="section-title">5️⃣ プリントのヘッダー設定</div>
+            <input type="text" id="printTitleInput" class="form-input" style="width: 100%;" placeholder="プリントのタイトル">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13px; font-weight: 800;">
+              <label style="display: flex; align-items: center; gap: 6px;"><input type="checkbox" id="chkShowName" checked> 組・番・なまえ（大）</label>
+              <label style="display: flex; align-items: center; gap: 6px;"><input type="checkbox" id="chkShowDate" checked> 日付らん</label>
+              <label style="display: flex; align-items: center; gap: 6px;"><input type="checkbox" id="chkShowScore" checked> 点数らん</label>
+              <label style="display: flex; align-items: center; gap: 6px;"><input type="checkbox" id="chkShowTime"> タイムらん</label>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ===================================================================
+           右カラム：A4/B5プリント リアルタイムプレビュー
+           =================================================================== -->
+      <main class="preview-column">
+        <div class="card" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px;">
+          <div class="tool-group">
+            <button type="button" class="btn-ghost active" id="previewQuestionTabBtn" style="min-height: 42px;">📄 問題プリント（児童用）</button>
+            <button type="button" class="btn-ghost" id="previewAnswerTabBtn" style="min-height: 42px;">🔴 解答プリント（先生用）</button>
+          </div>
+          <span style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);" id="previewSummaryBadge">A4たて 1枚構成</span>
+        </div>
+
+        <div class="paper-viewport" id="paperPreviewViewport"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- 収録漢字から選ぶモーダル -->
+  <div class="modal-backdrop" id="kanjiPickerModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
+        <h2 style="margin: 0; font-size: 19px;" id="kanjiPickerModalTitle">📖 収録漢字から出題する字をえらぶ</h2>
+        <span style="font-size: 13px; font-weight: 800; color: var(--color-primary-dark);" id="kanjiPickerCountLabel">選択中：0字（未選択＝全字からランダム）</span>
+      </div>
+      <div class="tool-group">
+        <button type="button" class="btn-ghost" id="kanjiPickerClearBtn" style="min-height: 40px;">🔄 全字ランダムに戻す（選択解除）</button>
+      </div>
+      <div class="kanji-chip-grid" id="kanjiPickerGrid"></div>
+      <div style="display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-success" id="kanjiPickerApplyBtn">✅ この設定でプリントを作成する</button>
+        <button type="button" class="btn-ghost" id="kanjiPickerCloseBtn">✖ とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 印刷専用領域 -->
+  <div id="printWorksheetArea"></div>
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 安全なストレージ＆共通ユーティリティ
+         ======================================================================== */
+      const STORAGE_KEY = "sensei_worksheet_maker_v2";
+      const memoryStore = {};
+
+      function safeGetItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      }
+
+      function safeSetItem(key, val) {
+        memoryStore[key] = String(val);
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (err) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function randInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function randChoice(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      /* ========================================================================
+         2. 数学計算・分数・小数純粋ロジック（単体検証対象）
+         ======================================================================== */
+      function gcd(a, b) {
+        let x = Math.abs(Math.round(a));
+        let y = Math.abs(Math.round(b));
+        while (y !== 0) {
+          const t = x % y;
+          x = y;
+          y = t;
+        }
+        return x || 1;
+      }
+
+      /**
+       * 分数 num/den を既約分数または整数（den=1）に約分する
+       */
+      function simplifyFraction(num, den) {
+        if (den === 0) return { num: 0, den: 1, isInt: true, text: "0", html: "0" };
+        if (num === 0) return { num: 0, den: 1, isInt: true, text: "0", html: "0" };
+        const sign = (num * den < 0) ? -1 : 1;
+        const absN = Math.abs(num);
+        const absD = Math.abs(den);
+        const g = gcd(absN, absD);
+        const n = sign * (absN / g);
+        const d = absD / g;
+        if (d === 1) {
+          return { num: n, den: 1, isInt: true, text: String(n), html: String(n) };
+        }
+        return {
+          num: n,
+          den: d,
+          isInt: false,
+          text: n + "/" + d,
+          html: formatFractionHtml(n, d)
+        };
+      }
+
+      function formatFractionHtml(n, d) {
+        return '<span class="frac"><span class="frac-num">' + n + '</span><span class="frac-den">' + d + '</span></span>';
+      }
+
+      /**
+       * 整数値と小数点以下桁数(scaleDecimals)から浮動小数点誤差なしの小数文字列を返す
+       */
+      function formatScaledDecimal(intVal, scaleDecimals) {
+        if (scaleDecimals <= 0) return String(intVal);
+        const factor = Math.pow(10, scaleDecimals);
+        const whole = Math.floor(Math.abs(intVal) / factor);
+        const frac = Math.abs(intVal) % factor;
+        const sign = intVal < 0 ? "-" : "";
+        if (frac === 0) return sign + String(whole);
+        const fracStr = String(frac).padStart(scaleDecimals, "0").replace(/0+$/, "");
+        return sign + whole + "." + fracStr;
+      }
+
+      /**
+       * 学年別の算数単元定義を返す
+       */
+      function getMathUnitsByGrade(grade) {
+        const g = Number(grade) || 1;
+        const map = {
+          1: [
+            { id: "g1_add10", name: "10までの たしざん" },
+            { id: "g1_sub10", name: "10までの ひきざん" },
+            { id: "g1_add_carry", name: "くり上がりの たしざん" },
+            { id: "g1_sub_borrow", name: "くり下がりの ひきざん" },
+            { id: "g1_mix", name: "1ねん けいさん まとめ" }
+          ],
+          2: [
+            { id: "g2_add2", name: "2けたの たし算" },
+            { id: "g2_sub2", name: "2けたの ひき算" },
+            { id: "g2_kuku", name: "かけ算 九九" },
+            { id: "g2_add3", name: "3けたの たし算・ひき算" },
+            { id: "g2_mix", name: "2年 計算 まとめ" }
+          ],
+          3: [
+            { id: "g3_addsub3", name: "3〜4けたの たし算・ひき算" },
+            { id: "g3_mul21", name: "2〜3けた × 1けた" },
+            { id: "g3_div_exact", name: "わり算（九九）" },
+            { id: "g3_div_rem", name: "あまりの ある わり算" },
+            { id: "g3_dec_addsub", name: "小数の たし算・ひき算" },
+            { id: "g3_mix", name: "3年 計算 まとめ" }
+          ],
+          4: [
+            { id: "g4_mul22", name: "2けた × 2けたのかけ算" },
+            { id: "g4_div_long", name: "2〜3けた ÷ 1〜2けた" },
+            { id: "g4_dec_calc", name: "小数の計算（加減・×÷整数）" },
+            { id: "g4_order", name: "計算のきまり・（　）のある式" },
+            { id: "g4_frac_same", name: "同じ分母の 分数の計算" },
+            { id: "g4_mix", name: "4年 計算 まとめ" }
+          ],
+          5: [
+            { id: "g5_dec_mul", name: "小数 × 小数" },
+            { id: "g5_dec_div", name: "小数 ÷ 小数（わり切れ）" },
+            { id: "g5_frac_diff", name: "異分母分数の たし算・ひき算" },
+            { id: "g5_percent", name: "割合・％の計算" },
+            { id: "g5_mix", name: "5年 計算 まとめ" }
+          ],
+          6: [
+            { id: "g6_frac_mul", name: "分数 × 分数" },
+            { id: "g6_frac_div", name: "分数 ÷ 分数" },
+            { id: "g6_ratio", name: "比と比例式（xを求める）" },
+            { id: "g6_expr_x", name: "文字を使った式（xを求める）" },
+            { id: "g6_mix", name: "6年 計算 まとめ" }
+          ]
+        };
+        return map[g] || map[1];
+      }
+
+      function createSingleMathProblem(unitId) {
+        let a, b, c, ans, exprText, exprHtml, answerText, answerHtml, verticalData = null;
+
+        switch (unitId) {
+          /* --- 小1 --- */
+          case "g1_add10": {
+            a = randInt(1, 9);
+            b = randInt(1, Math.max(1, 10 - a));
+            ans = a + b;
+            exprText = a + " ＋ " + b + " ＝";
+            answerText = String(ans);
+            break;
+          }
+          case "g1_sub10": {
+            a = randInt(2, 10);
+            b = randInt(1, a - 1);
+            ans = a - b;
+            exprText = a + " − " + b + " ＝";
+            answerText = String(ans);
+            break;
+          }
+          case "g1_add_carry": {
+            a = randInt(2, 9);
+            b = randInt(10 - a + 1, 9);
+            ans = a + b;
+            exprText = a + " ＋ " + b + " ＝";
+            answerText = String(ans);
+            break;
+          }
+          case "g1_sub_borrow": {
+            a = randInt(11, 18);
+            const ones = a % 10;
+            b = randInt(ones + 1, 9);
+            ans = a - b;
+            exprText = a + " − " + b + " ＝";
+            answerText = String(ans);
+            break;
+          }
+
+          /* --- 小2 --- */
+          case "g2_add2": {
+            a = randInt(14, 89);
+            b = randInt(12, 85);
+            ans = a + b;
+            exprText = a + " ＋ " + b + " ＝";
+            answerText = String(ans);
+            verticalData = { op: "+", top: String(a), bottom: String(b) };
+            break;
+          }
+          case "g2_sub2": {
+            a = randInt(32, 98);
+            b = randInt(12, a - 7);
+            ans = a - b;
+            exprText = a + " − " + b + " ＝";
+            answerText = String(ans);
+            verticalData = { op: "−", top: String(a), bottom: String(b) };
+            break;
+          }
+          case "g2_kuku": {
+            a = randInt(1, 9);
+            b = randInt(1, 9);
+            ans = a * b;
+            exprText = a + " × " + b + " ＝";
+            answerText = String(ans);
+            break;
+          }
+          case "g2_add3": {
+            if (Math.random() < 0.5) {
+              a = randInt(125, 580);
+              b = randInt(115, 390);
+              ans = a + b;
+              exprText = a + " ＋ " + b + " ＝";
+              verticalData = { op: "+", top: String(a), bottom: String(b) };
+            } else {
+              a = randInt(320, 890);
+              b = randInt(115, a - 80);
+              ans = a - b;
+              exprText = a + " − " + b + " ＝";
+              verticalData = { op: "−", top: String(a), bottom: String(b) };
+            }
+            answerText = String(ans);
+            break;
+          }
+
+          /* --- 小3 --- */
+          case "g3_addsub3": {
+            if (Math.random() < 0.5) {
+              a = randInt(450, 3850);
+              b = randInt(280, 2950);
+              ans = a + b;
+              exprText = a + " ＋ " + b + " ＝";
+              verticalData = { op: "+", top: String(a), bottom: String(b) };
+            } else {
+              a = randInt(1200, 5400);
+              b = randInt(350, a - 250);
+              ans = a - b;
+              exprText = a + " − " + b + " ＝";
+              verticalData = { op: "−", top: String(a), bottom: String(b) };
+            }
+            answerText = String(ans);
+            break;
+          }
+          case "g3_mul21": {
+            a = randInt(14, 295);
+            b = randInt(2, 9);
+            ans = a * b;
+            exprText = a + " × " + b + " ＝";
+            answerText = String(ans);
+            verticalData = { op: "×", top: String(a), bottom: String(b) };
+            break;
+          }
+          case "g3_div_exact": {
+            b = randInt(2, 9);
+            ans = randInt(1, 9);
+            a = b * ans;
+            exprText = a + " ÷ " + b + " ＝";
+            answerText = String(ans);
+            break;
+          }
+          case "g3_div_rem": {
+            b = randInt(3, 9);
+            const q = randInt(2, 9);
+            const r = randInt(1, b - 1);
+            a = b * q + r;
+            exprText = a + " ÷ " + b + " ＝";
+            answerText = q + " あまり " + r;
+            break;
+          }
+          case "g3_dec_addsub": {
+            if (Math.random() < 0.5) {
+              const aI = randInt(11, 75);
+              const bI = randInt(4, 48);
+              exprText = formatScaledDecimal(aI, 1) + " ＋ " + formatScaledDecimal(bI, 1) + " ＝";
+              answerText = formatScaledDecimal(aI + bI, 1);
+            } else {
+              const aI = randInt(25, 89);
+              const bI = randInt(4, aI - 3);
+              exprText = formatScaledDecimal(aI, 1) + " − " + formatScaledDecimal(bI, 1) + " ＝";
+              answerText = formatScaledDecimal(aI - bI, 1);
+            }
+            break;
+          }
+
+          /* --- 小4 --- */
+          case "g4_mul22": {
+            a = randInt(12, 84);
+            b = randInt(12, 58);
+            ans = a * b;
+            exprText = a + " × " + b + " ＝";
+            answerText = String(ans);
+            verticalData = { op: "×", top: String(a), bottom: String(b) };
+            break;
+          }
+          case "g4_div_long": {
+            if (Math.random() < 0.5) {
+              b = randInt(12, 38);
+              ans = randInt(4, 24);
+            } else {
+              b = randInt(3, 9);
+              ans = randInt(15, 98);
+            }
+            a = b * ans;
+            exprText = a + " ÷ " + b + " ＝";
+            answerText = String(ans);
+            verticalData = { op: "÷", top: String(a), bottom: String(b) };
+            break;
+          }
+          case "g4_dec_calc": {
+            const pick = randInt(1, 3);
+            if (pick === 1) {
+              const aI = randInt(115, 650);
+              const bI = randInt(35, 320);
+              exprText = formatScaledDecimal(aI, 2) + " ＋ " + formatScaledDecimal(bI, 2) + " ＝";
+              answerText = formatScaledDecimal(aI + bI, 2);
+            } else if (pick === 2) {
+              const aI = randInt(12, 48);
+              b = randInt(2, 9);
+              exprText = formatScaledDecimal(aI, 1) + " × " + b + " ＝";
+              answerText = formatScaledDecimal(aI * b, 1);
+            } else {
+              b = randInt(2, 8);
+              const qI = randInt(11, 35);
+              const aI = qI * b;
+              exprText = formatScaledDecimal(aI, 1) + " ÷ " + b + " ＝";
+              answerText = formatScaledDecimal(qI, 1);
+            }
+            break;
+          }
+          case "g4_order": {
+            const kindOrd = randInt(1, 3);
+            if (kindOrd === 1) {
+              a = randInt(3, 25);
+              b = randInt(2, 9);
+              c = randInt(2, 9);
+              ans = a + b * c;
+              exprText = a + " ＋ " + b + " × " + c + " ＝";
+            } else if (kindOrd === 2) {
+              a = randInt(3, 14);
+              b = randInt(2, 12);
+              c = randInt(2, 8);
+              ans = (a + b) * c;
+              exprText = "（" + a + " ＋ " + b + "）× " + c + " ＝";
+            } else {
+              c = randInt(2, 7);
+              ans = randInt(2, 9);
+              const diff = c * ans;
+              b = randInt(2, 12);
+              a = b + diff;
+              exprText = "（" + a + " − " + b + "）÷ " + c + " ＝";
+            }
+            answerText = String(ans);
+            break;
+          }
+          case "g4_frac_same": {
+            const den = randInt(3, 11);
+            if (Math.random() < 0.55) {
+              const n1 = randInt(1, den - 1);
+              const n2 = randInt(1, den - 1);
+              const resF = simplifyFraction(n1 + n2, den);
+              exprHtml = formatFractionHtml(n1, den) + " ＋ " + formatFractionHtml(n2, den) + " ＝";
+              exprText = n1 + "/" + den + " + " + n2 + "/" + den + " =";
+              answerHtml = resF.html;
+              answerText = resF.text;
+            } else {
+              const n1 = randInt(2, den + 2);
+              const n2 = randInt(1, n1 - 1);
+              const resF = simplifyFraction(n1 - n2, den);
+              exprHtml = formatFractionHtml(n1, den) + " − " + formatFractionHtml(n2, den) + " ＝";
+              exprText = n1 + "/" + den + " - " + n2 + "/" + den + " =";
+              answerHtml = resF.html;
+              answerText = resF.text;
+            }
+            break;
+          }
+
+          /* --- 小5 --- */
+          case "g5_dec_mul": {
+            const aI = randInt(12, 68);
+            const bI = randInt(4, 38);
+            exprText = formatScaledDecimal(aI, 1) + " × " + formatScaledDecimal(bI, 1) + " ＝";
+            answerText = formatScaledDecimal(aI * bI, 2);
+            verticalData = { op: "×", top: formatScaledDecimal(aI, 1), bottom: formatScaledDecimal(bI, 1) };
+            break;
+          }
+          case "g5_dec_div": {
+            const bI = randInt(3, 28);
+            const qI = randInt(11, 45);
+            const aI = bI * qI;
+            exprText = formatScaledDecimal(aI, 2) + " ÷ " + formatScaledDecimal(bI, 1) + " ＝";
+            answerText = formatScaledDecimal(qI, 1);
+            verticalData = { op: "÷", top: formatScaledDecimal(aI, 2), bottom: formatScaledDecimal(bI, 1) };
+            break;
+          }
+          case "g5_frac_diff": {
+            const d1 = randInt(2, 8);
+            let d2 = randInt(2, 9);
+            while (d2 === d1) d2 = randInt(2, 9);
+            const n1 = randInt(1, d1 - 1);
+            const n2 = randInt(1, d2 - 1);
+            if (n1 * d2 >= n2 * d1 && Math.random() < 0.45 && n1 * d2 > n2 * d1) {
+              const resF = simplifyFraction(n1 * d2 - n2 * d1, d1 * d2);
+              exprHtml = formatFractionHtml(n1, d1) + " − " + formatFractionHtml(n2, d2) + " ＝";
+              exprText = n1 + "/" + d1 + " - " + n2 + "/" + d2 + " =";
+              answerHtml = resF.html;
+              answerText = resF.text;
+            } else {
+              const resF = simplifyFraction(n1 * d2 + n2 * d1, d1 * d2);
+              exprHtml = formatFractionHtml(n1, d1) + " ＋ " + formatFractionHtml(n2, d2) + " ＝";
+              exprText = n1 + "/" + d1 + " + " + n2 + "/" + d2 + " =";
+              answerHtml = resF.html;
+              answerText = resF.text;
+            }
+            break;
+          }
+          case "g5_percent": {
+            const base = randChoice([200, 300, 400, 500, 600, 800, 1000, 1200, 1500, 2000]);
+            const rate = randChoice([10, 15, 20, 25, 30, 40, 50, 60, 75, 80]);
+            if (Math.random() < 0.6) {
+              ans = (base * rate) / 100;
+              exprText = base + "円 の " + rate + "％ は 何円？";
+              answerText = ans + "円";
+            } else {
+              const part = (base * rate) / 100;
+              exprText = part + "人 は " + base + "人 の 何％？";
+              answerText = rate + "％";
+            }
+            break;
+          }
+
+          /* --- 小6 --- */
+          case "g6_frac_mul": {
+            const d1 = randInt(2, 9);
+            const n1 = randInt(1, d1 - 1);
+            const d2 = randInt(2, 9);
+            const n2 = randInt(1, d2 - 1);
+            const resF = simplifyFraction(n1 * n2, d1 * d2);
+            exprHtml = formatFractionHtml(n1, d1) + " × " + formatFractionHtml(n2, d2) + " ＝";
+            exprText = n1 + "/" + d1 + " × " + n2 + "/" + d2 + " =";
+            answerHtml = resF.html;
+            answerText = resF.text;
+            break;
+          }
+          case "g6_frac_div": {
+            const d1 = randInt(2, 9);
+            const n1 = randInt(1, d1 - 1);
+            const d2 = randInt(2, 9);
+            const n2 = randInt(1, d2 - 1);
+            const resF = simplifyFraction(n1 * d2, d1 * n2);
+            exprHtml = formatFractionHtml(n1, d1) + " ÷ " + formatFractionHtml(n2, d2) + " ＝";
+            exprText = n1 + "/" + d1 + " ÷ " + n2 + "/" + d2 + " =";
+            answerHtml = resF.html;
+            answerText = resF.text;
+            break;
+          }
+          case "g6_ratio": {
+            a = randInt(1, 7);
+            b = randInt(1, 7);
+            const g = gcd(a, b);
+            a = Math.max(1, a / g);
+            b = Math.max(2, b / g);
+            if (a === b) b += 1;
+            const k = randInt(2, 7);
+            if (Math.random() < 0.5) {
+              c = a * k;
+              ans = b * k;
+              exprText = a + " ： " + b + " ＝ " + c + " ： x";
+            } else {
+              c = b * k;
+              ans = a * k;
+              exprText = a + " ： " + b + " ＝ x ： " + c;
+            }
+            answerText = "x = " + ans;
+            break;
+          }
+          case "g6_expr_x": {
+            const pattern = randInt(1, 4);
+            ans = randInt(2, 15);
+            if (pattern === 1) {
+              a = randInt(5, 35);
+              b = ans + a;
+              exprText = "x ＋ " + a + " ＝ " + b;
+            } else if (pattern === 2) {
+              a = randInt(2, 9);
+              b = a * ans;
+              exprText = a + " × x ＝ " + b;
+            } else if (pattern === 3) {
+              a = randInt(2, 8);
+              c = randInt(1, 15);
+              b = a * ans + c;
+              exprText = "x × " + a + " ＋ " + c + " ＝ " + b;
+            } else {
+              a = randInt(2, 9);
+              b = randInt(3, 12);
+              ans = a * b;
+              exprText = "x ÷ " + a + " ＝ " + b;
+            }
+            answerText = "x = " + ans;
+            break;
+          }
+          default: {
+            return createSingleMathProblem("g1_add10");
+          }
+        }
+
+        return {
+          unitId: unitId,
+          exprText: exprText,
+          exprHtml: exprHtml || escapeHtml(exprText),
+          answerText: answerText,
+          answerHtml: answerHtml || escapeHtml(answerText),
+          verticalData: verticalData
+        };
+      }
+
+      /**
+       * 指定された学年・単元・問題数で算数計算問題配列を生成する
+       */
+      function generateMathProblems(grade, unitId, count) {
+        const g = Number(grade) || 1;
+        const n = Math.max(1, Math.min(40, Number(count) || 20));
+        const units = getMathUnitsByGrade(g);
+        const targetUnit = unitId || units[0].id;
+        const isMix = targetUnit.endsWith("_mix");
+        const poolUnits = isMix ? units.filter(function (u) { return !u.id.endsWith("_mix"); }).map(function (u) { return u.id; }) : [targetUnit];
+
+        const problems = [];
+        const seenExprs = new Set();
+
+        for (let i = 0; i < n; i++) {
+          let chosen = null;
+          for (let attempt = 0; attempt < 25; attempt++) {
+            const subUnit = isMix ? poolUnits[i % poolUnits.length] : poolUnits[0];
+            const cand = createSingleMathProblem(subUnit);
+            if (!seenExprs.has(cand.exprText)) {
+              seenExprs.add(cand.exprText);
+              chosen = cand;
+              break;
+            }
+          }
+          if (!chosen) {
+            const subUnit = isMix ? poolUnits[i % poolUnits.length] : poolUnits[0];
+            chosen = createSingleMathProblem(subUnit);
+          }
+          chosen.index = i + 1;
+          problems.push(chosen);
+        }
+        return problems;
+      }
+
+      /* ========================================================================
+         3. 国語・漢字データベース（学習指導要領準拠：全1,026字・全2,052例文）
+            形式: "漢字|よみ1|例文1||よみ2|例文2"
+         ======================================================================== */
+      const COMPACT_KANJI_BANK = {
+        1: [
+          "一|いち|つくえの うえに えんぴつが【一】ぽん ある。||ひと|かごに りんごが【一】(つ) はいっている。",
+          "右|みぎ|こうさてんを【右】に まがる。||みぎ|【右】の てを たかく あげる。",
+          "雨|あめ|そとで【雨】が ふっている。||あめ|きのうは つよい【雨】が ふった。",
+          "円|えん|百【円】だまを にぎりしめる。||えん|おかしを 五十【円】で かった。",
+          "王|おう|どうぶつの【王】さまは ライオンだ。||おう|えほんに【王】さまが でてくる。",
+          "音|おと|ピアノの きれいな【音】が きこえる。||おと|おおきな【音】で たいこを たたく。",
+          "下|した|おおきな 木の【下】で やすむ。||した|つくえの【下】に けしごむが おちた。",
+          "火|ひ|キャンプで【火】を つける。||か|あしたは【火】ようび だ。",
+          "花|はな|にわに あかい【花】が さいた。||はな|きれいな【花】に みずを あげる。",
+          "貝|かい|うみで きれいな【貝】を ひろう。||かい|すなはまに しろい【貝】が おちている。",
+          "学|がく|みんなで たのしく【学】しゅうする。||がく|あさ げんきに【学】こうへ いく。",
+          "気|き|げん【気】に まいにち すごす。||き|きょうは いい てん【気】だ。",
+          "九|きゅう|この はこに りんごが【九】こ ある。||ここの|おりづるを【九】(つ) おった。",
+          "休|やす|あしたは 学校が【休】(み)だ。||やす|こうえんの ベンチで 少し【休】(む)。",
+          "玉|たま|にわに 丸い【玉】が ころがる。||たま|しゃぼん【玉】が そらへ とんでいく。",
+          "金|きん|ピカピカの【金】メダルを とった。||きん|あしたは【金】ようび だ。",
+          "空|そら|きょうは【空】が とても あおい。||そら|ひろい【空】を とりが とぶ。",
+          "月|つき|よるに まるい【月】が でている。||がつ|四【月】に にゅうがくしきが ある。",
+          "犬|いぬ|かわいい【犬】と さんぽに いく。||いぬ|しろい【犬】が しっぽを ふる。",
+          "見|み|ともだちと 絵本を いっしょに【見】(る)。||み|まどから そとの けしきを【見】(る)。",
+          "五|いつ|みかんを【五】(つ) かごに いれる。||ご|えんぴつが【五】ほん ある。",
+          "口|くち|おおきな【口】を あけて わらう。||くち|うがいをして【口】の なかを きれいにする。",
+          "校|こう|あかるい がっ【校】へ いく。||こう|ひろい【校】ていで かけっこする。",
+          "左|ひだり|わたしの【左】どなりに すわる。||ひだり|【左】の てで ノートを おさえる。",
+          "三|みっ|ケーキを【三】(つ)に わける。||さん|ともだちと【三】にんで あそぶ。",
+          "山|やま|たかい【山】の てっぺんに のぼる。||やま|とおくに おおきな【山】が みえる。",
+          "子|こ|げんきな【子】どもたちが あそぶ。||こ|かわいい ねこの【子】が うまれた。",
+          "四|よっ|いすが【四】(つ) ならんでいる。||し|【四】がつに さくらが さく。",
+          "糸|いと|あかい【糸】で ぬのを ぬう。||いと|たこあげの【糸】を しっかり もつ。",
+          "字|じ|ていねいに きれいな【字】を かく。||じ|ノートに おおきな【字】で 名前を かく。",
+          "耳|みみ|うさぎの【耳】は とても ながい。||みみ|ちいさな こえに【耳】を すます。",
+          "七|なな|あめを【七】こ もらった。||なな|おりがみを【七】まい つかう。",
+          "車|くるま|みちを【車】が はしっている。||くるま|あかい しょうぼう【車】が とおった。",
+          "手|て|せっけんで きれいに【手】を あらう。||て|ともだちと【手】を つないで あるく。",
+          "十|じゅう|カードを【十】まい あつめる。||とお|どんぐりを【十】こ ひろった。",
+          "出|で|あさ げんきに いえを【出】(る)。||だ|おおきな こえを【出】(し)て よむ。",
+          "女|おんな|やさしい【女】の ひとに あう。||おんな|げんきな【女】の子が なわとびする。",
+          "小|ちい|くさむらで【小】(さな) むしを みつけた。||しょう|【小】がっこうへ まいにち かよう。",
+          "上|うえ|いすの【上】に ほんを おく。||あ|げんきに てを【上】(げる)。",
+          "森|もり|おおきな【森】の なかを あるく。||もり|みどりの【森】から とりの こえが きこえる。",
+          "人|ひと|たくさんの【人】が あつまる。||にん|みんなで 三【人】で あそぶ。",
+          "水|みず|つめたい【水】を ごくごく のむ。||みず|あさがおに【水】を あげる。",
+          "正|ただ|こたえを【正】(しく) かく。||しょう|お【正】がつの あそびを たのしむ。",
+          "生|せい|いちねん【生】が にゅうがくした。||い|きれいな 花が げんきに【生】(き)ている。",
+          "青|あお|【青】(い) えのぐで うみを ぬる。||あお|しんごうが【青】に かわった。",
+          "夕|ゆう|【夕】がたに そらが あかく なる。||ゆう|きれいな【夕】やけを みんなで みる。",
+          "石|いし|かわらで まるい【石】を ひろう。||いし|つちの 上に おおきな【石】が ある。",
+          "赤|あか|【赤】(い) ぼうしを かぶって いく。||あか|まっ【赤】な りんごを たべる。",
+          "千|せん|おりづるを【千】ば おる。||せん|【千】えん さつを さいふに いれる。",
+          "川|かわ|きれいな【川】が さらさら ながれる。||かわ|あさい【川】で さかなを さがす。",
+          "先|せん|【先】せいの はなしを よく きく。||さき|えんぴつの【先】を けずる。",
+          "早|はや|きょうは【早】(く) おきて じゅんびする。||はや|あさ【早】(く) から ちょうれいが ある。",
+          "草|くさ|みどりの【草】が ぐんぐん のびた。||くさ|にわの【草】とりを てつだう。",
+          "足|あし|かけっこで【足】が とても はやい。||あし|くつを はいて【足】を うごかす。",
+          "村|むら|やまの なかの ちいさな【村】に いく。||むら|おじいちゃんの すむ【村】へ でかける。",
+          "大|おお|グラウンドで【大】(きな) こえを だす。||だい|ともだちを【大】せつに する。",
+          "男|おとこ|げんきな【男】の子が はしる。||おとこ|やさしい【男】の ひとに みちを きく。",
+          "竹|たけ|たかい【竹】が まっすぐ のびる。||たけ|みどりの【竹】で たけとんぼを つくる。",
+          "中|なか|はこの【中】に たからものを しまう。||なか|きょうしつの【中】を そうじする。",
+          "虫|むし|くさはらで【虫】とりを する。||むし|ちいさな【虫】を むしめがねで みる。",
+          "町|まち|あたらしい【町】を たんけんする。||まち|わたしの すむ【町】に こうえんが ある。",
+          "天|てん|きょうは いい【天】きに なった。||てん|あしたの【天】きよほうを みる。",
+          "田|た|ひろい【田】んぼで おこめを そだてる。||た|あきに【田】んぼが きんいろに なる。",
+          "土|つち|やわらかい【土】を ほって うえる。||ど|あしたは【土】ようび で おやすみだ。",
+          "二|ふた|りんごを【二】(つ) ともだちに あげる。||に|ともだちと【二】にんで ならぶ。",
+          "日|ひ|げんきな まい【日】を すごす。||ひ|あたたかい お【日】さまが でている。",
+          "入|はい|げんきよく きょうしつに【入】(る)。||い|ふでばこに えんぴつを【入】(れる)。",
+          "年|ねん|もうすぐ 二【年】せいに なる。||とし|あたらしい【年】を むかえる。",
+          "白|しろ|そらに【白】(い) くもが うかぶ。||しろ|【白】(い) かみに えを かく。",
+          "八|やっ|クッキーを【八】(つ) さらの 上に ならべる。||はち|あさ【八】じに いえを でる。",
+          "百|ひゃく|テストで【百】てんを とった。||ひゃく|【百】えん だまが 二まい ある。",
+          "文|ぶん|みじかい【文】を ノートに かく。||ぶん|たのしい さく【文】を よみあげる。",
+          "木|き|おおきな【木】の えだに とりが とまる。||き|こうえんの【木】のかげで やすむ。",
+          "本|ほん|としょしつで【本】を かりる。||ほん|すきな【本】を まいにち よむ。",
+          "名|な|わたしの【名】まえを かく。||な|ノートに【名】まえを ていねいに かく。",
+          "目|め|ちかくで【目】を こらして みる。||め|あさ おきて【目】を さます。",
+          "立|た|みんなの まえに【立】って はなす。||た|せすじを のばして まっすぐ【立】(つ)。",
+          "力|ちから|みんなで【力】を あわせて がんばる。||ちから|おもい にもつを【力】いっぱい もつ。",
+          "林|はやし|くりの 木の【林】を とおりぬける。||はやし|どんぐりの おちている【林】を あるく。",
+          "六|ろく|はこが【六】こ ならんでいる。||むっ|いちごを【六】(つ) さらの 上に おく。"
+        ],
+        2: [
+          "引|ひ|つなを みんなで【引】(っぱ)りあう。||ひ|じょうぎで まっすぐ せんを【引】(く)。",
+          "羽|はね|しろい【羽】を ひろげて とぶ。||はね|おしょうがつに【羽】つきを して あそぶ。",
+          "雲|くも|そらに おおきな【雲】が ある。||くも|しろい【雲】が ゆっくり ながれていく。",
+          "園|えん|こう【園】の すべりだいで あそぶ。||えん|どうぶつ【園】で キリンを 見る。",
+          "遠|えん|あしたは たのしい【遠】そくに いく。||とお|【遠】(く)の 山に ゆきが つもっている。",
+          "何|なに|はこに【何】が はいっているか あてる。||なん|きょうは【何】じに かえるのか きく。",
+          "科|か|きょうの じゅぎょうは 理【科】だ。||か|すきな きょう【科】を ともだちに はなす。",
+          "夏|なつ|【夏】やすみに プールで およぐ。||なつ|あつい【夏】に すいかを たべる。",
+          "家|いえ|がっこうから【家】へ かえる。||か|【家】ぞく みんなで ごはんを たべる。",
+          "歌|うた|みんなで げんきに【歌】を うたう。||うた|おんがくの じかんに 大きなこえで【歌】(う)。",
+          "画|が|図【画】こうさくの 時間が すきだ。||が|えい【画】を 見て かんどうする。",
+          "回|かい|なわとびを 二十【回】 つづけて とぶ。||まわ|こまを じょうずに【回】(し)て あそぶ。",
+          "会|あ|なつ休みに 友だちに【会】(う)。||かい|あしたは おたのしみ【会】を ひらく。",
+          "海|うみ|ひろい【海】へ みんなで でかけた。||うみ|あおい【海】で かいがらを ひろう。",
+          "絵|え|クレヨンで たのしい【絵】を かく。||え|としょしつで すきな【絵】ほんを かりる。",
+          "外|そと|やすみじかんに【外】で げんきに あそぶ。||そと|まどの【外】を 見て てんきを たしかめる。",
+          "角|かど|みちの【角】を まがると こうえんが ある。||かく|さん【角】けいの かみを おる。",
+          "楽|たの|みんなと あそぶと とても【楽】(しい)。||がく|おん【楽】しつから ピアノが きこえる。",
+          "活|かつ|せいかつ【活】かの じゅぎょうで まちを あるく。||かつ|げんきに【活】やくする ともだち。",
+          "間|あいだ|木と 木の【間】を とおりぬける。||かん|やすみじ【間】に ドッジボールをする。",
+          "丸|まる|かみねんどを【丸】(く) まるめる。||まる|テストの こたえに 大きな【丸】を つける。",
+          "岩|いわ|おおきな【岩】の 上に すわって やすむ。||いわ|うみべの【岩】かげに カニが いる。",
+          "顔|かお|あさ つめたい みずで【顔】を あらう。||かお|みんな え【顔】で あいさつする。",
+          "汽|き|けむりを だして【汽】しゃが はしる。||き|とおくから【汽】てきの おとが きこえる。",
+          "記|き|きょうの 日【記】を 書く。||き|まいにち えにっ【記】を ノートに つける。",
+          "帰|かえ|チャイムが なって いえに【帰】(る)。||かえ|ともだちと いっしょに【帰】(り)みちを あるく。",
+          "弓|ゆみ|たけで おもちゃの【弓】やを つくる。||ゆみ|【弓】のように まがった 細い 月。",
+          "牛|うし|まきばで 大きな【牛】を 見る。||ぎゅう|きゅうしょくで つめたい【牛】にゅうを のむ。",
+          "魚|さかな|きれいな 川に【魚】が およいでいる。||さかな|すいぞくかんで 大きな【魚】を 見る。",
+          "京|きょう|新幹線で 東【京】へ いく。||きょう|ふるい おてらの ある【京】とへ りょこうする。",
+          "強|つよ|【強】(い) 心をもって がんばる。||きょう|まいにち べん【強】を コツコツ つづける。",
+          "教|おし|やり方を 友だちに【教】(え)てあげる。||きょう|あさ いちばんに【教】しつへ はいる。",
+          "近|ちか|いえの【近】(く)に ひろい こうえんが ある。||ちか|もうすぐ 運動会が【近】(づい)てきた。",
+          "兄|あに|【兄】と いっしょに 出かける。||にい|やさしい お【兄】さんと キャッチボールする。",
+          "形|かたち|いろいろな【形】の はっぱを あつめる。||けい|しかく【形】の かみを はんぶんに おる。",
+          "計|けい|時【計】を 見て じかんを まもる。||けい|算数の【計】さんドリルを とく。",
+          "元|げん|まいにち【元】気に がっこうへ かよう。||もと|つかった ものを【元】の ばしょへ もどす。",
+          "言|い|ありがとうと 友だちに【言】(う)。||こと|やさしい【言】ばを つかって はなす。",
+          "原|はら|ひろい くさ【原】で おにごっこする。||はら|の【原】に きれいな たんぽぽが さく。",
+          "戸|と|きょうしつの【戸】を しずかに しめる。||と|げんかんの【戸】を あけて ただいまと言う。",
+          "古|ふる|としょしつで【古】(い) むかしばなしを よむ。||ふる|おじいちゃんの うちの【古】(い) とけい。",
+          "午|ご|【午】ぜんちゅうに 算数の じゅぎょうが ある。||ご|【午】ごの たいいくで なわとびをする。",
+          "後|うし|列の いちばん【後】(ろ)に ならぶ。||あと|じゅぎょうの【後】で みんなで あそぶ。",
+          "語|ご|国【語】の ほんを 音どくする。||ご|たのしい もの【語】を さいごまで 読む。",
+          "工|こう|ず【工】の じかんに はこで 車を つくる。||こう|おかしを つくる【工】じょうを けんがくする。",
+          "公|こう|ひろい【公】えんで ともだちと あそぶ。||こう|みんなが つかう【公】えんを きれいにする。",
+          "広|ひろ|【広】(い) グラウンドを 思いきり 走る。||ひろ|ちずを つくえの 上に【広】(げる)。",
+          "交|こう|あぶない【交】さてんに 気をつける。||こう|おまわりさんの いる【交】ばんの 前を通る。",
+          "光|ひかり|あさの まぶしい【光】が さしこむ。||ひか|夜空の ほしが キラキラ【光】(っ)ている。",
+          "考|かんが|自分なりの こたえを【考】(える)。||かんが|むずかしい もんだいを じっと【考】(える)。",
+          "行|い|バスに のって こうえんへ【行】(く)。||おこな|あした たいいくかんで 朝会を【行】(う)。",
+          "高|たか|そらに【高】(く) たこを あげる。||たか|せの【高】(い) ひまわりが さいた。",
+          "黄|き|あきに いちょうが【黄】いろに なる。||き|あかるい【黄】いろの ぼうしを かぶる。",
+          "合|あ|みんなで 力を【合】(わせる)。||あ|こえを【合】(わせ)て うたを うたう。",
+          "谷|たに|ふかい【谷】の そこを かわが ながれる。||たに|山と 山の あいだに【谷】が ある。",
+          "国|くに|せかいの いろいろな【国】を しらべる。||こく|きょうの いちじかんめは【国】ごだ。",
+          "黒|くろ|よるは そらが【黒】(く) なる。||こく|せんせいが【黒】ばんに 文字を 書く。",
+          "今|いま|【今】から みんなで そうじを はじめる。||こん|【今】どの日ようびに いけへ いく。",
+          "才|さい|わたしは ことし 八【才】に なった。||さい|おとうとは 五【才】の たんじょうびだ。",
+          "細|ほそ|【細】(い) みちを きをつけて あるく。||ほそ|えんぴつで【細】(い) せんを ひく。",
+          "作|つく|きれいな おりがみを【作】(る)。||さく|なつやすみの【作】ぶんを かく。",
+          "算|さん|【算】数の もんだいを とく。||さん|けい【算】カードを はやく よむ。",
+          "止|と|あかしんごうで しっかり【止】(まる)。||と|あめが【止】(ん)で にじが でた。",
+          "市|し|わたしたちの すむ【市】の ちずを 見る。||し|あさから【市】ばに にぎやかな 声がひびく。",
+          "矢|や|みちあんないの【矢】じるしを みる。||や|まとに むかって【矢】が まっすぐ とぶ。",
+          "姉|あね|【姉】が おりがみを おしえてくれた。||ねえ|やさしい お【姉】さんと いっしょに よむ。",
+          "思|おも|その とおりだと【思】(う)。||おも|たのしい【思】(い)でを えにっきに かく。",
+          "紙|かみ|しろい【紙】に てがみを 書く。||かみ|おり【紙】で つるを おる。",
+          "寺|てら|ふるい お【寺】の かねの 音が きこえる。||てら|やまの ふもとに しずかな【寺】が ある。",
+          "自|じ|【自】ぶんの ことは じぶんで やる。||じ|【自】てんしゃに のって こうえんへ いく。",
+          "時|じ|あさ 八【時】に みんな あつまる。||とき|こまった【時】は せんせいに そうだんする。",
+          "室|しつ|きょう【室】の まどを あける。||しつ|としょ【室】で しずかに 本を 読む。",
+          "社|しゃ|じん【社】の 大きな 木を 見上げる。||しゃ|かい【社】で はたらく おとうさん。",
+          "弱|よわ|あめが すこし【弱】(く)なってきた。||よわ|【弱】(い) かぜが やさしく ふく。",
+          "首|くび|キリンの【首】は とても ながい。||くび|さむいので【首】に マフラーを まく。",
+          "秋|あき|すずしい【秋】の かぜが ふく。||あき|【秋】になると どんぐりが おちてくる。",
+          "週|しゅう|らい【週】の 月ようびに えんそくが ある。||しゅう|まい【週】 金よう日に 本を かりる。",
+          "春|はる|あたたかい【春】が やってきた。||はる|【春】になると チューリップが さく。",
+          "書|か|ノートに ていねいに【書】(く)。||しょ|と【書】しつで すきな 本を さがす。",
+          "少|すこ|みちが わかるまで【少】(し) まつ。||すく|きょうは くもが【少】(な)くて はれている。",
+          "場|ば|みんなで あそぶ【場】しょを きめる。||じょう|うんどう【場】を げんきに はしる。",
+          "色|いろ|すきな【色】の えんぴつを えらぶ。||いろ|にじは 七【色】に かがやいている。",
+          "食|た|みんなと おいしい きゅう【食】を たべる。||た|あさごはんを しっかり【食】(べる)。",
+          "心|こころ|やさしい【心】で ともだちに せっする。||しん|あん【心】して みんなの前で はなす。",
+          "新|あたら|【新】(しい) ノートを ひらく。||しん|あさ げんかんに【新】ぶんが とどく。",
+          "親|しん|【親】せつな お兄さんに おれいを いう。||おや|とり の【親】が ひなに えさを はこぶ。",
+          "図|ず|ノートの 上に【図】を かいて 考える。||と|【図】しょしつで ずかんを しらべる。",
+          "数|かず|あつめた ドングリの【数】を かぞえる。||かず|さん【数】の じゅぎょうで 九九を おぼえる。",
+          "西|にし|ゆうやけが【西】の 空に ひろがる。||にし|たいようが【西】の 山に しずむ。",
+          "声|こえ|おおきな【声】で へんじを する。||こえ|あかるい【声】で おはようと あいさつする。",
+          "星|ほし|きれいな【星】が きらきら 光る。||ほし|よぞらに たくさんの【星】が うかぶ。",
+          "晴|は|あしたも いい【晴】(れ)に なりそうだ。||は|あめが やんで そらが【晴】(れ)た。",
+          "切|き|はさみで かみを まっすぐ【切】(る)。||せつ|ともだちを たい【切】に する。",
+          "雪|ゆき|しろい【雪】で ゆきだるまを 作る。||ゆき|ふゆの あさ まどの そとに【雪】がつもる。",
+          "船|ふね|みなとに 大きな【船】が とまっている。||ふね|うみを まっすぐ すすむ しろい【船】。",
+          "線|せん|じょうぎを あてて まっすぐ【線】を ひく。||せん|しろい【線】の うえを あるく。",
+          "前|まえ|みんなが 自分の【前】を 見て すわる。||まえ|いえの【前】に あさがおを おく。",
+          "組|くみ|わたしは 二ねん 一【組】だ。||く|ともだちと ふたり【組】に なる。",
+          "走|はし|うんどうじょうを ３しゅう【走】(る)。||はし|ゴールをめざして いっしょうけんめい【走】(る)。",
+          "多|おお|きょうは こうえんに 人が【多】(い)。||おお|この ほんには きれいな えが【多】(い)。",
+          "太|ふと|【太】(い) クレヨンで 木のみきを ぬる。||たい|あかるい【太】ようが のぼる。",
+          "体|からだ|うんどうして じょうぶな【体】を つくる。||たい|あしたは【体】いくの じゅぎょうが ある。",
+          "台|だい|うえきばちを【台】の うえに おく。||だい|おおきな【台】ふうが ちかづいている。",
+          "地|ち|しめった【地】めんに 絵を かく。||ち|日本の【地】ずを ひろげて みる。",
+          "池|いけ|こうえんの【池】に コイが およいでいる。||いけ|かえるが【池】へ ぽちゃんと とびこむ。",
+          "知|し|あたらしい ことばを たくさん【知】(る)。||し|せんせいからの お【知】(らせ)を よむ。",
+          "茶|ちゃ|おやつの ときに お【茶】を のむ。||ちゃ|【茶】いろの どんぐりを ひろう。",
+          "昼|ひる|【昼】やすみに 校ていで あそぶ。||ひる|お【昼】ごはんに カレーを たべる。",
+          "長|なが|なわとびの ひもが ちょうどよい【長】(さ)だ。||なが|きりんの くびは とても【長】(い)。",
+          "鳥|とり|青い 空を【鳥】が とんでいく。||とり|木の えだで 小【鳥】が うたっている。",
+          "朝|あさ|【朝】はやく おきて あいさつする。||あさ|きれいな【朝】がおの はなが さいた。",
+          "直|なお|まちがえた ところを すぐに【直】(す)。||す|いえへ【直】(ぐ)に かえる。",
+          "通|とお|まいにち 同じ みちを【通】(る)。||かよ|げんきに がっこうへ【通】(う)。",
+          "弟|おとうと|【弟】に 絵本を よんであげる。||おとうと|【弟】と こうえんで かけっこする。",
+          "店|みせ|ケーキやさんの お【店】へ いく。||みせ|おかいもので お【店】の 人に おれいを言う。",
+          "点|てん|テストで 百【点】を とって うれしい。||てん|しるしの【点】を ていねいに うつ。",
+          "電|でん|えきから【電】車に のる。||でん|へやの【電】きを わすれずに けす。",
+          "刀|かたな|れきしはくぶつかんで ふるい【刀】を見る。||とう|かみきり【刀】のように よく きれる。",
+          "冬|ふゆ|さむい【冬】に ゆきが ふる。||ふゆ|【冬】やすみに おじいちゃんの 家へ いく。",
+          "当|あ|クイズの こたえが ぴったり【当】たる。||とう|きょうの きゅうしょく【当】ばんを する。",
+          "東|ひがし|太陽は【東】の 空から のぼる。||ひがし|がっこうの【東】がわに こうえんが ある。",
+          "答|こた|てを あげて【答】(え)を いう。||こた|せんせいの しつもんに げんきに【答】(える)。",
+          "頭|あたま|ぼうしを【頭】に かぶって そとへ 出る。||あたま|よく【頭】をつかって もんだいを とく。",
+          "同|おな|ともだちと【同】じ 色の くつを はく。||おな|ふたりで【同】じ 本を よむ。",
+          "道|みち|ほどうの ある【道】を とおる。||どう|こうえんまでの【道】じゅんを たしかめる。",
+          "読|よ|毎日 本を【読】(む)ように している。||どく|あさの【読】しょタイムに 本を ひらく。",
+          "内|うち|せんの【内】がわに ならんで まつ。||ない|こう【内】ほうそうを よく きく。",
+          "南|みなみ|つばめが【南】の 国へ わたる。||みなみ|【南】がわの まどから あたたかい 光が入る。",
+          "肉|にく|きょうの 夕はんは【肉】じゃがだ。||にく|お【肉】と やさいを バランスよく たべる。",
+          "馬|うま|はやくて かっこいい【馬】が はしる。||うま|ぼくじょうで【馬】に にんじんを あげる。",
+          "売|う|やおやさんで やさいを【売】(っ)ている。||う|パンやさんで やきたての パンを【売】(る)。",
+          "買|か|おつかいを たのまれて【買】(い)ものする。||か|ぶんぼうぐやで えんぴつを【買】(う)。",
+          "麦|むぎ|あたたかい【麦】ちゃを のむ。||むぎ|はたけに【麦】の ほが ゆれている。",
+          "半|はん|ケーキを【半】ぶんに わけて たべる。||はん|八じ【半】から じゅぎょうが はじまる。",
+          "番|ばん|しゅっせき【番】ごうじゅんに ならぶ。||ばん|きょうは そうじの 当【番】だ。",
+          "父|ちち|【父】と いっしょに キャンプへ いく。||とう|お【父】さんと キャッチボールをする。",
+          "風|かぜ|つよい【風】が ふいてきた。||かぜ|すずしい【風】が まどから はいる。",
+          "分|わ|おかしを みんなで【分】(け)て たべる。||ふん|やすみじかんは 二十【分】ある。",
+          "聞|き|ニュースの 話を よく【聞】(く)。||き|せんせいの せつめいを しっかり【聞】(く)。",
+          "米|こめ|田んぼで おいしいお【米】が とれる。||こめ|あさごはんに ほかほかの お【米】を食べる。",
+          "歩|ある|こうつうルールを まもって【歩】(く)。||ほ|さん【歩】しながら まちの 様子を見る。",
+          "母|はは|【母】の てづくり べんとうが おいしい。||かあ|お【母】さんと いっしょに 買い物へ行く。",
+          "方|ほう|あちらの【方】へ みんなで すすむ。||かた|かんじの かき【方】を れんしゅうする。",
+          "北|きた|冬の つめたい【北】かぜが ふく。||きた|ちずの うえの ほうが【北】だ。",
+          "毎|まい|【毎】にち げんきに あいさつする。||まい|【毎】あさ はを きれいに みがく。",
+          "妹|いもうと|【妹】と 手を つないで あるく。||いもうと|【妹】と いっしょに おりがみを おる。",
+          "万|まん|一【万】えん の おかねを かぞえる。||まん|星が 何【万】こも 光っている。",
+          "明|あか|へやの 中を【明】(るく) する。||あ|【明】日は たのしい えんそく だ。",
+          "鳴|な|あさの 森で 小とりが【鳴】(く)。||な|かえるが げろげろと【鳴】(い)ている。",
+          "毛|け|犬の ふわふわな【毛】を なでる。||け|あたたかい【毛】いとで マフラーをあむ。",
+          "門|もん|学校の せい【門】の前で あう。||もん|あさ こう【門】で せんせいに あいさつする。",
+          "夜|よる|【夜】に なると ほしが 見える。||よる|【夜】は はやく ねて あしたに そなえる。",
+          "野|の|【野】はらを げんきいっぱいに 走る。||や|はたけで 新せんな【野】さいを そだてる。",
+          "友|とも|【友】だちと なかよく あそぶ。||とも|あたらしい【友】だちが たくさん できた。",
+          "用|よう|あしたの じゅぎょうの【用】いを する。||よう|おつかい の【用】じを すませる。",
+          "曜|よう|きょうは 何【曜】日か カレンダーで見る。||よう|日【曜】日に 家族と こうえんへ いく。",
+          "来|く|もうすぐ あたらしい 友だちが【来】(る)。||らい|【来】週の 木よう日に テストがある。",
+          "里|さと|おばあちゃんの ふる【里】に いく。||さと|しずかな 山【里】に ほたるが とぶ。",
+          "理|り|かんたんな 料【理】を 手つだう。||り|あしたの【理】科で かんさつをする。",
+          "話|はなし|おもしろい【話】を きいた。||はな|みんなの まえで じぶんの考えを【話】(す)。"
+        ],
+        3: [
+          "悪|わる|【悪】(い) ところを なおして 次に 生かす。||わる|きょうは 天気が【悪】(く)て 雨が ふった。",
+          "安|やす|【安】心して みんなと 話す。||あん|【安】全に 気をつけて 道路を わたる。",
+          "暗|くら|夜になり 辺りが【暗】(く)なる。||あん|トンネルの中は まっ【暗】だ。",
+          "医|い|けがをして【医】者に みてもらう。||い|将来の ゆめは お【医】者さんに なることだ。",
+          "委|い|クラスの 図書【委】員に 立こうほする。||い|学級【委】員会 で 話し合いをする。",
+          "意|い|自分の【意】見を 発表する。||い|道路を わたるときは よく 注【意】する。",
+          "育|そだ|花だんで きれいな 花を【育】(てる)。||いく|きょうの ２時間目は 体【育】だ。",
+          "員|いん|クラス 全【員】で 力を 合わせる。||いん|お店の 定【員】さんに ありがとうと言う。",
+          "院|いん|かぜを ひいて 病【院】へ いく。||いん|歯医者さんの 医【院】で 見てもらう。",
+          "飲|の|つめたい お茶を ゴクゴク【飲】(む)。||の|運動した あとは 水分を しっかり【飲】(む)。",
+          "運|うん|【運】動会で 力を 出しきる。||はこ|みんなで 重い 荷物を【運】(ぶ)。",
+          "泳|およ|２５メートルを 最後まで【泳】(ぎ)きる。||およ|夏の プールで 楽しく【泳】(ぐ)。",
+          "駅|えき|電車が【駅】に とうちゃくした。||えき|あさ 家族を【駅】まで 見おくる。",
+          "央|おう|町の中【央】に 大きな 図書館が ある。||おう|広場の中【央】に みんなで 集まる。",
+          "横|よこ|紙を【横】むきにして 絵を かく。||よこ|歩道の【横】に きれいな 花が さく。",
+          "屋|や|パン【屋】さんから いい においが する。||おく|デパートの【屋】上から 町を ながめる。",
+          "温|あたた|【温】かい スープを いただく。||おん|理科の 授業で 気【温】を はかる。",
+          "化|か|季節の 変【化】を かんさつする。||ば|物語の中で キツネが 人に【化】(ける)。",
+          "荷|に|重い【荷】物を 二人で はこぶ。||に|遠足の【荷】物を リュックに つめる。",
+          "界|かい|世【界】の いろいろな 国を 調べる。||かい|世【界】地図を 広げて 日本を さがす。",
+          "開|ひら|まどを 大きく【開】(け)て かんきする。||あ|新しい ノートを【開】(い)て 書く。",
+          "階|かい|教室は 校舎の 三【階】に ある。||かい|あわてずに【階】だんを ゆっくり おりる。",
+          "寒|さむ|朝は ぐっと【寒】(く)なった。||さむ|【寒】(い) 冬の日には 手ぶくろを はめる。",
+          "感|かん|本の 内容に 深く【感】動した。||かん|友だちの やさしさに【感】しゃする。",
+          "漢|かん|新しい【漢】字の 読み方を 覚える。||かん|毎日 コツコツ【漢】字ドリルを やる。",
+          "館|かん|図書【館】で 好きな 本を かりる。||かん|雨の日は 体育【館】で 遊ぶ。",
+          "岸|きし|川の【岸】べに 白い 鳥が とまる。||きし|海【岸】を 歩いて 貝がらを ひろう。",
+          "起|お|朝は ６時に【起】(きる)。||お|転んでも すぐに【起】き上がって 走る。",
+          "期|き|二学【期】の 目標を ノートに 書く。||き|楽しい 遠足を【期】待している。",
+          "客|きゃく|家に 大切なお【客】さまが 来た。||きゃく|お店に たくさんの お【客】さんが いる。",
+          "究|きゅう|ふしぎな ことを よく 研【究】する。||きゅう|夏休みの 自由研【究】を 発表する。",
+          "急|いそ|ちこくしそうで【急】(い)で 歩く。||きゅう|【急】な 坂道を 自転車を おして のぼる。",
+          "級|きゅう|学【級】会で 楽しい 計画を 立てる。||きゅう|なわとびの 進【級】テストに ちょうせんする。",
+          "宮|みや|歴史のある お【宮】を 見学する。||きゅう|えほんの 竜【宮】じょうの 物語を 読む。",
+          "球|きゅう|放課後に 野【球】を して 遊ぶ。||きゅう|わたしたちの すむ 地【球】を 大切にする。",
+          "去|きょ|【去】年の 夏に 海へ 行った。||さ|台風が【去】って 青空が ひろがった。",
+          "橋|はし|ながい【橋】を わたって 町へ いく。||はし|大きな 川に 立派な【橋】が かかっている。",
+          "業|ぎょう|きょうの 授【業】で 発表する。||ぎょう|社会の 時間に 農【業】について 学ぶ。",
+          "曲|きょく|音楽会で すてきな【曲】を えんそうする。||ま|角を 右に【曲】(がる)と 学校がある。",
+          "局|きょく|ゆうびん【局】から 手紙を 出す。||きょく|放送【局】の 見学に でかける。",
+          "銀|ぎん|ピカピカの【銀】色の おりがみ。||ぎん|大会で【銀】メダルを とった。",
+          "区|く|まちの 図書館がある【区】いき。||く|ゴミを 正しく【区】別して すてる。",
+          "苦|くる|【苦】手な 計算も あきらめずに やる。||にが|少し【苦】(い) 薬を 水と いっしょに のむ。",
+          "具|ぐ|図工の 道【具】を きれいに 片づける。||ぐ|おにぎりの【具】は さけが すきだ。",
+          "君|くん|となりの 席の けんた【君】と 話す。||きみ|【君】の すきな 本を 教えてね。",
+          "係|かかり|生き物【係】として 水をかえる。||かかり|給食【係】が みんなで 協力して 配る。",
+          "軽|かる|羽毛のように とても【軽】(い)。||かる|【軽】(い) ボールを やさしく 投げる。",
+          "血|ち|転んで ひざから【血】が 出た。||ち|保健室で【血】をとめて もらう。",
+          "決|き|学級の めあてを みんなで【決】(める)。||けつ|最後まで やりぬく【決】心をする。",
+          "研|けん|理科の 自由【研】きゅうを まとめる。||けん|虫の くらしを くわしく【研】究する。",
+          "県|けん|自分の すむ【県】の 地図を 広げて 調べる。||けん|となりの【県】へ 家族で 旅行する。",
+          "庫|こ|冷ぞう【庫】から つめたい 牛乳を 出す。||こ|学校の 倉【庫】から マットを はこぶ。",
+          "湖|みずうみ|大きな【湖】の ほとりを 歩く。||みずうみ|静かな【湖】に 山の かげが うつる。",
+          "向|む|みんな 先生の ほうを【向】(い)て きく。||む|公園へ【向】(か)って 元気に 歩く。",
+          "幸|しあわ|家族と すごす【幸】(せ)な 時間。||こう|みんなの【幸】福を ねがう。",
+          "港|みなと|【港】に 大きな 船が つく。||こう|空【港】から 飛行機が とび立つ。",
+          "号|ごう|赤しん【号】では 必ず 止まる。||ごう|出席番【号】じゅんに ならぶ。",
+          "根|ね|つちの 中に【根】が しっかり はる。||ね|大きな 木の【根】もとに どんぐりが ある。",
+          "祭|まつ|町の 楽しい 秋【祭】(り)に 行く。||まつ|夏【祭】(り)で たいこの 音が ひびく。",
+          "皿|さら|白い お【皿】に 料理を もりつける。||さら|食べ終わった お【皿】を 台所へ はこぶ。",
+          "仕|し|お父さんの【仕】事について 聞く。||し|係の【仕】事を 責任もって やりとげる。",
+          "死|し|ひっ【死】に 走って ゴールした。||し|虫の 命を 大切にして【死】(な)せないようにする。",
+          "使|つか|はさみを 正しく【使】って 切る。||つか|きれいな 言葉を【使】って 話す。",
+          "始|はじ|きょうの 朝会を【始】(める)。||はじ|チャイムが なって 授業が【始】(まる)。",
+          "指|ゆび|ピアノの けんばんを【指】で おす。||さ|地図の 場所を【指】で さして 教える。",
+          "歯|は|食後に しっかり【歯】を みがく。||は|虫【歯】に ならないように 気をつける。",
+          "詩|し|すきな【詩】を 声に 出して 読む。||し|季節の ようすを 短い【詩】に まとめる。",
+          "次|つぎ|【次】の 時間は 楽しい 図工だ。||つぎ|【次】の 角を 左に 曲がる。",
+          "事|こと|毎日の でき【事】を 日記に 書く。||じ|食【事】の 前に 手を きれいに あらう。",
+          "持|も|かばんを 手に【持】って 歩く。||も|あたたかい 気【持】(ち)で 友だちに 接する。",
+          "式|しき|四月に 入学【式】が おこなわれる。||しき|算数の【式】と 答えを ノートに 書く。",
+          "実|み|秋に 木に あかい【実】が なる。||じつ|理科室で 水の【実】けんを する。",
+          "写|うつ|黒板の 大事な ことを ノートに【写】(す)。||しゃ|旅行の 思い出を【写】真に とる。",
+          "者|しゃ|けがを して お医【者】さんに 行く。||もの|物語の 主人公は やさしい 若【者】だ。",
+          "主|しゅ|物語の【主】人公の 気持ちを 考える。||おも|日本の【主】な 農作物を 調べる。",
+          "守|まも|学校の きまりを しっかり【守】(る)。||まも|自然や 生き物を みんなで【守】(る)。",
+          "取|と|すきな 色の 紙を【取】(る)。||と|みんなで 協力して ゴミを【取】(り)除く。",
+          "酒|さけ|お正月に 大人が お【酒】を のむ。||さけ|お米から【酒】が 作られることを 知る。",
+          "受|う|友だちからの パスを【受】(け)とる。||う|来週 漢字の テストを【受】(ける)。",
+          "州|しゅう|日本の 地図で 本【州】と 九州を 見る。||しゅう|九【州】の 食べ物について 調べる。",
+          "拾|ひろ|公園で きれいな 落ち葉を【拾】(う)。||ひろ|道に 落ちていた ゴミを【拾】(う)。",
+          "終|お|しゅくだいが やっと【終】(わっ)た。||お|一日の 授業が【終】(わ)って 帰る。",
+          "習|なら|新しい 漢字を 何度も【習】(う)。||しゅう|ピアノの 練【習】を 毎日 がんばる。",
+          "集|あつ|おちばを たくさん【集】(める)。||しゅう|朝 体育館に 全校で【集】合する。",
+          "住|す|わたしの【住】(ん)でいる 町を 調べる。||じゅう|学校の【住】所を 地図で たしかめる。",
+          "重|おも|【重】(たい) 荷物を 二人で 運ぶ。||じゅう|とても【重】要な ことを メモする。",
+          "宿|しゅく|家に 帰ったら まず【宿】題を する。||やど|旅行の ときに 山の【宿】に とまる。",
+          "所|ところ|自分の よい【所】を 見つける。||しょ|学校の 場【所】を 地図で さがす。",
+          "暑|あつ|とても【暑】(い) 日が つづく。||あつ|夏の【暑】(さ)に 負けず 元気に すごす。",
+          "助|たす|困っている 友だちを すぐに【助】(ける)。||たす|みんなで【助】(け)合って 仕事をする。",
+          "昭|しょう|おじいちゃんが【昭】和の 話を してくれる。||しょう|【昭】和時代の 道具を 博物館で 見る。",
+          "消|き|黒板の 文字を【消】(す)。||しょう|町の【消】防車について 調べる。",
+          "商|しょう|町の【商】店街を みんなで 見学する。||しょう|スーパーの【商】品の ならべ方を 見る。",
+          "章|しょう|わかりやすい 文【章】を 書く。||しょう|本の 第一【章】を じっくり 読む。",
+          "勝|か|紅白リレーで 力を 合わせて【勝】(つ)。||しょう|最後まで あきらめず【勝】負する。",
+          "乗|の|じてんしゃに【乗】って 出かける。||の|電車に【乗】(る)ときは ならんで 待つ。",
+          "植|う|校庭の かだんに 花を【植】(える)。||しょく|理科で【植】物の 育ち方を 調べる。",
+          "申|もう|クラブ活動の【申】(し)こみを する。||もう|先生に 自分の 考えを【申】(し)上げる。",
+          "身|み|運動して【身】体を きたえる。||しん|保健室で【身】長と 体重を はかる。",
+          "神|かみ|お正月に【神】社へ 初もうでに 行く。||かみ|昔話の【神】さまが 出てくる。",
+          "真|しん|【真】っすぐ 前を 見て 歩く。||しん|遠足の 記念写【真】を とる。",
+          "深|ふか|【深】(い) 池の ようすを 調べる。||ふか|友だちとの 仲が もっと【深】(まる)。",
+          "進|すす|自分の 目標へ むかって【進】(む)。||すす|計画どおりに 準備を【進】(める)。",
+          "世|せ|【世】界中の 人と 仲よくなりたい。||せ|生き物の お【世】話を 毎日 がんばる。",
+          "整|ととの|机の上を きれいに【整】理する。||せい|くつばこの くつを【整】とんする。",
+          "昔|むかし|日本の【昔】ばなしを たくさん 読む。||むかし|【昔】の 人たちの くらしを 調べる。",
+          "全|ぜん|クラス【全】員で 力を 合わせる。||ぜん|給食を【全】部 おいしく 食べた。",
+          "相|あい|【相】手の 目を 見て はっきりと 話す。||そう|こまった ことを 先生に【相】談する。",
+          "送|おく|お礼の 手紙を ポストから【送】(る)。||ほう|給食の 時間に 校内放【送】を きく。",
+          "想|そう|感【想】文を ノートに 書く。||そう|未来の 町の すがたを【想】ぞうする。",
+          "息|いき|走った あと 大きく【息】を はく。||いき|水泳で じょうずに【息】つぎをする。",
+          "速|はや|新幹線は とても【速】(く) 走る。||はや|走る【速】(さ)を ストップウォッチで はかる。",
+          "族|ぞく|休日に 家【族】みんなで 出かける。||ぞく|水【族】かんで イルカの ショーを見る。",
+          "他|ほか|【他】の 友だちの 意見も よく 聞く。||た|【他】の クラスと 合同で 体育をする。",
+          "打|う|バットで ボールを 大きく【打】(つ)。||う|たいこを リズムよく【打】(つ)。",
+          "対|たい|意見の【対】立を 話し合いで とく。||たい|赤組【対】白組の 玉入れが はじまる。",
+          "待|ま|ともだちが 来るのを【待】(つ)。||ま|あしたの 遠足が【待】(ち)どおしい。",
+          "代|だい|クラスの【代】表として 発表する。||か|おつかいの【代】金を 計算する。",
+          "第|だい|運動会の【第】一種目は かけっこだ。||だい|音楽の【第】二パートを 練習する。",
+          "題|だい|算数の【題】を ノートに とく。||だい|夏休みの 宿【題】を 計画的に やる。",
+          "炭|すみ|キャンプで【炭】に 火を つける。||たん|石【炭】や 燃料について 調べる。",
+          "短|みじか|夏より 冬の方が ひるが【短】(い)。||みじか|【短】(く) 分かりやすい 文に まとめる。",
+          "談|だん|友だちと 楽しく 気楽に【談】笑する。||だん|こまった ときは 親に 相【談】する。",
+          "着|つ|バスが 目的地に【着】(く)。||き|さむいので 上着を【着】(て) 出かける。",
+          "注|そそ|コップに お茶を【注】(ぐ)。||ちゅう|車に【注】意して 横断歩道を わたる。",
+          "柱|はしら|体育館の 大きな【柱】の そばに 並ぶ。||はしら|電【柱】に 気をつけて 歩く。",
+          "丁|てい|文字を【丁】ねいに 書く。||ちょう|わたしの 家は 三【丁】目に ある。",
+          "帳|ちょう|毎日 連絡【帳】を しっかり 書く。||ちょう|自分の 好きな 単語を メモ【帳】に書く。",
+          "調|しら|事典を ひいて 意味を【調】(べる)。||ちょう|きょうの 体【調】を 先生に 伝える。",
+          "追|お|おにごっこで ともだちを【追】(い)かける。||お|前の 人の 背中を【追】って 走る。",
+          "定|さだ|きまりを【定】(め)て まもる。||てい|明日の 予【定】を カレンダーに 書く。",
+          "庭|にわ|学校の 校【庭】で リレーを する。||てい|家【庭】での お手伝いを 毎日 する。",
+          "笛|ふえ|音楽の 時間に リコーダーの【笛】を ふく。||ふえ|先生の【笛】の 合図で 整列する。",
+          "鉄|てつ|公園の【鉄】ぼうで さか上がりを する。||てつ|地下【鉄】に 乗って 博物館へ 行く。",
+          "転|ころ|グラウンドで【転】(ん)でも すぐ 起き上がる。||てん|自【転】車に 乗るときは ヘルメットをかぶる。",
+          "都|と|日本の 首【都】である 東京の まち。||と|京【都】の 古い お寺について 調べる。",
+          "度|ど|きょうの 温【度】を 温度計で はかる。||ど|新しい 漢字を 何【度】も 練習する。",
+          "投|な|ボールを 相手へ まっすぐ【投】(げる)。||とう|クラスの リーダーを【投】ひょうで 決める。",
+          "豆|まめ|だいじに 大【豆】を 育てる。||まめ|節分の 日に【豆】まきを する。",
+          "島|しま|海の上に 小さな【島】が 見える。||しま|日本列【島】の 地図を ながめる。",
+          "湯|ゆ|おふろの【湯】かげんを たしかめる。||ゆ|やかんから 熱い お【湯】の ゆげが出る。",
+          "登|のぼ|家族と 一緒に 高い 山に【登】(る)。||とう|朝 元気に【登】校して 友だちに 会う。",
+          "等|ひと|カードを みんなに【等】(しく) 配る。||とう|かけっこで 一【等】賞を 目ざす。",
+          "動|うご|体くの 時間に 元気よく【動】(く)。||どう|【動】物園で ゾウや パンダを 見る。",
+          "童|どう|みんなで 楽しい【童】話を 読む。||どう|全校 児【童】が 校庭に 集まる。",
+          "農|のう|社会の 授業で【農】家の 仕事を 学ぶ。||のう|広い 畑で【農】作物を 育てる。",
+          "波|なみ|海辺に しろい【波】が おしよせる。||なみ|風が ふいて 池に 小さな【波】が 立つ。",
+          "配|くば|プリントを みんなに【配】(る)。||ぱい|友だちの ことを 心【配】して 声をかける。",
+          "倍|ばい|２の ３【倍】は ６になる。||ばい|きのうの 二【倍】の 時間 練習した。",
+          "箱|はこ|道具【箱】の 中を きれいに 整理する。||はこ|大きな【箱】に おもちゃを 片づける。",
+          "畑|はたけ|【畑】で たくさんの やさいを 育てる。||はたけ|茶【畑】の 広がる 景色を 見る。",
+          "発|はつ|自分の 考えを みんなの前で【発】表する。||はつ|バスが 予定どおりに 出【発】した。",
+          "反|はん|まちがえた ところを【反】せいする。||はん|【反】対の 意見も しっかり 聞く。",
+          "坂|さか|学校へ つづく 長い【坂】道を のぼる。||さか|急な【坂】を 下るときは ゆっくり 歩く。",
+          "板|いた|先生が 黒【板】に 分かりやすく 書く。||ばん|町の けいじ【板】で お知らせを 見る。",
+          "皮|かわ|みかんの【皮】を ていねいに むく。||かわ|りんごの【皮】を きれいに 切る。",
+          "悲|かな|映画を 見て【悲】(しい) 気持ちに なった。||かな|友だちと わかれるのは【悲】(しい)。",
+          "美|うつく|【美】(しい) 夕焼け空を ながめる。||び|【美】術館で すてきな 絵を 見る。",
+          "鼻|はな|象の【鼻】は とても 長い。||はな|花の いい においを【鼻】で かぐ。",
+          "筆|ふで|習字の 時間に【筆】で 大きく 書く。||ぴつ|自分の えん【筆】を 毎日 けずる。",
+          "氷|こおり|コップに つめたい【氷】を 入れる。||こおり|寒い 朝に 水たまりに【氷】が はった。",
+          "表|ひょう|調べた 結果を【表】に まとめる。||ひょう|みんなの前で 堂々と 発【表】する。",
+          "秒|びょう|５０メートルを 九【秒】で 走る。||びょう|時計の【秒】しんが カチカチ 動く。",
+          "病|びょう|【病】院へ けんさに 行く。||びょう|手洗いで【病】気を 予防する。",
+          "品|しな|お店の【品】物の ねだんを 調べる。||ひん|図工で作った 作【品】を 展示する。",
+          "負|ま|試合に【負】(け)ても 次へ がんばる。||ぶ|勝【負】に こだわらず 楽しく 遊ぶ。",
+          "部|ぶ|給食を 全【部】 残さず 食べる。||ぶ|自分の【部】屋を きれいに そうじする。",
+          "服|ふく|あたたかい【服】を 着て 出かける。||ふく|学校の 体操【服】を わすれずに 持っていく。",
+          "福|ふく|みんなの 幸【福】を 願う。||ふく|お正月に【福】わらいをして 遊ぶ。",
+          "物|もの|自分の 持ち【物】に 名前を 書く。||ぶつ|理科で 植【物】の つくりを 調べる。",
+          "平|たい|【平】(らな) つくえの 上で 書く。||へい|世界の【平】和を 心から ねがう。",
+          "返|かえ|借りた 本を 図書館へ【返】(す)。||へん|名前を よばれたら 元気に【返】事する。",
+          "勉|べん|毎日 コツコツ【勉】強を つづける。||べん|算数の【勉】強が どんどん 楽しくなる。",
+          "放|ほう|【放】課後に 校庭で 友だちと 遊ぶ。||はな|つかまえた 虫を 草むらへ【放】(す)。",
+          "味|あじ|きょうの 給食は とても いい【味】だ。||み|わからない 言葉の 意【味】を 調べる。",
+          "命|いのち|生き物の【命】を 大切に する。||めい|一生けん【命】に リレーを 走る。",
+          "面|めん|ノートを 見開きの【面】で つかう。||おもしろ|とても【面】白い 物語を 見つけた。",
+          "問|もん|むずかしい【問】に チャレンジする。||もん|先生に 分からないことを 質【問】する。",
+          "役|やく|劇で 大事な【役】を 演じる。||やく|社会の 勉強が くらしの【役】に 立つ。",
+          "薬|くすり|かぜを ひいて【薬】を のむ。||くすり|けがをした ところに ぬり【薬】を ぬる。",
+          "由|ゆう|夏休みの 自【由】研究を がんばる。||ゆう|そう考えた 理【由】を ノートに 書く。",
+          "油|あぶら|料理に サラダ【油】を 少し つかう。||あぶら|石【油】や エネルギーについて 学ぶ。",
+          "有|ゆう|この 町には【有】名な お祭りが ある。||あ|みんなの 協力が【有】って 成功した。",
+          "遊|あそ|休み時間に 校庭で 楽しく【遊】(ぶ)。||ゆう|家族と【遊】園地へ 出かける。",
+          "予|よ|あしたの 授業の【予】習を する。||よ|遠足の【予】定表を よく 読む。",
+          "羊|ひつじ|まきばで 白い【羊】が 草を 食べている。||ひつじ|【羊】の 毛から あたたかい セーターを作る。",
+          "洋|よう|お出かけの ときに すきな【洋】服を着る。||よう|地図帳で 太平【洋】の 位置を 見る。",
+          "葉|は|みどりの【葉】が 元気に しげる。||ば|やさしい 言【葉】を いつも 使う。",
+          "陽|よう|太【陽】の 光が まぶしい。||よう|【陽】気な 音楽に 合わせて おどる。",
+          "様|よう|川の【様】子を じっくり 観察する。||さま|おじい【様】に 手紙を 書く。",
+          "落|お|木から 葉が【落】ちる。||お|消しゴムを 床に【落】として ひろう。",
+          "流|なが|川の水が 勢いよく【流】(れる)。||りゅう|みんなで 交【流】して 仲よくなる。",
+          "旅|たび|家族と 一緒に【旅】へ 出かける。||りょ|夏休みの【旅】行を 楽しみに している。",
+          "両|りょう|【両】手で しっかり ボールを うけとめる。||りょう|道の【両】がわに 桜の木が ならぶ。",
+          "緑|みどり|春になり 山が【緑】色に かがやく。||みどり|公園の【緑】を みんなで 守る。",
+          "礼|れい|助けてくれた 友だちに お【礼】を言う。||れい|授業の はじめに まっすぐ【礼】をする。",
+          "列|れつ|体育館へ 二【列】に 並んで 移動する。||れつ|日本【列】島の 地形を 調べる。",
+          "練|れん|運動会の【練】しゅうを がんばる。||れん|リコーダーの【練】習を 毎日する。",
+          "路|ろ|安全な 通学【路】を 歩いて 登校する。||ろ|道【路】を わたるときは 左右を 確認する。",
+          "和|わ|世界の 平【和】を 願って つるを 折る。||わ|日本の 伝統的な【和】食を 味わう。"
+        ],
+        4: [
+          "愛|あい|生き物を【愛】(する) 優しい 心。||あい|自分の 町に【愛】着を もって 調べる。",
+          "案|あん|遠足の【案】内図を くばる。||あん|学級会で 新しい 遊びの【案】を 出す。",
+          "以|い|それ【以】上 大きく ならない。||い|１０【以】下の 数を すべて 書き出す。",
+          "衣|い|季節に 合わせて【衣】がえを する。||い|冬の 寒い日に あたたかい【衣】服を着る。",
+          "位|い|テストで 一【位】を 目ざす。||くらい|大きな 数の【位】を 正しく 読む。",
+          "茨|いばら|関東地方の【茨】城県について 調べる。||いばら|地図帳で【茨】城県の 場所を さがす。",
+          "印|しるし|地図に 赤い【印】を つける。||いん|学級新聞を きれいに【印】刷する。",
+          "英|えい|【英】語の あいさつを 練習する。||えい|友だちと【英】会話の ゲームを する。",
+          "栄|えい|【栄】ようバランスの よい 給食。||さか|昔から 港町として【栄】(え)てきた。",
+          "媛|ひめ|みかんが 有名な 愛【媛】県を 調べる。||ひめ|四国の 愛【媛】県を 地図で 確認する。",
+          "塩|しお|料理に【塩】を 少し 加える。||しお|海の水から【塩】を 作る 実験をする。",
+          "岡|おか|静岡や【岡】山などの 県名を 覚える。||おか|見晴らしのよい【岡】の上から 町を見る。",
+          "億|おく|一【億】という 大きな 数を 学ぶ。||おく|日本の 人口は 約一【億】二千万人だ。",
+          "加|くわ|水に さとうを【加】(え)て 混ぜる。||か|地域の 清掃活動に 参【加】する。",
+          "果|か|秋に おいしい【果】物を 食べる。||か|毎日の 練習の 成【果】が あらわれた。",
+          "貨|か|駅を【貨】物列車が とおりすぎる。||か|日本の 硬【貨】や お金について 学ぶ。",
+          "課|か|自由研究の【課】題を 決める。||か|放【課】後に 図書室で 本を 読む。",
+          "芽|め|植えた たねから 小さな【芽】が 出た。||め|春になると 木々に 若い【芽】が 出る。",
+          "賀|が|正月に 年【賀】状を 出す。||が|琵琶湖のある 滋【賀】県を 地図で 見る。",
+          "改|あらた|きまりを【改】(め)て もっと よくする。||あらた|作文の 表現を わかりやすく【改】(める)。",
+          "械|かい|大きな 機【械】で 工場を 動かす。||かい|便利な 機【械】の しくみを 調べる。",
+          "害|がい|災害に 備えて【害】を ふせぐ。||がい|自然災【害】から 命を 守る 工夫。",
+          "街|まち|にぎやかな【街】を 歩いて 見学する。||がい|町の 商店【街】で インタビューする。",
+          "各|かく|【各】自の プリントを 出しなさい。||かく|日本【各】地の 特産物を 調べる。",
+          "覚|おぼ|新しい 漢字の 書き方を【覚】(える)。||さ|朝 ６時に すっきり 目が【覚】(める)。",
+          "潟|がた|お米が おいしい 新【潟】県を 調べる。||がた|日本海側の 新【潟】県を 地図で 探す。",
+          "完|かん|工作の 作品が【完】成した。||かん|宿題を すべて【完】全に やり終える。",
+          "官|かん|町の 警【官】に 道を たずねる。||かん|消防【官】の 仕事を 見学して 学ぶ。",
+          "管|くだ|水の 通る【管】の しくみを 調べる。||かん|学校の 道具を 大切に【管】理する。",
+          "関|かん|ごみ問題に【関】(し)て 調べ学習をする。||かん|【関】東地方の 都県を 地図で 覚える。",
+          "観|かん|植物の 成長を【観】察する。||かん|町の【観】光スポットを 紹介する。",
+          "願|ねが|夜空の 星に【願】いを こめる。||ねが|先生に 分からないことを お【願】(い)する。",
+          "岐|ぎ|中部地方の【岐】阜県を 地図で 見る。||ぎ|【岐】阜県の 白川郷について 調べる。",
+          "希|き|将来の 夢と【希】望を 書く。||き|クラブ活動の【希】望を 紙に 書く。",
+          "季|き|日本には 四つの【季】節が ある。||き|【季】節ごとの 生き物の 変化を 調べる。",
+          "旗|はた|運動会で 白い【旗】を ふる。||はた|世界の 国【旗】を 図鑑で 調べる。",
+          "器|うつわ|きれいな【器】に ごはんを もる。||き|音楽室で いろいろな 楽【器】を 鳴らす。",
+          "機|き|飛行【機】が 青空を 飛ぶ。||き|いろいろな 発表の【機】会を 大切にする。",
+          "議|ぎ|学級会で 意見を【議】論する。||ぎ|代表委員会の 会【議】に 出席する。",
+          "求|もと|面積の 答えを【求】(める)。||もと|友だちに 助けを【求】(め)て 協力する。",
+          "泣|な|感動の あまり 思わず【泣】(く)。||な|転んで【泣】(い)ている 下級生を はげます。",
+          "給|きゅう|きょうの【給】食は みんなの大好きなカレーだ。||きゅう|水道の【給】水所について 調べる。",
+          "挙|あ|質問の ある 人は 手を【挙】(げる)。||きょ|学級の リーダーを 選【挙】で 決める。",
+          "漁|りょう|港に【漁】船が たくさん 帰ってくる。||ぎょ|海の【漁】業について 社会科で 学ぶ。",
+          "共|きょう|みんなで 楽しさを【共】有する。||きょう|クラスの【共】通の 目標を 立てる。",
+          "協|きょう|グループで【協】力して とりくむ。||きょう|地域の人と【協】力して 清掃する。",
+          "鏡|かがみ|【鏡】を 見て 顔を 整える。||きょう|理科で 虫めがねや 顕微【鏡】を 使う。",
+          "競|きそ|リレーで タイムを【競】(い)あう。||きょう|運動会の【競】技に 全力で 参加する。",
+          "極|きょく|南【極】の 氷について 調べる。||きょく|磁石の Ｎ【極】と Ｓ極を たしかめる。",
+          "熊|くま|九州の【熊】本県を 地図で 探す。||くま|森に すむ【熊】の 生態を 本で 読む。",
+          "訓|くん|漢字の 音【訓】の 読み方を 調べる。||くん|火災を 想定した 避難【訓】練を行う。",
+          "軍|ぐん|将棋の 赤【軍】と 白軍に 分かれる。||ぐん|作業の ときに【軍】手を はめて 守る。",
+          "郡|ぐん|日本の【郡】や 町村の 名前を 見る。||ぐん|山の ふもとの【郡】の 地図を 調べる。",
+          "群|む|公園で すずめの【群】(れ)を 見つけた。||ぐん|関東地方の【群】馬県を 地図で 探す。",
+          "径|けい|円の 直【径】と 半径の 関係を 学ぶ。||けい|コンパスで 半【径】５センチの 円をかく。",
+          "景|けい|山頂から すばらしい【景】色を 見る。||けい|秋の 紅葉の 風【景】を 絵に かく。",
+          "芸|げい|地域の 伝統【芸】能を 見学する。||げい|文化祭で 学【芸】会を ひらく。",
+          "欠|けつ|かぜを ひいて 学校を【欠】席する。||か|生活に【欠】(か)せない 水の 働き。",
+          "結|むす|くつの ひもを しっかり【結】(ぶ)。||けつ|実験の【結】果を ノートに まとめる。",
+          "建|た|新しい 図書館が 町に【建】(つ)。||たて|学校の 大きな【建】物を 絵に かく。",
+          "健|けん|毎日の【健】康チェックを わすれない。||すこ|植物が【健】(やか)に ぐんぐん 育つ。",
+          "験|けん|理科室で 水の 実【験】を する。||けん|社会科見学で 貴重な 体【験】をした。",
+          "固|かた|粘土が かわいて【固】(まる)。||かた|水は 冷やすと【固】体の 氷に なる。",
+          "功|こう|実験が うまく 成【功】した。||こう|練習をかさねて 逆上がりに 成【功】する。",
+          "好|す|わたしの【好】(き)な 教科は 算数だ。||す|友だちと 仲よく【好】(き)な 本を 語る。",
+          "香|かお|花だんから いい【香】(り)が する。||か|四国の【香】川県を 地図で 確認する。",
+          "候|こう|日本各地の 気【候】を 調べる。||こう|学級委員に 立【候】補して あいさつする。",
+          "康|こう|毎日の 健【康】観察を 行う。||こう|運動と 食事で 健【康】な 体を 保つ。",
+          "佐|さ|九州の【佐】賀県を 地図帳で 探す。||さ|【佐】賀県の 焼き物について 調べる。",
+          "差|さ|二つの 数の【差】を 引き算で 求める。||さ|昼と 夜の 温度の【差】を 記録する。",
+          "菜|さい|畑で とれた 新鮮な 野【菜】。||さい|給食の 野【菜】スープを おいしく 食べる。",
+          "最|もっと|一年の うちで【最】も 暑い 日。||さい|【最】後まで あきらめずに 走りきる。",
+          "埼|さい|関東の【埼】玉県を 地図で 確認する。||さい|【埼】玉県の 場所と 特徴を 調べる。",
+          "材|ざい|工作で 使う 素【材】を 集める。||ざい|新聞づくりで 地域の 人に 取【材】する。",
+          "崎|さき|九州の 長【崎】県の 歴史を 調べる。||さき|海に 突き出た 岬や【崎】の 地形。",
+          "昨|さく|【昨】日は 雨だったが きょうは 晴れだ。||さく|【昨】年の 記録を こえるように 走る。",
+          "札|ふだ|木の 名前の【札】を つける。||さつ|北海道の【札】幌市を 地図で 探す。",
+          "刷|さつ|学級新聞を みんなで 印【刷】する。||す|版画の 作品を きれいに【刷】(り)上げる。",
+          "察|さつ|ヘチマの 葉の ようすを 観【察】する。||さつ|警【察】署の 仕事を 社会科で 学ぶ。",
+          "参|さん|地域の クリーン作戦に【参】加する。||さん|図鑑を【参】考にして レポートを 書く。",
+          "産|さん|この 地域は お茶の 生【産】が さかんだ。||さん|日本各地の 特【産】品を まとめる。",
+          "散|さん|公園の中を ゆっくり【散】歩する。||ち|風が ふいて 桜の 花びらが【散】(る)。",
+          "残|のこ|食べものを【残】(さ)ず 全部 食べる。||のこ|楽しかった 思い出が 心に【残】(る)。",
+          "氏|し|歴史上の 人物の【氏】名を 調べる。||し|テストの 用紙に【氏】名を ていねいに書く。",
+          "司|つかさ|学級会の【司】会を 担当する。||し|音楽会の【司】会を はきはきと つとめる。",
+          "試|ため|新しい 方法を【試】(し)てみる。||し|ドッジボールの【試】合で 全力を 出す。",
+          "児|じ|全校【児】童が 体育館に 集まる。||じ|地域の【児】童館で みんなと 遊ぶ。",
+          "治|なお|けがが すっかり【治】(っ)た。||じ|わたしたちの 町の 自【治】会について知る。",
+          "滋|じ|琵琶湖のある【滋】賀県を 地図で 探す。||じ|【滋】賀県の 自然や 歴史を 調べる。",
+          "辞|じ|わからない 言葉を 国語【辞】典で ひく。||じ|漢字【辞】典を 使って 部首を 調べる。",
+          "鹿|しか|奈良公園で やさしい【鹿】に 会う。||か|九州の【鹿】児島県を 地図で 確認する。",
+          "失|うしな|あわてて チャンスを【失】(う)。||しつ|【失】敗から 学んで 次へ 生かす。",
+          "借|か|図書室で 好きな 本を【借】(りる)。||か|友だちに 消しゴムを【借】(り)て お礼を言う。",
+          "種|たね|春に アサガオの【種】を まく。||しゅ|いろいろな【種】類の 虫を 図鑑で 調べる。",
+          "周|まわ|校庭の【周】(り)を 一周 走る。||しゅう|学校の【周】辺の 地図を 作る。",
+          "祝|いわ|みんなで 卒業を【祝】(う)。||しゅく|カレンダーの 赤い 日は【祝】日だ。",
+          "順|じゅん|出席番号の【順】に ならぶ。||じゅん|計算の【順】番を まちがえずに 解く。",
+          "初|はじ|【初】(めて) スケートに 挑戦する。||しょ|【初】心を わすれずに 練習を つづける。",
+          "松|まつ|海辺に 立派な【松】の木が 生えている。||まつ|公園の【松】ぼっくりを 拾って 工作する。",
+          "笑|わら|友だちと たのしく【笑】(い)あう。||え|みんな【笑】顔で 記念写真を とる。",
+          "唱|しょう|大きな 声で 歌を 合【唱】する。||しょう|音楽会で クラス全員で 合【唱】する。",
+          "焼|や|キャンプ場で パンを【焼】(く)。||や|秋の 空が 真っ赤な 夕【焼】(け)になる。",
+          "照|て|太陽が まぶしく 地面を【照】(らす)。||て|暗い 道を 懐中電灯で【照】(らす)。",
+          "城|しろ|社会科見学で 古い お【城】を 見る。||ぎ|東北地方の 宮【城】県を 地図で 探す。",
+          "縄|なわ|体育の 時間に【縄】とびを 練習する。||なわ|南の 海の 沖【縄】県について 調べる。",
+          "臣|しん|昔の大【臣】や 歴史の 人物を 知る。||しん|国の 大【臣】の 仕事を ニュースで見る。",
+          "信|しん|友だちの 言葉を しっかり【信】(じる)。||しん|自【信】をもって みんなの前で 発表する。",
+          "井|い|昔の くらしで【井】戸水を 使う。||い|北陸の 福【井】県を 地図で 確認する。",
+          "成|せい|工作の 作品が 見事に 完【成】した。||せい|ヘチマの【成】長の 記録を つける。",
+          "省|しょう|失敗した ところを 反【省】して 直す。||はぶ|むだな 手間を【省】(い)て 工夫する。",
+          "清|きよ|山の【清】(らか)な 川の水を 見る。||せい|地域の【清】掃活動に みんなで 参加する。",
+          "静|しず|図書館の 中では【静】(か)に する。||しず|お茶が 有名な【静】岡県を 地図で探す。",
+          "席|せき|新しい 自分の【席】に すわる。||せき|学級会に 全員が 出【席】した。",
+          "積|つ|つみ木を 高く【積】(み)上げる。||せき|長方形の 面【積】を 公式で 求める。",
+          "折|お|きれいな おりがみで ツルを【折】(る)。||お|風の つよい 日に 木の 枝が【折】(れる)。",
+          "節|せつ|日本には 四つの 季【節】が ある。||せつ|水を むだに しないよう【節】水する。",
+          "説|せつ|分かりやすく ルールを【説】明する。||せつ|図書室で 面白い 小【説】を 借りる。",
+          "浅|あさ|【浅】(い) 川辺で 水遊びを する。||あさ|まだ 経験が【浅】(い)けれど 一生懸命やる。",
+          "戦|たたか|スポーツで 全力で【戦】(う)。||せん|難しい 問題に 挑【戦】する。",
+          "選|えら|代表委員を みんなで【選】(ぶ)。||せん|リレーの【選】手に 選ばれて 練習する。",
+          "然|ぜん|自【然】ゆたかな 森を 歩く。||ぜん|突【然】の 雨に おどろいて 軒下に入る。",
+          "争|あらそ|ボールを 追って 点を【争】(う)。||そう|運動会の クラス対抗 競【争】。",
+          "倉|くら|古い 町の 白い【倉】を 見学する。||そう|体育【倉】庫から 跳び箱を 運ぶ。",
+          "巣|す|つばめが 軒下に【巣】を 作った。||す|鳥の ひなが【巣】立ちする 季節。",
+          "束|たば|きれいな 花【束】を プレゼントする。||そく|友だちとの 約【束】を しっかり 守る。",
+          "側|がわ|道路の 右【側】を 歩いて 通る。||がわ|教室の 窓【側】の 席に すわる。",
+          "続|つづ|毎日 漢字練習を コツコツ【続】(ける)。||つづ|物語の【続】きを ワクワクして 読む。",
+          "卒|そつ|六年生が【卒】業式を 迎える。||そつ|【卒】業生へ 感謝の 言葉を 贈る。",
+          "孫|まご|おばあちゃんが【孫】の 成長を 喜ぶ。||まご|おじいちゃんと【孫】が 散歩する。",
+          "帯|おび|着物の【帯】を きれいに 結ぶ。||たい|日本の 熱【帯】や 温帯の 気候を 学ぶ。",
+          "隊|たい|吹奏楽【隊】が 運動会で 演奏する。||たい|町の 消防【隊】が 火事を 消す。",
+          "達|たち|友【達】と 協力して 係の 仕事をする。||たつ|目標を【達】成して みんなで 喜ぶ。",
+          "単|たん|【単】元テストに向けて 復習する。||たん|簡【単】な 計算も ていねいに 解く。",
+          "置|お|使った 道具を 元の 場所に【置】(く)。||ち|地図で 学校の 位【置】を たしかめる。",
+          "仲|なか|クラスの【仲】間と 楽しく すごす。||なか|友だちと【仲】よく 協力して 遊ぶ。",
+          "沖|おき|遠くの【沖】に 大きな 船が 見える。||おき|美しい 海のある【沖】縄県を 調べる。",
+          "兆|ちょう|一億の 次は 一【兆】という 数だ。||きざ|春の【兆】(し)が 感じられる あたたかい日。",
+          "低|ひく|冬の 朝は 気温が【低】(い)。||てい|【低】学年の 児童に 優しく 接する。",
+          "底|そこ|きれいな 川の【底】まで 透き通っている。||てい|箱の【底】に 名前を 書く。",
+          "的|まと|弓の【的】を めがけて 矢を 放つ。||てき|遠足の 目【的】地へ バスで 向かう。",
+          "典|てん|国語辞【典】で 言葉の 意味を 調べる。||てん|地域の 伝【典】や 祭りを 見学する。",
+          "伝|つた|自分の 思いを 正確に【伝】(える)。||でん|昔からの【伝】統文化を 大切にする。",
+          "徒|と|家の 近くから【徒】歩で 学校へ 通う。||と|中学校の 生【徒】が 挨拶してくれた。",
+          "努|ど|目標に 向かって 毎日【努】力する。||つと|クラスの ために 力を 尽くすよう【努】(める)。",
+          "灯|ひ|暗い 部屋に あたたかい【灯】が ともる。||とう|夜の 道を 街【灯】が 明るく 照らす。",
+          "働|はたら|地域の ために【働】(く) 人を 調べる。||はたら|体の つくりと【働】きを 理科で 学ぶ。",
+          "特|とく|この 町の【特】産品を 紹介する。||とく|【特】別な 日に みんなで お祝いする。",
+          "徳|とく|道【徳】の 授業で 深く 考える。||とく|四国の【徳】島県を 地図帳で 確認する。",
+          "栃|とち|関東地方の【栃】木県を 地図で 探す。||とち|【栃】木県の 日光について 調べる。",
+          "奈|な|古い お寺の ある【奈】良県を 調べる。||な|神【奈】川県の 港町を 地図で 見る。",
+          "梨|なし|秋に みずみずしい【梨】を 食べる。||なし|富士山のある 山【梨】県を 地図で 探す。",
+          "熱|ねつ|かぜで【熱】が出たので ゆっくり 休む。||ねっ|理科で 水を【熱】(する) 実験をする。",
+          "念|ねん|旅行の 記【念】に 写真を とる。||ねん|雨で 遠足が 延期になり 残【念】だ。",
+          "敗|やぶ|試合に【敗】(れ)ても 相手を たたえる。||はい|失【敗】を おそれずに 挑戦する。",
+          "梅|うめ|早春に 白い【梅】の 花が 咲く。||うめ|おにぎりの中に すっぱい【梅】干しを入れる。",
+          "博|はく|社会科見学で【博】物館へ 行く。||はく|科学【博】物館で いろいろな 展示を見る。",
+          "阪|さか|関西の 大【阪】府を 地図帳で 探す。||さか|大【阪】の 文化や 食べ物について調べる。",
+          "飯|はん|朝ご【飯】を しっかり 食べて 登校する。||めし|キャンプで 自分たちで ご【飯】を たく。",
+          "飛|と|青い 空を 鳥が 気持ちよく【飛】(ぶ)。||ひ|【飛】行機が 雲の上を 飛んでいく。",
+          "必|かなら|テストの あとは【必】(ず) 見直しをする。||ひつ|授業に【必】要な 持ち物を そろえる。",
+          "票|ひょう|学級の 係を 投【票】で 決める。||ひょう|電車の 切符や 伝【票】を 見る。",
+          "標|ひょう|新学期の 目【標】を 紙に 書く。||ひょう|道路の【標】識の 意味を 覚える。",
+          "不|ふ|【不】思議な ことを 理科で 調べる。||ふ|【不】安な ときは 先生に 相談する。",
+          "夫|ふ|どうすれば よいか 工【夫】して 作る。||おっと|昔話の【夫】婦の 物語を 読む。",
+          "付|つ|ノートに しるしを【付】(け)て 覚える。||ふ|学校の【付】近の 地図を かく。",
+          "府|ふ|関西の 京都【府】を 地図で 見る。||ふ|日本の 都道【府】県の 名前を 覚える。",
+          "阜|ふ|中部地方の 岐【阜】県を 地図で 探す。||ふ|岐【阜】県の 山や 川について 調べる。",
+          "富|とみ|日本一 高い 山は【富】士山だ。||ふ|北陸の【富】山県を 地図帳で 確認する。",
+          "副|ふく|学級の【副】委員長として 協力する。||ふく|社会の【副】読本で 町の 歴史を 学ぶ。",
+          "兵|ひょう|関西の【兵】庫県を 地図帳で 探す。||へい|歴史の 本で 昔の【兵】士について知る。",
+          "別|べつ|ゴミを 種類ごとに 分【別】する。||わか|転校する 友だちと お【別】(れ)会をする。",
+          "辺|へん|三角形の 三つの【辺】の 長さを はかる。||あた|学校の【辺】(り)を 探検して まとめる。",
+          "変|か|季節によって 木の 葉の色が【変】(わる)。||へん|温度の【変】化を 折れ線グラフに 書く。",
+          "便|べん|くらしを【便】利にする 道具を 調べる。||たよ|遠くの 親せきに お【便】(り)を 書く。",
+          "包|つつ|プレゼントを きれいな 紙で【包】(む)。||ほう|料理の ときに【包】丁を 安全に 使う。",
+          "法|ほう|分かりやすい 計算の 方【法】を 見つける。||ほう|社会の ルールや【法】律について 学ぶ。",
+          "望|のぞ|自分の 将来の 希【望】を 作文に 書く。||のぞ|展望台から 町の 景色を【望】(む)。",
+          "牧|ぼく|広い【牧】場で 牛が 草を 食べている。||まき|【牧】場の 仕事を 見学して 学ぶ。",
+          "末|すえ|夏休みの【末】に 宿題を 見直す。||まつ|一年の【末】に 教室を 大そうじする。",
+          "満|まん|春の 校庭で 桜が【満】開になる。||み|水そうが 水で いっぱいに【満】ちる。",
+          "未|み|【未】来の 町を 想像して 絵に かく。||み|まだ 習っていない【未】知の 世界。",
+          "民|みん|地域の 住【民】みんなで 祭りを 開く。||みん|国の すべての 国【民】が 安心して暮らす。",
+          "無|む|【無】理を せず 計画的に 取り組む。||な|忘れ物が【無】(い)ように 前日に 準備する。",
+          "約|やく|友だちとの【約】束を 大切に 守る。||やく|およその 数である【約】何人かを 調べる。",
+          "勇|ゆう|【勇】気を出して 自分の 意見を 言う。||いさ|物語の【勇】(ましい) 主人公に 感動する。",
+          "要|よう|学習に 必【要】な 道具を 用意する。||よう|文章の 大事な【要】点を まとめる。",
+          "養|やしな|毎日の 食事で 栄【養】を とる。||やしな|読書をして 豊かな 心を【養】(う)。",
+          "浴|あ|夏の 太陽の 光を たっぷり【浴】(びる)。||よく|家族と 海水【浴】に 出かける。",
+          "利|り|図書館を たくさん【利】用して 本を読む。||り|くらしに 便【利】な 工夫を 調べる。",
+          "陸|りく|体育の 時間に【陸】上競技を 練習する。||りく|海と【陸】の 広がりを 地球儀で 見る。",
+          "良|よ|友だちの【良】(い) ところを 見つける。||よ|仲【良】(く) みんなで 力を 合わせる。",
+          "料|りょう|家庭科で かんたんな【料】理を 作る。||りょう|図工の 材【料】を 家から 持ってくる。",
+          "量|りょう|水の【量】を メスシリンダーで はかる。||りょう|ごみの【量】を 減らす 工夫を 考える。",
+          "輪|わ|みんなで 手を つないで 大きな【輪】を作る。||りん|体育で 一【輪】車の 練習を する。",
+          "類|るい|いろいろな 種【類】の 植物を 観察する。||るい|本を テーマごとに 分【類】して 並べる。",
+          "令|れい|号【令】に 合わせて みんなで 整列する。||れい|大切な 命【令】や ルールを 守る。",
+          "冷|つめ|夏に【冷】(たい) 麦茶を 飲む。||れい|食べ物を【冷】蔵庫に 入れて 保存する。",
+          "例|れい|分かりやすい【例】を あげて 説明する。||たと|【例】(えば) こんな 方法が あると 提案する。",
+          "連|つ|犬を【連】(れ)て 公園を 散歩する。||れん|毎日【連】絡帳を 忘れずに 書く。",
+          "老|ろう|地域の お年寄りや【老】人に 優しくする。||お|昔話の やさしい【老】夫婦の 話。",
+          "労|ろう|苦労を のりこえて【労】力を 惜しまない。||ろう|勤【労】感謝の 日に お礼を 伝える。",
+          "録|ろく|植物の 成長を 記【録】カードに 書く。||ろく|自分の 音読を【録】音して 聞き直す。"
+        ],
+        5: [
+          "圧|あつ|水に もぐると 水【圧】を 感じる。||あつ|台風が 近づくと 気【圧】が 下がる。",
+          "囲|かこ|スタートラインを みんなで【囲】(む)。||い|テストの 範【囲】を ノートに メモする。",
+          "移|うつ|つぎの 教室へ【移】動する。||うつ|季節が 春から 夏へ【移】(り)変わる。",
+          "因|いん|失敗した 原【因】を 考える。||いん|実験が うまくいった 要【因】を 調べる。",
+          "永|えい|【永】遠に 心に 残る 思い出。||なが|みんなと【永】(く) 仲よしで いたい。",
+          "営|いとな|駅前で パン屋を【営】(む)。||えい|クラスの 運【営】について 話し合う。",
+          "衛|えい|食品の【衛】生面に 気をつける。||えい|気象【衛】星から 雲の様子を 調べる。",
+          "易|い|これは とても 容【易】な 問題だ。||えき|世界の 国々との 貿【易】を 学ぶ。",
+          "益|えき|森は 人々の くらしに 大きな 利【益】を もたらす。||えき|読書から 有【益】な 知識を 得る。",
+          "液|えき|理科の 実験で 色の 変わる【液】体を 使う。||えき|体温計の【液】晶画面を 見る。",
+          "演|えん|音楽会で 合奏を【演】奏する。||えん|学芸会で 主人公の 役を【演】(じる)。",
+          "応|おう|全校で 運動会の 選手を【応】援する。||おう|基本の 計算から【応】用問題へ 進む。",
+          "往|おう|駅まで バスの【往】復きっぷを 買う。||おう|車が 多く【往】来する 道路に 注意する。",
+          "桜|さくら|春に 校庭の【桜】が 満開に なる。||さくら|入学式の 日に【桜】並木を 歩く。",
+          "可|か|自分の【可】能性を 信じて 挑戦する。||か|先生の 許【可】を もらって 道具を使う。",
+          "仮|かり|【仮】説を たてて 実験する。||かり|劇の 練習で【仮】の 衣装を 着る。",
+          "価|か|日本の お金の【価】値や 物価を 調べる。||か|作品の良い ところを 評【価】(し)合う。",
+          "河|かわ|大きな【河】口に 鳥が 集まる。||か|長い 運【河】の 役割を 社会科で 学ぶ。",
+          "過|す|楽しい 時間を 友だちと【過】(ごす)。||か|【過】去の 記録を グラフで 比べる。",
+          "快|かい|風通しの よい【快】適な 教室。||こころよ|友だちの お願いを【快】(く) 引き受ける。",
+          "解|と|むずかしい 算数の 問題を【解】(く)。||かい|説明を 聞いて よく 理【解】できた。",
+          "格|かく|正しい 性【格】や 資格を 大切にする。||かく|テストに 合【格】して うれしい。",
+          "確|たし|答えが 合っているか【確】(かめる)。||かく|持ち物を【確】認してから 家を出る。",
+          "額|がく|黒板の 上に 大きな【額】が かざってある。||がく|買い物の 合計金【額】を 計算する。",
+          "刊|かん|学校の 文集が 毎年 発【刊】される。||かん|朝【刊】の 新聞記事を 切り抜く。",
+          "幹|みき|大きな 木の【幹】を さわる。||かん|新【幹】線に 乗って 東京へ 行く。",
+          "慣|な|新しい クラスの 生活に【慣】(れる)。||かん|早寝早起きの 習【慣】を 身につける。",
+          "眼|め|しっかり【眼】を 凝らして 観察する。||がん|目の 悪い人が【眼】鏡を かける。",
+          "紀|き|２１世【紀】の 科学技術を 調べる。||き|歴史の 世【紀】の 数え方を 学ぶ。",
+          "基|き|学習の【基】本を しっかり 身につける。||もと|調べた データに【基】(づい)て 発表する。",
+          "寄|よ|みんなの 意見が ひとつに【寄】(る)。||よ|帰り道に 図書館へ 立ち【寄】(る)。",
+          "規|き|【規】則正しい 生活を 心がける。||き|定【規】を使って まっすぐ 線を 引く。",
+          "喜|よろこ|ゴールできて 心から【喜】(ぶ)。||よろこ|友だちの 成功を 一緒に【喜】(ぶ)。",
+          "技|わざ|なわとびの 新しい【技】に 挑戦する。||ぎ|日本の 高い 工業【技】術を 学ぶ。",
+          "義|ぎ|正【義】感をもって 行動する。||ぎ|言葉の 定【義】を 辞書で 調べる。",
+          "逆|ぎゃく|さっきとは【逆】の 方向に 進む。||さか|鉄棒で【逆】上がりが できた。",
+          "久|ひさ|【久】(し)ぶりに 古い 友だちに 会う。||きゅう|永【久】に 平和が 続くことを 願う。",
+          "旧|きゅう|校舎の【旧】館と 新館を くらべる。||きゅう|昔の【旧】暦の 季節について 知る。",
+          "救|すく|こまっている 人を みんなで【救】(う)。||きゅう|【救】急車の サイレンが 聞こえる。",
+          "居|い|家の中で 心地よい【居】場所。||い|図書室で 楽しい 紙芝【居】を 見る。",
+          "許|ゆる|相手の あやまちを 優しく【許】(す)。||きょ|出かける 前に 親の【許】可を 得る。",
+          "境|さかい|県の【境】を こえて 出かける。||きょう|地球の 環【境】を 守る 取り組み。",
+          "均|きん|テストの 平【均】点を 求める。||きん|全員に【均】等に プリントを 配る。",
+          "禁|きん|ろうかを 走ることは【禁】止されている。||きん|立ち入り【禁】止の 看板を 守る。",
+          "句|く|俳【句】を つくって 発表する。||く|文章の 終わりに【句】点を うつ。",
+          "型|かた|粘土を 丸い【型】に おしこむ。||がた|大【型】の 台風に 備えて 準備する。",
+          "経|けい|日本の【経】済や 産業を 調べる。||けい|林間学校で よい【経】験をした。",
+          "潔|けつ|教室を いつも 清【潔】に たもつ。||けつ|文章を 簡【潔】に まとめる。",
+          "件|けん|大事な 条【件】を よく 確認する。||けん|新聞で 社会の 事【件】について 知る。",
+          "険|けわ|【険】(しい) 山道を みんなと 登る。||けん|危【険】な 場所には 近づかない。",
+          "検|けん|図書館の 端末で 本を【検】索する。||けん|保健室で 視力【検】査を 受ける。",
+          "限|かぎ|【限】(ら)れた 時間を 大切に 使う。||げん|本の 貸し出し期【限】を 守る。",
+          "現|あらわ|雲の 間から 太陽が【現】(れる)。||げん|【現】在の 気温を 温度計で 読む。",
+          "減|へ|ごみの 量を【減】(らす) 工夫をする。||げん|食品ロスを 削【減】する 取り組み。",
+          "故|こ|交通事【故】を 防ぐ 安全点検。||こ|自分の【故】郷の よい ところを 紹介する。",
+          "個|こ|一人ひとりの【個】性を 尊重する。||こ|グループ学習と【個】人学習を 組み合わせる。",
+          "護|ご|自然を 保【護】する 活動を する。||ご|【護】岸工事の 役割を 社会科で 学ぶ。",
+          "効|こう|毎日の 練習の【効】果が あらわれた。||き|かぜ薬が【効】(い)て 元気になった。",
+          "厚|あつ|冬の【厚】(い) コートを 着る。||あつ|じょうぶな【厚】紙で 箱を 作る。",
+          "耕|たがや|スコップで 畑の 土を【耕】(す)。||こう|日本の【耕】地面積について 調べる。",
+          "航|こう|太平洋を わたる 船の【航】海。||こう|【航】空写真で 町の 様子を 見る。",
+          "鉱|こう|地下から さまざまな【鉱】物を ほる。||こう|日本の 工業と【鉱】業について 学ぶ。",
+          "構|こう|作文の【構】成を ノートに 書く。||こう|建物の【構】造を 図鑑で 調べる。",
+          "興|きょう|理科の 実験に 強い【興】味をもつ。||こう|地域の 振【興】に つながる 祭り。",
+          "講|こう|ゲストの 先生の【講】演を きく。||こう|全校児童が【講】堂に 集まる。",
+          "告|つ|春の おとずれを【告】(げる) 花。||こく|調べた 結果を みんなに 報【告】する。",
+          "混|ま|いろいろな 色の えのぐを【混】ぜる。||こん|朝の 駅は とても【混】雑している。",
+          "査|さ|クラスの アンケート調【査】をする。||さ|理科室で 道具の 検【査】をする。",
+          "再|ふたた|同じ まちがいを【再】(び) しないよう 気をつける。||さい|資源ごみを【再】利用して 紙を作る。",
+          "災|さい|自然【災】害への そなえを 学ぶ。||さい|防【災】訓練で 避難経路を 確認する。",
+          "妻|つま|夫婦や【妻】の 家族の 物語を 読む。||さい|歴史上の 人物の 夫【妻】について 知る。",
+          "採|と|山で 植物の 葉を【採】集する。||さい|テストの 答えを 自分で【採】点する。",
+          "際|さい|国【際】交流の イベントに 参加する。||さい|実【際】に 実験して 結果を 確かめる。",
+          "在|ざい|今の 現【在】地を 地図で たしかめる。||ざい|宇宙に 生命が 存【在】するか 調べる。",
+          "財|ざい|みんなのものという 貴重な【財】産。||ざい|国の 文化【財】を 大切に 守る。",
+          "罪|つみ|ルールや 法律と【罪】について 学ぶ。||ざい|防【罪】のため 地域の 見守りを する。",
+          "殺|さつ|野菜を よく 洗い 食中毒の【殺】菌をする。||ころ|物語の中で 虫を【殺】(さ)ずに 逃がす。",
+          "雑|ざつ|草むらの【雑】草を ぬく。||ざつ|掃除の ときに【雑】巾を 固く しぼる。",
+          "酸|さん|空気中には【酸】素が ふくまれている。||さん|植物は 二【酸】化炭素を とり入れる。",
+          "賛|さん|友だちの 意見に【賛】成の 手をあげる。||さん|学級会で【賛】否の 意見を 聞き合う。",
+          "士|し|将来の 夢は 保育【士】に なることだ。||し|宇宙飛行【士】の 仕事を 本で 調べる。",
+          "支|ささ|みんなで 運動会を【支】(え)あう。||し|遠足の【支】度を 前日に すませる。",
+          "史|し|日本の 歴【史】を 年表で 調べる。||し|町の 歴【史】資料館を 見学する。",
+          "志|こころざし|高い【志】をもって 努力する。||し|強い 意【志】で 目標を 達成する。",
+          "枝|えだ|木の【枝】に 小鳥が とまっている。||えだ|枯れた【枝】を 拾って 工作する。",
+          "師|し|学校の 教【師】に 質問する。||し|料理を作る 調理【師】さんに お礼を言う。",
+          "資|し|図書館で 発表用の【資】料を 探す。||し|限られた【資】源を 大切に 使う。",
+          "飼|か|学級で 金魚を 大切に【飼】育する。||か|家で かわいい 犬を【飼】(っ)ている。",
+          "示|しめ|グラフで 変化を 分かりやすく【示】(す)。||じ|図工の 作品を ろうかに 展【示】する。",
+          "似|に|ふたごの 兄弟は 顔が よく【似】(て)いる。||に|友だちの【似】顔絵を 上手に かく。",
+          "識|しき|防災の 知【識】を 深める。||しき|道路の 交通標【識】の 意味を 覚える。",
+          "質|しつ|発表の あとに たくさんの【質】問が 出た。||しつ|食べ物の 栄ようや 品【質】を 調べる。",
+          "舎|しゃ|あたらしい 校【舎】の 中を 案内する。||しゃ|夏の 休みに 田【舎】へ 帰省する。",
+          "謝|あやま|悪かったと すなおに【謝】(る)。||しゃ|助けてくれた 人に 感【謝】の 手紙を書く。",
+          "授|じゅ|きょうの 算数の【授】業が たのしみだ。||じゅ|教【授】の 先生の お話を 聞く。",
+          "修|しゅう|間違えた ところを【修】正する。||しゅう|６年生が【修】学旅行へ 出かける。",
+          "述|の|自分の 考えを はっきり【述】(べる)。||じゅつ|文の 主語と【述】語を 見つける。",
+          "術|じゅつ|伝統的な 美【術】品を 鑑賞する。||じゅつ|最新 技【術】の 進歩に おどろく。",
+          "準|じゅん|明日の 遠足の【準】備を すすめる。||じゅん|学校の 基【準】に合わせて 行動する。",
+          "序|じょ|物語の【序】盤を じっくり 読む。||じょ|話し合いの 順【序】を 整理する。",
+          "招|まね|地域の 人を 音楽会に【招】(く)。||しょう|お楽しみ会の【招】待状を 作る。",
+          "証|しょう|実験で 仮説を【証】明する。||あかし|努力した【証】として 賞状を もらう。",
+          "象|しょう|この 話で いちばん 印【象】に 残ったこと。||しょう|天気予報で 気【象】の 変化を 知る。",
+          "賞|しょう|コンクールで 金【賞】を いただいた。||しょう|美術館で すてきな 絵を 鑑【賞】する。",
+          "条|じょう|実験の【条】件を そろえて 調べる。||じょう|日本国憲法の 第一【条】を 読む。",
+          "状|じょう|お正月に 年賀【状】を 書く。||じょう|今の 世の中の【状】況を ニュースで知る。",
+          "常|じょう|通【常】の 時間割で 授業を行う。||つね|【常】に 相手の 気持ちを 考える。",
+          "情|じょう|インターネットで 必要な【情】報を 調べる。||じょう|登場人物の 心【情】を 読み取る。",
+          "織|お|伝統の 技で 美しい 布を【織】(る)。||しょく|クラスの 組【織】や 係を 決める。",
+          "職|しょく|将来の【職】業について 調べ学習をする。||しょく|学校の【職】員室へ プリントを 届ける。",
+          "制|せい|運動会の 制限時間や 規【制】を 守る。||せい|図工の 時間に 作品を【制】作する。",
+          "性|せい|一人ひとりの 個【性】を 認め合う。||せい|男女の【性】別に関係なく 協力する。",
+          "政|せい|日本の【政】治の しくみを 学ぶ。||せい|国の【政】府の 役割を 調べる。",
+          "勢|いきお|川の 水が【勢】(い)よく 流れている。||せい|正しい 姿【勢】で ノートに 書く。",
+          "精|せい|【精】いっぱい 力を 出して 走る。||せい|日本の【精】密機械について 学ぶ。",
+          "製|せい|工場で 自動車を【製】造する。||せい|牛乳から 作る 乳【製】品を 調べる。",
+          "税|ぜい|社会の 授業で【税】金の 使い道を 学ぶ。||ぜい|買い物の ときの 消費【税】を 計算する。",
+          "責|せき|自分の 係に【責】任を もって 取り組む。||せめ|人の せいにせず【責】務を 果たす。",
+          "績|せき|毎日の 努力が よい 成【績】につながる。||せき|先輩たちの すぐれた 功【績】を 知る。",
+          "接|せつ|図形どうしが【接】(する) 点を 調べる。||せつ|友だちと 直【接】 会って 話し合う。",
+          "設|せつ|教室に 本だなを 新しく【設】置する。||もう|話し合いの 場を【設】(け)て 意見を聞く。",
+          "絶|ぜつ|約束は【絶】対に 守るように する。||た|美しい 自然を いつまでも【絶】(や)さない。",
+          "祖|そ|先【祖】の 人たちの くらしを 調べる。||そ|休日に【祖】父と 散歩に 出かける。",
+          "素|そ|空気の 中の 酸【素】の 働きを 学ぶ。||す|とても【素】敵な 音楽を 聴いた。",
+          "総|そう|クラスの【総】合的な 学習の 時間。||そう|運動会の【総】合優勝を 目ざす。",
+          "造|ぞう|工場で 自動車を 製【造】する。||ぞう|紙粘土で 立体的な 作品を 創【造】する。",
+          "像|ぞう|未来の 町の 姿を 想【像】する。||ぞう|公園に 建っている 銅【像】を 見る。",
+          "増|ふ|本を 読む 人が どんどん【増】(える)。||ぞう|日本の 人口の【増】減を グラフで見る。",
+          "則|そく|学校の 規【則】を 守って 生活する。||そく|計算の 法【則】を 見つけて 説明する。",
+          "測|はか|ストップウォッチで 時間を【測】(る)。||そく|天気の 変化を 観【測】して 記録する。",
+          "属|ぞく|磁石に つく 金【属】を 実験で 調べる。||ぞく|自分の 所【属】する クラブを 紹介する。",
+          "率|りつ|割合や 百分【率】の 計算を 解く。||ひき|リーダーとして チームを【率】(いる)。",
+          "損|そん|道具を 破【損】しないよう 大切に使う。||そこ|相手の 気持ちを【損】(ね)ない 言葉づかい。",
+          "貸|か|困っている 友だちに 鉛筆を【貸】(す)。||か|図書館の 本の【貸】(し)出しカードを 出す。",
+          "態|たい|相手の 話を きく ときの 良い【態】度。||たい|水は 温度で 状【態】が 変化する。",
+          "団|だん|運動会で 応援【団】の 練習を する。||だん|みんなで 協力する 集【団】行動。",
+          "断|だん|自分で 正しく 判【断】して 行動する。||ことわ|あぶない さそいは はっきり【断】(る)。",
+          "築|きず|友だちと よい 信頼関係を【築】(く)。||ちく|日本の 伝統的な 建【築】を 調べる。",
+          "貯|た|おこづかいを 少しずつ【貯】(める)。||ちょ|ダムに 水を【貯】水する しくみ。",
+          "張|は|ポスターを 教室の 壁に【張】(る)。||ちょう|発表の前は すこし 緊【張】する。",
+          "停|てい|バス【停】に 並んで バスを 待つ。||てい|赤い 標識の 一時【停】止を 守る。",
+          "提|てい|学級会で 新しい 遊びを【提】案する。||てい|夏休みの 宿題を 期限内に【提】出する。",
+          "程|てい|ある【程】度 準備が ととのった。||てい|遠足の 行【程】表を みんなで 確認する。",
+          "適|てき|季節に【適】(し)た 服装で 出かける。||てき|風通しのよい 快【適】な 教室にする。",
+          "統|とう|昔から つづく 伝【統】工芸を 学ぶ。||とう|グループの 意見を まとめる【統】率力。",
+          "堂|どう|みんなの前で【堂】々と 発表する。||どう|全校児童が 講【堂】に 集まって 歌う。",
+          "銅|どう|十円玉は【銅】で できている。||どう|大会で【銅】メダルを とって 喜ぶ。",
+          "導|みちび|正しい 答えを 計算で【導】き出す。||どう|先生の 指【導】を よく 聞いて 練習する。",
+          "得|え|読書から 多くの 知識を【得】(る)。||とく|算数が【得】意に なるよう 努力する。",
+          "毒|どく|食中【毒】を 防ぐため 手を 洗う。||どく|森の きのこには【毒】があるものもいる。",
+          "独|どく|自分なりの【独】自の アイデアを 出す。||ひと|難しい 問題も【独】力で 解ききる。",
+          "任|にん|係の 仕事に 責【任】を もつ。||まか|リーダーに 進行を【任】(せ)て 協力する。",
+          "燃|も|理科で ものが【燃】(える) しくみを 学ぶ。||も|ゴミを【燃】(える)ゴミと 分別する。",
+          "能|のう|自分の 可【能】性を 広げる 挑戦。||のう|日本の 伝統芸能の【能】について 知る。",
+          "破|やぶ|大切にしていた 紙が【破】(れ)てしまった。||は|古い 記録を【破】って 新記録を 出す。",
+          "犯|はん|安全教室で 防【犯】ブザーを 確認する。||おか|ルールを【犯】(さ)ないよう 気をつける。",
+          "判|はん|状況を 見て 正しく【判】断する。||はん|試合の 審【判】を 公平に つとめる。",
+          "版|はん|図工の 時間に 木【版】画を ほる。||はん|図書館で 新しい 出【版】社の 本を読む。",
+          "比|くら|二つの グラフを【比】(べ)て 考える。||ひ|算数の 授業で【比】例の関係を 学ぶ。",
+          "肥|ひ|畑の 土に【肥】料を まぜて 育てる。||こ|豊かな 土が 作物を【肥】(やす)。",
+          "非|ひ|火事の ときは【非】常口から 避難する。||ひ|きょうは【非】常に よい 天気だ。",
+          "費|ひ|買い物の 出【費】を メモして 計算する。||ひ|電気や 水の 消【費】を 減らす 工夫。",
+          "備|そな|地震に【備】(え)て 防災グッズを 確認する。||び|運動会の 準【備】を みんなで 進める。",
+          "評|ひょう|友だちの 発表の よい点を【評】価する。||ひょう|地域で 好【評】だった 学習発表会。",
+          "貧|まず|昔の【貧】(しい) くらしを 物語で 知る。||ひん|世界の【貧】困問題について 考える。",
+          "布|ぬの|家庭科で【布】を ぬって 小物を作る。||ふ|プリントを クラス全員に 配【布】する。",
+          "婦|ふ|昔話の 老夫【婦】が やさしく 暮らす。||ふ|地域の【婦】人会の 人と 交流する。",
+          "武|ぶ|日本の 歴史で【武】士の 時代を 学ぶ。||ぶ|体育で 礼儀を 重んじる【武】道を知る。",
+          "復|ふく|習った 漢字を 家で【復】習する。||ふく|駅までの 往【復】の 時間を 計算する。",
+          "複|ふく|【複】数の 方法で 答えを 確かめる。||ふく|【複】雑な 図形の 面積を 工夫して求める。",
+          "仏|ほとけ|奈良の 大きな【仏】像を 見学する。||ぶつ|お寺の【仏】教文化について 調べる。",
+          "粉|こな|小麦【粉】を 水で といで 料理する。||ふん|春の 花【粉】に 気をつけて すごす。",
+          "編|あ|毛糸で あたたかい マフラーを【編】(む)。||へん|学級新聞の【編】集会議を ひらく。",
+          "弁|べん|遠足の 日に お【弁】当を 持っていく。||べん|日本各地の 方【弁】について 調べる。",
+          "保|たも|教室を きれいに【保】(つ)よう 心がける。||ほ|自然を【保】護する 活動を 続ける。",
+          "墓|はか|お盆に 家族で お【墓】参りに 行く。||ぼ|歴史の 古墳や【墓】について 学ぶ。",
+          "報|ほう|調べた ことを みんなに【報】告する。||ほう|正しい 情【報】を 見分ける 力を つける。",
+          "豊|ゆた|自然【豊】(か)な 日本の 風景を 守る。||ほう|秋の 収穫が【豊】作で みんな 喜ぶ。",
+          "防|ふせ|手洗いとうがいで かぜを【防】(ぐ)。||ぼう|地域の【防】災訓練に 参加する。",
+          "貿|ぼう|日本の【貿】易と 輸出入を 調べる。||ぼう|港は 外国との【貿】易の 拠点だ。",
+          "暴|あば|強い 風が【暴】風警報に なった。||ぼう|言葉の【暴】力は 絶対に いけない。",
+          "脈|みゃく|運動の あとに 手首の【脈】を はかる。||みゃく|日本の 大きな 山【脈】を 地図で 見る。",
+          "務|つと|学級委員の 役目を 立派に【務】(める)。||む|学校の 事【務】室へ 書類を 届ける。",
+          "夢|ゆめ|将来の【夢】を 作文に 書く。||む|好きな 本を【夢】中になって 読む。",
+          "迷|まよ|道に【迷】(わ)ないように 地図を 見る。||めい|他の 人に【迷】惑を かけないよう 気をつける。",
+          "綿|わた|ふわふわの【綿】を 使って 工作する。||めん|着心地の よい【綿】の シャツを着る。",
+          "輸|ゆ|日本から 自動車を 外国へ【輸】出する。||ゆ|食料を 外国から【輸】入している。",
+          "余|あま|割り算の【余】(り)を 正しく 求める。||よ|時間に【余】裕をもって 集合する。",
+          "容|よう|本の 内【容】を 短く 要約する。||よう|水を 入れる【容】器の 体積を はかる。",
+          "略|りゃく|長い 言葉を 分かりやすく【略】(す)。||りゃく|学校の 周りの【略】地図を かく。",
+          "留|と|大事な 言葉を 心に【留】(め)ておく。||りゅう|外国からの【留】学生と 交流する。",
+          "領|りょう|日本の【領】土や 島々を 地図で 学ぶ。||りょう|大統【領】の ニュースを 新聞で 読む。",
+          "歴|れき|日本の【歴】史について 学ぶ。||れき|町の【歴】史を 地域の お年寄りに 聞く。"
+        ],
+        6: [
+          "胃|い|食べた ものは【胃】で 消化される。||い|体の つくりで【胃】や 腸の 働きを 学ぶ。",
+          "異|こと|自分とは【異】(なる) 意見を 尊重する。||こと|分母の【異】(なる) 分数の 計算を 解く。",
+          "遺|い|世界文化【遺】産について 調べる。||い|縄文時代の【遺】跡を 社会科で 学ぶ。",
+          "域|いき|わたしたちの 住む 地【域】を 大切にする。||いき|川の 流【域】に 広がる 平野を 調べる。",
+          "宇|う|【宇】宙飛行士の 体験談を 読む。||う|広い【宇】宙の 星の 動きを 調べる。",
+          "映|うつ|静かな 水面に 空の 景色が【映】(る)。||えい|休日に 家族と【映】画を 見に行く。",
+          "延|の|雨のため 遠足が【延】期になった。||の|図書館の 本の 貸出を【延】長する。",
+          "沿|そ|川に【沿】って まっすぐ 進む。||えん|海の【沿】岸地域で 漁業が さかんだ。",
+          "恩|おん|お世話になった 先生への【恩】を 忘れない。||おん|自然の【恩】恵に 感謝して 暮らす。",
+          "我|わ|【我】が国の 文化や 伝統について 学ぶ。||が|つらい 練習も 最後まで【我】慢して やる。",
+          "灰|はい|火山から たくさんの 火山【灰】が ふる。||はい|【灰】色の 雲が 空いっぱいに 広がる。",
+          "拡|かく|地図を【拡】大して くわしく 見る。||かく|図形の【拡】大図と 縮図を 描く。",
+          "革|かく|歴史の 大きな 改【革】について 学ぶ。||かわ|丈夫な【革】で できた ランドセル。",
+          "閣|かく|内【閣】総理大臣の 役割を 調べる。||かく|京都の 金【閣】寺を 修学旅行で 見る。",
+          "割|わ|円の 面積や 割合の【割】(り)算を する。||わり|クラスの 役【割】を みんなで 分担する。",
+          "株|かぶ|植物の【株】を わけて 植える。||かぶ|切り【株】の 年輪を 数えてみる。",
+          "干|ほ|洗濯物を お日さまの下に【干】(す)。||ひ|潮が ひいて【干】潟が あらわれる。",
+          "巻|ま|絵【巻】物を 広げて 時代を 感じる。||ま|首に マフラーを しっかり【巻】(く)。",
+          "看|かん|保健室で【看】護の 大切さを 聞く。||かん|お店の【看】板を 見ながら 歩く。",
+          "簡|かん|【簡】単な ルールで だれもが 楽しめる。||かん|長い 話を【簡】潔に まとめて 発表する。",
+          "危|あぶ|飛び出しは【危】(ない)から 必ず 止まる。||き|絶滅の【危】機にある 動物を 守る。",
+          "机|つくえ|自分の【机】の上を きれいに 整理する。||つくえ|教室の【机】を グループごとに 並べる。",
+          "揮|き|本番で 自分の 力を 発【揮】する。||き|音楽会で 合唱の 指【揮】を 担当する。",
+          "貴|き|【貴】重な 体験を することが できた。||き|平安時代の【貴】族の くらしを 学ぶ。",
+          "疑|ぎ|【疑】問に 思ったことを 徹底的に 調べる。||うたが|自分の 目を【疑】(う)ほど 美しい 景色。",
+          "吸|す|植物は 二酸化炭素を【吸】収する。||きゅう|深呼【吸】をして 心を 落ち着ける。",
+          "供|きょう|必要な 情報を みんなに 提【供】する。||ども|子【供】たちの 笑顔が 校庭に あふれる。",
+          "胸|むね|卒業式で【胸】を はって 歩く。||むね|新しい 中学校生活に【胸】が わくわくする。",
+          "郷|きょう|自分の 故【郷】の よさを 見直す。||きょう|地域の【郷】土料理を 家庭科で 調べる。",
+          "勤|つと|係の 仕事を まじめに【勤】(める)。||きん|【勤】労感謝の日に 働く人へ 感謝する。",
+          "筋|すじ|運動前に 体の【筋】肉を のばす。||すじ|物語の あら【筋】を ノートに まとめる。",
+          "系|けい|太よう【系】の 星について 調べる。||けい|生物の 生態【系】を 理科で 学ぶ。",
+          "敬|うやま|お年寄りを【敬】(う) 気持ちを 大切にする。||けい|目上の 人に 正しい【敬】語を 使う。",
+          "警|けい|【警】察官が 朝の 交通整理を する。||けい|大雨【警】報が 出ていないか 確認する。",
+          "劇|げき|学習発表会で クラス全員の【劇】を 演じる。||げき|歴史の 演【劇】を みんなで 鑑賞する。",
+          "激|はげ|【激】(しい) 試合の すえに 優勝した。||げき|運動会で 仲間を【激】励する 声援。",
+          "穴|あな|地面に 小さな【穴】を 見つけた。||あな|針の【穴】に 糸を ていねいに 通す。",
+          "券|けん|博物館の 入場【券】を 買う。||けん|電車の 乗車【券】を 改札に 通す。",
+          "絹|きぬ|カイコの まゆから【絹】糸を とる。||きぬ|なめらかな【絹】織物を 見学する。",
+          "権|けん|国民の 基本的人【権】について 学ぶ。||けん|十八歳になると 選挙【権】を 得る。",
+          "憲|けん|日本国【憲】法の 三つの 原則。||けん|【憲】法で 定められた 国民の 権利。",
+          "源|みなもと|川の【源】流を 地図帳で たどる。||げん|限られた 資【源】を 大切に リサイクルする。",
+          "厳|きび|自分に【厳】(しく) 目標へ 努力する。||おごそ|卒業式が【厳】(か)な 雰囲気で 進む。",
+          "己|おの|自【己】紹介を 分かりやすく まとめる。||こ|自【己】ベストの タイムを 更新した。",
+          "呼|よ|大きな 声で 友だちの 名前を【呼】(ぶ)。||こ|深【呼】吸して 緊張を ほぐす。",
+          "誤|あやま|計算の【誤】(り)を 見つけて 直す。||ご|相手に【誤】解されないよう 丁寧に 話す。",
+          "后|こう|日本の 歴史と 皇【后】の 役割。||こう|歴史資料で 皇【后】の ことを 読む。",
+          "孝|こう|親【孝】行の 物語を 国語で 読む。||こう|家族を 大切にする 親【孝】行の 心。",
+          "皇|こう|奈良や 京都の 天【皇】の 歴史。||こう|東京の【皇】居について 社会科で 知る。",
+          "紅|くれない|秋になると もみじが【紅】葉する。||こう|運動会で【紅】白に 分かれて 競う。",
+          "降|お|バスの 終点で ゆっくり【降】(りる)。||ふ|朝から しとしと 雨が【降】(っ)ている。",
+          "鋼|こう|工場で 丈夫な【鋼】鉄を 作る。||こう|日本の 製鉄と 鉄【鋼】業を 学ぶ。",
+          "刻|きざ|歴史に 名を【刻】(む) 人物。||こく|出発の 時【刻】を 時計で 確認する。",
+          "穀|こく|米や 麦などの【穀】物を 育てる。||こく|五【穀】豊穣を 願う 地域の お祭り。",
+          "骨|ほね|人間の 体を 支える【骨】の つくり。||こつ|魚の【骨】を きれいに とって 食べる。",
+          "困|こま|【困】難を のりこえて 大きく 成長する。||こま|道に 迷って【困】(っ)ている 人を 助ける。",
+          "砂|すな|海辺の さらさらした【砂】浜を 歩く。||さ|料理に 使う【砂】糖の 量を はかる。",
+          "座|すわ|みんなの前で 礼儀正しく【座】(る)。||ざ|夜空に 輝く 夏の 星【座】を 観察する。",
+          "済|す|宿題を 早いうちに【済】(ませる)。||ざい|日本の 経【済】の しくみを 学ぶ。",
+          "裁|さい|日本国憲法と【裁】判所の 仕組み。||さい|家庭科の 時間に【裁】縫箱を 使う。",
+          "策|さく|ごみを 減らす 対【策】を グループで 考える。||さく|地球温暖化の 解決【策】を 話し合う。",
+          "冊|さつ|図書室で 好きな 本を 三【冊】 借りる。||さつ|一【冊】の 本を 最後まで じっくり 読む。",
+          "蚕|かいこ|桑の 葉を 食べて【蚕】が 育つ。||かいこ|昔の 養【蚕】業について 歴史で 学ぶ。",
+          "至|いた|山頂に【至】(る) 道は いくつか ある。||し|一年の うちで 昼が 最も 長い 夏【至】。",
+          "私|わたし|【私】の 将来の 夢について 語る。||し|【私】立と 公立の 学校について 知る。",
+          "姿|すがた|最後まで がんばる【姿】が 立派だ。||し|背すじを 伸ばした 美しい【姿】勢。",
+          "視|し|相手の【視】点に 立って 考え直す。||し|保健室で【視】力検査を 受ける。",
+          "詞|し|言葉の 品【詞】や 名詞について 学ぶ。||し|合唱曲の【詞】の 意味を 考える。",
+          "誌|し|旅の 記録を 日【誌】に まとめる。||し|図書室で 科学の 雑【誌】を 読む。",
+          "磁|じ|実験で 強い【磁】石を 使う。||じ|方位【磁】針で 北の 方角を 確かめる。",
+          "射|しゃ|太陽光線が まっすぐ 照【射】する。||い|弓矢で 的を まっすぐ【射】(る)。",
+          "捨|す|資源ゴミを 分別して【捨】(てる)。||しゃ|四【捨】五入して およその 数を 求める。",
+          "尺|しゃく|縮【尺】を使って 実際の 距離を 計算する。||しゃく|昔の 長さの 単位である 一【尺】。",
+          "若|わか|【若】(い) 芽が 春の 日差しで 伸びる。||わか|物語の【若】者が 旅に 出る。",
+          "樹|じゅ|校庭の 大きな【樹】木を 観察する。||じゅ|果【樹】園で りんご狩りを 体験する。",
+          "収|おさ|秋の 田んぼで お米を【収】穫する。||しゅう|植物は 根から 水を 吸【収】する。",
+          "宗|しゅう|世界の【宗】教や 文化の 違いを 知る。||しゅう|歴史で さまざまな【宗】派の 広がりを学ぶ。",
+          "就|つ|将来 どんな 職業に【就】(き)たいか 考える。||つ|夜 決まった 時間に【就】寝する。",
+          "衆|しゅう|国会の【衆】議院の 役割を 学ぶ。||しゅう|駅や 公園などの 公【衆】電話。",
+          "従|したが|交通ルールに【従】って 安全に 歩く。||じゅう|お店の【従】業員の 仕事を 見学する。",
+          "縦|たて|【縦】と 横の 長さの 比を 求める。||たて|原稿用紙に【縦】書きで 作文を書く。",
+          "縮|ちぢ|地図を【縮】小して ノートに はる。||しゅく|校庭の【縮】図を コンパスで 描く。",
+          "熟|じゅく|二つの 漢字が 組み合わさった【熟】語。||じゅく|秋に 柿の実が 甘く【熟】(す)。",
+          "純|じゅん|【純】粋な 気持ちで 物事に 取り組む。||じゅん|単【純】な 計算ミスを なくすよう 見直す。",
+          "処|しょ|ゴミを 正しい 方法で【処】理する。||しょ|けがの 応急【処】置を 保健で 学ぶ。",
+          "署|しょ|社会科で 消防【署】の はたらきを 調べる。||しょ|手紙の 最後に 自分の 名前を【署】名する。",
+          "諸|しょ|【諸】外国との 貿易について 学ぶ。||しょ|【諸】注意を よく 聞いて 行動する。",
+          "除|のぞ|教室の ほこりを とり【除】(く)。||じょ|毎日 みんなで 協力して 掃【除】する。",
+          "承|しょう|友だちの 提案を 快く【承】知する。||しょう|地域の 伝統を 次世代へ 継【承】する。",
+          "将|しょう|自分の【将】来を しっかり 考える。||しょう|歴史の 授業で 江戸の【将】軍を 学ぶ。",
+          "傷|きず|友だちを【傷】つけない 言葉づかい。||きず|転んだ ひざの【傷】を 水で 洗う。",
+          "障|しょう|バリアフリーや【障】がい理解を 深める。||しょう|安全のため【障】害物を 片づける。",
+          "蒸|じょう|水が 湯気になって【蒸】発する。||む|家庭科で さつまいもを【蒸】(し)て 食べる。",
+          "針|はり|時計の 長い【針】と 短い 針。||はり|家庭科で 縫い【針】を 安全に 使う。",
+          "仁|じん|思いやりの 心である【仁】を 大切にする。||じん|歴史上の 人物の【仁】徳を 学ぶ。",
+          "垂|すい|図形の 頂点から【垂】線を ひく。||すい|二つの 直線が【垂】直に 交わる。",
+          "推|すい|データから 結果を【推】測する。||すい|学級の 代表に 友だちを【推】薦する。",
+          "寸|すん|昔の 長さの 単位である 一【寸】法師。||すん|布の【寸】法を メジャーで はかる。",
+          "盛|さか|スポーツが【盛】(ん)な 町に 住む。||も|お皿に ごはんを【盛】(り)つける。",
+          "聖|せい|オリンピックの【聖】火が ともる。||しょう|歴史で【聖】徳太子の 政治を 学ぶ。",
+          "誠|せい|【誠】実な 態度で 友だちと 話し合う。||まこと|相手に【誠】意を もって 接する。",
+          "舌|した|甘い 味や 苦い 味を【舌】で 感じる。||した|早口言葉で【舌】が もつれないよう 言う。",
+          "宣|せん|大会の 選手【宣】誓を 元気に行う。||せん|世界の 人権【宣】言について 学ぶ。",
+          "専|せん|自分の【専】門分野を 深める。||せん|自転車【専】用道路を 安全に 走る。",
+          "泉|いずみ|山の ふもとに きれいな【泉】が わく。||せん|旅行で 家族と 温【泉】に 入る。",
+          "洗|あら|帰ったら まず 手を【洗】(う)。||せん|家の 手伝いで【洗】濯物を 干す。",
+          "染|そ|伝統の 技で 布を 青く【染】(める)。||せん|手洗いで 感【染】症を 予防する。",
+          "銭|ぜに|昔の お金の 一文【銭】を 博物館で見る。||せん|お金を 小【銭】入れに しまう。",
+          "善|ぜん|より よい 社会へ 改【善】する。||ぜん|試合に向けて 最【善】を 尽くす。",
+          "奏|かな|音楽会で 美しい ハーモニーを【奏】でる。||そう|リコーダーで きれいな 曲を 演【奏】する。",
+          "窓|まど|朝の 光が 教室の【窓】から 差し込む。||まど|空気を 入れかえるため【窓】を 開ける。",
+          "創|そう|新しい アイデアを【創】造する。||つく|工夫して 独【創】的な 作品を 作る。",
+          "装|そう|運動会の 動きやすい 服【装】で 登校する。||そう|教室を きれいに【装】飾して 迎える。",
+          "層|そう|理科の 授業で 地【層】の でき方を 学ぶ。||そう|高【層】ビルが 立ち並ぶ 都会の 風景。",
+          "操|あやつ|人形劇の 人形を 上手に【操】(る)。||そう|体育の 前に 準備体【操】を する。",
+          "蔵|くら|古い 町の 立派な【蔵】を 見学する。||ぞう|食べ物を 冷【蔵】庫に 入れて 冷やす。",
+          "臓|ぞう|体の中で 心【臓】が 血液を 送り出す。||ぞう|人の 体の 内【臓】の 働きを 調べる。",
+          "存|そん|今の 状態を 大切に 保【存】する。||そん|生物が 生【存】するために 必要な 環境。",
+          "尊|とうと|人の【尊】(い) 命を みんなで 守る。||そん|相手の 意見を【尊】重して 話し合う。",
+          "退|しりぞ|一歩も【退】(か)ずに 最後まで 戦う。||たい|学校の 運動会で 入【退】場行進をする。",
+          "宅|たく|家に 帰って 自【宅】で 宿題をする。||たく|荷物を【宅】配便で 届けてもらう。",
+          "担|たん|クラスの【担】任の 先生に 相談する。||たん|係の 仕事を みんなで 分【担】する。",
+          "探|さが|図書館で 調べたい 本を【探】(す)。||たん|町の 歴史を【探】検して 地図にまとめる。",
+          "誕|たん|友だちの【誕】生日を みんなで 祝う。||たん|新しい 命の【誕】生を 心から 喜ぶ。",
+          "段|だん|あわてずに 階【段】を 歩いて 下りる。||だん|【段】ボールを 使って 大きな 基地を作る。",
+          "暖|あたた|春の【暖】かい 日差しが 心地よい。||だん|地球温【暖】化を 防ぐ 工夫を 考える。",
+          "値|あたい|グラフから 正確な【値】を 読み取る。||ね|お店の 品物の【値】段を 比べる。",
+          "宙|ちゅう|夜の 空を見て 宇【宙】の 広さを 感じる。||ちゅう|ボールが【宙】に ふわりと 浮く。",
+          "忠|ちゅう|先生の【忠】告を 素直に 聞き入れる。||ちゅう|物語の【忠】実な 犬の 話に 感動する。",
+          "著|ちょ|好きな 本の【著】者の 名前を 調べる。||いちじる|植物の【著】(しい) 成長に おどろく。",
+          "庁|ちょう|社会の 見学で 県【庁】へ 出かける。||ちょう|気象【庁】の 発表する 天気予報を見る。",
+          "頂|いただ|高い 山の【頂】上まで 登りきる。||ちょう|三角形の【頂】点に アルファベットを書く。",
+          "腸|ちょう|食べた 栄養は 小【腸】で 吸収される。||ちょう|理科で 胃と【腸】の 働きを まとめる。",
+          "潮|しお|海の【潮】の 満ち引きを 観察する。||しお|海辺で さわやかな【潮】風を 感じる。",
+          "賃|ちん|バスの 運【賃】を しっかり 確かめる。||ちん|働く 人の【賃】金や 暮らしについて学ぶ。",
+          "痛|いた|転んで すりむいた ひざが【痛】(い)。||つう|かぜで 頭【痛】が するので 休む。",
+          "敵|てき|ドッジボールで 相手チームが【敵】になる。||てき|とても 素【敵】な 作品を 鑑賞する。",
+          "展|てん|図工の 作品を 廊下に【展】示する。||てん|町の 将来の 発【展】を 願う。",
+          "討|とう|学級会で テーマについて【討】論する。||とう|グループの 計画を みんなで 検【討】する。",
+          "党|とう|日本の 国会と 政【党】について 学ぶ。||とう|歴史の 授業で 政【党】政治を 知る。",
+          "糖|とう|料理に 砂【糖】を 小さじ一杯 加える。||とう|食べ物の【糖】分や 栄養を 調べる。",
+          "届|とど|遠くの 友だちから 手紙が【届】(い)た。||とど|欠席の【届】(け)を 学校へ 出す。",
+          "難|むずか|【難】(しい) 算数の 問題に 挑戦する。||なん|火事や 地震の 避【難】訓練を行う。",
+          "乳|にゅう|給食で 毎日 牛【乳】を 飲む。||にゅう|ほ【乳】類の 動物について 図鑑で調べる。",
+          "認|みと|お互いの よい ところを【認】(め)合う。||にん|出発前に 持ち物を 確【認】する。",
+          "納|なっ|説明を 聞いて よく【納】得できた。||おさ|地域の 税金が 国に【納】(め)られる。",
+          "脳|のう|よく 眠って【脳】と 体を 休める。||のう|頭【脳】を 使って パズルを 解く。",
+          "派|は|グループで【派】手に 飾りつけをする。||は|立派な 建物を 立【派】と ほめる。",
+          "拝|おが|お正月に 神社で 手を合わせて【拝】(む)。||はい|先生の 作品を【拝】見して 学ぶ。",
+          "背|せ|一年前より【背】が ぐんと 伸びた。||せ|友だちの【背】中を 追って 走る。",
+          "肺|はい|息を 吸うと【肺】が ふくらむ。||はい|理科で【肺】と 呼吸の しくみを 学ぶ。",
+          "俳|はい|季節の 言葉を 入れて【俳】句を 作る。||はい|有名な【俳】人の 作品を 音読する。",
+          "班|はん|遠足で 五人ずつの【班】に 分かれる。||はん|掃除の【班】長として みんなを まとめる。",
+          "晩|ばん|今【晩】の 夕ごはんは カレーライスだ。||ばん|朝から【晩】まで 元気に すごす。",
+          "否|ひ|会議で 賛【否】両論の 意見を 聞く。||いな|相手の 意見を【否】定せず よく聞く。",
+          "批|ひ|相手の 考えを【批】判する前に 理解する。||ひ|よい 作品への【批】評を 読む。",
+          "秘|ひ|おいしい 料理の【秘】密を 調べる。||ひ|自然の 神【秘】に 感動する。",
+          "俵|たわら|お米を つめた 米【俵】を 博物館で見る。||たわら|昔の 税である 年貢の【俵】を 学ぶ。",
+          "腹|はら|たくさん 運動して お【腹】が すいた。||ふく|大きな 声で【腹】式呼吸を 練習する。",
+          "奮|ふる|試合に 向けて 気持ちを【奮】(い)立たせる。||ふん|遠足が 楽しみで 興【奮】して 眠れない。",
+          "並|なら|体育館の前に まっすぐ【並】(ぶ)。||なみ|春に 桜【並】木の 下を 歩く。",
+          "陛|へい|ニュースで 天皇【陛】下の お言葉を聞く。||へい|日本の 憲法と【陛】下の 象徴の 役割。",
+          "閉|と|読み終わった 本を 静かに【閉】(じる)。||へい|運動会の【閉】会式で 成績発表を聞く。",
+          "片|かた|使った 道具を きれいに【片】(づける)。||へん|割れた 皿の 破【片】に 気をつける。",
+          "補|おぎな|足りない 栄養を 野菜で【補】(う)。||ほ|学級委員の 候【補】者が 演説する。",
+          "暮|く|家族みんなで 仲よく【暮】(らす)。||く|日が【暮】(れる)前に 家へ 帰る。",
+          "宝|たから|友だちとの 思い出は 一生の【宝】物だ。||ほう|歴史の 国【宝】を 修学旅行で 見る。",
+          "訪|たず|社会科見学で 地域の 工場を【訪】(ねる)。||ほう|外国からの【訪】問客を 歓迎する。",
+          "亡|な|戦争で【亡】(く)なった 人を しのぶ。||ぼう|歴史の 滅【亡】した 国について 学ぶ。",
+          "忘|わす|持ち物を【忘】(れ)ないように 確認する。||わす|小学校の 思い出は ずっと【忘】(れ)ない。",
+          "棒|ぼう|体育の 時間に 鉄【棒】で 練習する。||ぼう|調べた 数を【棒】グラフに 表す。",
+          "枚|まい|画用紙を 一人二【枚】ずつ 配る。||まい|おりがみを 十【枚】 使って 作る。",
+          "幕|まく|学習発表会の【幕】が いよいよ 上がる。||ばく|歴史で 江戸【幕】府の 政治を 学ぶ。",
+          "密|みつ|生き物の 体の 精【密】な つくり。||みつ|友だちだけの 秘【密】の 基地を作る。",
+          "盟|めい|世界の 国々が 加【盟】する 国際連合。||めい|歴史の 同【盟】について 社会科で 学ぶ。",
+          "模|も|図工で 町の【模】型を みんなで 作る。||も|きれいな【模】様の 布を デザインする。",
+          "訳|やく|英語の 短い 文を 日本語に【訳】(す)。||わけ|遅れた【訳】を 先生に きちんと 話す。",
+          "郵|ゆう|手紙を【郵】便ポストに 投かんする。||ゆう|近くの【郵】便局で 切手を 買う。",
+          "優|やさ|困っている 下級生に【優】(しく) 接する。||ゆう|リレーで クラスが【優】勝して 喜ぶ。",
+          "預|あず|大切な 荷物を 先生に【預】(ける)。||よ|銀行の【預】金の しくみを 知る。",
+          "幼|おさな|【幼】(い) ころの 写真を 見て 懐かしむ。||よう|近くの【幼】稚園の 子どもたちと 交流する。",
+          "欲|ほ|新しい 辞書が【欲】(し)くて お願いする。||よく|学ぶ 意【欲】を もって 授業に 臨む。",
+          "翌|よく|遠足の【翌】日に 感想文を 書く。||よく|【翌】週の 月曜日に テストがある。",
+          "乱|みだ|強い 風で 髪が【乱】(れる)。||らん|歴史の 戦乱や 混【乱】の 時代を 学ぶ。",
+          "卵|たまご|メダカの【卵】を 顕微鏡で 観察する。||たまご|朝ごはんに おいしい【卵】焼きを食べる。",
+          "覧|らん|図書室の 本の一【覧】表を 見る。||らん|美術館の 展【覧】会へ 出かける。",
+          "裏|うら|プリントの【裏】にも 問題が ある。||うら|校舎の【裏】に きれいな 花だんがある。",
+          "律|りつ|社会の ルールや 法【律】について 学ぶ。||りつ|自分の 行動を 自【律】して 生活する。",
+          "臨|のぞ|強い 気持ちで 試合に【臨】(む)。||りん|夏休みに【臨】海学校へ 出かける。",
+          "朗|ほが|いつも【朗】(らか)な 笑顔で あいさつする。||ろう|国語の 時間に 詩を【朗】読する。",
+          "論|ろん|グループで テーマについて 議【論】する。||ろん|話し合いの 結【論】を 黒板に 書く。"
+        ]
+      };
+
+      /**
+       * コンパクト文字列配列 ("漢字|よみ1|例文1||よみ2|例文2") をオブジェクト配列に変換する
+       */
+      function parseCompactKanjiList(compactArr) {
+        return (compactArr || []).map(function (line) {
+          const segs = String(line).split("||");
+          const firstParts = segs[0].split("|");
+          const kanji = firstParts[0] || "";
+          const variants = [{
+            reading: firstParts[1] || "",
+            sentenceWithTarget: firstParts[2] || ""
+          }];
+          for (let i = 1; i < segs.length; i++) {
+            const p = segs[i].split("|");
+            if (p.length >= 2 && p[0] && p[1]) {
+              variants.push({
+                reading: p[0],
+                sentenceWithTarget: p[1]
+              });
+            }
+          }
+          return {
+            kanji: kanji,
+            reading: variants[0].reading,
+            sentenceWithTarget: variants[0].sentenceWithTarget,
+            variants: variants
+          };
+        });
+      }
+
+      function getKanjiBankByGrade(grade) {
+        const g = Number(grade) || 1;
+        return parseCompactKanjiList(COMPACT_KANJI_BANK[g] || COMPACT_KANJI_BANK[1]);
+      }
+
+      /**
+       * 先生が入力したカスタム漢字テキスト（漢字,読み,例文）を解析する
+       */
+      function parseCustomKanjiText(rawText) {
+        const lines = String(rawText || "").split(/\r?\n/);
+        const list = [];
+        lines.forEach(function (line) {
+          const clean = line.trim();
+          if (!clean) return;
+          const parts = clean.split(/[\t,、]+/).map(function (p) { return p.trim(); }).filter(Boolean);
+          if (parts.length === 0) return;
+          const kanji = parts[0];
+          const reading = parts[1] || "？";
+          let sentence = parts[2] || ("【" + kanji + "】を つかう。");
+          if (sentence.indexOf("【") < 0 && sentence.indexOf(kanji) >= 0) {
+            sentence = sentence.replace(kanji, "【" + kanji + "】");
+          } else if (sentence.indexOf("【") < 0) {
+            sentence = "【" + kanji + "】 " + sentence;
+          }
+          list.push({
+            kanji: kanji,
+            reading: reading,
+            sentenceWithTarget: sentence,
+            variants: [{ reading: reading, sentenceWithTarget: sentence }]
+          });
+        });
+        return list;
+      }
+
+      // 直近出題された例文キーを記憶し、連続重複を減らす
+      const recentSentenceKeys = new Set();
+
+      /**
+       * 漢字の複数バリエーションから、直近で使われていない例文を優先して1つ選ぶ
+       */
+      function pickKanjiVariant(item) {
+        const variants = Array.isArray(item.variants) && item.variants.length > 0
+          ? item.variants
+          : [{ reading: item.reading, sentenceWithTarget: item.sentenceWithTarget }];
+        const unused = variants.filter(function (v) {
+          return !recentSentenceKeys.has(item.kanji + "|" + v.sentenceWithTarget);
+        });
+        const chosen = unused.length > 0 ? randChoice(unused) : randChoice(variants);
+        const key = item.kanji + "|" + chosen.sentenceWithTarget;
+        recentSentenceKeys.add(key);
+        if (recentSentenceKeys.size > 240) {
+          const firstKey = recentSentenceKeys.values().next().value;
+          recentSentenceKeys.delete(firstKey);
+        }
+        return chosen;
+      }
+
+      /**
+       * 国語漢字プリント用の出題配列を生成する（個別漢字フィルタ＆複数例文バリエーション対応）
+       */
+      function generateKanjiWorksheetItems(options) {
+        const grade = Number((options && options.grade) || 1);
+        const format = (options && options.format) || "test";
+        const testDirection = (options && options.testDirection) || "write";
+        const count = Number((options && options.count) || (format === "drill" ? 6 : 20));
+        const customItems = Array.isArray(options && options.customItems) ? options.customItems : [];
+        const customMode = (options && options.customMode) || "grade_only";
+        const selectedKanjiList = Array.isArray(options && options.selectedKanjiList) ? options.selectedKanjiList : [];
+
+        let gradeBank = getKanjiBankByGrade(grade);
+        if (selectedKanjiList.length > 0 && customMode !== "custom_only") {
+          const filterSet = new Set(selectedKanjiList);
+          const filtered = gradeBank.filter(function (it) { return filterSet.has(it.kanji); });
+          if (filtered.length > 0) {
+            gradeBank = filtered;
+          }
+        }
+
+        let pool = [];
+        if (customMode === "custom_only" && customItems.length > 0) {
+          pool = customItems.slice();
+        } else if (customMode === "mix_custom" && customItems.length > 0) {
+          pool = customItems.concat(gradeBank);
+        } else {
+          pool = gradeBank;
+        }
+
+        const picked = shuffleArray(pool).slice(0, Math.min(count, pool.length));
+        return picked.map(function (item, idx) {
+          let dir = testDirection;
+          if (format === "test" && testDirection === "mix") {
+            dir = idx % 2 === 0 ? "write" : "read";
+          }
+          const chosenVariant = pickKanjiVariant(item);
+          return {
+            index: idx + 1,
+            kanji: item.kanji,
+            reading: chosenVariant.reading,
+            sentenceWithTarget: chosenVariant.sentenceWithTarget,
+            direction: dir
+          };
+        });
+      }
+
+      /* ========================================================================
+         4. アプリ状態・永続化・DOM参照
+         ======================================================================== */
+      function createDefaultConfig() {
+        return {
+          subject: "math",
+          grade: 2,
+          mathUnit: "g2_kuku",
+          mathCount: 20,
+          mathLayout: "standard",
+          kanjiFormat: "test",
+          kanjiDirection: "write",
+          kanjiTestCount: 20,
+          kanjiDrillCount: 6,
+          kanjiDrillReps: 6,
+          customKanjiText: "",
+          customKanjiMode: "grade_only",
+          selectedKanjiByGrade: {},
+          paperSize: "A4", // "A4" | "B5"
+          paperOrientation: "portrait", // "portrait" | "landscape"
+          printTitle: "2ねん 算数「かけ算 九九」",
+          showName: true,
+          showDate: true,
+          showScore: true,
+          showTime: false
+        };
+      }
+
+      let config = createDefaultConfig();
+      function loadConfig() {
+        try {
+          const raw = safeGetItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && typeof parsed === "object") {
+              config = Object.assign(createDefaultConfig(), parsed);
+            }
+          }
+        } catch (err) {}
+      }
+      function saveConfig() {
+        try {
+          safeSetItem(STORAGE_KEY, JSON.stringify(config));
+        } catch (err) {}
+      }
+      loadConfig();
+
+      const uiState = {
+        previewMode: "question", // "question" | "answer"
+        mathItems: [],
+        kanjiItems: []
+      };
+
+      const el = {
+        dynamicPageSizeStyle: document.getElementById("dynamicPageSizeStyle"),
+        printQuestionsBtn: document.getElementById("printQuestionsBtn"),
+        printAnswersBtn: document.getElementById("printAnswersBtn"),
+        printBothBtn: document.getElementById("printBothBtn"),
+        subjMathBtn: document.getElementById("subjMathBtn"),
+        subjKanjiBtn: document.getElementById("subjKanjiBtn"),
+        gradeSelectGrid: document.getElementById("gradeSelectGrid"),
+        mathOptionsPanel: document.getElementById("mathOptionsPanel"),
+        mathUnitSelect: document.getElementById("mathUnitSelect"),
+        mathCountSelect: document.getElementById("mathCountSelect"),
+        mathLayoutSelect: document.getElementById("mathLayoutSelect"),
+        kanjiOptionsPanel: document.getElementById("kanjiOptionsPanel"),
+        kanjiTestFormatBtn: document.getElementById("kanjiTestFormatBtn"),
+        kanjiDrillFormatBtn: document.getElementById("kanjiDrillFormatBtn"),
+        kanjiTestDirRow: document.getElementById("kanjiTestDirRow"),
+        kanjiDirectionSelect: document.getElementById("kanjiDirectionSelect"),
+        kanjiTestCountSelect: document.getElementById("kanjiTestCountSelect"),
+        kanjiDrillCountRow: document.getElementById("kanjiDrillCountRow"),
+        kanjiDrillCountSelect: document.getElementById("kanjiDrillCountSelect"),
+        kanjiDrillRepsSelect: document.getElementById("kanjiDrillRepsSelect"),
+        customKanjiTextarea: document.getElementById("customKanjiTextarea"),
+        customKanjiModeSelect: document.getElementById("customKanjiModeSelect"),
+        openKanjiPickerBtn: document.getElementById("openKanjiPickerBtn"),
+        kanjiSelectionHint: document.getElementById("kanjiSelectionHint"),
+        kanjiPickerModal: document.getElementById("kanjiPickerModal"),
+        kanjiPickerModalTitle: document.getElementById("kanjiPickerModalTitle"),
+        kanjiPickerCountLabel: document.getElementById("kanjiPickerCountLabel"),
+        kanjiPickerClearBtn: document.getElementById("kanjiPickerClearBtn"),
+        kanjiPickerGrid: document.getElementById("kanjiPickerGrid"),
+        kanjiPickerApplyBtn: document.getElementById("kanjiPickerApplyBtn"),
+        kanjiPickerCloseBtn: document.getElementById("kanjiPickerCloseBtn"),
+        regenerateBtn: document.getElementById("regenerateBtn"),
+        paperSizeA4Btn: document.getElementById("paperSizeA4Btn"),
+        paperSizeB5Btn: document.getElementById("paperSizeB5Btn"),
+        paperOrientPortraitBtn: document.getElementById("paperOrientPortraitBtn"),
+        paperOrientLandscapeBtn: document.getElementById("paperOrientLandscapeBtn"),
+        printTitleInput: document.getElementById("printTitleInput"),
+        chkShowName: document.getElementById("chkShowName"),
+        chkShowDate: document.getElementById("chkShowDate"),
+        chkShowScore: document.getElementById("chkShowScore"),
+        chkShowTime: document.getElementById("chkShowTime"),
+        previewQuestionTabBtn: document.getElementById("previewQuestionTabBtn"),
+        previewAnswerTabBtn: document.getElementById("previewAnswerTabBtn"),
+        previewSummaryBadge: document.getElementById("previewSummaryBadge"),
+        paperPreviewViewport: document.getElementById("paperPreviewViewport"),
+        printWorksheetArea: document.getElementById("printWorksheetArea"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastBox.textContent = msg;
+        el.toastBox.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toastBox.classList.remove("visible");
+        }, 2400);
+      }
+
+      /**
+       * 用紙サイズ（A4 / B5）と向き（portrait / landscape）に応じて @page 印刷スタイルを動的に更新する
+       * 余白を最小限（5mm）にしてマス目・数字を大きく確保する
+       */
+      function applyPaperSizePageRule(paperSize, paperOrientation) {
+        const size = paperSize === "B5" ? "B5" : "A4";
+        const orient = paperOrientation === "landscape" ? "landscape" : "portrait";
+        if (el.dynamicPageSizeStyle) {
+          el.dynamicPageSizeStyle.textContent =
+            "@page { size: " + size + " " + orient + "; margin: 5mm; }";
+        }
+      }
+
+      /* ========================================================================
+         5. 問題生成 ＆ A4/B5シートHTML組み立て
+         ======================================================================== */
+      function refreshAutoPrintTitle() {
+        const gLabel = config.grade <= 2 ? (config.grade + "ねん") : (config.grade + "年");
+        if (config.subject === "math") {
+          const units = getMathUnitsByGrade(config.grade);
+          const uObj = units.find(function (u) { return u.id === config.mathUnit; }) || units[0];
+          config.printTitle = gLabel + " 算数「" + uObj.name + "」";
+        } else {
+          const fmtLabel = config.kanjiFormat === "drill" ? "漢字れんしゅうドリル" : "漢字チェックテスト";
+          config.printTitle = gLabel + " 国語 " + fmtLabel;
+        }
+        el.printTitleInput.value = config.printTitle;
+      }
+
+      function rebuildProblemsData() {
+        if (config.subject === "math") {
+          uiState.mathItems = generateMathProblems(config.grade, config.mathUnit, config.mathCount);
+        } else {
+          const customItems = parseCustomKanjiText(config.customKanjiText);
+          const cnt = config.kanjiFormat === "drill" ? config.kanjiDrillCount : config.kanjiTestCount;
+          const selectedList = (config.selectedKanjiByGrade && config.selectedKanjiByGrade[config.grade]) || [];
+          uiState.kanjiItems = generateKanjiWorksheetItems({
+            grade: config.grade,
+            format: config.kanjiFormat,
+            testDirection: config.kanjiDirection,
+            count: cnt,
+            customItems: customItems,
+            customMode: config.customKanjiMode,
+            selectedKanjiList: selectedList
+          });
+        }
+      }
+
+      /**
+       * 教科・形式・問題数・用紙サイズ(A4/B5)から1ページに美しくフィットする
+       * 文字サイズ・マスサイズ・行間(CSS変数)を自動計算する
+       */
+      function computeAdaptiveLayoutConfig(subject, paperSize, paperOrientation, count, mathLayout, kanjiFormat, drillReps) {
+        const isB5 = paperSize === "B5";
+        const isLand = paperOrientation === "landscape";
+        const scale = isB5 ? 0.86 : 1.0;
+        const safeCount = Math.max(1, Number(count) || 10);
+
+        function pt(val) { return (val * scale).toFixed(1) + "pt"; }
+        function mm(val) { return (val * scale).toFixed(1) + "mm"; }
+        function px(val) { return Math.max(2, Math.round(val * scale)) + "px"; }
+
+        const vars = {};
+
+        if (subject === "math") {
+          const isSpacious = mathLayout === "spacious";
+          // 縦向き・横向きそれぞれに最適な列数を設定し、余白最小限で数字を大きく1ページにフィット
+          let cols = 2;
+          if (isLand) {
+            if (isSpacious) {
+              if (safeCount <= 12) cols = 4;
+              else if (safeCount <= 20) cols = 5;
+              else cols = 6;
+            } else {
+              if (safeCount <= 15) cols = 3;
+              else if (safeCount <= 20) cols = 4;
+              else cols = 5;
+            }
+          } else {
+            if (isSpacious) {
+              if (safeCount <= 10) cols = 2;
+              else if (safeCount <= 12) cols = 3;
+              else if (safeCount <= 20) cols = 4;
+              else cols = 5;
+            } else {
+              cols = 2;
+            }
+          }
+          const rows = Math.ceil(safeCount / cols);
+
+          if (safeCount <= 10) {
+            vars["--math-font"] = pt(isSpacious ? 17 : (isLand ? 19.5 : 23));
+            vars["--math-frac-font"] = pt(isSpacious ? 13.5 : 16.5);
+            vars["--math-vcalc-font"] = pt(isLand ? 20 : 23.5);
+            vars["--ws-qno"] = px(isSpacious ? 24 : 28);
+            vars["--ws-qno-font"] = pt(isSpacious ? 10 : 12);
+            vars["--math-gap-y"] = px(isLand ? 6 : 8);
+            vars["--math-gap-x"] = px(isLand ? 8 : 10);
+            vars["--math-pad-y"] = px(5);
+            vars["--math-pad-x"] = px(7);
+          } else if (safeCount <= 12) {
+            vars["--math-font"] = pt(isSpacious ? 15 : (isLand ? 18 : 21));
+            vars["--math-frac-font"] = pt(isSpacious ? 12 : 15);
+            vars["--math-vcalc-font"] = pt(isLand ? 19 : 21.5);
+            vars["--ws-qno"] = px(isSpacious ? 22 : 26);
+            vars["--ws-qno-font"] = pt(isSpacious ? 9.5 : 11);
+            vars["--math-gap-y"] = px(isLand ? 6 : 7);
+            vars["--math-gap-x"] = px(isLand ? 7 : 9);
+            vars["--math-pad-y"] = px(4);
+            vars["--math-pad-x"] = px(6);
+          } else if (safeCount <= 16) {
+            vars["--math-font"] = pt(isSpacious ? 12.5 : (isLand ? 16 : 18));
+            vars["--math-frac-font"] = pt(isSpacious ? 10.5 : 13.5);
+            vars["--math-vcalc-font"] = pt(isLand ? 17 : 19.5);
+            vars["--ws-qno"] = px(isSpacious ? 20 : 24);
+            vars["--ws-qno-font"] = pt(isSpacious ? 8.8 : 10);
+            vars["--math-gap-y"] = px(5);
+            vars["--math-gap-x"] = px(7);
+            vars["--math-pad-y"] = px(4);
+            vars["--math-pad-x"] = px(6);
+          } else if (safeCount <= 20) {
+            vars["--math-font"] = pt(isSpacious ? 11.5 : (isLand ? 14.5 : 16));
+            vars["--math-frac-font"] = pt(isSpacious ? 9.8 : 12);
+            vars["--math-vcalc-font"] = pt(isLand ? 16 : 18);
+            vars["--ws-qno"] = px(isSpacious ? 19 : 22);
+            vars["--ws-qno-font"] = pt(isSpacious ? 8.2 : 9.5);
+            vars["--math-gap-y"] = px(4);
+            vars["--math-gap-x"] = px(6);
+            vars["--math-pad-y"] = px(3);
+            vars["--math-pad-x"] = px(5);
+          } else {
+            vars["--math-font"] = pt(isSpacious ? 10 : (isLand ? 12 : 13));
+            vars["--math-frac-font"] = pt(isSpacious ? 8.8 : 10);
+            vars["--math-vcalc-font"] = pt(isLand ? 13.5 : 15.5);
+            vars["--ws-qno"] = px(isSpacious ? 17 : 19);
+            vars["--ws-qno-font"] = pt(isSpacious ? 7.5 : 8.5);
+            vars["--math-gap-y"] = px(3);
+            vars["--math-gap-x"] = px(5);
+            vars["--math-pad-y"] = px(2);
+            vars["--math-pad-x"] = px(4);
+          }
+          return { vars: vars, cols: cols, rows: rows, autoFlow: false };
+        }
+
+        if (kanjiFormat === "drill") {
+          // 漢字数(6/8/10/12) × 練習回数(6/8/10/12) × 用紙(A4/B5 × たて/よこ) に合わせて
+          // 余白を最小限にし、横幅・縦幅いっぱいの特大マスサイズを自動算出
+          const reps = Math.max(6, Math.min(12, Number(drillReps) || 6));
+          let availW, availH;
+          if (isLand) {
+            availW = isB5 ? 216 : 254;
+            availH = isB5 ? 128 : 154;
+          } else {
+            availW = isB5 ? 142 : 166;
+            availH = isB5 ? 202 : 238;
+          }
+          const sqGapMm = reps >= 10 ? 0.8 : 1.1;
+          const rowChromeMm = safeCount >= 10 ? 2.4 : 3.2;
+          const maxCellByW = (availW - sqGapMm * (reps - 1)) / reps;
+          const maxCellByH = (availH / safeCount) - rowChromeMm;
+          const cellMm = Math.max(8.0, Math.min(maxCellByW, maxCellByH));
+          // お手本漢字は常にマス目に対して約80%の大きさ
+          const glyphPt = cellMm * 2.26;
+
+          vars["--drill-cell"] = cellMm.toFixed(1) + "mm";
+          vars["--drill-glyph"] = glyphPt.toFixed(1) + "pt";
+          vars["--drill-read-font"] = pt(safeCount >= 10 ? 9.5 : 11.2);
+          vars["--drill-gap-y"] = px(safeCount >= 10 ? 2.5 : 4.5);
+          vars["--drill-pad-y"] = px(safeCount >= 10 ? 2 : 3.5);
+          vars["--drill-pad-x"] = px(safeCount >= 10 ? 4 : 5);
+          vars["--drill-sq-gap"] = sqGapMm.toFixed(1) + "mm";
+          return { vars: vars, rows: safeCount, autoFlow: false };
+        }
+
+        // 国語：読み・書きテスト（余白最小限＆縦横最適化で書き取りマスを大きく確保）
+        let kCols = 2;
+        if (isLand) {
+          kCols = safeCount <= 20 ? 3 : 4;
+        }
+        const kRows = Math.ceil(safeCount / kCols);
+
+        if (safeCount <= 10) {
+          const box = isLand ? 22 : 25.5;
+          vars["--ktest-font"] = pt(isLand ? 13 : 14.5);
+          vars["--ktest-box"] = mm(box);
+          vars["--ktest-glyph"] = pt(box * 2.2);
+          vars["--ktest-okuri-box"] = mm(box * 0.54);
+          vars["--ktest-okuri-glyph"] = pt(box * 1.15);
+          vars["--ktest-read-w"] = mm(isLand ? 28 : 32);
+          vars["--ktest-read-h"] = mm(isLand ? 14 : 16.5);
+          vars["--ktest-read-font"] = pt(15);
+          vars["--ws-qno"] = px(25);
+          vars["--ws-qno-font"] = pt(10.5);
+          vars["--ktest-gap-y"] = px(isLand ? 6 : 8);
+          vars["--ktest-gap-x"] = px(8);
+          vars["--ktest-pad-y"] = px(5);
+          vars["--ktest-pad-x"] = px(7);
+        } else if (safeCount <= 15) {
+          const box = isLand ? 19.5 : 21;
+          vars["--ktest-font"] = pt(isLand ? 11.5 : 12.2);
+          vars["--ktest-box"] = mm(box);
+          vars["--ktest-glyph"] = pt(box * 2.2);
+          vars["--ktest-okuri-box"] = mm(box * 0.54);
+          vars["--ktest-okuri-glyph"] = pt(box * 1.15);
+          vars["--ktest-read-w"] = mm(26);
+          vars["--ktest-read-h"] = mm(14);
+          vars["--ktest-read-font"] = pt(13.5);
+          vars["--ws-qno"] = px(22);
+          vars["--ws-qno-font"] = pt(9.8);
+          vars["--ktest-gap-y"] = px(5);
+          vars["--ktest-gap-x"] = px(7);
+          vars["--ktest-pad-y"] = px(4);
+          vars["--ktest-pad-x"] = px(6);
+        } else if (safeCount <= 20) {
+          const box = isLand ? 16.5 : 18;
+          vars["--ktest-font"] = pt(isLand ? 10 : 10.8);
+          vars["--ktest-box"] = mm(box);
+          vars["--ktest-glyph"] = pt(box * 2.2);
+          vars["--ktest-okuri-box"] = mm(box * 0.54);
+          vars["--ktest-okuri-glyph"] = pt(box * 1.15);
+          vars["--ktest-read-w"] = mm(24);
+          vars["--ktest-read-h"] = mm(12.5);
+          vars["--ktest-read-font"] = pt(12);
+          vars["--ws-qno"] = px(20);
+          vars["--ws-qno-font"] = pt(9);
+          vars["--ktest-gap-y"] = px(4);
+          vars["--ktest-gap-x"] = px(6);
+          vars["--ktest-pad-y"] = px(3);
+          vars["--ktest-pad-x"] = px(5);
+        } else {
+          const box = isLand ? 13 : 13.2;
+          vars["--ktest-font"] = pt(isLand ? 8.2 : 8.8);
+          vars["--ktest-box"] = mm(box);
+          vars["--ktest-glyph"] = pt(box * 2.15);
+          vars["--ktest-okuri-box"] = mm(box * 0.56);
+          vars["--ktest-okuri-glyph"] = pt(box * 1.15);
+          vars["--ktest-read-w"] = mm(19.5);
+          vars["--ktest-read-h"] = mm(10);
+          vars["--ktest-read-font"] = pt(10);
+          vars["--ws-qno"] = px(17);
+          vars["--ws-qno-font"] = pt(8);
+          vars["--ktest-gap-y"] = px(2.5);
+          vars["--ktest-gap-x"] = px(5);
+          vars["--ktest-pad-y"] = px(2);
+          vars["--ktest-pad-x"] = px(4);
+        }
+        return { vars: vars, cols: kCols, rows: kRows, autoFlow: false };
+      }
+
+      function buildWorksheetPageHtml(isAnswerSheet) {
+        const isLower = Number(config.grade) <= 2;
+        const paperClass = config.paperSize === "B5" ? "paper-b5" : "paper-a4";
+        const orientClass = config.paperOrientation === "landscape" ? "orient-landscape" : "orient-portrait";
+        const itemCount = config.subject === "math" ? uiState.mathItems.length : uiState.kanjiItems.length;
+        const adaptive = computeAdaptiveLayoutConfig(
+          config.subject,
+          config.paperSize,
+          config.paperOrientation,
+          itemCount,
+          config.mathLayout,
+          config.kanjiFormat,
+          config.kanjiDrillReps
+        );
+        const pageStyleAttr = Object.keys(adaptive.vars).map(function (k) {
+          return k + ": " + adaptive.vars[k] + ";";
+        }).join(" ");
+        const flowClass = adaptive.autoFlow ? " auto-flow-page" : "";
+        const gridRowStyle = adaptive.autoFlow
+          ? ""
+          : (' style="' +
+              (adaptive.cols ? ('grid-template-columns: repeat(' + adaptive.cols + ', 1fr); ') : '') +
+              'grid-template-rows: repeat(' + Math.max(1, adaptive.rows) + ', 1fr);"');
+
+        // 上段サブメタ（日付・タイム・点数）
+        const subBoxes = [];
+        if (config.showDate) {
+          subBoxes.push(isLower ? "　がつ　　にち" : "　　月　　日");
+        }
+        if (config.showTime) {
+          subBoxes.push(isLower ? "タイム：　ぷん　びょう" : "タイム：　分　秒");
+        }
+        if (config.showScore) {
+          subBoxes.push(isLower ? ("てんすう：　　／ " + itemCount + "もん") : ("得点：　　／ 100点"));
+        }
+
+        const subRowHtml = subBoxes.length > 0
+          ? '<div class="ws-meta-sub-row">' +
+              subBoxes.map(function (txt) {
+                return '<div class="ws-meta-box">' + escapeHtml(txt) + '</div>';
+              }).join("") +
+            '</div>'
+          : "";
+
+        // 独立した大きな名前欄（苗字と名前が余裕を持って書ける幅・高さ）
+        const nameRowHtml = config.showName
+          ? '<div class="ws-name-row">' +
+              '<div class="ws-name-class-part">' +
+                (isLower ? "　　ねん　　くみ　　ばん" : "　　年　　組　　番") +
+              '</div>' +
+              '<div class="ws-name-write-part">' +
+                '<span class="ws-name-write-label">' + (isLower ? "なまえ：" : "氏名：") + '</span>' +
+                '<span class="ws-name-write-space"></span>' +
+              '</div>' +
+            '</div>'
+          : "";
+
+        let instructionText = "";
+        let bodyHtml = "";
+
+        if (config.subject === "math") {
+          instructionText = isLower ? "つぎの けいさんを しましょう。" : "次の計算をしましょう。";
+          const isSpacious = config.mathLayout === "spacious";
+          bodyHtml = '<div class="math-grid' + (isSpacious ? ' spacious' : '') + '"' + gridRowStyle + '>';
+
+          uiState.mathItems.forEach(function (item) {
+            if (isSpacious && item.verticalData) {
+              const vd = item.verticalData;
+              let verticalHtml = "";
+              if (vd.op === "÷") {
+                verticalHtml =
+                  '<div class="vertical-div-wrap">' +
+                    '<div class="vertical-div-quotient">' + (isAnswerSheet ? escapeHtml(item.answerText) : '&nbsp;') + '</div>' +
+                    '<div class="vertical-div-box"><span>' + escapeHtml(vd.bottom) + '</span>' +
+                    '<div class="vertical-div-inner">' + escapeHtml(vd.top) + '</div></div>' +
+                  '</div>';
+              } else {
+                verticalHtml =
+                  '<div class="vertical-calc-box">' +
+                    '<div class="vcalc-op"></div>' +
+                    '<div class="vcalc-num">' + escapeHtml(vd.top) + '</div>' +
+                    '<div class="vcalc-op">' + escapeHtml(vd.op) + '</div>' +
+                    '<div class="vcalc-num">' + escapeHtml(vd.bottom) + '</div>' +
+                    '<div class="vcalc-bar"></div>' +
+                    (isAnswerSheet ? '<div class="vertical-calc-ans">' + escapeHtml(item.answerText) + '</div>' : '') +
+                  '</div>';
+              }
+              bodyHtml +=
+                '<div class="math-problem-item">' +
+                  '<div class="vertical-problem-wrap">' +
+                    '<span class="math-q-no">' + item.index + '</span>' +
+                    verticalHtml +
+                  '</div>' +
+                '</div>';
+            } else {
+              bodyHtml +=
+                '<div class="math-problem-item">' +
+                  '<div class="math-row-line">' +
+                    '<span class="math-q-no">' + item.index + '</span>' +
+                    '<span>' + item.exprHtml + '</span>' +
+                    (isAnswerSheet ? '<span class="math-answer-val">' + item.answerHtml + '</span>' : '') +
+                  '</div>' +
+                '</div>';
+            }
+          });
+          bodyHtml += '</div>';
+        } else if (config.kanjiFormat === "drill") {
+          instructionText = isLower
+            ? "おてほんを よく 見て、なぞってから じぶんで かきましょう。"
+            : "お手本をよく見て、ていねいになぞり書きと練習をしましょう。";
+          const totalReps = Math.max(6, Math.min(12, Number(config.kanjiDrillReps) || 6));
+          const selfCellsCount = Math.max(1, totalReps - 3); // 見本1＋なぞり2＋自力(totalReps - 3)
+          bodyHtml = '<div class="kanji-drill-list">';
+          uiState.kanjiItems.forEach(function (item) {
+            const okuriMatch = String(item.sentenceWithTarget || "").match(/【.*?】\(([ぁ-ん]+)\)/);
+            const okuriStr = okuriMatch ? okuriMatch[1] : "";
+            const readingLabel = okuriStr ? (item.reading + "(" + okuriStr + ")") : item.reading;
+
+            let cellsHtml =
+              '<div class="drill-cell kanji-cross-guide model-cell"><span class="drill-kanji-glyph">' + escapeHtml(item.kanji) + '</span></div>' +
+              '<div class="drill-cell kanji-cross-guide trace-cell"><span class="drill-kanji-glyph">' + escapeHtml(item.kanji) + '</span></div>' +
+              '<div class="drill-cell kanji-cross-guide trace-cell"><span class="drill-kanji-glyph">' + escapeHtml(item.kanji) + '</span></div>';
+
+            for (let k = 0; k < selfCellsCount; k++) {
+              cellsHtml += '<div class="drill-cell kanji-cross-guide">' +
+                (isAnswerSheet && k === 0 ? '<span class="drill-kanji-glyph red-ans">' + escapeHtml(item.kanji) + '</span>' : '') +
+                '</div>';
+            }
+
+            bodyHtml +=
+              '<div class="kanji-drill-row">' +
+                '<div class="kanji-drill-info">' +
+                  '<div class="kanji-drill-reading">(' + item.index + ') <span style="color: #1D4ED8;">' + escapeHtml(readingLabel) + '</span></div>' +
+                '</div>' +
+                '<div class="kanji-drill-squares">' + cellsHtml + '</div>' +
+              '</div>';
+          });
+          bodyHtml += '</div>';
+        } else {
+          instructionText = isLower
+            ? "せんの ところに あう かんじ（おくりがなも）や よみかたを かきましょう。"
+            : "線の部分に当てはまる漢字（送り仮名があるときは送り仮名も）、または読みがなを書きましょう。";
+          bodyHtml = '<div class="kanji-test-grid"' + gridRowStyle + '>';
+          uiState.kanjiItems.forEach(function (item) {
+            const rawSent = String(item.sentenceWithTarget || "");
+            const okuriMatch = rawSent.match(/【.*?】\(([ぁ-ん]+)\)/);
+            const okuriStr = okuriMatch ? okuriMatch[1] : "";
+            let promptHtml = "";
+            let boxHtml = "";
+            if (item.direction === "write") {
+              if (okuriStr) {
+                // 送り仮名あり：問題文は「読み＋送り仮名」に下線、解答欄は漢字大マス＋送り仮名小マス
+                promptHtml = escapeHtml(rawSent).replace(
+                  /【.*?】\([ぁ-ん]+\)/,
+                  '<span class="kanji-target-clue">' + escapeHtml(item.reading + okuriStr) + '</span>'
+                );
+                const okuriCellsHtml = Array.from(okuriStr).map(function (ch) {
+                  return '<div class="kanji-okuri-cell">' +
+                    (isAnswerSheet ? '<span class="kanji-okuri-glyph">' + escapeHtml(ch) + '</span>' : '') +
+                    '</div>';
+                }).join("");
+                boxHtml = '<div class="kanji-answer-group">' +
+                  '<div class="kanji-answer-square kanji-cross-guide">' +
+                    (isAnswerSheet ? '<span class="kanji-glyph red-ans">' + escapeHtml(item.kanji) + '</span>' : '') +
+                  '</div>' +
+                  okuriCellsHtml +
+                '</div>';
+              } else {
+                promptHtml = escapeHtml(rawSent).replace(
+                  /【.*?】/,
+                  '<span class="kanji-target-clue">' + escapeHtml(item.reading) + '</span>'
+                );
+                boxHtml = '<div class="kanji-answer-group">' +
+                  '<div class="kanji-answer-square kanji-cross-guide">' +
+                    (isAnswerSheet ? '<span class="kanji-glyph red-ans">' + escapeHtml(item.kanji) + '</span>' : '') +
+                  '</div>' +
+                '</div>';
+              }
+            } else {
+              // 読み問題：送り仮名の括弧を外し、漢字部分のみに下線
+              promptHtml = escapeHtml(rawSent)
+                .replace(/【(.*?)】\(([ぁ-ん]+)\)/, '<span class="kanji-target-clue">$1</span>$2')
+                .replace(/【(.*?)】/, '<span class="kanji-target-clue">$1</span>');
+              boxHtml = '<div class="kanji-answer-square read-box">' +
+                (isAnswerSheet ? '<span class="kanji-read-ans">' + escapeHtml(item.reading) + '</span>' : '') +
+                '</div>';
+            }
+
+            bodyHtml +=
+              '<div class="kanji-test-item">' +
+                '<span class="math-q-no">' + item.index + '</span>' +
+                '<div class="kanji-sentence">' + promptHtml + '</div>' +
+                boxHtml +
+              '</div>';
+          });
+          bodyHtml += '</div>';
+        }
+
+        return '<div class="worksheet-page ' + paperClass + ' ' + orientClass + flowClass + '" style="' + pageStyleAttr + '">' +
+          '<div class="ws-header">' +
+            '<div class="ws-title-row">' +
+              '<h2 class="ws-main-title">' + escapeHtml(config.printTitle) + '</h2>' +
+              (isAnswerSheet ? '<span class="ws-answer-badge">かいとう（先生・答え合わせ用）</span>' : '') +
+            '</div>' +
+            subRowHtml +
+            nameRowHtml +
+          '</div>' +
+          '<div class="ws-instruction">' + escapeHtml(instructionText) + '</div>' +
+          bodyHtml +
+        '</div>';
+      }
+
+      /* ========================================================================
+         6. UI同期・プレビュー・印刷実行
+         ======================================================================== */
+      function renderControlsAndPreview() {
+        applyPaperSizePageRule(config.paperSize, config.paperOrientation);
+
+        el.subjMathBtn.classList.toggle("active", config.subject === "math");
+        el.subjKanjiBtn.classList.toggle("active", config.subject === "kanji");
+
+        Array.from(el.gradeSelectGrid.querySelectorAll("[data-grade]")).forEach(function (btn) {
+          btn.classList.toggle("active", Number(btn.getAttribute("data-grade")) === Number(config.grade));
+        });
+
+        el.mathOptionsPanel.style.display = config.subject === "math" ? "flex" : "none";
+        el.kanjiOptionsPanel.style.display = config.subject === "kanji" ? "flex" : "none";
+
+        // 学年に応じて算数単元プルダウン更新
+        const units = getMathUnitsByGrade(config.grade);
+        if (!units.some(function (u) { return u.id === config.mathUnit; })) {
+          config.mathUnit = units[0].id;
+        }
+        el.mathUnitSelect.innerHTML = "";
+        units.forEach(function (u) {
+          const opt = document.createElement("option");
+          opt.value = u.id;
+          opt.textContent = u.name;
+          if (u.id === config.mathUnit) opt.selected = true;
+          el.mathUnitSelect.appendChild(opt);
+        });
+
+        el.mathCountSelect.value = String(config.mathCount);
+        el.mathLayoutSelect.value = config.mathLayout;
+
+        el.kanjiTestFormatBtn.classList.toggle("active", config.kanjiFormat === "test");
+        el.kanjiDrillFormatBtn.classList.toggle("active", config.kanjiFormat === "drill");
+        el.kanjiTestDirRow.style.display = config.kanjiFormat === "test" ? "grid" : "none";
+        el.kanjiDrillCountRow.style.display = config.kanjiFormat === "drill" ? "grid" : "none";
+        el.kanjiDirectionSelect.value = config.kanjiDirection;
+        el.kanjiTestCountSelect.value = String(config.kanjiTestCount);
+        el.kanjiDrillCountSelect.value = String(config.kanjiDrillCount);
+        el.kanjiDrillRepsSelect.value = String(config.kanjiDrillReps || 6);
+        el.customKanjiTextarea.value = config.customKanjiText;
+        el.customKanjiModeSelect.value = config.customKanjiMode;
+
+        const gradeBank = getKanjiBankByGrade(config.grade);
+        const selList = (config.selectedKanjiByGrade && config.selectedKanjiByGrade[config.grade]) || [];
+        el.openKanjiPickerBtn.textContent = "📖 収録漢字から出題する字をえらぶ（全" + gradeBank.length + "字）";
+        el.kanjiSelectionHint.textContent = selList.length > 0
+          ? ("現在：選んだ " + selList.length + "字 に限定して出題")
+          : ("現在：" + config.grade + "年生の全 " + gradeBank.length + "字（例文 " + (gradeBank.length * 2) + "種）からランダム出題");
+
+        el.paperSizeA4Btn.classList.toggle("active", config.paperSize !== "B5");
+        el.paperSizeB5Btn.classList.toggle("active", config.paperSize === "B5");
+        el.paperOrientPortraitBtn.classList.toggle("active", config.paperOrientation !== "landscape");
+        el.paperOrientLandscapeBtn.classList.toggle("active", config.paperOrientation === "landscape");
+        const sizeTxt = config.paperSize === "B5" ? "B5" : "A4";
+        const orientTxt = config.paperOrientation === "landscape" ? "よこ" : "たて";
+        el.previewSummaryBadge.textContent = sizeTxt + orientTxt + " 1枚自動フィット（余白少・大マス）";
+
+        el.printTitleInput.value = config.printTitle;
+        el.chkShowName.checked = Boolean(config.showName);
+        el.chkShowDate.checked = Boolean(config.showDate);
+        el.chkShowScore.checked = Boolean(config.showScore);
+        el.chkShowTime.checked = Boolean(config.showTime);
+
+        el.previewQuestionTabBtn.classList.toggle("active", uiState.previewMode === "question");
+        el.previewAnswerTabBtn.classList.toggle("active", uiState.previewMode === "answer");
+
+        el.paperPreviewViewport.innerHTML = buildWorksheetPageHtml(uiState.previewMode === "answer");
+      }
+
+      function executePrintWorksheet(printTarget) {
+        applyPaperSizePageRule(config.paperSize, config.paperOrientation);
+        let pagesHtml = "";
+        if (printTarget === "question") {
+          pagesHtml = buildWorksheetPageHtml(false);
+        } else if (printTarget === "answer") {
+          pagesHtml = buildWorksheetPageHtml(true);
+        } else {
+          pagesHtml = buildWorksheetPageHtml(false) + buildWorksheetPageHtml(true);
+        }
+        el.printWorksheetArea.innerHTML = pagesHtml;
+        window.print();
+      }
+
+      /* ========================================================================
+         7. イベント配線＆初期起動
+         ======================================================================== */
+      el.subjMathBtn.addEventListener("click", function () {
+        config.subject = "math";
+        refreshAutoPrintTitle();
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+      el.subjKanjiBtn.addEventListener("click", function () {
+        config.subject = "kanji";
+        refreshAutoPrintTitle();
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+
+      el.gradeSelectGrid.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-grade]");
+        if (!btn) return;
+        config.grade = Number(btn.getAttribute("data-grade"));
+        config.mathUnit = getMathUnitsByGrade(config.grade)[0].id;
+        refreshAutoPrintTitle();
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+
+      el.mathUnitSelect.addEventListener("change", function () {
+        config.mathUnit = el.mathUnitSelect.value;
+        refreshAutoPrintTitle();
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+      el.mathCountSelect.addEventListener("change", function () {
+        config.mathCount = Number(el.mathCountSelect.value);
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+      el.mathLayoutSelect.addEventListener("change", function () {
+        config.mathLayout = el.mathLayoutSelect.value;
+        saveConfig();
+        renderControlsAndPreview();
+      });
+
+      el.kanjiTestFormatBtn.addEventListener("click", function () {
+        config.kanjiFormat = "test";
+        refreshAutoPrintTitle();
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+      el.kanjiDrillFormatBtn.addEventListener("click", function () {
+        config.kanjiFormat = "drill";
+        refreshAutoPrintTitle();
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+      el.kanjiDirectionSelect.addEventListener("change", function () {
+        config.kanjiDirection = el.kanjiDirectionSelect.value;
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+      el.kanjiTestCountSelect.addEventListener("change", function () {
+        config.kanjiTestCount = Number(el.kanjiTestCountSelect.value);
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+      el.kanjiDrillCountSelect.addEventListener("change", function () {
+        config.kanjiDrillCount = Number(el.kanjiDrillCountSelect.value);
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+      el.kanjiDrillRepsSelect.addEventListener("change", function () {
+        config.kanjiDrillReps = Number(el.kanjiDrillRepsSelect.value);
+        saveConfig();
+        renderControlsAndPreview();
+      });
+      el.customKanjiTextarea.addEventListener("input", function () {
+        config.customKanjiText = el.customKanjiTextarea.value;
+        saveConfig();
+        if (config.customKanjiMode !== "grade_only") {
+          rebuildProblemsData();
+          renderControlsAndPreview();
+        }
+      });
+      el.customKanjiModeSelect.addEventListener("change", function () {
+        config.customKanjiMode = el.customKanjiModeSelect.value;
+        saveConfig();
+        rebuildProblemsData();
+        renderControlsAndPreview();
+      });
+
+      // 用紙サイズ・向き切替（A4 / B5 × たて / よこ）
+      el.paperSizeA4Btn.addEventListener("click", function () {
+        config.paperSize = "A4";
+        saveConfig();
+        renderControlsAndPreview();
+        showToast("📄 用紙サイズを A4 に切り替えました");
+      });
+      el.paperSizeB5Btn.addEventListener("click", function () {
+        config.paperSize = "B5";
+        saveConfig();
+        renderControlsAndPreview();
+        showToast("📄 用紙サイズを B5 に切り替えました");
+      });
+      el.paperOrientPortraitBtn.addEventListener("click", function () {
+        config.paperOrientation = "portrait";
+        saveConfig();
+        renderControlsAndPreview();
+        showToast("↕️ 印刷の向きを たて向き に切り替えました");
+      });
+      el.paperOrientLandscapeBtn.addEventListener("click", function () {
+        config.paperOrientation = "landscape";
+        saveConfig();
+        renderControlsAndPreview();
+        showToast("↔️ 印刷の向きを よこ向き に切り替えました");
+      });
+
+      // 収録漢字ピッカーモーダル描画と操作
+      function renderKanjiPickerGrid() {
+        const grade = Number(config.grade) || 1;
+        const bank = getKanjiBankByGrade(grade);
+        if (!config.selectedKanjiByGrade) config.selectedKanjiByGrade = {};
+        const selectedArr = config.selectedKanjiByGrade[grade] || [];
+        const selectedSet = new Set(selectedArr);
+
+        el.kanjiPickerModalTitle.textContent = "📖 " + grade + "年生の収録漢字（全" + bank.length + "字）";
+        el.kanjiPickerCountLabel.textContent = selectedArr.length > 0
+          ? ("選択中：" + selectedArr.length + "字（チェックした漢字から出題）")
+          : ("選択中：0字（未選択＝全" + bank.length + "字からランダム）");
+
+        el.kanjiPickerGrid.innerHTML = "";
+        bank.forEach(function (item) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "kanji-chip-btn" + (selectedSet.has(item.kanji) ? " selected" : "");
+          btn.innerHTML =
+            '<span style="font-family: var(--font-kyokasho); font-size: 20px; font-weight: 700;">' + escapeHtml(item.kanji) + '</span>' +
+            '<span style="font-size: 11px; color: var(--color-text-muted);">' + escapeHtml(item.reading) + '</span>';
+          btn.addEventListener("click", function () {
+            if (selectedSet.has(item.kanji)) {
+              selectedSet.delete(item.kanji);
+            } else {
+              selectedSet.add(item.kanji);
+            }
+            config.selectedKanjiByGrade[grade] = Array.from(selectedSet);
+            saveConfig();
+            renderKanjiPickerGrid();
+          });
+          el.kanjiPickerGrid.appendChild(btn);
+        });
+      }
+
+      el.openKanjiPickerBtn.addEventListener("click", function () {
+        renderKanjiPickerGrid();
+        el.kanjiPickerModal.classList.add("open");
+      });
+      el.kanjiPickerClearBtn.addEventListener("click", function () {
+        if (!config.selectedKanjiByGrade) config.selectedKanjiByGrade = {};
+        config.selectedKanjiByGrade[config.grade] = [];
+        saveConfig();
+        renderKanjiPickerGrid();
+      });
+      el.kanjiPickerApplyBtn.addEventListener("click", function () {
+        el.kanjiPickerModal.classList.remove("open");
+        rebuildProblemsData();
+        renderControlsAndPreview();
+        showToast("✅ えらんだ漢字設定でプリントを更新しました");
+      });
+      el.kanjiPickerCloseBtn.addEventListener("click", function () {
+        el.kanjiPickerModal.classList.remove("open");
+        renderControlsAndPreview();
+      });
+
+      el.regenerateBtn.addEventListener("click", function () {
+        rebuildProblemsData();
+        renderControlsAndPreview();
+        showToast("🎲 新しい問題セットを作成しました！");
+      });
+
+      el.printTitleInput.addEventListener("input", function () {
+        config.printTitle = el.printTitleInput.value;
+        saveConfig();
+        renderControlsAndPreview();
+      });
+      el.chkShowName.addEventListener("change", function () { config.showName = el.chkShowName.checked; saveConfig(); renderControlsAndPreview(); });
+      el.chkShowDate.addEventListener("change", function () { config.showDate = el.chkShowDate.checked; saveConfig(); renderControlsAndPreview(); });
+      el.chkShowScore.addEventListener("change", function () { config.showScore = el.chkShowScore.checked; saveConfig(); renderControlsAndPreview(); });
+      el.chkShowTime.addEventListener("change", function () { config.showTime = el.chkShowTime.checked; saveConfig(); renderControlsAndPreview(); });
+
+      el.previewQuestionTabBtn.addEventListener("click", function () {
+        uiState.previewMode = "question";
+        renderControlsAndPreview();
+      });
+      el.previewAnswerTabBtn.addEventListener("click", function () {
+        uiState.previewMode = "answer";
+        renderControlsAndPreview();
+      });
+
+      el.printQuestionsBtn.addEventListener("click", function () { executePrintWorksheet("question"); });
+      el.printAnswersBtn.addEventListener("click", function () { executePrintWorksheet("answer"); });
+      el.printBothBtn.addEventListener("click", function () { executePrintWorksheet("both"); });
+
+      // 初期セットアップ
+      rebuildProblemsData();
+      renderControlsAndPreview();
+    })();
+  </script>
+</body>
+</html>

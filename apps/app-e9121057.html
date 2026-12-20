@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚔️ ひらめき ベルトクエスト（算数＆国語アクション）</title>
+  <style>
+    /* ==========================================================================
+       基本デザインシステム（design_system.md 準拠・小学生向けUDアクションUI）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #345EE0;
+      --color-primary-light: #EAF0FF;
+      --color-accent: #FFB547;
+      --color-accent-dark: #D48A1C;
+      --color-success: #2EBD85;
+      --color-success-dark: #1F9164;
+      --color-danger: #EF4444;
+      --color-danger-dark: #B91C1C;
+      --color-bg: #EEF4FF;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-muted: #5B6478;
+      --color-border: #CFDDF7;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 6px 20px rgba(30, 41, 59, 0.1);
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    .app-shell {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 12px 14px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 900;
+      border-radius: var(--radius-md);
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+    button:active { transform: scale(0.95); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary { min-height: 46px; padding: 8px 16px; background: var(--color-primary); color: #FFFFFF; font-size: 15px; box-shadow: 0 3px 0 var(--color-primary-dark); }
+    .btn-accent { min-height: 46px; padding: 8px 16px; background: var(--color-accent); color: #1E293B; font-size: 15px; box-shadow: 0 3px 0 var(--color-accent-dark); }
+    .btn-success { min-height: 46px; padding: 8px 16px; background: var(--color-success); color: #FFFFFF; font-size: 15px; box-shadow: 0 3px 0 var(--color-success-dark); }
+    .btn-danger { min-height: 46px; padding: 8px 16px; background: var(--color-danger); color: #FFFFFF; font-size: 15px; box-shadow: 0 3px 0 var(--color-danger-dark); }
+    .btn-ghost { min-height: 40px; padding: 6px 12px; background: #F4F7FF; color: var(--color-text); border: 2px solid var(--color-border); font-size: 13.5px; }
+    .btn-ghost.active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+    /* ヘッダー */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF7E6 100%);
+    }
+    .brand-area { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 46px; height: 46px; border-radius: 14px;
+      background: #FEF3C7; border: 2px solid #F59E0B;
+      display: flex; align-items: center; justify-content: center; font-size: 25px;
+    }
+    .brand-title { margin: 0; font-size: clamp(18px, 2.5vw, 23px); font-weight: 900; color: #B45309; }
+    .tool-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+    /* タイトル・設定パネル */
+    .setup-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .setup-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .setup-label {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      min-width: 72px;
+    }
+
+    /* ゲーム画面エリア */
+    .game-wrapper {
+      position: relative;
+      width: 100%;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 3px solid #1E293B;
+      background: #0F172A;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.2);
+    }
+    .hud-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 8px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0) 100%);
+      color: #FFFFFF;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-pill {
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid rgba(255, 255, 255, 0.35);
+      border-radius: 999px;
+      padding: 3px 11px;
+      font-size: 13px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .go-indicator {
+      position: absolute;
+      top: 52px;
+      right: 18px;
+      background: #F59E0B;
+      color: #1E293B;
+      border: 3px solid #FFFFFF;
+      border-radius: 12px;
+      padding: 6px 14px;
+      font-size: 20px;
+      font-weight: 900;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+      display: none;
+      animation: goBlink 0.7s infinite alternate;
+      z-index: 6;
+      pointer-events: none;
+    }
+    .go-indicator.visible { display: block; }
+
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 960 / 440;
+      cursor: pointer;
+    }
+
+    /* クイズバトルオーバーレイ（敵に出会うと表示） */
+    .quiz-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 15;
+    }
+    .quiz-overlay.open { display: flex; }
+    .quiz-card {
+      width: 100%;
+      max-width: 640px;
+      background: #FFFFFF;
+      border: 3.5px solid var(--color-accent);
+      border-radius: 20px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      animation: popIn 0.2s ease;
+    }
+    .quiz-enemy-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #FFF7ED;
+      border: 2px solid #FDBA74;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #C2410C;
+    }
+    .quiz-question-box {
+      background: #F8FAFF;
+      border: 2px solid #BFD0FF;
+      border-radius: 14px;
+      padding: 14px 16px;
+      font-size: clamp(19px, 3vw, 26px);
+      font-weight: 900;
+      color: #0F172A;
+      text-align: center;
+      line-height: 1.4;
+    }
+    .quiz-choices-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .quiz-choice-btn {
+      min-height: 58px;
+      font-size: clamp(17px, 2.4vw, 22px);
+      font-weight: 900;
+      background: #F4F7FF;
+      color: var(--color-primary-dark);
+      border: 2.5px solid #93B4FF;
+      box-shadow: 0 4px 0 #93B4FF;
+      padding: 8px 12px;
+    }
+    .quiz-choice-btn:hover { background: var(--color-primary-light); }
+    .quiz-choice-btn.correct {
+      background: var(--color-success);
+      color: #FFFFFF;
+      border-color: var(--color-success-dark);
+      box-shadow: 0 4px 0 var(--color-success-dark);
+    }
+    .quiz-choice-btn.wrong {
+      background: var(--color-danger);
+      color: #FFFFFF;
+      border-color: var(--color-danger-dark);
+      box-shadow: 0 4px 0 var(--color-danger-dark);
+    }
+    .quiz-feedback {
+      text-align: center;
+      font-size: 15px;
+      font-weight: 900;
+      min-height: 24px;
+    }
+
+    /* タッチ操作コントローラー（iPad・スマホ・PC両用） */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .dpad-grid {
+      display: grid;
+      grid-template-columns: 56px 56px 56px;
+      grid-template-rows: 48px 48px;
+      gap: 6px;
+      align-items: center;
+      justify-items: center;
+    }
+    .dpad-btn {
+      width: 56px;
+      height: 48px;
+      font-size: 20px;
+      background: #F4F7FF;
+      color: var(--color-primary-dark);
+      border: 2px solid #BFD0FF;
+      box-shadow: 0 3px 0 #BFD0FF;
+    }
+    .dpad-btn.pressed {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      transform: scale(0.94);
+    }
+    .action-main-btn {
+      min-height: 68px;
+      padding: 10px 24px;
+      font-size: 18px;
+      border-radius: 16px;
+    }
+
+    /* クリア／ゲームオーバー／カスタム問題モーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: #FFFFFF;
+      border: 3px solid var(--color-accent);
+      border-radius: 22px;
+      padding: 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.3);
+    }
+    .form-textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      border: 2px solid var(--color-border);
+      border-radius: 12px;
+      padding: 10px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 1500;
+    }
+    .toast.visible { opacity: 1; }
+
+    @keyframes popIn {
+      from { transform: scale(0.92); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes goBlink {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(6px); opacity: 0.72; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="card top-header">
+      <div class="brand-area">
+        <div class="brand-icon">⚔️</div>
+        <div>
+          <h1 class="brand-title">ひらめき ベルトクエスト</h1>
+          <div style="font-size: 12.5px; font-weight: 800; color: var(--color-text-muted);">
+            歩いてすすんで、算数＆国語のクイズ必殺技でモンスターをたおそう！
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <button type="button" class="btn-ghost active" id="bgmToggleBtn">🎵 BGM ON</button>
+        <button type="button" class="btn-ghost" id="openCustomBtn">✏️ 先生カスタム問題</button>
+        <button type="button" class="btn-accent" id="restartStageBtn">🔄 最初から冒険</button>
+      </div>
+    </header>
+
+    <!-- 学年・教科選択バー -->
+    <section class="card setup-panel">
+      <div class="setup-row">
+        <span class="setup-label">🎓 学年：</span>
+        <div class="tool-group" id="gradeBtnGroup">
+          <button type="button" class="btn-ghost" data-grade="1">1年生</button>
+          <button type="button" class="btn-ghost active" data-grade="2">2年生</button>
+          <button type="button" class="btn-ghost" data-grade="3">3年生</button>
+          <button type="button" class="btn-ghost" data-grade="4">4年生</button>
+          <button type="button" class="btn-ghost" data-grade="5">5年生</button>
+          <button type="button" class="btn-ghost" data-grade="6">6年生</button>
+        </div>
+      </div>
+      <div class="setup-row">
+        <span class="setup-label">📚 教科：</span>
+        <div class="tool-group" id="subjectBtnGroup">
+          <button type="button" class="btn-ghost active" data-subj="mix">🌈 算数＆国語ミックス</button>
+          <button type="button" class="btn-ghost" data-subj="math">🔢 算数（計算）</button>
+          <button type="button" class="btn-ghost" data-subj="kokugo">✍️ 国語（漢字・ことば）</button>
+          <button type="button" class="btn-ghost" data-subj="custom">✏️ カスタム問題</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- メインのベルトアクション画面 -->
+    <main class="game-wrapper">
+      <div class="hud-overlay">
+        <div class="tool-group">
+          <span class="hud-pill" id="hudHearts">❤️❤️❤️</span>
+          <span class="hud-pill" id="hudArea">🌿 エリア1：はじまりの草原</span>
+        </div>
+        <div class="tool-group">
+          <span class="hud-pill" id="hudCombo">🔥 0コンボ</span>
+          <span class="hud-pill" id="hudScore">⭐ 0点</span>
+          <span class="hud-pill" id="hudClears">🏆 クリア数：0</span>
+        </div>
+      </div>
+
+      <div class="go-indicator" id="goIndicator">GO! ➡</div>
+
+      <canvas id="gameCanvas" width="960" height="440"></canvas>
+
+      <!-- クイズバトルオーバーレイ -->
+      <div class="quiz-overlay" id="quizOverlay">
+        <div class="quiz-card">
+          <div class="quiz-enemy-bar">
+            <span id="quizEnemyName">👾 スライムくん が あらわれた！</span>
+            <span id="quizEnemyHp">敵HP：❤️</span>
+          </div>
+          <div class="quiz-question-box" id="quizQuestionText">7 ＋ 8 ＝ ？</div>
+          <div class="quiz-choices-grid" id="quizChoicesGrid"></div>
+          <div class="quiz-feedback" id="quizFeedback"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- タッチ＆キーボード操作パネル -->
+    <section class="card controls-bar">
+      <div class="dpad-grid" aria-label="移動コントローラー">
+        <div></div>
+        <button type="button" class="dpad-btn" id="btnUp" data-dir="up">▲</button>
+        <div></div>
+        <button type="button" class="dpad-btn" id="btnLeft" data-dir="left">◀</button>
+        <button type="button" class="dpad-btn" id="btnDown" data-dir="down">▼</button>
+        <button type="button" class="dpad-btn" id="btnRight" data-dir="right">▶</button>
+      </div>
+
+      <div style="flex: 1; min-width: 200px; font-size: 13px; font-weight: 800; color: var(--color-text-muted); text-align: center;">
+        🎮 <strong>矢印キー / WASD</strong> または <strong>画面タップ</strong> で自由に移動！<br>
+        敵に近づくか <strong>「⚔️ クイズアタック！」</strong> を押すとバトル開始！
+      </div>
+
+      <button type="button" class="btn-danger action-main-btn" id="attackBtn">⚔️ クイズアタック！</button>
+    </section>
+  </div>
+
+  <!-- ステージクリア／リトライモーダル -->
+  <div class="modal-backdrop" id="resultModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size: 52px; line-height: 1;" id="resultIcon">🏆</div>
+      <h2 style="margin: 0; font-size: 25px; color: #B45309;" id="resultTitle">ステージクリア！！</h2>
+      <div style="font-size: 15px; font-weight: 800; color: var(--color-text-muted);" id="resultSummary"></div>
+      <div style="display: flex; gap: 10px; justify-content: center; margin-top: 6px; flex-wrap: wrap;">
+        <button type="button" class="btn-success" id="resultPlayAgainBtn">⚔️ もういちど冒険する！</button>
+        <button type="button" class="btn-ghost" id="resultCloseBtn">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 先生カスタム問題モーダル -->
+  <div class="modal-backdrop" id="customModal" role="dialog" aria-modal="true">
+    <div class="modal-card" style="text-align: left;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0; font-size: 18px; color: var(--color-primary-dark);">✏️ 先生カスタム問題（任意）</h2>
+        <button type="button" class="btn-ghost" id="customCloseBtn" style="min-height: 34px;">✖</button>
+      </div>
+      <div style="font-size: 12.5px; font-weight: 700; color: var(--color-text-muted);">
+        1行に1問を「<code>問題文, 正解, ダミー1, ダミー2, ダミー3</code>」の順で入力してください。
+      </div>
+      <textarea id="customTextarea" class="form-textarea" rows="7" placeholder="日本のいちばん高い山は？, 富士山, エベレスト, 阿蘇山, 筑波山&#10;3 × 7 ＝ ？, 21, 24, 18, 27"></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn-ghost" id="customCancelBtn">キャンセル</button>
+        <button type="button" class="btn-success" id="customSaveBtn">✅ 保存してカスタムで遊ぶ</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 安全なストレージ＆Web Audio レトロ風BGM・効果音
+         ======================================================================== */
+      const STORAGE_KEY = "hirameki_belt_quest_v1";
+      const memoryStore = {};
+      function safeGetItem(k) { try { return window.localStorage.getItem(k); } catch (e) { return memoryStore[k] || null; } }
+      function safeSetItem(k, v) { memoryStore[k] = String(v); try { window.localStorage.setItem(k, String(v)); } catch (e) {} }
+
+      function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+      function randChoice(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function shuffleArray(arr) {
+        const c = arr.slice();
+        for (let i = c.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const t = c[i]; c[i] = c[j]; c[j] = t;
+        }
+        return c;
+      }
+
+      // Web Audio レトロアクション風サウンドエンジン
+      let audioCtx = null;
+      let bgmInterval = null;
+      let bgmStep = 0;
+      const BGM_MELODY = [523, 659, 784, 659, 880, 784, 659, 587, 523, 659, 784, 1046, 880, 784, 659, 0];
+
+      function ensureAudio() {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        } catch (err) { return null; }
+      }
+
+      function playTone(freq, dur, type, vol, delay) {
+        if (!config.bgmEnabled || !freq) return;
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        try {
+          const now = ctx.currentTime + (delay || 0);
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type || "square";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol || 0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (err) {}
+      }
+
+      function startBgmLoop() {
+        stopBgmLoop();
+        if (!config.bgmEnabled) return;
+        bgmInterval = setInterval(function () {
+          if (!config.bgmEnabled) return;
+          const note = BGM_MELODY[bgmStep % BGM_MELODY.length];
+          bgmStep++;
+          if (note > 0) playTone(note, 0.14, "triangle", 0.045, 0);
+        }, 210);
+      }
+
+      function stopBgmLoop() {
+        if (bgmInterval) { clearInterval(bgmInterval); bgmInterval = null; }
+      }
+
+      function playHitSfx() {
+        playTone(440, 0.08, "sawtooth", 0.12, 0);
+        playTone(660, 0.1, "square", 0.12, 0.06);
+        playTone(880, 0.16, "triangle", 0.14, 0.12);
+      }
+      function playDamageSfx() {
+        playTone(220, 0.12, "sawtooth", 0.13, 0);
+        playTone(150, 0.2, "sawtooth", 0.13, 0.1);
+      }
+      function playGoSfx() {
+        playTone(587, 0.09, "square", 0.09, 0);
+        playTone(880, 0.18, "square", 0.1, 0.09);
+      }
+      function playClearFanfare() {
+        [523, 659, 784, 1046, 784, 1046].forEach(function (f, i) {
+          playTone(f, i === 5 ? 0.45 : 0.12, "triangle", 0.14, i * 0.12);
+        });
+      }
+
+      /* ========================================================================
+         2. 小1〜小6 算数＆国語 クイズ生成エンジン（単体検証対象）
+         ======================================================================== */
+      const KOKUGO_BANK = {
+        1: [
+          ["「山」の よみかたは？", "やま", "かわ", "もり", "いし"],
+          ["「川」の よみかたは？", "かわ", "うみ", "いけ", "みず"],
+          ["「雨」の よみかたは？", "あめ", "ゆき", "くも", "かぜ"],
+          ["「花」の よみかたは？", "はな", "くさ", "はっぱ", "たね"],
+          ["「森」の よみかたは？", "もり", "はやし", "やま", "むら"],
+          ["「空」の よみかたは？", "そら", "つき", "ほし", "くも"],
+          ["「犬」の よみかたは？", "いぬ", "ねこ", "とり", "うし"],
+          ["「耳」の よみかたは？", "みみ", "くち", "はな", "め"],
+          ["「赤」の よみかたは？", "あか", "あお", "しろ", "くろ"],
+          ["「先生」の よみかたは？", "せんせい", "がっこう", "いちねん", "おとな"],
+          ["「足」の よみかたは？", "あし", "て", "め", "みみ"],
+          ["「石」の よみかたは？", "いし", "つち", "すな", "いわ"]
+        ],
+        2: [
+          ["「春」の よみかたは？", "はる", "なつ", "あき", "ふゆ"],
+          ["「走る」の よみかたは？", "はしる", "あるく", "とまる", "のぼる"],
+          ["「読書」の よみかたは？", "どくしょ", "さくぶん", "おんどく", "かんじ"],
+          ["「星」の よみかたは？", "ほし", "つき", "そら", "くも"],
+          ["「時計」の よみかたは？", "とけい", "じかん", "けいさん", "とけ"],
+          ["「友だち」の「友」の よみかたは？", "とも", "おや", "あに", "いもうと"],
+          ["「鳴く」の よみかたは？", "なく", "きく", "みる", "いう"],
+          ["「広い」の よみかたは？", "ひろい", "ながい", "たかい", "つよい"],
+          ["「図画」の よみかたは？", "ずが", "ずこう", "さんすう", "こくご"],
+          ["「元気」の よみかたは？", "げんき", "てんき", "ゆうき", "でんき"],
+          ["「帰る」の よみかたは？", "かえる", "くる", "いく", "とおる"],
+          ["「雪」の よみかたは？", "ゆき", "あめ", "かぜ", "くも"]
+        ],
+        3: [
+          ["「図書館」の よみかたは？", "としょかん", "たいいくかん", "はくぶつかん", "びじゅつかん"],
+          ["「運動」の よみかたは？", "うんどう", "べんきょう", "れんしゅう", "じゅんび"],
+          ["「調べる」の よみかたは？", "しらべる", "ならべる", "くらべる", "たべる"],
+          ["「港」の よみかたは？", "みなと", "みずうみ", "かいがん", "はし"],
+          ["「泳ぐ」の よみかたは？", "およぐ", "そそぐ", "いそぐ", "ふせぐ"],
+          ["「暑い」の反対の意味のことばは？", "寒い", "暗い", "軽い", "短い"],
+          ["「練習」の よみかたは？", "れんしゅう", "よしゅう", "ふくしゅう", "しゅくだい"],
+          ["「氷」の よみかたは？", "こおり", "みず", "おゆ", "あぶら"],
+          ["「薬」の よみかたは？", "くすり", "びょうき", "いしゃ", "はな"],
+          ["「拾う」の よみかたは？", "ひろう", "あらう", "ならう", "わらう"],
+          ["「都道府県」の「県」の読みは？", "けん", "と", "ふ", "しゅう"],
+          ["「幸福」の よみかたは？", "こうふく", "あんしん", "かんしゃ", "へいわ"]
+        ],
+        4: [
+          ["「観察」の よみかたは？", "かんさつ", "けんがく", "じっけん", "ちょうさ"],
+          ["「協力」の よみかたは？", "きょうりょく", "どりょく", "たいりょく", "きょりょく"],
+          ["「辞典」の よみかたは？", "じてん", "じしょ", "じてんしゃ", "ぶんてん"],
+          ["「鏡」の よみかたは？", "かがみ", "くさり", "めがね", "うつわ"],
+          ["「健やか」の よみかたは？", "すこやか", "さわやか", "おだやか", "にぎやか"],
+          ["「希望」の よみかたは？", "きぼう", "ゆめ", "もくひょう", "よてい"],
+          ["「失敗」の反対の意味のことばは？", "成功", "完成", "努力", "挑戦"],
+          ["「季節」の よみかたは？", "きせつ", "てんき", "きこう", "しぜん"],
+          ["「残す」の よみかたは？", "のこす", "さがす", "なおす", "うつす"],
+          ["「栄養」の よみかたは？", "えいよう", "けんこう", "りょうり", "きゅうしょく"],
+          ["「周囲」の「周」の読みは？", "しゅう", "まわ", "そと", "うち"],
+          ["「挑戦」の よみかたは？", "ちょうせん", "たたかい", "きょうそう", "しあい"]
+        ],
+        5: [
+          ["「環境」の よみかたは？", "かんきょう", "しぜん", "ちきゅう", "けしき"],
+          ["「貿易」の よみかたは？", "ぼうえき", "ゆしゅつ", "ゆにゅう", "さんぎょう"],
+          ["「正確」の よみかたは？", "せいかく", "たしか", "てきかく", "めいかく"],
+          ["「耕す」の よみかたは？", "たがやす", "ふやす", "こやす", "ひやす"],
+          ["「防災」の よみかたは？", "ぼうさい", "ひなん", "あんぜん", "さいがい"],
+          ["「容易」の よみかたは？", "ようい", "かんたん", "やすらか", "ていねい"],
+          ["「慣れる」の よみかたは？", "なれる", "こわれる", "わかれる", "ながれる"],
+          ["「感謝」の よみかたは？", "かんしゃ", "かんどう", "あんしん", "そんけい"],
+          ["「犬も歩けば棒に…」続く言葉は？", "あたる", "つまずく", "ぶつかる", "ころぶ"],
+          ["「急がば…」続くことわざは？", "回れ", "走れ", "止まれ", "進め"],
+          ["「知識」の よみかたは？", "ちしき", "いしき", "ひょうしき", "じょうしき"],
+          ["「清潔」の よみかたは？", "せいけつ", "しんせつ", "たいせつ", "かんけつ"]
+        ],
+        6: [
+          ["「憲法」の よみかたは？", "けんぽう", "ほうりつ", "きそく", "せいじ"],
+          ["「尊敬」の よみかたは？", "そんけい", "そんちょう", "かんしゃ", "けいご"],
+          ["「宇宙」の よみかたは？", "うちゅう", "ちきゅう", "たいよう", "ぎんが"],
+          ["「誠実」の よみかたは？", "せいじつ", "まじめ", "しょうじき", "じじつ"],
+          ["「困難」の よみかたは？", "こんなん", "ひなん", "きけん", "ふあん"],
+          ["「著しい」の よみかたは？", "いちじるしい", "うつくしい", "すばらしい", "はげしい"],
+          ["「猿も木から…」続くことわざは？", "落ちる", "すべる", "とぶ", "おりる"],
+          ["「石の上にも…」続くことわざは？", "三年", "十年", "百年", "一年"],
+          ["「縮小」の反対の意味のことばは？", "拡大", "減少", "延長", "改善"],
+          ["「朗読」の よみかたは？", "ろうどく", "おんどく", "もくどく", "どくしょ"],
+          ["「創造」の よみかたは？", "そうぞう", "せいぞう", "こうぞう", "かいぞう"],
+          ["「厳か」の よみかたは？", "おごそか", "きびしい", "しずか", "ほがらか"]
+        ]
+      };
+
+      function buildNumericDistractors(answer, spread) {
+        const set = new Set([answer]);
+        const deltas = [-spread, -2, -1, 1, 2, spread, 10, -10];
+        let guard = 0;
+        while (set.size < 4 && guard < 40) {
+          guard++;
+          const cand = answer + randChoice(deltas);
+          if (cand >= 0 && cand !== answer) set.add(cand);
+        }
+        while (set.size < 4) set.add(answer + set.size + 1);
+        return shuffleArray(Array.from(set).map(String));
+      }
+
+      /**
+       * 学年別の算数4択問題を生成する
+       */
+      function generateMathQuiz(grade) {
+        const g = Number(grade) || 2;
+        let q = "", ans = 0, spread = 3;
+
+        if (g === 1) {
+          if (Math.random() < 0.55) {
+            const a = randInt(2, 9), b = randInt(2, 9);
+            ans = a + b; q = a + " ＋ " + b + " ＝ ？";
+          } else {
+            const a = randInt(8, 17), b = randInt(2, a - 1);
+            ans = a - b; q = a + " − " + b + " ＝ ？";
+          }
+        } else if (g === 2) {
+          const p = randInt(1, 3);
+          if (p === 1) {
+            const a = randInt(2, 9), b = randInt(2, 9);
+            ans = a * b; q = a + " × " + b + " ＝ ？"; spread = a;
+          } else if (p === 2) {
+            const a = randInt(15, 58), b = randInt(12, 39);
+            ans = a + b; q = a + " ＋ " + b + " ＝ ？"; spread = 10;
+          } else {
+            const a = randInt(35, 89), b = randInt(12, a - 8);
+            ans = a - b; q = a + " − " + b + " ＝ ？"; spread = 10;
+          }
+        } else if (g === 3) {
+          const p = randInt(1, 3);
+          if (p === 1) {
+            const b = randInt(2, 9); ans = randInt(2, 9);
+            q = (b * ans) + " ÷ " + b + " ＝ ？";
+          } else if (p === 2) {
+            const a = randInt(12, 48), b = randInt(2, 8);
+            ans = a * b; q = a + " × " + b + " ＝ ？"; spread = b;
+          } else {
+            const a = randInt(120, 480), b = randInt(110, 390);
+            ans = a + b; q = a + " ＋ " + b + " ＝ ？"; spread = 10;
+          }
+        } else if (g === 4) {
+          const p = randInt(1, 3);
+          if (p === 1) {
+            const a = randInt(12, 35), b = randInt(11, 24);
+            ans = a * b; q = a + " × " + b + " ＝ ？"; spread = 10;
+          } else if (p === 2) {
+            const a = randInt(4, 15), b = randInt(2, 7), c = randInt(2, 6);
+            ans = a + b * c; q = a + " ＋ " + b + " × " + c + " ＝ ？";
+          } else {
+            const b = randInt(4, 12); ans = randInt(12, 35);
+            q = (b * ans) + " ÷ " + b + " ＝ ？";
+          }
+        } else if (g === 5) {
+          const p = randInt(1, 2);
+          if (p === 1) {
+            const base = randChoice([200, 400, 500, 800, 1000, 1200]);
+            const rate = randChoice([10, 20, 25, 30, 50, 75]);
+            ans = (base * rate) / 100;
+            q = base + "円 の " + rate + "％ は 何円？";
+            return {
+              subjectLabel: "🔢 算数",
+              question: q,
+              answer: ans + "円",
+              choices: buildNumericDistractors(ans, 50).map(function (s) { return s + "円"; })
+            };
+          } else {
+            const a = randInt(12, 38), b = randInt(2, 9);
+            ans = a * b;
+            q = (a / 10).toFixed(1) + " × " + b + " ＝ ？";
+            const ansStr = (ans / 10).toFixed(1).replace(/\.0$/, "");
+            const dSet = new Set([ansStr]);
+            [ans + b, ans - b, ans + 10, ans + 2].forEach(function (v) {
+              if (v > 0 && dSet.size < 4) dSet.add((v / 10).toFixed(1).replace(/\.0$/, ""));
+            });
+            while (dSet.size < 4) dSet.add(((ans + dSet.size * 3) / 10).toFixed(1));
+            return { subjectLabel: "🔢 算数", question: q, answer: ansStr, choices: shuffleArray(Array.from(dSet)) };
+          }
+        } else {
+          // 6年：文字式x・比
+          const p = randInt(1, 2);
+          if (p === 1) {
+            ans = randInt(3, 15);
+            const a = randInt(2, 8), c = randInt(2, 12);
+            const b = a * ans + c;
+            q = "x × " + a + " ＋ " + c + " ＝ " + b + " のとき、x ＝ ？";
+          } else {
+            const a = randInt(2, 5), b = randInt(2, 7), k = randInt(2, 6);
+            ans = b * k;
+            q = a + " ： " + b + " ＝ " + (a * k) + " ： x のとき、x ＝ ？";
+          }
+        }
+
+        return {
+          subjectLabel: "🔢 算数",
+          question: q,
+          answer: String(ans),
+          choices: buildNumericDistractors(ans, spread)
+        };
+      }
+
+      function generateKokugoQuiz(grade) {
+        const bank = KOKUGO_BANK[Number(grade)] || KOKUGO_BANK[2];
+        const row = randChoice(bank);
+        return {
+          subjectLabel: "✍️ 国語",
+          question: row[0],
+          answer: row[1],
+          choices: shuffleArray([row[1], row[2], row[3], row[4]])
+        };
+      }
+
+      function parseCustomQuizzes(rawText) {
+        const list = [];
+        String(rawText || "").split(/\r?\n/).forEach(function (line) {
+          const parts = line.split(/[\t,、]+/).map(function (s) { return s.trim(); }).filter(Boolean);
+          if (parts.length >= 3) {
+            const choices = parts.slice(1, 5);
+            while (choices.length < 4) choices.push("ダミー" + choices.length);
+            list.push({
+              subjectLabel: "✏️ カスタム",
+              question: parts[0],
+              answer: parts[1],
+              choices: shuffleArray(choices)
+            });
+          }
+        });
+        return list;
+      }
+
+      function createNextQuiz(grade, subject, customText) {
+        if (subject === "custom") {
+          const customPool = parseCustomQuizzes(customText);
+          if (customPool.length > 0) return randChoice(customPool);
+        }
+        if (subject === "math") return generateMathQuiz(grade);
+        if (subject === "kokugo") return generateKokugoQuiz(grade);
+        return Math.random() < 0.5 ? generateMathQuiz(grade) : generateKokugoQuiz(grade);
+      }
+
+      /* ========================================================================
+         3. ベルトアクション ステージ＆エンティティ管理
+         ======================================================================== */
+      const STAGE_W = 2880;
+      const VIEW_W = 960;
+      const VIEW_H = 440;
+      const LANE_MIN_Y = 255;
+      const LANE_MAX_Y = 392;
+
+      const AREA_DEFS = [
+        { name: "🌿 エリア1：はじまりの草原", lockX: 0, maxX: 960 },
+        { name: "🌇 エリア2：夕やけのれんが橋", lockX: 960, maxX: 1920 },
+        { name: "🏰 エリア3：クイズ魔王のお城", lockX: 1920, maxX: 2880 }
+      ];
+
+      let config = {
+        grade: 2,
+        subject: "mix",
+        bgmEnabled: true,
+        customText: "",
+        totalClears: 0
+      };
+      try {
+        const sv = JSON.parse(safeGetItem(STORAGE_KEY) || "null");
+        if (sv && typeof sv === "object") config = Object.assign(config, sv);
+      } catch (e) {}
+
+      function saveConfig() {
+        try { safeSetItem(STORAGE_KEY, JSON.stringify(config)); } catch (e) {}
+      }
+
+      let game = null;
+
+      function createFreshStage() {
+        return {
+          cameraX: 0,
+          currentArea: 0,
+          phase: "explore", // "explore" | "quiz" | "attack_anim" | "clear" | "gameover"
+          score: 0,
+          combo: 0,
+          maxCombo: 0,
+          answeredCount: 0,
+          wrongCount: 0,
+          shakeTimer: 0,
+          flashTimer: 0,
+          goVisible: false,
+          player: {
+            x: 130,
+            y: 325,
+            vx: 0,
+            vy: 0,
+            facing: 1,
+            hp: 3,
+            maxHp: 3,
+            walkPhase: 0,
+            attackTimer: 0,
+            hurtTimer: 0,
+            targetTap: null
+          },
+          enemies: [
+            { id: "e1", area: 0, name: "スライムくん", kind: "slime", color: "#38BDF8", x: 560, y: 300, hp: 1, maxHp: 1, defeated: false, knockVx: 0, alpha: 1, bob: 0 },
+            { id: "e2", area: 0, name: "おにぎりロボ", kind: "robo", color: "#F97316", x: 800, y: 360, hp: 1, maxHp: 1, defeated: false, knockVx: 0, alpha: 1, bob: 1.5 },
+            { id: "e3", area: 1, name: "かぼちゃナイト", kind: "pumpkin", color: "#EA580C", x: 1480, y: 295, hp: 1, maxHp: 1, defeated: false, knockVx: 0, alpha: 1, bob: 0.7 },
+            { id: "e4", area: 1, name: "いかづちゴースト", kind: "ghost", color: "#A855F7", x: 1740, y: 365, hp: 2, maxHp: 2, defeated: false, knockVx: 0, alpha: 1, bob: 2.1 },
+            { id: "boss", area: 2, name: "クイズ魔王", kind: "boss", color: "#DC2626", x: 2610, y: 330, hp: 3, maxHp: 3, defeated: false, knockVx: 0, alpha: 1, bob: 0 }
+          ],
+          particles: [],
+          floatingTexts: [],
+          activeEnemy: null,
+          activeQuiz: null,
+          quizLocked: false
+        };
+      }
+
+      /* ========================================================================
+         4. DOM参照＆HUD・クイズモーダル制御
+         ======================================================================== */
+      const el = {
+        bgmToggleBtn: document.getElementById("bgmToggleBtn"),
+        openCustomBtn: document.getElementById("openCustomBtn"),
+        restartStageBtn: document.getElementById("restartStageBtn"),
+        gradeBtnGroup: document.getElementById("gradeBtnGroup"),
+        subjectBtnGroup: document.getElementById("subjectBtnGroup"),
+        hudHearts: document.getElementById("hudHearts"),
+        hudArea: document.getElementById("hudArea"),
+        hudCombo: document.getElementById("hudCombo"),
+        hudScore: document.getElementById("hudScore"),
+        hudClears: document.getElementById("hudClears"),
+        goIndicator: document.getElementById("goIndicator"),
+        gameCanvas: document.getElementById("gameCanvas"),
+        quizOverlay: document.getElementById("quizOverlay"),
+        quizEnemyName: document.getElementById("quizEnemyName"),
+        quizEnemyHp: document.getElementById("quizEnemyHp"),
+        quizQuestionText: document.getElementById("quizQuestionText"),
+        quizChoicesGrid: document.getElementById("quizChoicesGrid"),
+        quizFeedback: document.getElementById("quizFeedback"),
+        attackBtn: document.getElementById("attackBtn"),
+        resultModal: document.getElementById("resultModal"),
+        resultIcon: document.getElementById("resultIcon"),
+        resultTitle: document.getElementById("resultTitle"),
+        resultSummary: document.getElementById("resultSummary"),
+        resultPlayAgainBtn: document.getElementById("resultPlayAgainBtn"),
+        resultCloseBtn: document.getElementById("resultCloseBtn"),
+        customModal: document.getElementById("customModal"),
+        customTextarea: document.getElementById("customTextarea"),
+        customSaveBtn: document.getElementById("customSaveBtn"),
+        customCancelBtn: document.getElementById("customCancelBtn"),
+        customCloseBtn: document.getElementById("customCloseBtn"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      const ctx = el.gameCanvas.getContext ? el.gameCanvas.getContext("2d") : null;
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastBox.textContent = msg;
+        el.toastBox.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.toastBox.classList.remove("visible"); }, 2200);
+      }
+
+      function updateHud() {
+        const p = game.player;
+        el.hudHearts.textContent = "❤️".repeat(Math.max(0, p.hp)) + "🖤".repeat(Math.max(0, p.maxHp - p.hp));
+        el.hudArea.textContent = AREA_DEFS[game.currentArea].name;
+        el.hudCombo.textContent = "🔥 " + game.combo + "コンボ";
+        el.hudScore.textContent = "⭐ " + game.score + "点";
+        el.hudClears.textContent = "🏆 クリア数：" + config.totalClears;
+        el.goIndicator.classList.toggle("visible", game.goVisible && game.phase === "explore");
+      }
+
+      function syncSetupButtons() {
+        Array.from(el.gradeBtnGroup.querySelectorAll("[data-grade]")).forEach(function (b) {
+          b.classList.toggle("active", Number(b.getAttribute("data-grade")) === Number(config.grade));
+        });
+        Array.from(el.subjectBtnGroup.querySelectorAll("[data-subj]")).forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-subj") === config.subject);
+        });
+        el.bgmToggleBtn.textContent = config.bgmEnabled ? "🎵 BGM ON" : "🔇 BGM OFF";
+        el.bgmToggleBtn.classList.toggle("active", config.bgmEnabled);
+      }
+
+      function spawnParticles(x, y, color, count) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 2.5 + Math.random() * 5.5;
+          game.particles.push({
+            x: x, y: y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 2,
+            life: 28 + Math.random() * 16,
+            size: 5 + Math.random() * 6,
+            color: i % 2 === 0 ? color : "#FACC15"
+          });
+        }
+      }
+
+      function openQuizBattle(enemy) {
+        if (game.phase !== "explore" || !enemy || enemy.defeated) return;
+        game.phase = "quiz";
+        game.activeEnemy = enemy;
+        game.quizLocked = false;
+        game.player.targetTap = null;
+        const quiz = createNextQuiz(config.grade, config.subject, config.customText);
+        game.activeQuiz = quiz;
+
+        el.quizEnemyName.textContent = (enemy.kind === "boss" ? "👑 大ボス " : "👾 ") + enemy.name + " と バトル！";
+        el.quizEnemyHp.textContent = "敵HP：" + "❤️".repeat(enemy.hp);
+        el.quizQuestionText.textContent = quiz.subjectLabel + "　" + quiz.question;
+        el.quizFeedback.textContent = "";
+        el.quizFeedback.style.color = "#1E293B";
+
+        el.quizChoicesGrid.innerHTML = "";
+        quiz.choices.forEach(function (ch, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "quiz-choice-btn";
+          btn.setAttribute("data-choice", ch);
+          btn.textContent = (idx + 1) + ". " + ch;
+          el.quizChoicesGrid.appendChild(btn);
+        });
+        el.quizOverlay.classList.add("open");
+        playTone(587, 0.08, "square", 0.08, 0);
+      }
+
+      function handleQuizAnswer(chosenText, clickedBtn) {
+        if (game.quizLocked || !game.activeQuiz || !game.activeEnemy) return;
+        game.quizLocked = true;
+        const quiz = game.activeQuiz;
+        const enemy = game.activeEnemy;
+        const isCorrect = chosenText === quiz.answer;
+
+        if (isCorrect) {
+          if (clickedBtn) clickedBtn.classList.add("correct");
+          game.combo++;
+          if (game.combo > game.maxCombo) game.maxCombo = game.combo;
+          game.answeredCount++;
+          const pts = 100 + game.combo * 20;
+          game.score += pts;
+          el.quizFeedback.textContent = "⚡ せいかい！ ひらめきアタック！！（+" + pts + "点）";
+          el.quizFeedback.style.color = "#059669";
+          playHitSfx();
+
+          setTimeout(function () {
+            el.quizOverlay.classList.remove("open");
+            game.phase = "explore";
+            game.player.attackTimer = 24;
+            game.shakeTimer = 14;
+            enemy.hp--;
+            spawnParticles(enemy.x, enemy.y - 38, "#38BDF8", 22);
+            game.floatingTexts.push({ x: enemy.x, y: enemy.y - 70, text: "⚡ ひらめきHIT!", color: "#FACC15", life: 45 });
+
+            if (enemy.hp <= 0) {
+              enemy.defeated = true;
+              enemy.knockVx = 11;
+              spawnParticles(enemy.x, enemy.y - 40, "#F97316", 30);
+              game.floatingTexts.push({ x: enemy.x, y: enemy.y - 95, text: "KO!!", color: "#EF4444", life: 55 });
+
+              // エリアクリア確認
+              const areaAlive = game.enemies.some(function (e) { return e.area === game.currentArea && !e.defeated; });
+              if (!areaAlive) {
+                if (game.currentArea < 2) {
+                  game.goVisible = true;
+                  playGoSfx();
+                  showToast("➡ GO! みぎへ すすんで 次のエリアへ！");
+                } else {
+                  // 全ステージクリア！
+                  game.phase = "clear";
+                  config.totalClears++;
+                  saveConfig();
+                  playClearFanfare();
+                  el.resultIcon.textContent = "🏆";
+                  el.resultTitle.textContent = "クエスト 完全クリア！！";
+                  const rank = game.wrongCount === 0 ? "🌟 ノーミス伝説の勇者！" : "✨ ひらめき勇者！";
+                  el.resultSummary.textContent = rank + "　スコア：" + game.score + "点 ／ 最大コンボ：" + game.maxCombo + " ／ ミス：" + game.wrongCount + "回";
+                  el.resultModal.classList.add("open");
+                }
+              }
+            } else {
+              // ボスやHP2敵はまだ生きている → 少し間を置いて次の問題へ再突入できる
+              showToast("💥 あと " + enemy.hp + "回 正解でたおせるぞ！");
+            }
+            game.activeEnemy = null;
+            updateHud();
+          }, 680);
+        } else {
+          if (clickedBtn) clickedBtn.classList.add("wrong");
+          // 正解ボタンを緑で教えてあげる
+          Array.from(el.quizChoicesGrid.querySelectorAll(".quiz-choice-btn")).forEach(function (b) {
+            if (b.getAttribute("data-choice") === quiz.answer) b.classList.add("correct");
+          });
+          game.combo = 0;
+          game.wrongCount++;
+          game.player.hp = Math.max(0, game.player.hp - 1);
+          game.player.hurtTimer = 25;
+          game.shakeTimer = 12;
+          el.quizFeedback.textContent = "💦 おしい！ 正解は「" + quiz.answer + "」だよ！";
+          el.quizFeedback.style.color = "#DC2626";
+          playDamageSfx();
+          updateHud();
+
+          setTimeout(function () {
+            el.quizOverlay.classList.remove("open");
+            if (game.player.hp <= 0) {
+              game.phase = "gameover";
+              el.resultIcon.textContent = "💪";
+              el.resultTitle.textContent = "もうちょっとだったね！";
+              el.resultSummary.textContent = "スコア：" + game.score + "点 ／ 正解数：" + game.answeredCount + "問。もういちどチャレンジしよう！";
+              el.resultModal.classList.add("open");
+            } else {
+              game.phase = "explore";
+              // 少し後ろへ下がらせてすぐ再挑戦しやすくする
+              game.player.x = Math.max(AREA_DEFS[game.currentArea].lockX + 60, game.player.x - 70);
+            }
+            game.activeEnemy = null;
+          }, 1250);
+        }
+      }
+
+      /* ========================================================================
+         5. 入力（キーボード・仮想Dパッド・画面タップ移動）＆ゲームループ
+         ======================================================================== */
+      const keys = { up: false, down: false, left: false, right: false };
+
+      function findNearestEnemyInArea() {
+        let best = null, bestDist = Infinity;
+        game.enemies.forEach(function (e) {
+          if (e.area === game.currentArea && !e.defeated) {
+            const dx = e.x - game.player.x;
+            const dy = e.y - game.player.y;
+            const d = Math.hypot(dx, dy);
+            if (d < bestDist) { bestDist = d; best = e; }
+          }
+        });
+        return { enemy: best, dist: bestDist };
+      }
+
+      function updateGame() {
+        if (!game) return;
+        const p = game.player;
+
+        if (game.shakeTimer > 0) game.shakeTimer--;
+        if (p.attackTimer > 0) p.attackTimer--;
+        if (p.hurtTimer > 0) p.hurtTimer--;
+
+        // 吹っ飛び中の敵のアニメーション
+        game.enemies.forEach(function (e) {
+          e.bob += 0.08;
+          if (e.defeated && e.alpha > 0) {
+            e.x += e.knockVx;
+            e.y -= 2.5;
+            e.alpha = Math.max(0, e.alpha - 0.045);
+          }
+        });
+
+        // パーティクル＆ダメージテキスト更新
+        game.particles = game.particles.filter(function (pt) {
+          pt.x += pt.vx; pt.y += pt.vy; pt.vy += 0.22; pt.life--;
+          return pt.life > 0;
+        });
+        game.floatingTexts = game.floatingTexts.filter(function (ft) {
+          ft.y -= 1.2; ft.life--;
+          return ft.life > 0;
+        });
+
+        if (game.phase !== "explore") return;
+
+        // 移動入力計算
+        let mx = 0, my = 0;
+        if (keys.left) mx -= 1;
+        if (keys.right) mx += 1;
+        if (keys.up) my -= 1;
+        if (keys.down) my += 1;
+
+        if (mx !== 0 || my !== 0) {
+          p.targetTap = null;
+        } else if (p.targetTap) {
+          const dx = p.targetTap.x - p.x;
+          const dy = p.targetTap.y - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 10) {
+            p.targetTap = null;
+          } else {
+            mx = dx / dist;
+            my = dy / dist;
+          }
+        }
+
+        const speedX = 4.6, speedY = 3.2;
+        if (mx !== 0 || my !== 0) {
+          p.x += mx * speedX;
+          p.y += my * speedY;
+          if (mx !== 0) p.facing = mx > 0 ? 1 : -1;
+          p.walkPhase += 0.24;
+        }
+
+        // エリア境界とGO進行制御
+        const areaDef = AREA_DEFS[game.currentArea];
+        const areaHasAlive = game.enemies.some(function (e) { return e.area === game.currentArea && !e.defeated; });
+        const minX = areaDef.lockX + 42;
+        const maxX = areaHasAlive ? (areaDef.maxX - 42) : (STAGE_W - 50);
+        p.x = Math.max(minX, Math.min(maxX, p.x));
+        p.y = Math.max(LANE_MIN_Y, Math.min(LANE_MAX_Y, p.y));
+
+        // 次のエリアへ進んだ判定
+        if (!areaHasAlive && game.currentArea < 2 && p.x > areaDef.maxX + 20) {
+          game.currentArea++;
+          game.goVisible = false;
+          updateHud();
+          showToast(AREA_DEFS[game.currentArea].name + " に とうちゃく！");
+        }
+
+        // カメラ追従（スムーズスクロール）
+        const targetCamX = Math.max(areaDef.lockX, Math.min(areaHasAlive ? areaDef.lockX : STAGE_W - VIEW_W, p.x - VIEW_W * 0.35));
+        game.cameraX += (targetCamX - game.cameraX) * 0.12;
+
+        // 敵に一定距離まで近づいたら自動でクイズバトル開始！
+        const nearest = findNearestEnemyInArea();
+        if (nearest.enemy && nearest.dist < 76) {
+          openQuizBattle(nearest.enemy);
+        }
+      }
+
+      /* ========================================================================
+         6. 2.5D ベルトアクション Canvas 描画（背景・勇者・モンスター・エフェクト）
+         ======================================================================== */
+      function drawBackground() {
+        if (!ctx) return;
+        const cx = game.cameraX;
+
+        // 3エリアの空と背景をシームレスに描画
+        // エリア1: 草原 (0..960)
+        const sky1 = ctx.createLinearGradient(0, 0, 0, 240);
+        sky1.addColorStop(0, "#60A5FA"); sky1.addColorStop(1, "#DBEAFE");
+        ctx.fillStyle = sky1;
+        ctx.fillRect(0 - cx, 0, 960, 240);
+        // 遠景の山
+        ctx.fillStyle = "#86EFAC";
+        ctx.beginPath(); ctx.moveTo(-cx, 240); ctx.lineTo(240 - cx, 110); ctx.lineTo(520 - cx, 240); ctx.fill();
+        ctx.fillStyle = "#4ADE80";
+        ctx.beginPath(); ctx.moveTo(380 - cx, 240); ctx.lineTo(680 - cx, 95); ctx.lineTo(960 - cx, 240); ctx.fill();
+        // 道（ベルト）
+        ctx.fillStyle = "#FDE68A"; ctx.fillRect(0 - cx, 240, 960, 200);
+        ctx.fillStyle = "#22C55E"; ctx.fillRect(0 - cx, 228, 960, 18);
+
+        // エリア2: 夕焼けの橋 (960..1920)
+        const sky2 = ctx.createLinearGradient(0, 0, 0, 240);
+        sky2.addColorStop(0, "#FB7185"); sky2.addColorStop(1, "#FDE68A");
+        ctx.fillStyle = sky2;
+        ctx.fillRect(960 - cx, 0, 960, 240);
+        // 夕日
+        ctx.fillStyle = "#F97316";
+        ctx.beginPath(); ctx.arc(1440 - cx, 155, 58, 0, Math.PI * 2); ctx.fill();
+        // 橋の欄干＆れんが道
+        ctx.fillStyle = "#E2E8F0"; ctx.fillRect(960 - cx, 240, 960, 200);
+        ctx.fillStyle = "#B45309"; ctx.fillRect(960 - cx, 224, 960, 20);
+        for (let bx = 980; bx < 1920; bx += 80) {
+          ctx.fillStyle = "#92400E"; ctx.fillRect(bx - cx, 194, 14, 34);
+        }
+
+        // エリア3: お城のボス部屋 (1920..2880)
+        const sky3 = ctx.createLinearGradient(0, 0, 0, 240);
+        sky3.addColorStop(0, "#1E1B4B"); sky3.addColorStop(1, "#4C1D95");
+        ctx.fillStyle = sky3;
+        ctx.fillRect(1920 - cx, 0, 960, 240);
+        // お城の柱
+        for (let px = 1980; px < 2880; px += 150) {
+          ctx.fillStyle = "#312E81"; ctx.fillRect(px - cx, 40, 36, 200);
+          ctx.fillStyle = "#F59E0B"; ctx.beginPath(); ctx.arc(px + 18 - cx, 115, 10, 0, Math.PI * 2); ctx.fill();
+        }
+        // お城の床
+        ctx.fillStyle = "#CBD5E1"; ctx.fillRect(1920 - cx, 240, 960, 200);
+        ctx.fillStyle = "#991B1B"; ctx.fillRect(1920 - cx, 295, 960, 62); // 赤いじゅうたん
+      }
+
+      function drawHero(p) {
+        const sx = p.x - game.cameraX;
+        const sy = p.y;
+        const bob = Math.sin(p.walkPhase) * 4;
+
+        ctx.save();
+        ctx.translate(sx, sy);
+        if (p.hurtTimer > 0 && Math.floor(p.hurtTimer / 3) % 2 === 0) ctx.globalAlpha = 0.45;
+
+        // 足元の影
+        ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
+        ctx.beginPath(); ctx.ellipse(0, 4, 24, 9, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.scale(p.facing, 1);
+        // ひらめきマント
+        ctx.fillStyle = "#2563EB";
+        ctx.beginPath(); ctx.moveTo(-8, -46 + bob); ctx.lineTo(-30, -14 + bob); ctx.lineTo(-4, -18 + bob); ctx.fill();
+        // 足
+        ctx.fillStyle = "#1E293B";
+        ctx.fillRect(-10, -12 + Math.sin(p.walkPhase) * 4, 8, 12);
+        ctx.fillRect(3, -12 - Math.sin(p.walkPhase) * 4, 8, 12);
+        // 体
+        ctx.fillStyle = "#3B82F6";
+        ctx.beginPath(); ctx.roundRect(-14, -44 + bob, 28, 34, 8); ctx.fill();
+        // 頭
+        ctx.fillStyle = "#FDE68A";
+        ctx.beginPath(); ctx.arc(0, -58 + bob, 19, 0, Math.PI * 2); ctx.fill();
+        // 赤ハチマキ
+        ctx.fillStyle = "#EF4444";
+        ctx.fillRect(-19, -68 + bob, 38, 7);
+        // 目
+        ctx.fillStyle = "#0F172A";
+        ctx.beginPath(); ctx.arc(6, -57 + bob, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(-4, -57 + bob, 2.8, 0, Math.PI * 2); ctx.fill();
+
+        // ひらめき鉛筆ソード
+        ctx.save();
+        ctx.translate(14, -30 + bob);
+        ctx.rotate(p.attackTimer > 0 ? 0.65 : -0.45);
+        ctx.fillStyle = "#F59E0B"; ctx.fillRect(0, -5, 32, 10);
+        ctx.fillStyle = "#FEF3C7"; ctx.beginPath(); ctx.moveTo(32, -5); ctx.lineTo(44, 0); ctx.lineTo(32, 5); ctx.fill();
+        ctx.fillStyle = "#1E293B"; ctx.beginPath(); ctx.moveTo(39, -2.5); ctx.lineTo(44, 0); ctx.lineTo(39, 2.5); ctx.fill();
+        ctx.restore();
+
+        // 必殺技スラッシュ光
+        if (p.attackTimer > 8) {
+          ctx.strokeStyle = "#FACC15";
+          ctx.lineWidth = 6;
+          ctx.beginPath();
+          ctx.arc(28, -36, 38, -1.1, 1.1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      function drawEnemy(e) {
+        if (e.alpha <= 0) return;
+        const sx = e.x - game.cameraX;
+        const sy = e.y;
+        const isBoss = e.kind === "boss";
+        const scale = isBoss ? 1.45 : 1.0;
+        const bob = Math.sin(e.bob) * 5;
+
+        ctx.save();
+        ctx.translate(sx, sy);
+        ctx.globalAlpha = e.alpha;
+
+        // 足元の影
+        ctx.fillStyle = "rgba(15, 23, 42, 0.25)";
+        ctx.beginPath(); ctx.ellipse(0, 4, 26 * scale, 9 * scale, 0, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save();
+        ctx.scale(scale, scale);
+        // 本体
+        ctx.fillStyle = e.color;
+        ctx.beginPath();
+        ctx.arc(0, -34 + bob, 26, 0, Math.PI * 2);
+        ctx.fill();
+        // ボスの王冠
+        if (isBoss) {
+          ctx.fillStyle = "#FACC15";
+          ctx.beginPath();
+          ctx.moveTo(-18, -56 + bob); ctx.lineTo(-12, -74 + bob); ctx.lineTo(0, -60 + bob);
+          ctx.lineTo(12, -74 + bob); ctx.lineTo(18, -56 + bob); ctx.closePath(); ctx.fill();
+        }
+        // 目＆口
+        ctx.fillStyle = "#FFFFFF";
+        ctx.beginPath(); ctx.arc(-9, -38 + bob, 6, 0, Math.PI * 2); ctx.arc(9, -38 + bob, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0F172A";
+        ctx.beginPath(); ctx.arc(-10, -38 + bob, 3, 0, Math.PI * 2); ctx.arc(8, -38 + bob, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(0, -24 + bob, 7, 0, Math.PI); ctx.stroke();
+        ctx.restore();
+
+        // 名前＆HPラベル
+        if (!e.defeated) {
+          ctx.font = "900 13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+          ctx.fillRect(-56, -86 * scale, 112, 22);
+          ctx.fillStyle = "#FFFFFF";
+          ctx.fillText(e.name + " " + "♥".repeat(e.hp), 0, -70 * scale);
+        }
+        ctx.restore();
+      }
+
+      function renderCanvas() {
+        if (!ctx || !game) return;
+        ctx.save();
+        if (game.shakeTimer > 0) {
+          ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        }
+        drawBackground();
+
+        // 奥行き（Y座標）でソートして描画（ベルトアクションの要）
+        const drawList = [{ y: game.player.y, fn: function () { drawHero(game.player); } }];
+        game.enemies.forEach(function (e) {
+          drawList.push({ y: e.y, fn: function () { drawEnemy(e); } });
+        });
+        drawList.sort(function (a, b) { return a.y - b.y; });
+        drawList.forEach(function (item) { item.fn(); });
+
+        // パーティクル
+        game.particles.forEach(function (pt) {
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x - game.cameraX, pt.y, pt.size, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        // フローティングテキスト
+        game.floatingTexts.forEach(function (ft) {
+          ctx.font = "900 22px sans-serif";
+          ctx.textAlign = "center";
+          ctx.strokeStyle = "#0F172A"; ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x - game.cameraX, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x - game.cameraX, ft.y);
+        });
+
+        ctx.restore();
+      }
+
+      function tickLoop() {
+        updateGame();
+        renderCanvas();
+        if (typeof window.requestAnimationFrame === "function") {
+          window.requestAnimationFrame(tickLoop);
+        }
+      }
+
+      function startStage() {
+        game = createFreshStage();
+        el.quizOverlay.classList.remove("open");
+        el.resultModal.classList.remove("open");
+        updateHud();
+        syncSetupButtons();
+      }
+
+      /* ========================================================================
+         7. イベント配線＆初期起動
+         ======================================================================== */
+      el.gradeBtnGroup.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-grade]");
+        if (!btn) return;
+        config.grade = Number(btn.getAttribute("data-grade"));
+        saveConfig();
+        syncSetupButtons();
+        showToast("🎓 " + config.grade + "年生モードに切り替えました！");
+      });
+
+      el.subjectBtnGroup.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-subj]");
+        if (!btn) return;
+        config.subject = btn.getAttribute("data-subj");
+        saveConfig();
+        syncSetupButtons();
+        showToast("📚 出題教科を切り替えました！");
+      });
+
+      el.bgmToggleBtn.addEventListener("click", function () {
+        config.bgmEnabled = !config.bgmEnabled;
+        saveConfig();
+        syncSetupButtons();
+        if (config.bgmEnabled) startBgmLoop(); else stopBgmLoop();
+      });
+
+      el.restartStageBtn.addEventListener("click", function () {
+        startStage();
+        showToast("⚔️ 最初から冒険スタート！");
+      });
+
+      el.resultPlayAgainBtn.addEventListener("click", function () {
+        startStage();
+      });
+      el.resultCloseBtn.addEventListener("click", function () {
+        el.resultModal.classList.remove("open");
+      });
+
+      // クイズ4択クリック
+      el.quizChoicesGrid.addEventListener("click", function (e) {
+        const btn = e.target.closest(".quiz-choice-btn");
+        if (!btn) return;
+        handleQuizAnswer(btn.getAttribute("data-choice"), btn);
+      });
+
+      // ⚔️ クイズアタックボタン（近くの敵へバトル突入または自動接近）
+      el.attackBtn.addEventListener("click", function () {
+        if (config.bgmEnabled && !bgmInterval) startBgmLoop();
+        if (game.phase !== "explore") return;
+        const nearest = findNearestEnemyInArea();
+        if (nearest.enemy) {
+          if (nearest.dist < 170) {
+            openQuizBattle(nearest.enemy);
+          } else {
+            game.player.targetTap = { x: nearest.enemy.x - 60, y: nearest.enemy.y };
+            showToast("🏃 敵に向かってダッシュ！");
+          }
+        } else if (game.goVisible) {
+          game.player.targetTap = { x: AREA_DEFS[game.currentArea].maxX + 60, y: 325 };
+        }
+      });
+
+      // キャンバス直接タップ移動
+      el.gameCanvas.addEventListener("click", function (e) {
+        if (config.bgmEnabled && !bgmInterval) startBgmLoop();
+        if (game.phase !== "explore") return;
+        const rect = el.gameCanvas.getBoundingClientRect();
+        const scaleX = VIEW_W / rect.width;
+        const scaleY = VIEW_H / rect.height;
+        const tx = (e.clientX - rect.left) * scaleX + game.cameraX;
+        const ty = Math.max(LANE_MIN_Y, Math.min(LANE_MAX_Y, (e.clientY - rect.top) * scaleY));
+        game.player.targetTap = { x: tx, y: ty };
+      });
+
+      // 仮想Dパッド（マウス・タッチ両対応）
+      ["up", "down", "left", "right"].forEach(function (dir) {
+        const btnId = "btn" + dir.charAt(0).toUpperCase() + dir.slice(1);
+        const btn = document.getElementById(btnId);
+        if (!btn) return;
+        const onDown = function (e) {
+          e.preventDefault();
+          if (config.bgmEnabled && !bgmInterval) startBgmLoop();
+          keys[dir] = true;
+          btn.classList.add("pressed");
+        };
+        const onUp = function () {
+          keys[dir] = false;
+          btn.classList.remove("pressed");
+        };
+        btn.addEventListener("mousedown", onDown);
+        btn.addEventListener("touchstart", onDown, { passive: false });
+        window.addEventListener("mouseup", onUp);
+        window.addEventListener("touchend", onUp);
+      });
+
+      // キーボード操作（矢印/WASD・Space・1〜4キーでクイズ回答）
+      window.addEventListener("keydown", function (e) {
+        if (el.customModal.classList.contains("open")) return;
+        if (game.phase === "quiz") {
+          if (e.key >= "1" && e.key <= "4") {
+            const btns = el.quizChoicesGrid.querySelectorAll(".quiz-choice-btn");
+            const idx = Number(e.key) - 1;
+            if (btns[idx]) handleQuizAnswer(btns[idx].getAttribute("data-choice"), btns[idx]);
+          }
+          return;
+        }
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") { keys.up = true; e.preventDefault(); }
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") { keys.down = true; e.preventDefault(); }
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") { keys.left = true; e.preventDefault(); }
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") { keys.right = true; e.preventDefault(); }
+        if (e.key === " " || e.key === "Enter") {
+          const nearest = findNearestEnemyInArea();
+          if (nearest.enemy && nearest.dist < 180) openQuizBattle(nearest.enemy);
+        }
+      });
+      window.addEventListener("keyup", function (e) {
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") keys.up = false;
+        if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") keys.down = false;
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+      });
+
+      // 先生カスタム問題モーダル
+      el.openCustomBtn.addEventListener("click", function () {
+        el.customTextarea.value = config.customText || "";
+        el.customModal.classList.add("open");
+      });
+      function closeCustomModal() { el.customModal.classList.remove("open"); }
+      el.customCloseBtn.addEventListener("click", closeCustomModal);
+      el.customCancelBtn.addEventListener("click", closeCustomModal);
+      el.customSaveBtn.addEventListener("click", function () {
+        config.customText = el.customTextarea.value;
+        if (parseCustomQuizzes(config.customText).length > 0) {
+          config.subject = "custom";
+        }
+        saveConfig();
+        syncSetupButtons();
+        closeCustomModal();
+        showToast("✅ カスタム問題を保存しました！");
+      });
+
+      startStage();
+      tickLoop();
+    })();
+  </script>
+</body>
+</html>

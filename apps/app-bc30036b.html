@@ -1,0 +1,2391 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>体育大会 3D隊形シミュレーター</title>
+  <style>
+    :root {
+      --primary: #4F7CFF;
+      --primary-dark: #355FE0;
+      --accent: #FFB547;
+      --safe: #2EBD85;
+      --danger: #FF6B6B;
+      --bg: #F7F9FF;
+      --text: #2B2D42;
+      --muted: #64748B;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --border: rgba(43, 45, 66, 0.13);
+      --shadow: 0 8px 28px rgba(43, 45, 66, 0.15);
+      --font: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      color: var(--text);
+      background: linear-gradient(180deg, #BFE0FF 0%, #E6F3FF 55%, #F7F9FF 100%);
+    }
+
+    /* 3Dキャンバス */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas-container.mode-drag {
+      cursor: pointer;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* 2Dオーバーレイラベル層 */
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .stage-label {
+      position: absolute;
+      transform: translate(-50%, -100%);
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(43, 45, 66, 0.85);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 3px 8px rgba(43, 45, 66, 0.22);
+    }
+
+    .point-label {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(71, 85, 105, 0.35);
+      color: #334155;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .wp-badge {
+      position: absolute;
+      transform: translate(-50%, -130%);
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 3px 8px rgba(43, 45, 66, 0.3);
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    .route-editor-box {
+      background: #F5F3FF;
+      border: 1.5px solid #C4B5FD;
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .route-hint {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #4C1D95;
+      line-height: 1.4;
+    }
+
+    /* 上部バー */
+    #top-bar {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .title-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .title-pill h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .edit-mode-bar {
+      display: flex;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .mode-pill {
+      height: 38px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .mode-pill:hover {
+      background: #EEF3FF;
+    }
+    .mode-pill.active {
+      background: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .icon-btn {
+      min-width: 44px;
+      height: 46px;
+      padding: 0 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--card-bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary-dark);
+    }
+
+    /* 左操作パネル */
+    #control-panel {
+      position: fixed;
+      top: 66px;
+      left: 12px;
+      bottom: 84px;
+      width: 292px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    #control-panel.collapsed {
+      transform: translateX(-316px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .panel-scroll {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin: 0 0 7px 2px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 5px;
+    }
+
+    .ui-btn {
+      min-height: 40px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .ui-btn:hover { background: #F0F5FF; border-color: #B4C6FC; }
+    .ui-btn:active { transform: scale(0.96); }
+    .ui-btn.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #FFFFFF;
+    }
+    .ui-btn.safe-active {
+      background: var(--safe);
+      border-color: #15803D;
+      color: #FFFFFF;
+    }
+    .ui-btn.warn-active {
+      background: #FF9F1C;
+      border-color: #D97706;
+      color: #FFFFFF;
+    }
+    .ui-btn.danger-btn {
+      color: #DC2626;
+      border-color: #FECACA;
+      background: #FEF2F2;
+    }
+
+    .setting-card {
+      background: #F4F7FF;
+      border: 1.5px solid #DBEAFE;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .range-row > span:first-child {
+      white-space: nowrap;
+      flex-shrink: 0;
+      min-width: 74px;
+    }
+    .range-row input[type="range"] {
+      flex: 1;
+      min-width: 0;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .range-val {
+      min-width: 52px;
+      text-align: right;
+      white-space: nowrap;
+      flex-shrink: 0;
+      color: var(--primary-dark);
+    }
+
+    .ui-select {
+      width: 100%;
+      height: 40px;
+      padding: 0 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .class-chip-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .class-chip {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background: #FFFFFF;
+      font-family: var(--font);
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    }
+    .class-chip.active {
+      border-color: var(--text);
+      background: #EEF3FF;
+    }
+    .class-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* 下部タイムラインバー */
+    #timeline-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      min-height: 62px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .play-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .scene-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      overflow-x: auto;
+      padding: 2px 0;
+    }
+
+    .scene-tab {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .scene-tab.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(79, 124, 255, 0.3);
+    }
+
+    .camera-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .camera-bar .ui-btn {
+      min-height: 38px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+    }
+
+    /* トースト通知 */
+    #toast {
+      position: fixed;
+      top: 68px;
+      right: 12px;
+      background: rgba(43, 45, 66, 0.9);
+      color: #FFFFFF;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 30;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* エラーフォールバック */
+    #error-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+    }
+    #error-overlay.show { display: flex; }
+    .error-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 480px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    @media (max-width: 960px) {
+      #control-panel { width: 256px; bottom: 118px; }
+      .title-pill h1 { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- 3Dキャンバス -->
+  <div id="canvas-container" aria-label="体育大会3D運動場エリア"></div>
+  <div id="labels-layer"></div>
+
+  <!-- 上部バー -->
+  <header id="top-bar">
+    <div class="top-group">
+      <button id="btn-toggle-panel" class="icon-btn active" type="button">☰ 設定</button>
+      <div class="title-pill">
+        <h1>体育大会 3D隊形シミュレーター</h1>
+        <span id="badge-count" class="status-badge">4クラス・120人</span>
+      </div>
+    </div>
+
+    <div class="top-group">
+      <div class="edit-mode-bar" role="group" aria-label="操作モード切替">
+        <button class="mode-pill active" data-edit="orbit" type="button">🔄 視点回転</button>
+        <button class="mode-pill" data-edit="drag_one" type="button">✋ 1人移動</button>
+        <button class="mode-pill" data-edit="drag_class" type="button">👥 クラス移動</button>
+        <button class="mode-pill" data-edit="route_edit" type="button">🛣 ルート指定</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 左操作パネル -->
+  <aside id="control-panel" aria-label="隊形設定パネル">
+    <div class="panel-scroll">
+      <!-- ① 人数・クラス・手具 -->
+      <section>
+        <h2 class="section-title">① 人数・クラス・手具（最大240人）</h2>
+        <div class="setting-card">
+          <div class="range-row">
+            <span>クラス数</span>
+            <input id="input-classes" type="range" min="1" max="8" value="4" />
+            <span id="val-classes" class="range-val">4クラス</span>
+          </div>
+          <div class="range-row">
+            <span>1クラス人数</span>
+            <input id="input-per-class" type="range" min="5" max="30" value="30" />
+            <span id="val-per-class" class="range-val">30人</span>
+          </div>
+          <div style="font-size:12px; font-weight:800; color:var(--muted); display:flex; justify-content:space-between;">
+            <span>手具（小道具）</span>
+            <span id="val-total" style="color:var(--primary-dark);">合計 120人</span>
+          </div>
+          <div class="grid-2" id="prop-buttons">
+            <button class="ui-btn" data-prop="none" type="button">🙌 手ぶら</button>
+            <button class="ui-btn active" data-prop="pompom" type="button">✨ ポンポン</button>
+            <button class="ui-btn" data-prop="flag" type="button">🚩 フラッグ</button>
+            <button class="ui-btn" data-prop="naruko" type="button">🎵 鳴子</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ② 定番隊形プリセット -->
+      <section>
+        <h2 class="section-title">② 現在の場面の隊形プリセット</h2>
+        <div class="grid-2" id="preset-buttons">
+          <button class="ui-btn" data-preset="grid" type="button">⬜ 整列（四角）</button>
+          <button class="ui-btn" data-preset="stagger" type="button">💠 千鳥（交互）</button>
+          <button class="ui-btn" data-preset="blocks" type="button">🟦 クラス別</button>
+          <button class="ui-btn" data-preset="circle" type="button">⭕ 大きな円</button>
+          <button class="ui-btn" data-preset="double_circle" type="button">◎ 二重円</button>
+          <button class="ui-btn" data-preset="v_shape" type="button">🔽 V字隊形</button>
+          <button class="ui-btn" data-preset="inv_v" type="button">🔼 逆V字（山）</button>
+          <button class="ui-btn" data-preset="diagonal" type="button">📐 斜めライン</button>
+          <button class="ui-btn" data-preset="cross" type="button">✖ クロス隊形</button>
+          <button class="ui-btn" data-preset="entrance" type="button">🚪 入場待機</button>
+        </div>
+      </section>
+
+      <!-- ③ 場面の動き・ポーズ -->
+      <section>
+        <h2 class="section-title">③ この場面の動き・ポーズ</h2>
+        <select id="select-pose" class="ui-select">
+          <option value="stand">立ち（気をつけ）</option>
+          <option value="crouch">しゃがみ（待機）</option>
+          <option value="banzai">バンザイ・決めポーズ</option>
+          <option value="dance">左右リズムダンス（手具振り）</option>
+          <option value="wave_lr">ウェーブ（左 → 右）</option>
+          <option value="wave_fb">ウェーブ（前 → 後ろ）</option>
+          <option value="soran">ソーラン構え（腰を落とす）</option>
+        </select>
+      </section>
+
+      <!-- ④ 次の場面への移動ルート指定 -->
+      <section>
+        <h2 class="section-title">④ 次の場面への移動ルート設定</h2>
+        <div class="route-editor-box">
+          <select id="select-route-style" class="ui-select">
+            <option value="straight">直線（最短ルート）</option>
+            <option value="arc_out">外回りカーブ（左右に広がる）</option>
+            <option value="swirl_cw">時計回りカーブ（渦巻き）</option>
+            <option value="swirl_ccw">反時計回りカーブ（渦巻き）</option>
+            <option value="custom">✏️ 自分でルートを指定（地図クリック）</option>
+          </select>
+
+          <div id="custom-route-controls" style="display:none; flex-direction:column; gap:6px;">
+            <div style="font-size:11.5px; font-weight:800; color:#4C1D95;">ルートを作る対象クラス：</div>
+            <select id="select-route-target" class="ui-select"></select>
+            <div class="route-hint">
+              運動場の好きな場所をクリックすると、その地点を通るカーブ軌道（経由点）を追加できます。
+            </div>
+            <div class="grid-2">
+              <button id="btn-route-undo" class="ui-btn" style="min-height:34px; font-size:12px;" type="button">↩ 1つ戻す</button>
+              <button id="btn-route-clear" class="ui-btn danger-btn" style="min-height:34px; font-size:12px;" type="button">🗑 クリア</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ⑤ 指導・表示ツール -->
+      <section>
+        <h2 class="section-title">⑤ 指導・表示サポート</h2>
+        <div style="display:flex; flex-direction:column; gap:7px;">
+          <button id="btn-show-trails" class="ui-btn" type="button">🧭 次の場面への移動ライン：OFF</button>
+          <button id="btn-show-points" class="ui-btn active" type="button">📍 グラウンド目印ポイント：ON</button>
+
+          <div style="font-size:12px; font-weight:800; color:var(--muted); margin-top:2px;">特定クラスを強調して確認</div>
+          <div id="class-filter-chips" class="class-chip-grid"></div>
+
+          <div class="grid-2" style="margin-top:4px;">
+            <button id="btn-export-json" class="ui-btn" type="button">💾 保存(JSON)</button>
+            <button id="btn-import-json" class="ui-btn" type="button">📂 読込(JSON)</button>
+          </div>
+          <input id="file-import-input" type="file" accept=".json" style="display:none;" />
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- 下部タイムライン＆視点バー -->
+  <footer id="timeline-bar" aria-label="場面タイムラインと視点切替">
+    <div class="play-controls">
+      <button id="btn-play-all" class="ui-btn safe-active" style="min-width:106px;" type="button">▶ 連続再生</button>
+      <button id="btn-add-scene" class="ui-btn" type="button">＋ 場面追加</button>
+      <button id="btn-del-scene" class="ui-btn danger-btn" type="button" title="現在の場面を削除">🗑</button>
+    </div>
+
+    <div id="scene-tabs" class="scene-tabs" aria-label="場面一覧"></div>
+
+    <div class="camera-bar" aria-label="視点プリセット">
+      <button class="ui-btn" data-view="iso" type="button">全体</button>
+      <button class="ui-btn" data-view="podium" type="button">朝礼台</button>
+      <button class="ui-btn" data-view="parents" type="button">保護者席</button>
+      <button class="ui-btn" data-view="top" type="button">真上から</button>
+      <button class="ui-btn" data-view="reset" type="button">リセット</button>
+    </div>
+  </footer>
+
+  <!-- エラーフォールバック -->
+  <div id="error-overlay">
+    <div class="error-card">
+      <h2 style="margin-top:0;">3D表示の準備ができませんでした</h2>
+      <p style="line-height:1.6;">
+        3D描画ライブラリ（Three.js）の読み込みに失敗しました。<br />
+        インターネット接続をご確認のうえ、再読み込みしてください。
+      </p>
+    </div>
+  </div>
+
+  <!-- Three.js（CDN版） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      if (typeof THREE === 'undefined') {
+        document.getElementById('error-overlay').classList.add('show');
+        return;
+      }
+
+      // ============================================================
+      // 定数・クラスカラー定義（最大8クラス × 30人 = 240人）
+      // ============================================================
+      const STORAGE_KEY = 'sports_day_3d_formation_v1';
+
+      const CLASS_COLORS = [
+        { name: '1組', hex: '#EF4444', num: 0xEF4444 },
+        { name: '2組', hex: '#3B82F6', num: 0x3B82F6 },
+        { name: '3組', hex: '#EAB308', num: 0xEAB308 },
+        { name: '4組', hex: '#22C55E', num: 0x22C55E },
+        { name: '5組', hex: '#A855F7', num: 0xA855F7 },
+        { name: '6組', hex: '#F97316', num: 0xF97316 },
+        { name: '7組', hex: '#06B6D4', num: 0x06B6D4 },
+        { name: '8組', hex: '#EC4899', num: 0xEC4899 }
+      ];
+
+      // 視点プリセット（北 -Z: 朝礼台・本部 / 南 +Z: 保護者席）
+      const CAMERA_PRESETS = {
+        iso:     { target: [0, 1.5, 0],  radius: 92, theta: 0.30, phi: 0.92 },
+        podium:  { target: [0, 2.0, 2],  radius: 46, theta: Math.PI, phi: 1.24 }, // 朝礼台（北→南を見る）
+        parents: { target: [0, 2.0, -2], radius: 48, theta: 0.0, phi: 1.24 },     // 保護者席（南→北を見る）
+        top:     { target: [0, 0, 0],    radius: 96, theta: 0.0, phi: 0.08 }      // 真上から
+      };
+
+      // ============================================================
+      // アプリ状態
+      // ============================================================
+      const state = {
+        numClasses: 4,
+        perClass: 30,
+        propType: 'pompom',       // 'none' | 'pompom' | 'flag' | 'naruko'
+        editMode: 'orbit',        // 'orbit' | 'drag_one' | 'drag_class'
+        highlightClass: -1,       // -1: 全クラス / 0..7: 特定クラス
+        showTrails: false,
+        showPoints: true,
+        scenes: [],               // { id, name, pose, positions: [{x, z}, ...] }
+        currentSceneIndex: 0,
+        isPlaying: false,
+        playSceneFrom: 0,
+        playPhase: 'hold',        // 'hold' | 'move'
+        playTimer: 0,
+        holdDuration: 2.2,
+        moveDuration: 3.0
+      };
+
+      function getTotalStudents() {
+        return Math.min(240, state.numClasses * state.perClass);
+      }
+
+      // ============================================================
+      // 定番隊形プリセット計算（最大240人に自動対応）
+      // ============================================================
+      function computePresetPositions(preset, numClasses, perClass) {
+        const total = Math.min(240, numClasses * perClass);
+        const positions = [];
+
+        if (preset === 'grid' || preset === 'stagger') {
+          const cols = Math.min(20, Math.max(8, Math.ceil(Math.sqrt(total * 1.75))));
+          const rows = Math.ceil(total / cols);
+          const spacingX = Math.min(3.0, 56 / Math.max(1, cols - 1));
+          const spacingZ = Math.min(2.8, 30 / Math.max(1, rows - 1));
+          for (let i = 0; i < total; i++) {
+            const r = Math.floor(i / cols);
+            const c = i % cols;
+            const rowCount = (r === rows - 1) ? (total - r * cols) : cols;
+            const staggerOff = (preset === 'stagger' && r % 2 === 1) ? spacingX * 0.45 : 0;
+            const x = (c - (rowCount - 1) / 2) * spacingX + staggerOff;
+            const z = (r - (rows - 1) / 2) * spacingZ;
+            positions.push({ x, z });
+          }
+        } else if (preset === 'blocks') {
+          const blockCols = Math.min(4, numClasses);
+          const blockRows = Math.ceil(numClasses / blockCols);
+          const subCols = Math.ceil(Math.sqrt(perClass * 1.2));
+          const subRows = Math.ceil(perClass / subCols);
+          const blockW = 58 / blockCols;
+          const blockD = 30 / blockRows;
+          for (let cls = 0; cls < numClasses; cls++) {
+            const bc = cls % blockCols;
+            const br = Math.floor(cls / blockCols);
+            const cx = (bc - (blockCols - 1) / 2) * blockW;
+            const cz = (br - (blockRows - 1) / 2) * blockD;
+            const sx = Math.min(2.4, (blockW - 3.0) / Math.max(1, subCols));
+            const sz = Math.min(2.4, (blockD - 3.0) / Math.max(1, subRows));
+            for (let k = 0; k < perClass; k++) {
+              if (positions.length >= 240) break;
+              const sr = Math.floor(k / subCols);
+              const sc = k % subCols;
+              positions.push({
+                x: cx + (sc - (subCols - 1) / 2) * sx,
+                z: cz + (sr - (subRows - 1) / 2) * sz
+              });
+            }
+          }
+        } else if (preset === 'circle') {
+          const rx = 25;
+          const rz = 16;
+          for (let i = 0; i < total; i++) {
+            const angle = (i / total) * Math.PI * 2 - Math.PI / 2;
+            positions.push({ x: Math.cos(angle) * rx, z: Math.sin(angle) * rz });
+          }
+        } else if (preset === 'double_circle') {
+          const innerCount = Math.floor(total * 0.38);
+          const outerCount = total - innerCount;
+          for (let i = 0; i < total; i++) {
+            if (i < innerCount) {
+              const a = (i / Math.max(1, innerCount)) * Math.PI * 2 - Math.PI / 2;
+              positions.push({ x: Math.cos(a) * 12, z: Math.sin(a) * 8.5 });
+            } else {
+              const a = ((i - innerCount) / Math.max(1, outerCount)) * Math.PI * 2 - Math.PI / 2;
+              positions.push({ x: Math.cos(a) * 25.5, z: Math.sin(a) * 16.5 });
+            }
+          }
+        } else if (preset === 'v_shape' || preset === 'inv_v') {
+          const layers = Math.max(2, Math.ceil(total / 26));
+          const dir = preset === 'v_shape' ? 1 : -1;
+          for (let i = 0; i < total; i++) {
+            const layer = Math.floor(i / Math.ceil(total / layers));
+            const idxInLayer = i % Math.ceil(total / layers);
+            const countInLayer = Math.min(Math.ceil(total / layers), total - layer * Math.ceil(total / layers));
+            const t = countInLayer <= 1 ? 0 : (idxInLayer / (countInLayer - 1)) * 2 - 1; // -1..1
+            const x = t * 28;
+            const z = dir * (11 - Math.abs(t) * 22) + (layer - (layers - 1) / 2) * 2.6;
+            positions.push({ x, z: Math.max(-17, Math.min(17, z)) });
+          }
+        } else if (preset === 'diagonal') {
+          const lines = Math.max(3, Math.ceil(total / 24));
+          const perLine = Math.ceil(total / lines);
+          for (let i = 0; i < total; i++) {
+            const l = Math.floor(i / perLine);
+            const k = i % perLine;
+            const cnt = Math.min(perLine, total - l * perLine);
+            const t = cnt <= 1 ? 0 : (k / (cnt - 1)) * 2 - 1;
+            const x = t * 24 + (l - (lines - 1) / 2) * 3.8;
+            const z = t * 12 - (l - (lines - 1) / 2) * 2.2;
+            positions.push({ x: Math.max(-30, Math.min(30, x)), z: Math.max(-17, Math.min(17, z)) });
+          }
+        } else if (preset === 'cross') {
+          const half = Math.ceil(total / 2);
+          for (let i = 0; i < total; i++) {
+            const isArm1 = i < half;
+            const idx = isArm1 ? i : (i - half);
+            const cnt = isArm1 ? half : (total - half);
+            const row = idx % 2;
+            const col = Math.floor(idx / 2);
+            const colMax = Math.max(1, Math.ceil(cnt / 2) - 1);
+            const t = (col / colMax) * 2 - 1;
+            const offset = (row === 0 ? -1.1 : 1.1);
+            if (isArm1) {
+              positions.push({ x: t * 26 + offset, z: t * 15 - offset });
+            } else {
+              positions.push({ x: t * 26 + offset, z: -t * 15 - offset });
+            }
+          }
+        } else if (preset === 'entrance') {
+          // 西側入場門付近に整列待機
+          const cols = Math.min(8, Math.max(4, Math.ceil(Math.sqrt(total * 0.5))));
+          const rows = Math.ceil(total / cols);
+          for (let i = 0; i < total; i++) {
+            const r = Math.floor(i / cols);
+            const c = i % cols;
+            positions.push({
+              x: -36 + c * 1.8,
+              z: (r - (rows - 1) / 2) * Math.min(1.9, 32 / Math.max(1, rows))
+            });
+          }
+        }
+
+        return positions;
+      }
+
+      // ============================================================
+      // Three.js シーン初期化
+      // ============================================================
+      const container = document.getElementById('canvas-container');
+      const labelsLayer = document.getElementById('labels-layer');
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.5, 500);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      // ライティング（白飛びを抑えつつ立体感がくっきり出るバランス）
+      const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0xB8D0E8, 0.62);
+      hemiLight.position.set(0, 80, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xFFFDF5, 0.58);
+      dirLight.position.set(35, 75, 45);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 10;
+      dirLight.shadow.camera.far = 200;
+      const sh = 55;
+      dirLight.shadow.camera.left = -sh;
+      dirLight.shadow.camera.right = sh;
+      dirLight.shadow.camera.top = sh;
+      dirLight.shadow.camera.bottom = -sh;
+      dirLight.shadow.bias = -0.0008;
+      scene.add(dirLight);
+
+      // ============================================================
+      // 汎用3D運動場（トラック・本部テント・朝礼台・保護者席・入退場門・ポイント目印）
+      // ============================================================
+      const stageLabelDefs = [];
+      const pointGroup = new THREE.Group();
+      const pointLabelDefs = [];
+      scene.add(pointGroup);
+
+      function buildSportsField() {
+        const g = new THREE.Group();
+
+        // 外周の芝生ベース（白飛びしない落ち着いた芝生グリーン）
+        const grass = new THREE.Mesh(
+          new THREE.PlaneGeometry(180, 140),
+          new THREE.MeshBasicMaterial({ color: 0xA8D8A0 })
+        );
+        grass.rotation.x = -Math.PI / 2;
+        grass.position.y = -0.08;
+        g.add(grass);
+
+        // 運動場グラウンド＋陸上トラック（Canvasテクスチャ・MeshBasicMaterialで白飛びゼロ）
+        const cvs = document.createElement('canvas');
+        cvs.width = 1024;
+        cvs.height = 640;
+        const ctx = cvs.getContext('2d');
+        ctx.fillStyle = '#DEC8A2';
+        ctx.fillRect(0, 0, 1024, 640);
+
+        // トラックの内側を少し明るい砂色にしてコントラストを強調
+        ctx.fillStyle = '#E8D6B5';
+        ctx.beginPath();
+        ctx.ellipse(512, 320, 385, 204, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 陸上トラック（白線4レーン）
+        ctx.strokeStyle = '#FFFFFF';
+        const drawOval = (rx, ry, lw) => {
+          ctx.lineWidth = lw;
+          ctx.beginPath();
+          ctx.moveTo(512 - rx + ry, 320 - ry);
+          ctx.lineTo(512 + rx - ry, 320 - ry);
+          ctx.arc(512 + rx - ry, 320, ry, -Math.PI / 2, Math.PI / 2);
+          ctx.lineTo(512 - rx + ry, 320 + ry);
+          ctx.arc(512 - rx + ry, 320, ry, Math.PI / 2, (3 * Math.PI) / 2);
+          ctx.closePath();
+          ctx.stroke();
+        };
+        drawOval(460, 275, 6);
+        drawOval(436, 252, 3);
+        drawOval(412, 229, 3);
+        drawOval(388, 206, 6);
+
+        // 中央の十字基準線（点線）
+        ctx.strokeStyle = 'rgba(255,255,255,0.6)';
+        ctx.setLineDash([12, 10]);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(120, 320);
+        ctx.lineTo(904, 320);
+        ctx.moveTo(512, 80);
+        ctx.lineTo(512, 560);
+        ctx.stroke();
+
+        const fieldTex = new THREE.CanvasTexture(cvs);
+        const fieldMesh = new THREE.Mesh(
+          new THREE.PlaneGeometry(92, 56),
+          new THREE.MeshBasicMaterial({ map: fieldTex })
+        );
+        fieldMesh.rotation.x = -Math.PI / 2;
+        fieldMesh.position.y = -0.02;
+        g.add(fieldMesh);
+
+        // ---- 北側：本部テント（3張）＆ 朝礼台 ----
+        const tentRoofMat = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.75 });
+        const tentTrimMat = new THREE.MeshStandardMaterial({ color: 0x3B82F6, roughness: 0.6 });
+        const poleMat = new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.5 });
+        const tentXs = [-14, 0, 14];
+        for (const tx of tentXs) {
+          const tent = new THREE.Group();
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(6.8, 2.2, 4), tentRoofMat);
+          roof.rotation.y = Math.PI / 4;
+          roof.scale.set(1.25, 1, 0.72);
+          roof.position.y = 4.4;
+          roof.castShadow = true;
+          tent.add(roof);
+
+          // テントの垂れ幕（青いラインで視認性アップ）
+          const trim = new THREE.Mesh(new THREE.BoxGeometry(9.8, 0.45, 5.8), tentTrimMat);
+          trim.position.y = 3.25;
+          tent.add(trim);
+
+          const poles = [[-4.8, -2.8], [4.8, -2.8], [-4.8, 2.8], [4.8, 2.8]];
+          for (const [px, pz] of poles) {
+            const p = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 3.4, 6), poleMat);
+            p.position.set(px, 1.7, pz);
+            tent.add(p);
+          }
+          tent.position.set(tx, 0, -32.5);
+          g.add(tent);
+        }
+
+        // 朝礼台（本部テント前）
+        const podium = new THREE.Mesh(
+          new THREE.BoxGeometry(3.4, 1.1, 2.2),
+          new THREE.MeshStandardMaterial({ color: 0x64748B, roughness: 0.7 })
+        );
+        podium.position.set(0, 0.55, -26.5);
+        podium.castShadow = true;
+        g.add(podium);
+
+        // ---- 南側：保護者席・観覧エリア ----
+        const seatMat = new THREE.MeshStandardMaterial({ color: 0x60A5FA, roughness: 0.85 });
+        const seatSheet = new THREE.Mesh(new THREE.BoxGeometry(66, 0.15, 7.5), seatMat);
+        seatSheet.position.set(0, 0.08, 32.5);
+        seatSheet.receiveShadow = true;
+        g.add(seatSheet);
+
+        // ---- 西側：入場門 ／ 東側：退場門 ----
+        const makeGate = (xPos, colorHex) => {
+          const gate = new THREE.Group();
+          const mat = new THREE.MeshStandardMaterial({ color: colorHex, roughness: 0.6 });
+          const p1 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5.2, 0.6), mat);
+          p1.position.set(0, 2.6, -4.2);
+          const p2 = new THREE.Mesh(new THREE.BoxGeometry(0.6, 5.2, 0.6), mat);
+          p2.position.set(0, 2.6, 4.2);
+          const bar = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.0, 9.4), mat);
+          bar.position.set(0, 5.2, 0);
+          p1.castShadow = p2.castShadow = bar.castShadow = true;
+          gate.add(p1, p2, bar);
+          gate.position.set(xPos, 0, 0);
+          return gate;
+        };
+        g.add(makeGate(-47.5, 0xEF4444));
+        g.add(makeGate(47.5, 0x3B82F6));
+
+        // ステージ看板ラベル
+        stageLabelDefs.push(
+          { text: '⛺ 本部テント・朝礼台（正面）', pos: new THREE.Vector3(0, 6.2, -31) },
+          { text: '👨‍👩‍👧‍👦 保護者席・観覧エリア', pos: new THREE.Vector3(0, 2.5, 33) },
+          { text: '入場門', pos: new THREE.Vector3(-47.5, 6.5, 0) },
+          { text: '退場門', pos: new THREE.Vector3(47.5, 6.5, 0) }
+        );
+
+        // ---- グラウンドのポイント目印（横A〜I × 縦1〜5＋カラーコーン） ----
+        const colNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I'];
+        const markerGeo = new THREE.CylinderGeometry(0.38, 0.38, 0.06, 12);
+        const markerMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF });
+        const coneGeo = new THREE.ConeGeometry(0.45, 1.1, 8);
+        const coneMat = new THREE.MeshStandardMaterial({ color: 0xF97316, roughness: 0.5 });
+
+        for (let ci = 0; ci < colNames.length; ci++) {
+          const px = (ci - 4) * 7.5;
+          // 北端にカラーコーンとアルファベット表示
+          const cone = new THREE.Mesh(coneGeo, coneMat);
+          cone.position.set(px, 0.55, -20.5);
+          pointGroup.add(cone);
+          pointLabelDefs.push({ text: colNames[ci], pos: new THREE.Vector3(px, 1.5, -20.5) });
+
+          for (let ri = 0; ri < 5; ri++) {
+            const pz = (ri - 2) * 8.0;
+            const disk = new THREE.Mesh(markerGeo, markerMat);
+            disk.position.set(px, 0.03, pz);
+            pointGroup.add(disk);
+          }
+        }
+        for (let ri = 0; ri < 5; ri++) {
+          const pz = (ri - 2) * 8.0;
+          pointLabelDefs.push({ text: String(ri + 1), pos: new THREE.Vector3(-34.5, 0.8, pz) });
+        }
+
+        scene.add(g);
+      }
+
+      buildSportsField();
+
+      const stageLabelEls = stageLabelDefs.map((def) => {
+        const el = document.createElement('div');
+        el.className = 'stage-label';
+        el.textContent = def.text;
+        labelsLayer.appendChild(el);
+        return { ...def, el };
+      });
+
+      const pointLabelEls = pointLabelDefs.map((def) => {
+        const el = document.createElement('div');
+        el.className = 'point-label';
+        el.textContent = def.text;
+        labelsLayer.appendChild(el);
+        return { ...def, el };
+      });
+
+      // ============================================================
+      // 児童3Dアバター群（最大240人・ジオメトリ＆マテリアル共有で超軽量）
+      // ============================================================
+      const sharedGeos = {
+        head:   new THREE.SphereGeometry(0.36, 10, 10),
+        hat:    new THREE.SphereGeometry(0.39, 10, 7, 0, Math.PI * 2, 0, Math.PI * 0.55),
+        torso:  new THREE.BoxGeometry(0.66, 0.82, 0.42),
+        arm:    new THREE.BoxGeometry(0.2, 0.68, 0.2),
+        leg:    new THREE.BoxGeometry(0.24, 0.68, 0.24),
+        pompom: new THREE.SphereGeometry(0.28, 8, 8),
+        pole:   new THREE.CylinderGeometry(0.035, 0.035, 1.35, 6),
+        flag:   new THREE.PlaneGeometry(0.85, 0.58),
+        naruko: new THREE.BoxGeometry(0.18, 0.34, 0.08),
+        hitCyl: new THREE.CylinderGeometry(0.75, 0.75, 2.3, 8)
+      };
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xFDE2C4, roughness: 0.7 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.75 });
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0xE2E8F0, roughness: 0.5 });
+      const narukoMat = new THREE.MeshStandardMaterial({ color: 0xFACC15, roughness: 0.5 });
+      const dimmedMat = new THREE.MeshStandardMaterial({ color: 0xCBD5E1, roughness: 0.85, transparent: true, opacity: 0.35 });
+      const invisibleHitMat = new THREE.MeshBasicMaterial({ visible: false });
+
+      const classMats = CLASS_COLORS.map((c) => new THREE.MeshStandardMaterial({ color: c.num, roughness: 0.6 }));
+      const flagMats = CLASS_COLORS.map((c) => new THREE.MeshStandardMaterial({ color: c.num, roughness: 0.5, side: THREE.DoubleSide }));
+
+      const studentsGroup = new THREE.Group();
+      scene.add(studentsGroup);
+
+      const trailGroup = new THREE.Group();
+      scene.add(trailGroup);
+
+      const students = []; // { index, classIdx, root, bodyPivot, torso, hat, leftArm, rightArm, leftLeg, rightLeg, props, hitMesh }
+      let studentHitMeshes = [];
+
+      /**
+       * 現在の人数・クラス数に合わせて児童アバターを再構築
+       */
+      function rebuildStudents() {
+        while (studentsGroup.children.length > 0) {
+          studentsGroup.remove(studentsGroup.children[0]);
+        }
+        students.length = 0;
+        studentHitMeshes = [];
+
+        const total = getTotalStudents();
+        for (let i = 0; i < total; i++) {
+          const classIdx = Math.min(state.numClasses - 1, Math.floor(i / state.perClass));
+          const cMat = classMats[classIdx];
+          const fMat = flagMats[classIdx];
+
+          const root = new THREE.Group();
+          const bodyPivot = new THREE.Group();
+          root.add(bodyPivot);
+
+          const leftLeg = new THREE.Mesh(sharedGeos.leg, pantsMat);
+          leftLeg.position.set(-0.17, 0.34, 0);
+          const rightLeg = new THREE.Mesh(sharedGeos.leg, pantsMat);
+          rightLeg.position.set(0.17, 0.34, 0);
+          bodyPivot.add(leftLeg, rightLeg);
+
+          const torso = new THREE.Mesh(sharedGeos.torso, cMat);
+          torso.position.y = 1.08;
+          torso.castShadow = true;
+          bodyPivot.add(torso);
+
+          const head = new THREE.Mesh(sharedGeos.head, skinMat);
+          head.position.y = 1.78;
+          bodyPivot.add(head);
+
+          const hat = new THREE.Mesh(sharedGeos.hat, cMat);
+          hat.position.y = 1.84;
+          bodyPivot.add(hat);
+
+          // 左腕・右腕ピボット＋3種の手具メッシュ
+          const makeArmWithProps = (xOff, isRight) => {
+            const pivot = new THREE.Group();
+            pivot.position.set(xOff, 1.42, 0);
+
+            const arm = new THREE.Mesh(sharedGeos.arm, cMat);
+            arm.position.y = -0.32;
+            pivot.add(arm);
+
+            const pom = new THREE.Mesh(sharedGeos.pompom, cMat);
+            pom.position.y = -0.74;
+            pivot.add(pom);
+
+            const naruko = new THREE.Mesh(sharedGeos.naruko, narukoMat);
+            naruko.position.set(0, -0.74, 0.1);
+            pivot.add(naruko);
+
+            let flagGrp = null;
+            if (isRight) {
+              flagGrp = new THREE.Group();
+              flagGrp.position.set(0, -0.68, 0.08);
+              const pole = new THREE.Mesh(sharedGeos.pole, poleMat);
+              pole.position.y = -0.5;
+              const cloth = new THREE.Mesh(sharedGeos.flag, fMat);
+              cloth.position.set(0.44, -0.88, 0);
+              flagGrp.add(pole, cloth);
+              pivot.add(flagGrp);
+            }
+
+            return { pivot, arm, pom, naruko, flagGrp };
+          };
+
+          const leftArm = makeArmWithProps(-0.45, false);
+          const rightArm = makeArmWithProps(0.45, true);
+          bodyPivot.add(leftArm.pivot, rightArm.pivot);
+
+          // ドラッグ判定用の透明ヒット円柱
+          const hitMesh = new THREE.Mesh(sharedGeos.hitCyl, invisibleHitMat);
+          hitMesh.position.y = 1.15;
+          hitMesh.userData = { studentIndex: i, classIdx };
+          root.add(hitMesh);
+          studentHitMeshes.push(hitMesh);
+
+          studentsGroup.add(root);
+          students.push({
+            index: i,
+            classIdx,
+            root,
+            bodyPivot,
+            torso,
+            hat,
+            leftArm,
+            rightArm,
+            leftLeg,
+            rightLeg,
+            hitMesh
+          });
+        }
+
+        applyPropVisibility();
+        applyClassHighlight();
+        updateHeaderCountBadge();
+        renderClassFilterChips();
+        renderRouteTargetSelect();
+      }
+
+      function applyPropVisibility() {
+        const p = state.propType;
+        for (const st of students) {
+          st.leftArm.pom.visible = (p === 'pompom');
+          st.rightArm.pom.visible = (p === 'pompom');
+          st.leftArm.naruko.visible = (p === 'naruko');
+          st.rightArm.naruko.visible = (p === 'naruko');
+          if (st.rightArm.flagGrp) {
+            st.rightArm.flagGrp.visible = (p === 'flag');
+          }
+        }
+      }
+
+      function applyClassHighlight() {
+        const hl = state.highlightClass;
+        for (const st of students) {
+          const isDim = (hl !== -1 && st.classIdx !== hl);
+          const mat = isDim ? dimmedMat : classMats[st.classIdx];
+          st.torso.material = mat;
+          st.hat.material = mat;
+          st.leftArm.arm.material = mat;
+          st.rightArm.arm.material = mat;
+          st.leftArm.pom.material = mat;
+          st.rightArm.pom.material = mat;
+        }
+      }
+
+      // ============================================================
+      // 場面データ管理・移動ライン描画
+      // ============================================================
+      function createDefaultScenes() {
+        const nc = state.numClasses;
+        const pc = state.perClass;
+        return [
+          { id: 'sc_1', name: '場面1：整列',      preset: 'grid',          pose: 'stand',   routeStyle: 'straight', routeWaypoints: {}, isCustomEdited: false, positions: computePresetPositions('grid', nc, pc) },
+          { id: 'sc_2', name: '場面2：V字',       preset: 'v_shape',       pose: 'dance',   routeStyle: 'straight', routeWaypoints: {}, isCustomEdited: false, positions: computePresetPositions('v_shape', nc, pc) },
+          { id: 'sc_3', name: '場面3：二重円',    preset: 'double_circle', pose: 'wave_lr', routeStyle: 'straight', routeWaypoints: {}, isCustomEdited: false, positions: computePresetPositions('double_circle', nc, pc) },
+          { id: 'sc_4', name: '場面4：フィナーレ', preset: 'stagger',       pose: 'banzai',  routeStyle: 'straight', routeWaypoints: {}, isCustomEdited: false, positions: computePresetPositions('stagger', nc, pc) }
+        ];
+      }
+
+      function ensureSceneRouteFields(sc) {
+        if (!sc.routeStyle) sc.routeStyle = 'straight';
+        if (!sc.routeWaypoints || typeof sc.routeWaypoints !== 'object') sc.routeWaypoints = {};
+      }
+
+      function normalizeScenePositions() {
+        const total = getTotalStudents();
+        const fallback = computePresetPositions('grid', state.numClasses, state.perClass);
+        for (const sc of state.scenes) {
+          ensureSceneRouteFields(sc);
+          if (!sc.positions || sc.positions.length !== total) {
+            if (sc.preset && !sc.isCustomEdited) {
+              sc.positions = computePresetPositions(sc.preset, state.numClasses, state.perClass);
+            } else {
+              const nextPos = [];
+              for (let i = 0; i < total; i++) {
+                nextPos.push(sc.positions && sc.positions[i] ? { ...sc.positions[i] } : { ...fallback[i] });
+              }
+              sc.positions = nextPos;
+            }
+          }
+        }
+      }
+
+      // ============================================================
+      // 次の場面への移動ルート計算（直線・カーブ・クラス別自作ルート）
+      // ============================================================
+      const waypointPinGroup = new THREE.Group();
+      scene.add(waypointPinGroup);
+      let wpBadgeItems = []; // { el, pos: THREE.Vector3 }
+
+      /**
+       * scA → scB の移動に向けたクラス別重心とCatmullRom曲線を事前計算
+       */
+      function buildTransitionCache(scA, scB) {
+        ensureSceneRouteFields(scA);
+        const classCentroidsA = [];
+        const classCentroidsB = [];
+        const classCounts = new Array(state.numClasses).fill(0);
+        for (let c = 0; c < state.numClasses; c++) {
+          classCentroidsA.push({ x: 0, z: 0 });
+          classCentroidsB.push({ x: 0, z: 0 });
+        }
+        let allAx = 0, allAz = 0, allBx = 0, allBz = 0;
+        const n = students.length;
+        for (let i = 0; i < n; i++) {
+          const c = students[i].classIdx;
+          const a = scA.positions[i] || { x: 0, z: 0 };
+          const b = scB.positions[i] || { x: 0, z: 0 };
+          classCentroidsA[c].x += a.x;
+          classCentroidsA[c].z += a.z;
+          classCentroidsB[c].x += b.x;
+          classCentroidsB[c].z += b.z;
+          classCounts[c]++;
+          allAx += a.x; allAz += a.z;
+          allBx += b.x; allBz += b.z;
+        }
+        for (let c = 0; c < state.numClasses; c++) {
+          const cnt = Math.max(1, classCounts[c]);
+          classCentroidsA[c].x /= cnt;
+          classCentroidsA[c].z /= cnt;
+          classCentroidsB[c].x /= cnt;
+          classCentroidsB[c].z /= cnt;
+        }
+        const allCentA = { x: allAx / Math.max(1, n), z: allAz / Math.max(1, n) };
+        const allCentB = { x: allBx / Math.max(1, n), z: allBz / Math.max(1, n) };
+
+        // 自作ルート用の曲線生成（クラス固有優先、なければ全クラス共通）
+        const classCurves = new Array(state.numClasses).fill(null);
+        const allWps = scA.routeWaypoints.all || [];
+        let allCurve = null;
+        if (allWps.length > 0) {
+          const pts = [
+            new THREE.Vector3(allCentA.x, 0, allCentA.z),
+            ...allWps.map((w) => new THREE.Vector3(w.x, 0, w.z)),
+            new THREE.Vector3(allCentB.x, 0, allCentB.z)
+          ];
+          allCurve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.35);
+        }
+
+        for (let c = 0; c < state.numClasses; c++) {
+          const wps = scA.routeWaypoints[String(c)] || [];
+          if (wps.length > 0) {
+            const pts = [
+              new THREE.Vector3(classCentroidsA[c].x, 0, classCentroidsA[c].z),
+              ...wps.map((w) => new THREE.Vector3(w.x, 0, w.z)),
+              new THREE.Vector3(classCentroidsB[c].x, 0, classCentroidsB[c].z)
+            ];
+            classCurves[c] = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.35);
+          }
+        }
+
+        return { classCentroidsA, classCentroidsB, allCentA, allCentB, classCurves, allCurve };
+      }
+
+      const tmpCurvePt = new THREE.Vector3();
+
+      /**
+       * 進行度 t (0..1) における児童 i の位置 {x, z} を算出
+       */
+      function computeTransitionPosition(scA, scB, i, classIdx, t, cache) {
+        const a = scA.positions[i] || { x: 0, z: 0 };
+        const b = scB.positions[i] || { x: 0, z: 0 };
+        const style = scA.routeStyle || 'straight';
+
+        if (style === 'custom' && cache) {
+          if (cache.classCurves[classIdx]) {
+            cache.classCurves[classIdx].getPoint(t, tmpCurvePt);
+            const ca = cache.classCentroidsA[classIdx];
+            const cb = cache.classCentroidsB[classIdx];
+            const offX = (a.x - ca.x) * (1 - t) + (b.x - cb.x) * t;
+            const offZ = (a.z - ca.z) * (1 - t) + (b.z - cb.z) * t;
+            return { x: tmpCurvePt.x + offX, z: tmpCurvePt.z + offZ };
+          }
+          if (cache.allCurve) {
+            cache.allCurve.getPoint(t, tmpCurvePt);
+            const ca = cache.allCentA;
+            const cb = cache.allCentB;
+            const offX = (a.x - ca.x) * (1 - t) + (b.x - cb.x) * t;
+            const offZ = (a.z - ca.z) * (1 - t) + (b.z - cb.z) * t;
+            return { x: tmpCurvePt.x + offX, z: tmpCurvePt.z + offZ };
+          }
+        }
+
+        const lx = a.x + (b.x - a.x) * t;
+        const lz = a.z + (b.z - a.z) * t;
+        const arc = Math.sin(t * Math.PI);
+
+        if (style === 'arc_out') {
+          const sideX = (a.x + b.x) >= 0 ? 1 : -1;
+          const sideZ = (a.z + b.z) >= 0 ? 1 : -1;
+          return { x: lx + sideX * 11 * arc, z: lz + sideZ * 5 * arc };
+        }
+        if (style === 'swirl_cw' || style === 'swirl_ccw') {
+          const dir = (style === 'swirl_cw') ? 1 : -1;
+          const dx = b.x - a.x;
+          const dz = b.z - a.z;
+          const len = Math.hypot(dx, dz);
+          if (len > 0.5) {
+            const perpX = (-dz / len) * dir;
+            const perpZ = (dx / len) * dir;
+            const bulge = Math.min(14, len * 0.42);
+            return { x: lx + perpX * bulge * arc, z: lz + perpZ * bulge * arc };
+          }
+        }
+        return { x: lx, z: lz };
+      }
+
+      function applyScenePositionsImmediate(sceneIdx) {
+        const sc = state.scenes[sceneIdx];
+        if (!sc) return;
+        for (let i = 0; i < students.length; i++) {
+          const p = sc.positions[i] || { x: 0, z: 0 };
+          students[i].root.position.set(p.x, 0, p.z);
+          students[i].root.rotation.y = 0; // 正面（南・保護者席側）を向く
+        }
+        rebuildTrails();
+      }
+
+      /**
+       * 現在場面から次の場面への移動ライン（カーブ・自作ルート含む）と経由ピンを描画
+       */
+      function rebuildTrails() {
+        while (trailGroup.children.length > 0) {
+          const ch = trailGroup.children[0];
+          if (ch.geometry) ch.geometry.dispose();
+          trailGroup.remove(ch);
+        }
+        while (waypointPinGroup.children.length > 0) {
+          waypointPinGroup.remove(waypointPinGroup.children[0]);
+        }
+        for (const item of wpBadgeItems) item.el.remove();
+        wpBadgeItems = [];
+
+        if (state.scenes.length < 2) return;
+        const curIdx = state.currentSceneIndex;
+        const nextIdx = (curIdx + 1) % state.scenes.length;
+        const scA = state.scenes[curIdx];
+        const scB = state.scenes[nextIdx];
+        if (!scA || !scB) return;
+        ensureSceneRouteFields(scA);
+
+        const isCustomMode = (scA.routeStyle === 'custom');
+        const shouldDrawLines = state.showTrails || isCustomMode || state.editMode === 'route_edit';
+        const cache = buildTransitionCache(scA, scB);
+
+        // 経由ポイントのピン＆番号バッジ描画（custom時）
+        if (isCustomMode) {
+          const drawPins = (wps, colorHex, colorNum, prefix) => {
+            wps.forEach((wp, idx) => {
+              const pole = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.18, 0.18, 2.8, 8),
+                new THREE.MeshBasicMaterial({ color: colorNum })
+              );
+              pole.position.set(wp.x, 1.4, wp.z);
+              waypointPinGroup.add(pole);
+
+              const ring = new THREE.Mesh(
+                new THREE.RingGeometry(0.9, 1.35, 20),
+                new THREE.MeshBasicMaterial({ color: colorNum, side: THREE.DoubleSide })
+              );
+              ring.rotation.x = -Math.PI / 2;
+              ring.position.set(wp.x, 0.12, wp.z);
+              waypointPinGroup.add(ring);
+
+              const el = document.createElement('div');
+              el.className = 'wp-badge';
+              el.style.background = colorHex;
+              el.textContent = `${prefix}${idx + 1}`;
+              labelsLayer.appendChild(el);
+              wpBadgeItems.push({ el, pos: new THREE.Vector3(wp.x, 3.0, wp.z) });
+            });
+          };
+
+          if (scA.routeWaypoints.all && scA.routeWaypoints.all.length > 0) {
+            drawPins(scA.routeWaypoints.all, '#7C3AED', 0x7C3AED, '全員 ');
+          }
+          for (let c = 0; c < state.numClasses; c++) {
+            const wps = scA.routeWaypoints[String(c)];
+            if (wps && wps.length > 0) {
+              drawPins(wps, CLASS_COLORS[c].hex, CLASS_COLORS[c].num, `${CLASS_COLORS[c].name} `);
+            }
+          }
+
+          // クラスの代表ルート曲線（太いチューブ）を強調表示
+          const drawTube = (curve, colorNum) => {
+            const pts3 = curve.getPoints(36).map((p) => new THREE.Vector3(p.x, 0.45, p.z));
+            const c3 = new THREE.CatmullRomCurve3(pts3);
+            const tube = new THREE.Mesh(
+              new THREE.TubeGeometry(c3, 40, 0.28, 6, false),
+              new THREE.MeshBasicMaterial({ color: colorNum, transparent: true, opacity: 0.9 })
+            );
+            trailGroup.add(tube);
+          };
+          if (cache.allCurve) drawTube(cache.allCurve, 0x7C3AED);
+          for (let c = 0; c < state.numClasses; c++) {
+            if (cache.classCurves[c]) drawTube(cache.classCurves[c], CLASS_COLORS[c].num);
+          }
+        }
+
+        if (!shouldDrawLines) return;
+
+        // 児童ごとの移動ライン（カーブ対応）
+        const steps = (scA.routeStyle === 'straight') ? 1 : 10;
+        for (let cls = 0; cls < state.numClasses; cls++) {
+          if (state.highlightClass !== -1 && state.highlightClass !== cls) continue;
+          const verts = [];
+          for (let i = 0; i < students.length; i++) {
+            if (students[i].classIdx !== cls) continue;
+            const a = scA.positions[i];
+            const b = scB.positions[i];
+            if (!a || !b) continue;
+            if (Math.hypot(b.x - a.x, b.z - a.z) < 0.3 && scA.routeStyle === 'straight') continue;
+            let prev = computeTransitionPosition(scA, scB, i, cls, 0, cache);
+            for (let s = 1; s <= steps; s++) {
+              const cur = computeTransitionPosition(scA, scB, i, cls, s / steps, cache);
+              verts.push(prev.x, 0.22, prev.z, cur.x, 0.22, cur.z);
+              prev = cur;
+            }
+          }
+          if (verts.length === 0) continue;
+          const geo = new THREE.BufferGeometry();
+          geo.setAttribute('position', new THREE.Float32BufferAttribute(verts, 3));
+          const mat = new THREE.LineBasicMaterial({ color: CLASS_COLORS[cls].num, transparent: true, opacity: isCustomMode ? 0.38 : 0.7 });
+          trailGroup.add(new THREE.LineSegments(geo, mat));
+        }
+      }
+
+      // ============================================================
+      // カスタム3Dカメラ制御 ＋ 児童ドラッグ微調整
+      // ============================================================
+      const camCtrl = {
+        target: new THREE.Vector3(0, 1.5, 0),
+        goalTarget: new THREE.Vector3(0, 1.5, 0),
+        radius: 76,
+        goalRadius: 76,
+        theta: 0.34,
+        goalTheta: 0.34,
+        phi: 0.94,
+        goalPhi: 0.94,
+        isOrbiting: false,
+        orbitMode: 'rotate',
+        lastX: 0, lastY: 0,
+        pinchDist: 0, pinchMidX: 0, pinchMidY: 0
+      };
+
+      function setCameraPreset(key) {
+        const p = CAMERA_PRESETS[key] || CAMERA_PRESETS.iso;
+        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        const radiusAdj = aspect < 1.3 ? p.radius * (1.3 / Math.max(0.75, aspect)) : p.radius;
+        camCtrl.goalTarget.set(p.target[0], p.target[1], p.target[2]);
+        camCtrl.goalRadius = radiusAdj;
+        camCtrl.goalTheta = p.theta;
+        camCtrl.goalPhi = p.phi;
+      }
+
+      function updateCamera() {
+        const lerp = 0.14;
+        camCtrl.target.lerp(camCtrl.goalTarget, lerp);
+        camCtrl.radius += (camCtrl.goalRadius - camCtrl.radius) * lerp;
+        camCtrl.theta += (camCtrl.goalTheta - camCtrl.theta) * lerp;
+        camCtrl.phi += (camCtrl.goalPhi - camCtrl.phi) * lerp;
+
+        const sinPhi = Math.sin(camCtrl.phi);
+        camera.position.set(
+          camCtrl.target.x + camCtrl.radius * sinPhi * Math.sin(camCtrl.theta),
+          camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
+          camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta)
+        );
+        camera.lookAt(camCtrl.target);
+      }
+
+      function panCamera(dx, dy) {
+        const spd = camCtrl.goalRadius * 0.0014;
+        const fwd = new THREE.Vector3();
+        camera.getWorldDirection(fwd);
+        fwd.y = 0;
+        if (fwd.lengthSq() < 0.0001) fwd.set(0, 0, -1);
+        fwd.normalize();
+        const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+        camCtrl.goalTarget.addScaledVector(right, -dx * spd);
+        camCtrl.goalTarget.addScaledVector(fwd, dy * spd);
+      }
+
+      // 児童ドラッグ状態
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const dragState = {
+        active: false,
+        studentIdx: -1,
+        classIdx: -1,
+        startHit: new THREE.Vector3(),
+        origPositions: []
+      };
+
+      function getGroundIntersection(clientX, clientY, outVec) {
+        pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        return raycaster.ray.intersectPlane(groundPlane, outVec);
+      }
+
+      function tryStartStudentDrag(clientX, clientY) {
+        if (state.editMode === 'orbit') return false;
+        pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(studentHitMeshes, false);
+        if (hits.length === 0) return false;
+
+        // 再生中なら停止して現在場面を編集可能にする
+        if (state.isPlaying) togglePlayAll(false);
+
+        const ud = hits[0].object.userData;
+        dragState.active = true;
+        dragState.studentIdx = ud.studentIndex;
+        dragState.classIdx = ud.classIdx;
+        getGroundIntersection(clientX, clientY, dragState.startHit);
+        const sc = state.scenes[state.currentSceneIndex];
+        dragState.origPositions = sc.positions.map((p) => ({ x: p.x, z: p.z }));
+        return true;
+      }
+
+      function updateStudentDrag(clientX, clientY) {
+        if (!dragState.active) return;
+        const curHit = new THREE.Vector3();
+        if (!getGroundIntersection(clientX, clientY, curHit)) return;
+        const dx = curHit.x - dragState.startHit.x;
+        const dz = curHit.z - dragState.startHit.z;
+        const sc = state.scenes[state.currentSceneIndex];
+        if (!sc) return;
+
+        for (let i = 0; i < students.length; i++) {
+          const match = (state.editMode === 'drag_one')
+            ? (i === dragState.studentIdx)
+            : (students[i].classIdx === dragState.classIdx);
+          if (!match) continue;
+          const nx = Math.max(-44, Math.min(44, dragState.origPositions[i].x + dx));
+          const nz = Math.max(-25, Math.min(25, dragState.origPositions[i].z + dz));
+          sc.positions[i].x = nx;
+          sc.positions[i].z = nz;
+          students[i].root.position.set(nx, 0, nz);
+        }
+        if (state.showTrails) rebuildTrails();
+      }
+
+      function endStudentDrag() {
+        if (!dragState.active) return;
+        dragState.active = false;
+        const sc = state.scenes[state.currentSceneIndex];
+        if (sc) sc.isCustomEdited = true;
+        saveToLocalStorage();
+      }
+
+      // マウス・タッチイベント
+      const domEl = renderer.domElement;
+      domEl.addEventListener('contextmenu', (e) => e.preventDefault());
+      let downClientX = 0, downClientY = 0;
+
+      function tryAddRouteWaypointAt(clientX, clientY) {
+        const sc = state.scenes[state.currentSceneIndex];
+        if (!sc) return false;
+        ensureSceneRouteFields(sc);
+        if (state.editMode !== 'route_edit' && sc.routeStyle !== 'custom') return false;
+        const hit = new THREE.Vector3();
+        if (!getGroundIntersection(clientX, clientY, hit)) return false;
+        if (Math.abs(hit.x) > 46 || Math.abs(hit.z) > 28) return false;
+
+        if (state.isPlaying) togglePlayAll(false);
+        sc.routeStyle = 'custom';
+        document.getElementById('select-route-style').value = 'custom';
+        document.getElementById('custom-route-controls').style.display = 'flex';
+
+        const targetKey = document.getElementById('select-route-target').value || 'all';
+        if (!sc.routeWaypoints[targetKey]) sc.routeWaypoints[targetKey] = [];
+        sc.routeWaypoints[targetKey].push({ x: hit.x, z: hit.z });
+        rebuildTrails();
+        saveToLocalStorage();
+        const label = targetKey === 'all' ? '全クラス共通' : CLASS_COLORS[Number(targetKey)].name;
+        showToast(`${label} の経由点 ${sc.routeWaypoints[targetKey].length} を追加しました`);
+        return true;
+      }
+
+      domEl.addEventListener('mousedown', (e) => {
+        downClientX = e.clientX;
+        downClientY = e.clientY;
+        if (e.button === 0 && (state.editMode === 'drag_one' || state.editMode === 'drag_class') && tryStartStudentDrag(e.clientX, e.clientY)) return;
+        camCtrl.isOrbiting = true;
+        camCtrl.orbitMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rotate';
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (dragState.active) {
+          updateStudentDrag(e.clientX, e.clientY);
+          return;
+        }
+        if (!camCtrl.isOrbiting) return;
+        const dx = e.clientX - camCtrl.lastX;
+        const dy = e.clientY - camCtrl.lastY;
+        camCtrl.lastX = e.clientX;
+        camCtrl.lastY = e.clientY;
+        if (camCtrl.orbitMode === 'rotate') {
+          camCtrl.goalTheta -= dx * 0.007;
+          camCtrl.goalPhi = Math.max(0.08, Math.min(1.42, camCtrl.goalPhi - dy * 0.007));
+        } else {
+          panCamera(dx, dy);
+        }
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        const wasDraggingStudent = dragState.active;
+        endStudentDrag();
+        camCtrl.isOrbiting = false;
+        if (!wasDraggingStudent && e.button === 0 && Math.hypot(e.clientX - downClientX, e.clientY - downClientY) < 6) {
+          tryAddRouteWaypointAt(e.clientX, e.clientY);
+        }
+      });
+
+      domEl.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camCtrl.goalRadius = Math.max(18, Math.min(160, camCtrl.goalRadius * (1 + e.deltaY * 0.001)));
+      }, { passive: false });
+
+      domEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          if (tryStartStudentDrag(t.clientX, t.clientY)) return;
+          camCtrl.isOrbiting = true;
+          camCtrl.orbitMode = 'rotate';
+          camCtrl.lastX = t.clientX;
+          camCtrl.lastY = t.clientY;
+        } else if (e.touches.length === 2) {
+          endStudentDrag();
+          camCtrl.isOrbiting = false;
+          const t0 = e.touches[0], t1 = e.touches[1];
+          camCtrl.pinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+          camCtrl.pinchMidX = (t0.clientX + t1.clientX) / 2;
+          camCtrl.pinchMidY = (t0.clientY + t1.clientY) / 2;
+        }
+      }, { passive: true });
+
+      domEl.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          if (dragState.active) {
+            updateStudentDrag(t.clientX, t.clientY);
+            return;
+          }
+          if (camCtrl.isOrbiting) {
+            const dx = t.clientX - camCtrl.lastX;
+            const dy = t.clientY - camCtrl.lastY;
+            camCtrl.lastX = t.clientX;
+            camCtrl.lastY = t.clientY;
+            camCtrl.goalTheta -= dx * 0.007;
+            camCtrl.goalPhi = Math.max(0.08, Math.min(1.42, camCtrl.goalPhi - dy * 0.007));
+          }
+        } else if (e.touches.length === 2) {
+          const t0 = e.touches[0], t1 = e.touches[1];
+          const nd = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+          const mx = (t0.clientX + t1.clientX) / 2;
+          const my = (t0.clientY + t1.clientY) / 2;
+          if (camCtrl.pinchDist > 0) {
+            camCtrl.goalRadius = Math.max(18, Math.min(160, camCtrl.goalRadius * (camCtrl.pinchDist / nd)));
+          }
+          panCamera(mx - camCtrl.pinchMidX, my - camCtrl.pinchMidY);
+          camCtrl.pinchDist = nd;
+          camCtrl.pinchMidX = mx;
+          camCtrl.pinchMidY = my;
+        }
+      }, { passive: false });
+
+      domEl.addEventListener('touchend', () => {
+        endStudentDrag();
+        camCtrl.isOrbiting = false;
+      });
+
+      // ============================================================
+      // ポーズ＆歩行アニメーション計算
+      // ============================================================
+      function updateStudentsPoseAnimation(pose, isWalking, elapsed) {
+        for (let i = 0; i < students.length; i++) {
+          const st = students[i];
+          const bp = st.bodyPivot;
+
+          if (isWalking) {
+            const phase = elapsed * 11.0 + (i % 7) * 0.4;
+            const swing = Math.sin(phase) * 0.72;
+            st.leftLeg.rotation.x = swing;
+            st.rightLeg.rotation.x = -swing;
+            st.leftArm.pivot.rotation.set(-swing * 0.8, 0, 0);
+            st.rightArm.pivot.rotation.set(swing * 0.8, 0, 0);
+            bp.position.y = Math.abs(Math.sin(phase)) * 0.16;
+            bp.rotation.x = 0;
+            continue;
+          }
+
+          // 各場面の静止・ダンス・ウェーブポーズ
+          st.leftLeg.rotation.x = 0;
+          st.rightLeg.rotation.x = 0;
+          bp.rotation.x = 0;
+
+          if (pose === 'stand') {
+            bp.position.y = 0;
+            st.leftArm.pivot.rotation.set(0, 0, 0.08);
+            st.rightArm.pivot.rotation.set(0, 0, -0.08);
+          } else if (pose === 'crouch') {
+            bp.position.y = -0.45;
+            bp.rotation.x = 0.25;
+            st.leftArm.pivot.rotation.set(-0.5, 0, 0.15);
+            st.rightArm.pivot.rotation.set(-0.5, 0, -0.15);
+          } else if (pose === 'banzai') {
+            bp.position.y = Math.abs(Math.sin(elapsed * 5.0)) * 0.28;
+            st.leftArm.pivot.rotation.set(Math.PI, 0, 0.25);
+            st.rightArm.pivot.rotation.set(Math.PI, 0, -0.25);
+          } else if (pose === 'dance') {
+            const beat = Math.sin(elapsed * 6.5);
+            bp.position.y = Math.abs(beat) * 0.24;
+            st.leftArm.pivot.rotation.set(Math.PI * 0.75 + beat * 0.45, 0, 0.35 + beat * 0.25);
+            st.rightArm.pivot.rotation.set(Math.PI * 0.75 - beat * 0.45, 0, -0.35 + beat * 0.25);
+          } else if (pose === 'wave_lr' || pose === 'wave_fb') {
+            const coord = (pose === 'wave_lr') ? st.root.position.x * 0.16 : st.root.position.z * 0.22;
+            const w = Math.sin(elapsed * 4.5 - coord); // -1..1
+            const up = Math.max(0, w);
+            bp.position.y = -0.35 + up * 0.65;
+            st.leftArm.pivot.rotation.set(up * Math.PI, 0, 0.2);
+            st.rightArm.pivot.rotation.set(up * Math.PI, 0, -0.2);
+          } else if (pose === 'soran') {
+            const pull = Math.sin(elapsed * 5.2);
+            bp.position.y = -0.32 + Math.abs(pull) * 0.1;
+            bp.rotation.x = 0.28;
+            st.leftArm.pivot.rotation.set(-1.1 + pull * 0.6, 0, 0.35);
+            st.rightArm.pivot.rotation.set(-1.1 - pull * 0.6, 0, -0.35);
+          }
+        }
+      }
+
+      // ============================================================
+      // UI描画・イベント接続
+      // ============================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+      }
+
+      function updateHeaderCountBadge() {
+        const total = getTotalStudents();
+        document.getElementById('badge-count').textContent = `${state.numClasses}クラス・${total}人`;
+        document.getElementById('val-classes').textContent = `${state.numClasses}クラス`;
+        document.getElementById('val-per-class').textContent = `${state.perClass}人`;
+        document.getElementById('val-total').textContent = `合計 ${total}人`;
+      }
+
+      function renderClassFilterChips() {
+        const box = document.getElementById('class-filter-chips');
+        box.innerHTML = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = `class-chip ${state.highlightClass === -1 ? 'active' : ''}`;
+        allBtn.textContent = '全クラス';
+        allBtn.addEventListener('click', () => {
+          state.highlightClass = -1;
+          applyClassHighlight();
+          rebuildTrails();
+          renderClassFilterChips();
+        });
+        box.appendChild(allBtn);
+
+        for (let c = 0; c < state.numClasses; c++) {
+          const info = CLASS_COLORS[c];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `class-chip ${state.highlightClass === c ? 'active' : ''}`;
+          btn.innerHTML = `<span class="class-dot" style="background:${info.hex};"></span>${info.name}`;
+          btn.addEventListener('click', () => {
+            state.highlightClass = (state.highlightClass === c) ? -1 : c;
+            applyClassHighlight();
+            rebuildTrails();
+            renderClassFilterChips();
+          });
+          box.appendChild(btn);
+        }
+      }
+
+      function renderRouteTargetSelect() {
+        const sel = document.getElementById('select-route-target');
+        const prev = sel.value || 'all';
+        sel.innerHTML = '';
+        const optAll = document.createElement('option');
+        optAll.value = 'all';
+        optAll.textContent = '全クラス共通ルート';
+        sel.appendChild(optAll);
+        for (let c = 0; c < state.numClasses; c++) {
+          const opt = document.createElement('option');
+          opt.value = String(c);
+          opt.textContent = `${CLASS_COLORS[c].name} だけのルート`;
+          sel.appendChild(opt);
+        }
+        sel.value = Array.from(sel.options).some((o) => o.value === prev) ? prev : 'all';
+      }
+
+      function syncRouteEditorUI() {
+        const cur = state.scenes[state.currentSceneIndex];
+        if (!cur) return;
+        ensureSceneRouteFields(cur);
+        document.getElementById('select-route-style').value = cur.routeStyle;
+        document.getElementById('custom-route-controls').style.display = (cur.routeStyle === 'custom') ? 'flex' : 'none';
+      }
+
+      function renderSceneTabs() {
+        const box = document.getElementById('scene-tabs');
+        box.innerHTML = '';
+        state.scenes.forEach((sc, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `scene-tab ${idx === state.currentSceneIndex ? 'active' : ''}`;
+          btn.textContent = sc.name;
+          btn.addEventListener('click', () => {
+            if (state.isPlaying) togglePlayAll(false);
+            state.currentSceneIndex = idx;
+            document.getElementById('select-pose').value = sc.pose;
+            syncRouteEditorUI();
+            applyScenePositionsImmediate(idx);
+            renderSceneTabs();
+          });
+          box.appendChild(btn);
+        });
+        const cur = state.scenes[state.currentSceneIndex];
+        if (cur) {
+          document.getElementById('select-pose').value = cur.pose;
+          syncRouteEditorUI();
+        }
+      }
+
+      function togglePlayAll(forceState) {
+        const next = (forceState !== undefined) ? forceState : !state.isPlaying;
+        if (next && state.scenes.length < 2) {
+          showToast('連続再生するには場面を2つ以上作ってください');
+          return;
+        }
+        state.isPlaying = next;
+        const btn = document.getElementById('btn-play-all');
+        if (state.isPlaying) {
+          state.playSceneFrom = state.currentSceneIndex;
+          state.playPhase = 'move';
+          state.playTimer = 0;
+          btn.textContent = '⏸ 停止';
+          btn.classList.remove('safe-active');
+          btn.classList.add('warn-active');
+        } else {
+          btn.textContent = '▶ 連続再生';
+          btn.classList.remove('warn-active');
+          btn.classList.add('safe-active');
+          applyScenePositionsImmediate(state.currentSceneIndex);
+        }
+      }
+
+      // パネル開閉
+      const controlPanel = document.getElementById('control-panel');
+      const btnTogglePanel = document.getElementById('btn-toggle-panel');
+      btnTogglePanel.addEventListener('click', () => {
+        const collapsed = controlPanel.classList.toggle('collapsed');
+        btnTogglePanel.classList.toggle('active', !collapsed);
+      });
+
+      // 操作モード切替
+      document.querySelectorAll('.edit-mode-bar .mode-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.editMode = btn.getAttribute('data-edit');
+          document.querySelectorAll('.edit-mode-bar .mode-pill').forEach((b) => b.classList.toggle('active', b === btn));
+          container.classList.toggle('mode-drag', state.editMode !== 'orbit');
+          if (state.editMode === 'drag_one') showToast('児童を1人ずつドラッグして位置を調整できます');
+          if (state.editMode === 'drag_class') showToast('児童をドラッグするとクラス全員が一緒に動きます');
+          if (state.editMode === 'route_edit') {
+            const cur = state.scenes[state.currentSceneIndex];
+            if (cur) {
+              ensureSceneRouteFields(cur);
+              cur.routeStyle = 'custom';
+              syncRouteEditorUI();
+            }
+            rebuildTrails();
+            showToast('運動場をクリックして次の場面への経由点を追加できます');
+          }
+        });
+      });
+
+      // 移動ルートスタイル切替・経由点操作
+      document.getElementById('select-route-style').addEventListener('change', (e) => {
+        const cur = state.scenes[state.currentSceneIndex];
+        if (!cur) return;
+        ensureSceneRouteFields(cur);
+        cur.routeStyle = e.target.value;
+        syncRouteEditorUI();
+        if (cur.routeStyle !== 'straight' && !state.showTrails) {
+          state.showTrails = true;
+          btnTrails.classList.add('active');
+          btnTrails.textContent = '🧭 次の場面への移動ライン：ON';
+        }
+        if (cur.routeStyle === 'custom') {
+          state.editMode = 'route_edit';
+          document.querySelectorAll('.edit-mode-bar .mode-pill').forEach((b) => b.classList.toggle('active', b.getAttribute('data-edit') === 'route_edit'));
+          container.classList.add('mode-drag');
+        }
+        rebuildTrails();
+        saveToLocalStorage();
+      });
+
+      document.getElementById('btn-route-undo').addEventListener('click', () => {
+        const cur = state.scenes[state.currentSceneIndex];
+        if (!cur) return;
+        ensureSceneRouteFields(cur);
+        const key = document.getElementById('select-route-target').value || 'all';
+        if (cur.routeWaypoints[key] && cur.routeWaypoints[key].length > 0) {
+          cur.routeWaypoints[key].pop();
+          rebuildTrails();
+          saveToLocalStorage();
+          showToast('経由点を1つ戻しました');
+        }
+      });
+
+      document.getElementById('btn-route-clear').addEventListener('click', () => {
+        const cur = state.scenes[state.currentSceneIndex];
+        if (!cur) return;
+        ensureSceneRouteFields(cur);
+        const key = document.getElementById('select-route-target').value || 'all';
+        cur.routeWaypoints[key] = [];
+        rebuildTrails();
+        saveToLocalStorage();
+        showToast('指定クラスの経由点をクリアしました');
+      });
+
+      // 人数・クラス数スライダー
+      function onPopulationChanged() {
+        state.numClasses = Number(document.getElementById('input-classes').value);
+        state.perClass = Number(document.getElementById('input-per-class').value);
+        if (state.highlightClass >= state.numClasses) state.highlightClass = -1;
+        rebuildStudents();
+        normalizeScenePositions();
+        applyScenePositionsImmediate(state.currentSceneIndex);
+        saveToLocalStorage();
+      }
+      document.getElementById('input-classes').addEventListener('input', onPopulationChanged);
+      document.getElementById('input-per-class').addEventListener('input', onPopulationChanged);
+
+      // 手具切替
+      document.querySelectorAll('#prop-buttons .ui-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.propType = btn.getAttribute('data-prop');
+          document.querySelectorAll('#prop-buttons .ui-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          applyPropVisibility();
+          saveToLocalStorage();
+        });
+      });
+
+      // 隊形プリセット適用
+      document.querySelectorAll('#preset-buttons .ui-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (state.isPlaying) togglePlayAll(false);
+          const preset = btn.getAttribute('data-preset');
+          const sc = state.scenes[state.currentSceneIndex];
+          if (!sc) return;
+          sc.preset = preset;
+          sc.isCustomEdited = false;
+          sc.positions = computePresetPositions(preset, state.numClasses, state.perClass);
+          applyScenePositionsImmediate(state.currentSceneIndex);
+          saveToLocalStorage();
+          showToast(`${sc.name} に「${btn.textContent.trim()}」を適用しました`);
+        });
+      });
+
+      // ポーズ切替
+      document.getElementById('select-pose').addEventListener('change', (e) => {
+        const sc = state.scenes[state.currentSceneIndex];
+        if (sc) {
+          sc.pose = e.target.value;
+          saveToLocalStorage();
+        }
+      });
+
+      // 移動ラインON/OFF
+      const btnTrails = document.getElementById('btn-show-trails');
+      btnTrails.addEventListener('click', () => {
+        state.showTrails = !state.showTrails;
+        btnTrails.classList.toggle('active', state.showTrails);
+        btnTrails.textContent = state.showTrails ? '🧭 次の場面への移動ライン：ON' : '🧭 次の場面への移動ライン：OFF';
+        rebuildTrails();
+      });
+
+      // ポイント目印ON/OFF
+      const btnPoints = document.getElementById('btn-show-points');
+      btnPoints.addEventListener('click', () => {
+        state.showPoints = !state.showPoints;
+        btnPoints.classList.toggle('active', state.showPoints);
+        btnPoints.textContent = state.showPoints ? '📍 グラウンド目印ポイント：ON' : '📍 グラウンド目印ポイント：OFF';
+        pointGroup.visible = state.showPoints;
+      });
+
+      // 再生・場面追加・場面削除
+      document.getElementById('btn-play-all').addEventListener('click', () => togglePlayAll());
+
+      document.getElementById('btn-add-scene').addEventListener('click', () => {
+        if (state.isPlaying) togglePlayAll(false);
+        const cur = state.scenes[state.currentSceneIndex];
+        const nextNum = state.scenes.length + 1;
+        const newScene = {
+          id: `sc_${Date.now()}`,
+          name: `場面${nextNum}`,
+          preset: cur ? cur.preset : 'grid',
+          pose: cur ? cur.pose : 'dance',
+          routeStyle: 'straight',
+          routeWaypoints: {},
+          isCustomEdited: false,
+          positions: cur ? cur.positions.map((p) => ({ ...p })) : computePresetPositions('grid', state.numClasses, state.perClass)
+        };
+        state.scenes.push(newScene);
+        state.currentSceneIndex = state.scenes.length - 1;
+        renderSceneTabs();
+        applyScenePositionsImmediate(state.currentSceneIndex);
+        saveToLocalStorage();
+        showToast(`「${newScene.name}」を追加しました`);
+      });
+
+      document.getElementById('btn-del-scene').addEventListener('click', () => {
+        if (state.scenes.length <= 1) {
+          showToast('場面は最低1つ必要です');
+          return;
+        }
+        if (state.isPlaying) togglePlayAll(false);
+        state.scenes.splice(state.currentSceneIndex, 1);
+        state.currentSceneIndex = Math.max(0, state.currentSceneIndex - 1);
+        renderSceneTabs();
+        applyScenePositionsImmediate(state.currentSceneIndex);
+        saveToLocalStorage();
+        showToast('場面を削除しました');
+      });
+
+      // 視点プリセット
+      document.querySelectorAll('.camera-bar .ui-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const v = btn.getAttribute('data-view');
+          setCameraPreset(v === 'reset' ? 'iso' : v);
+        });
+      });
+
+      // ============================================================
+      // 保存・読み込み（localStorage ＋ JSONファイル）
+      // ============================================================
+      function saveToLocalStorage() {
+        try {
+          const payload = {
+            numClasses: state.numClasses,
+            perClass: state.perClass,
+            propType: state.propType,
+            scenes: state.scenes
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (e) {
+          // プライベートモード等で利用不可の場合は無視
+        }
+      }
+
+      function loadFromLocalStorage() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return false;
+          const data = JSON.parse(raw);
+          if (!data || !Array.isArray(data.scenes) || data.scenes.length === 0) return false;
+          state.numClasses = Math.max(1, Math.min(8, Number(data.numClasses) || 4));
+          state.perClass = Math.max(5, Math.min(30, Number(data.perClass) || 30));
+          state.propType = data.propType || 'pompom';
+          state.scenes = data.scenes;
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = {
+          numClasses: state.numClasses,
+          perClass: state.perClass,
+          propType: state.propType,
+          scenes: state.scenes
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = '体育大会_3D隊形データ.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('隊形データ（JSON）を保存しました');
+      });
+
+      const fileInput = document.getElementById('file-import-input');
+      document.getElementById('btn-import-json').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (!Array.isArray(data.scenes) || data.scenes.length === 0) throw new Error();
+            if (state.isPlaying) togglePlayAll(false);
+            state.numClasses = Math.max(1, Math.min(8, Number(data.numClasses) || 4));
+            state.perClass = Math.max(5, Math.min(30, Number(data.perClass) || 30));
+            state.propType = data.propType || 'pompom';
+            state.scenes = data.scenes;
+            state.currentSceneIndex = 0;
+            syncAllUIFromState();
+            saveToLocalStorage();
+            showToast('隊形データを読み込みました');
+          } catch (err) {
+            showToast('ファイルの読み込みに失敗しました');
+          }
+          fileInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      function syncAllUIFromState() {
+        document.getElementById('input-classes').value = String(state.numClasses);
+        document.getElementById('input-per-class').value = String(state.perClass);
+        document.querySelectorAll('#prop-buttons .ui-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-prop') === state.propType);
+        });
+        rebuildStudents();
+        normalizeScenePositions();
+        renderSceneTabs();
+        applyScenePositionsImmediate(state.currentSceneIndex);
+      }
+
+      // 2Dラベル投影
+      const projVec = new THREE.Vector3();
+      function updateLabelsProjection() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        for (const sl of stageLabelEls) {
+          projVec.copy(sl.pos).project(camera);
+          if (projVec.z >= 1) {
+            sl.el.style.display = 'none';
+          } else {
+            sl.el.style.display = 'block';
+            sl.el.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+            sl.el.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+          }
+        }
+        for (const pl of pointLabelEls) {
+          if (!state.showPoints) {
+            pl.el.style.display = 'none';
+            continue;
+          }
+          projVec.copy(pl.pos).project(camera);
+          if (projVec.z >= 1) {
+            pl.el.style.display = 'none';
+          } else {
+            pl.el.style.display = 'block';
+            pl.el.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+            pl.el.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+          }
+        }
+        for (const wb of wpBadgeItems) {
+          projVec.copy(wb.pos).project(camera);
+          if (projVec.z >= 1) {
+            wb.el.style.display = 'none';
+          } else {
+            wb.el.style.display = 'block';
+            wb.el.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+            wb.el.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+          }
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // ============================================================
+      // メインアニメーションループ
+      // ============================================================
+      const clock = new THREE.Clock();
+      let prevElapsed = 0;
+
+      let activeTransitionCache = null;
+      let activeTransitionKey = '';
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+        const dt = Math.min(0.05, Math.max(0, elapsed - prevElapsed));
+        prevElapsed = elapsed;
+
+        if (state.isPlaying && state.scenes.length >= 2) {
+          state.playTimer += dt;
+          const fromIdx = state.playSceneFrom;
+          const toIdx = (fromIdx + 1) % state.scenes.length;
+
+          if (state.playPhase === 'move') {
+            const rawT = Math.min(1, state.playTimer / state.moveDuration);
+            const t = rawT * rawT * (3 - 2 * rawT);
+            const scA = state.scenes[fromIdx];
+            const scB = state.scenes[toIdx];
+            const tKey = `${fromIdx}_${toIdx}_${scA.routeStyle}`;
+            if (activeTransitionKey !== tKey || !activeTransitionCache) {
+              activeTransitionCache = buildTransitionCache(scA, scB);
+              activeTransitionKey = tKey;
+            }
+            const tAhead = Math.min(1, t + 0.02);
+            for (let i = 0; i < students.length; i++) {
+              const cls = students[i].classIdx;
+              const curP = computeTransitionPosition(scA, scB, i, cls, t, activeTransitionCache);
+              const nextP = computeTransitionPosition(scA, scB, i, cls, tAhead, activeTransitionCache);
+              students[i].root.position.set(curP.x, 0, curP.z);
+              const dx = nextP.x - curP.x;
+              const dz = nextP.z - curP.z;
+              if (Math.hypot(dx, dz) > 0.02) {
+                students[i].root.rotation.y = Math.atan2(dx, dz);
+              }
+            }
+            updateStudentsPoseAnimation('stand', true, elapsed);
+
+            if (rawT >= 1) {
+              state.currentSceneIndex = toIdx;
+              state.playSceneFrom = toIdx;
+              state.playPhase = 'hold';
+              state.playTimer = 0;
+              activeTransitionKey = '';
+              renderSceneTabs();
+              rebuildTrails();
+              for (const st of students) st.root.rotation.y = 0;
+            }
+          } else {
+            const curSc = state.scenes[state.currentSceneIndex];
+            updateStudentsPoseAnimation(curSc ? curSc.pose : 'stand', false, elapsed);
+            if (state.playTimer >= state.holdDuration) {
+              state.playPhase = 'move';
+              state.playTimer = 0;
+            }
+          }
+        } else {
+          const curSc = state.scenes[state.currentSceneIndex];
+          updateStudentsPoseAnimation(curSc ? curSc.pose : 'stand', false, elapsed);
+        }
+
+        updateCamera();
+        renderer.render(scene, camera);
+        updateLabelsProjection();
+      }
+
+      // 初期化
+      if (!loadFromLocalStorage()) {
+        state.scenes = createDefaultScenes();
+      }
+      setCameraPreset('iso');
+      syncAllUIFromState();
+      animate();
+    })();
+  </script>
+</body>
+</html>

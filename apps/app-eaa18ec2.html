@@ -1,0 +1,2168 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>朝の1分スイッチ｜大型モニター用 日替わりミニネタボード</title>
+  <style>
+    /* ==========================================================================
+       毎朝ワンクリック「朝の1分スイッチ」大型モニターボード スタイル定義
+       電子黒板・プロジェクターで後ろの席からも読みやすいサイズ・コントラスト設計
+       ========================================================================== */
+    :root {
+      --bg-page: #F7F9FF;
+      --bg-card: #FFFFFF;
+      --bg-soft: #EBF1FF;
+      --text-main: #2B2D42;
+      --text-muted: #555C77;
+      --primary: #4F7CFF;
+      --primary-dark: #355EE0;
+      --accent: #FFB547;
+      --accent-dark: #E0911E;
+      --correct: #2EBD85;
+      --correct-bg: #E7F9F1;
+      --danger: #FF6B6B;
+      --border-color: #D2DCF5;
+      --shadow: 0 12px 32px rgba(43, 45, 66, 0.11);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body.is-fullscreen-fallback {
+      background-color: #EDF2FF;
+    }
+
+    body.is-fullscreen-fallback .board-topbar {
+      padding: 8px 16px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    /* 共通ボタン（48x48px以上・角丸12px・押し心地） */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      min-width: 48px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn:focus-visible {
+      outline: 3px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #2B2D42;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover {
+      background-color: #F4A531;
+    }
+
+    .btn-correct {
+      background-color: var(--correct);
+      color: #FFFFFF;
+      border-color: var(--correct);
+    }
+
+    .btn-soft {
+      background-color: var(--bg-soft);
+      color: var(--text-main);
+      border-color: var(--border-color);
+    }
+
+    .btn.is-active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* 上部コントロールバー */
+    .board-topbar {
+      background-color: var(--bg-card);
+      border-bottom: 3px solid var(--border-color);
+      padding: 10px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .topbar-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--primary), #7A9EFF);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(18px, 2vw, 24px);
+      font-weight: 800;
+    }
+
+    .brand-date {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .topbar-tools {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* ジャンルナビ & タイマーバー */
+    .sub-toolbar {
+      max-width: 1240px;
+      width: 100%;
+      margin: 12px auto 0;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .genre-tabs {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .genre-tab {
+      min-height: 48px;
+      padding: 8px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border-color);
+      background-color: var(--bg-card);
+      color: var(--text-main);
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .genre-tab.is-active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    /* タイマーバー */
+    .timer-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 6px 12px;
+    }
+
+    .timer-readout {
+      font-size: 26px;
+      font-weight: 900;
+      min-width: 82px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--primary-dark);
+    }
+
+    .timer-readout.is-urgent {
+      color: var(--danger);
+    }
+
+    .timer-progress-wrap {
+      width: 110px;
+      height: 14px;
+      background-color: var(--bg-soft);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .timer-progress-bar {
+      height: 100%;
+      width: 100%;
+      background-color: var(--correct);
+      transition: width 0.25s linear, background-color 0.25s ease;
+    }
+
+    /* メイン大型ステージ */
+    .stage-wrapper {
+      flex: 1 1 auto;
+      max-width: 1240px;
+      width: 100%;
+      margin: 14px auto;
+      padding: 0 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .stage-card {
+      flex: 1 1 auto;
+      background-color: var(--bg-card);
+      border: 4px solid var(--border-color);
+      border-radius: 26px;
+      padding: clamp(20px, 3vw, 36px);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stage-card.is-roulette {
+      animation: roulettePulse 0.42s ease-in-out;
+    }
+
+    @keyframes roulettePulse {
+      0% { transform: scale(0.97); opacity: 0.7; }
+      50% { transform: scale(1.01); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .stage-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .item-badge-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .category-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background-color: var(--bg-soft);
+      color: var(--primary-dark);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .item-index-pill {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-muted);
+    }
+
+    .done-badge {
+      padding: 6px 14px;
+      border-radius: 999px;
+      background-color: var(--correct-bg);
+      color: #167A53;
+      border: 2px solid var(--correct);
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .stage-headline {
+      margin: 0 0 18px;
+      font-size: clamp(28px, 3.8vw, 48px);
+      line-height: 1.35;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+    }
+
+    .stage-body-text {
+      font-size: clamp(22px, 2.8vw, 34px);
+      line-height: 1.55;
+      font-weight: 700;
+    }
+
+    /* どっち派トーク */
+    .debate-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+
+    .debate-option-card {
+      background-color: var(--bg-page);
+      border: 4px solid var(--border-color);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .debate-option-card.is-side-a {
+      border-color: #4F7CFF;
+    }
+
+    .debate-option-card.is-side-b {
+      border-color: #FFB547;
+    }
+
+    .debate-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      font-size: 26px;
+      font-weight: 900;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .is-side-a .debate-tag {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .is-side-b .debate-tag {
+      background-color: var(--accent);
+      color: #2B2D42;
+    }
+
+    .debate-option-title {
+      display: flex;
+      align-items: center;
+      font-size: clamp(24px, 3vw, 38px);
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    .vote-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .vote-count-big {
+      font-size: clamp(28px, 3.4vw, 42px);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .vote-bar-container {
+      background-color: var(--bg-soft);
+      border-radius: 16px;
+      padding: 12px 16px;
+      border: 2px solid var(--border-color);
+    }
+
+    .vote-bar-track {
+      height: 28px;
+      border-radius: 999px;
+      background-color: #E2E8F0;
+      overflow: hidden;
+      display: flex;
+      margin-bottom: 8px;
+    }
+
+    .vote-bar-a {
+      background-color: var(--primary);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .vote-bar-b {
+      background-color: var(--accent);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .talk-prompt-box {
+      margin-top: 12px;
+      padding: 12px 18px;
+      border-radius: 14px;
+      background-color: var(--bg-soft);
+      border-left: 6px solid var(--primary);
+      font-size: clamp(18px, 2.2vw, 26px);
+      font-weight: 800;
+    }
+
+    /* ふしぎ生き物なまえつけ */
+    .creature-layout {
+      display: grid;
+      grid-template-columns: minmax(240px, 380px) 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    .creature-art-box {
+      background: linear-gradient(160deg, #F0F5FF, #FFF9EB);
+      border: 3px solid var(--border-color);
+      border-radius: 22px;
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 270px;
+    }
+
+    .creature-art-box svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+    }
+
+    .creature-form-grid {
+      display: grid;
+      gap: 12px;
+    }
+
+    .big-input {
+      width: 100%;
+      min-height: 52px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border-color);
+      font-size: 20px;
+      font-weight: 700;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+    }
+
+    .creature-saved-banner {
+      margin-top: 10px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background-color: var(--correct-bg);
+      border: 2px solid var(--correct);
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    /* 10秒ひらめき・観察クイズ */
+    .quiz-visual-box {
+      background-color: var(--bg-page);
+      border: 3px solid var(--border-color);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .quiz-hidden-veil {
+      padding: 28px 16px;
+      font-size: clamp(22px, 2.8vw, 34px);
+      font-weight: 900;
+      color: var(--primary-dark);
+      background-color: var(--bg-soft);
+      border-radius: 14px;
+      border: 3px dashed var(--primary);
+    }
+
+    .reveal-box {
+      margin-top: 14px;
+      padding: 16px 20px;
+      border-radius: 16px;
+      font-size: clamp(20px, 2.5vw, 30px);
+      font-weight: 800;
+    }
+
+    .reveal-box.is-hint {
+      background-color: #FFF8E6;
+      border: 3px solid var(--accent);
+    }
+
+    .reveal-box.is-answer {
+      background-color: var(--correct-bg);
+      border: 3px solid var(--correct);
+    }
+
+    /* まめちしき＆ミッション */
+    .trivia-mission-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .trivia-card {
+      background-color: var(--bg-page);
+      border: 3px solid var(--border-color);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .mission-card {
+      background-color: #FFF8EB;
+      border: 3px solid var(--accent);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    /* 下部ナビゲーション */
+    .stage-footer-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .shortcut-guide {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    /* モーダル（図鑑一覧・先生ネタ追加） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(25, 30, 50, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 820px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background-color: var(--bg-card);
+      border-radius: 22px;
+      border: 3px solid var(--primary);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .encyclopedia-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .encyclopedia-card {
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 12px;
+      background-color: var(--bg-page);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 820px) {
+      .debate-grid,
+      .creature-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 上部バー -->
+  <header class="board-topbar">
+    <div class="topbar-inner">
+      <div class="brand-group">
+        <span class="brand-icon" aria-hidden="true">☀️</span>
+        <div>
+          <h1 class="brand-title">朝の1分スイッチ ボード</h1>
+          <div id="todayDateLabel" class="brand-date">きょうも 1つ、あたまの スイッチ オン！</div>
+        </div>
+      </div>
+
+      <div class="topbar-tools">
+        <button id="gradeToggleBtn" type="button" class="btn btn-soft" aria-pressed="false">
+          🎒 1・2年生（ひらがな）
+        </button>
+        <button id="rouletteBtn" type="button" class="btn btn-accent">
+          🎲 おまかせガチャ
+        </button>
+        <button id="openEncyclopediaBtn" type="button" class="btn btn-soft">
+          📖 いきもの図かん
+        </button>
+        <button id="openCustomModalBtn" type="button" class="btn btn-soft">
+          ➕ ネタついか
+        </button>
+        <button id="soundToggleBtn" type="button" class="btn btn-soft" aria-pressed="true">
+          🔊 おと: オン
+        </button>
+        <button id="fullscreenBtn" type="button" class="btn btn-primary">
+          📺 ぜんがめん
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ジャンルタブ & タイマー -->
+  <div class="sub-toolbar">
+    <nav id="genreTabs" class="genre-tabs" aria-label="ジャンルをえらぶ"></nav>
+
+    <div class="timer-strip" aria-label="1ぷんタイマー">
+      <span id="timerReadout" class="timer-readout">01:00</span>
+      <div class="timer-progress-wrap" aria-hidden="true">
+        <div id="timerProgressBar" class="timer-progress-bar"></div>
+      </div>
+      <button type="button" class="btn btn-soft timer-preset-btn" data-sec="10">10秒</button>
+      <button type="button" class="btn btn-soft timer-preset-btn" data-sec="30">30秒</button>
+      <button type="button" class="btn btn-soft timer-preset-btn" data-sec="60">1分</button>
+      <button type="button" class="btn btn-soft timer-preset-btn" data-sec="120">2分</button>
+      <button id="timerStartPauseBtn" type="button" class="btn btn-primary">▶ スタート</button>
+      <button id="timerResetBtn" type="button" class="btn btn-soft">↺</button>
+    </div>
+  </div>
+
+  <!-- メイン大型ステージ -->
+  <main class="stage-wrapper">
+    <section id="stageCard" class="stage-card" aria-live="polite">
+      <div>
+        <div class="stage-header-row">
+          <div class="item-badge-group">
+            <span id="stageCategoryPill" class="category-pill"></span>
+            <span id="stageIndexPill" class="item-index-pill"></span>
+            <span id="stageDoneBadge" class="done-badge hidden">✅ やったよ！</span>
+          </div>
+          <div id="stageSubProgress" class="item-index-pill"></div>
+        </div>
+
+        <h2 id="stageHeadline" class="stage-headline"></h2>
+        <div id="stageBodyArea"></div>
+      </div>
+
+      <div class="stage-footer-nav">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <button id="prevItemBtn" type="button" class="btn btn-soft">◀ まえの ネタ</button>
+          <button id="markDoneBtn" type="button" class="btn btn-correct">✅ きょうやった！</button>
+          <button id="nextItemBtn" type="button" class="btn btn-primary">つぎの ネタ ▶</button>
+        </div>
+        <div class="shortcut-guide">
+          ⌨️ キー操作： [← / →] ネタきりかえ ／ [Space] こたえ・きろく ／ [T] タイマー
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- いきもの図鑑モーダル -->
+  <div id="encyclopediaModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="クラスいきもの図かん">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h2 style="margin:0;">📖 クラスの ふしぎ生き物 図かん</h2>
+        <button id="closeEncyclopediaBtn" type="button" class="btn btn-soft">✕ とじる</button>
+      </div>
+      <p style="margin:8px 0 0; color:var(--text-muted); font-weight:700;">
+        みんなで つけた なまえや とくぎが ここに たまります（この端末の なかに 保存されます）。
+      </p>
+      <div id="encyclopediaGrid" class="encyclopedia-grid"></div>
+    </div>
+  </div>
+
+  <!-- 先生のオリジナルネタ追加モーダル -->
+  <div id="customModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="オリジナルネタ追加">
+    <div class="modal-dialog">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
+        <h2 style="margin:0;">➕ 先生のオリジナルネタをついか</h2>
+        <button id="closeCustomModalBtn" type="button" class="btn btn-soft">✕ とじる</button>
+      </div>
+      <form id="customItemForm" style="display:grid; gap:12px; margin-top:14px;">
+        <div>
+          <label for="customGenreSelect" style="font-weight:800; display:block; margin-bottom:4px;">ジャンル</label>
+          <select id="customGenreSelect" class="big-input">
+            <option value="debate">⚖️ どっち派トーク</option>
+            <option value="quiz">🔍 10秒ひらめき・観察クイズ</option>
+            <option value="trivia">🌱 今日のまめちしき＆ミッション</option>
+          </select>
+        </div>
+        <div>
+          <label for="customTitleInput" style="font-weight:800; display:block; margin-bottom:4px;">おだい・もんだい</label>
+          <input id="customTitleInput" type="text" class="big-input" required placeholder="れい：きゅうしょくで うれしいのは どっち？">
+        </div>
+        <div id="customFieldsArea" style="display:grid; gap:10px;"></div>
+        <button type="submit" class="btn btn-primary">✨ ボードについかする</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       安全ストレージラッパー（Googleサイト iframe フォールバック対応）
+       ========================================================================== */
+    function createSafeStorage() {
+      var memoryStore = {};
+      var canUseLocal = false;
+      try {
+        var testKey = "__morning_switch_test__";
+        window.localStorage.setItem(testKey, "1");
+        window.localStorage.removeItem(testKey);
+        canUseLocal = true;
+      } catch (error) {
+        canUseLocal = false;
+      }
+      return {
+        getItem: function (key) {
+          if (canUseLocal) {
+            try {
+              return window.localStorage.getItem(key);
+            } catch (error) {
+              return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+            }
+          }
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        },
+        setItem: function (key, value) {
+          var stringValue = String(value);
+          memoryStore[key] = stringValue;
+          if (canUseLocal) {
+            try {
+              window.localStorage.setItem(key, stringValue);
+            } catch (error) {
+              /* iframe制限時はメモリ保持にフォールバック */
+            }
+          }
+        }
+      };
+    }
+
+    /* ==========================================================================
+       4ジャンル 合計42ネタ 内蔵データベース
+       - debate: 12ネタ
+       - creature: 10ネタ
+       - quiz: 10ネタ
+       - trivia: 10ネタ
+       すべて「低学年（ひらがな中心）」と「中高学年（ふりがな付き）」の2表記を保持
+       ========================================================================== */
+    var GENRE_META = [
+      { id: "debate", label: "⚖️ どっち派トーク" },
+      { id: "creature", label: "👾 ふしぎ生き物" },
+      { id: "quiz", label: "🔍 10秒ひらめき" },
+      { id: "trivia", label: "🌱 まめちしき" }
+    ];
+
+    var BUILTIN_ITEMS = {
+      debate: [
+        {
+          id: "deb-1",
+          lowTitle: "きゅうしょくで うれしいのは どっち？",
+          highTitle: "給食で わくわくするのは どっち？",
+          lowA: "あげパン",
+          highA: "あげパン",
+          lowB: "カレーライス",
+          highB: "カレーライス",
+          lowTalk: "「すきな りゆう」を 1つ つけて はっぴょう しよう！",
+          highTalk: "「どんなところが 好きか」理由を ひとことで 伝え合おう！"
+        },
+        {
+          id: "deb-2",
+          lowTitle: "やすみじかんに あそぶなら どっち？",
+          highTitle: "休み時間に あそぶなら どっち？",
+          lowA: "うんどうじょうで おにごっこ",
+          highA: "運動場で おにごっこ",
+          lowB: "きょうしつで ボードゲーム",
+          highB: "教室で ボードゲームやトランプ",
+          lowTalk: "あめの日や はれの日の ことも かんがえて みよう！",
+          highTalk: "みんなで 楽しく あそぶ 工夫も 一言 そえてみよう！"
+        },
+        {
+          id: "deb-3",
+          lowTitle: "もし 1つだけ とくべつな ちからが もらえるなら？",
+          highTitle: "もし 1つだけ 不思議な力が もらえるなら？",
+          lowA: "そらを とべる",
+          highA: "空を 自由に とべる",
+          lowB: "どうぶつと おはなし できる",
+          highB: "動物と お話ができる",
+          lowTalk: "まず さいしょに なにを したいか おしえてね！",
+          highTalk: "その力で 最初に やってみたいことを 発表しよう！"
+        },
+        {
+          id: "deb-4",
+          lowTitle: "タイムマシンで いってみたいのは どっち？",
+          highTitle: "タイムマシンで 行ってみたいのは どっち？",
+          lowA: "きょうりゅうが いた むかし",
+          highA: "大昔の 過去",
+          lowB: "ロボットが いる みらい",
+          highB: "100年後の 未来",
+          lowTalk: "どんな けしきが みえそうかな？",
+          highTalk: "そこで 何を 見てみたいか、理由も 考えてみよう！"
+        },
+        {
+          id: "deb-5",
+          lowTitle: "おべんとうに ぜったい いれたいのは どっち？",
+          highTitle: "おべんとうの 主役にしたいのは どっち？",
+          lowA: "たまごやき",
+          highA: "あつあつ <ruby>卵焼<rt>たまごや</rt></ruby>き",
+          lowB: "からあげ",
+          highB: "ジューシー からあげ",
+          lowTalk: "おうちの 人の おべんとうで すきな おかずも あるかな？",
+          highTalk: "「あまい卵焼き vs しょっぱい卵焼き」派閥も ありかも！"
+        },
+        {
+          id: "deb-6",
+          lowTitle: "おやすみの日に いくなら どっち？",
+          highTitle: "休日に 思いっきり あそぶなら どっち？",
+          lowA: "うみ",
+          highA: "青い 海",
+          lowB: "やま",
+          highB: "緑の 山",
+          lowTalk: "そこで どんな あそびが できるかな？",
+          highTalk: "季節による 楽しさの ちがいも 話し合ってみよう！"
+        },
+        {
+          id: "deb-7",
+          lowTitle: "きせつで すきなのは どっち？",
+          highTitle: "過ごすのが すきな 季節は どっち？",
+          lowA: "あつい なつ",
+          highA: "元気な 夏",
+          lowB: "さむい ふゆ",
+          highB: "ワクワクする 冬",
+          lowTalk: "すきな たべものや ぎょうじで えらんでも いいね！",
+          highTalk: "その季節ならではの「一番の楽しみ」を 1つ挙げよう！"
+        },
+        {
+          id: "deb-8",
+          lowTitle: "まちを つくるなら どっちの まちが いい？",
+          highTitle: "自分が 住むなら どんな まち？",
+          lowA: "ずっと あたたかい みなみの まち",
+          highA: "一年中 あたたかい 南の島",
+          lowB: "ゆきが たくさん ふる きたの まち",
+          highB: "雪がたくさん ふって スキーができる まち",
+          lowTalk: "どんな ふくや おうちが いいかな？",
+          highTalk: "暮らしの工夫や 大変そうなことも 想像してみよう！"
+        },
+        {
+          id: "deb-9",
+          lowTitle: "あたらしい ともだちに なりたいのは どっち？",
+          highTitle: "クラスの 仲間に 迎えるなら どっち？",
+          lowA: "すごく はやい リスさん",
+          highA: "おしゃべり上手な オウム",
+          lowB: "ちからもちの クマさん",
+          highB: "やさしい 力持ちの クマ",
+          lowTalk: "クラスで どんな ことが できそうかな？",
+          highTalk: "学校の どんな場面で 活躍してくれそうかな？"
+        },
+        {
+          id: "deb-10",
+          lowTitle: "つくえの 中が ぴかぴかに なるのは どっちが いい？",
+          highTitle: "1つだけ 自動化できるなら どっち？",
+          lowA: "えんぴつが かってに けずれる",
+          highA: "えんぴつが 自動で けずれる",
+          lowB: "おどうぐばこが かってに せいり される",
+          highB: "机の中が 自動で 整とんされる",
+          lowTalk: "みんなは いま つくえの なか、だいじょうぶかな？",
+          highTalk: "今すぐ 机の中を 3秒だけ のぞいてみよう！"
+        },
+        {
+          id: "deb-11",
+          lowTitle: "ペットにするなら どっち？",
+          highTitle: "おうちで 飼うなら どっち？",
+          lowA: "ワンワン いぬ",
+          highA: "人なつっこい 犬",
+          lowB: "ニャーニャー ねこ",
+          highB: "マイペースな <ruby>猫<rt>ねこ</rt></ruby>",
+          lowTalk: "いっしょに どんな ことを して みたい？",
+          highTalk: "お世話する上で 大切なことも 考えてみよう！"
+        },
+        {
+          id: "deb-12",
+          lowTitle: "しゅくだいを やるのは いつが いい？",
+          highTitle: "宿題に とりくむ 作戦は どっち派？",
+          lowA: "がっこうから かえって すぐ",
+          highA: "帰宅して すぐ片づける派",
+          lowB: "あそんで ごはんの あと",
+          highB: "少し 休んでから 集中する派",
+          lowTalk: "「すぐ やる」よさと 「あとで やる」よさを きいてみよう！",
+          highTalk: "自分の 生活リズムに 合うのは どっちか 比べよう！"
+        }
+      ],
+      creature: [
+        {
+          id: "cre-1",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "たいやき みたいな せなかに、ちいさな はねが はえているよ！",
+          highHint: "背中は こんがり たい焼きもよう。小さな 羽で ぴょんと とぶ！"
+        },
+        {
+          id: "cre-2",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "あたまが かさ みたい！ ほしが ぴかぴか ひかっているよ。",
+          highHint: "雨の日に うかぶ、星もようの カサを もった フワフワ生き物。"
+        },
+        {
+          id: "cre-3",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "あしが タイヤに なっている ペンギン！？ すごい はやさかな？",
+          highHint: "氷の上も 道路も スイスイ走る？ タイヤ足の ペンギン仲間。"
+        },
+        {
+          id: "cre-4",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "にじいろの めがねを かけた タコさん！ なにが みえるのかな？",
+          highHint: "虹色の メガネを かけている タコ。どんな特別なものが 見えている？"
+        },
+        {
+          id: "cre-5",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "せなかの こうらが 大きな きのこ！ 雨の日も ぬれないね。",
+          highHint: "甲羅が 大きな きのこに なった カメ。森の生き物が 休みにくるかも？"
+        },
+        {
+          id: "cre-6",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "たてがみが ふわふわの くも に なっている ライオン！",
+          highHint: "ふわふわの 雲の たてがみを持つ ライオン。気分によって 雲の色が変わる？"
+        },
+        {
+          id: "cre-7",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "ツノが えんぴつ に なっている ヤギ！ ノートを たべるのかな？",
+          highHint: "ツノが えんぴつになった ヤギ。地面に 絵をかいて コミュニケーションする？"
+        },
+        {
+          id: "cre-8",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "おなかに 大きな とけいが ある フクロウ！ じかんに きびしい？",
+          highHint: "おなかに 時計を もつ フクロウ。朝の ちゃいむ 係かも しれない！"
+        },
+        {
+          id: "cre-9",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "しっぽが おんぷ（♪）の ネコ！ あるくと どんな おとが するかな？",
+          highHint: "しっぽが 音符になった ネコ。気分のよい日は 音楽が きこえてくる？"
+        },
+        {
+          id: "cre-10",
+          lowTitle: "この ふしぎな いきものに なまえを つけよう！",
+          highTitle: "発見！この新種に 名前と 生態をつけよう",
+          lowHint: "せなかが おいしそうな おにぎり の カニ！ のりも ついてるよ！",
+          highHint: "甲羅が おにぎり そっくりの カニ。海辺の ピクニックに ぴったり？"
+        }
+      ],
+      quiz: [
+        {
+          id: "quiz-1",
+          kind: "memory",
+          lowTitle: "【10びょう きおく】なにが いくつ あるか よく みてね！",
+          highTitle: "【10秒 記憶チャレンジ】形と 数と 場所を おぼえよう！",
+          lowQuestion: "かくしたよ！ さて、★（ほし）は なんこ ありましたか？",
+          highQuestion: "かくしました！ さて、★（星）は 何こ ありましたか？ どんな色でしたか？",
+          hintLow: "きいろい かたちが いくつ あったか おもいだしてね。",
+          hintHigh: "左・真ん中・右で いくつ ならんでいたかな？",
+          answerLow: "こたえ： ★（きいろい ほし）は 3こ！ （〇は 2こ、▲は 1こ だったよ）",
+          answerHigh: "こたえ： ★（黄色い星）は 3こ！ （青い〇が2こ、緑の▲が1こでした）",
+          svgType: "shapes_1"
+        },
+        {
+          id: "quiz-2",
+          kind: "memory",
+          lowTitle: "【10びょう きおく】じゅんばんを おぼえてね！",
+          highTitle: "【10秒 記憶チャレンジ】並んでいる 順番を おぼえよう！",
+          lowQuestion: "かくしたよ！ いちばん 右（みぎ）に あったのは だれ（どれ）かな？",
+          highQuestion: "かくしました！ 一番 右はじに あった マークは どれかな？",
+          hintLow: "左から「りんご → … → … → いちばん右」と たどってみよう！",
+          hintHigh: "左から 4つの マークの 並びを 頭の中で唱えてみよう。",
+          answerLow: "こたえ： いちばん 右は 「🚀 ロケット」 ！（りんご → ほし → かさ → ロケット）",
+          answerHigh: "こたえ： 一番右は 「🚀 ロケット」！ （左から 🍎 → ★ → ☂️ → 🚀）",
+          svgType: "sequence_1"
+        },
+        {
+          id: "quiz-3",
+          kind: "memory",
+          lowTitle: "【10びょう かんさつ】ちがう ものが 1つ まざっているよ！",
+          highTitle: "【10秒 観察チャレンジ】1つだけ仲間外れを さがそう！",
+          lowQuestion: "9この なかで、1つだけ 形が ちがうのは 上・中・下の どこかな？",
+          highQuestion: "9この マークの中で、1つだけ 向きや形が ちがうのは 何行目の 何番目？",
+          hintLow: "まん中の よこの れつを よく みてみよう！",
+          hintHigh: "2行目（真ん中の行）を 左から じっと 見てみよう。",
+          answerLow: "こたえ： まん中の れつの 右はし（6ばんめ）が さかさま だったよ！",
+          answerHigh: "こたえ： 2行目の 一番右（右から1番目）だけ 向きが さかさま でした！",
+          svgType: "odd_one_out"
+        },
+        {
+          id: "quiz-4",
+          kind: "riddle",
+          lowTitle: "あたまの たいそう！ なぞなぞ クイズ",
+          highTitle: "ひらめき ナゾナゾ クイズ",
+          lowQuestion: "おふろに 入る まえは かたいのに、入ると やわらかく なる たべもの、なーんだ？",
+          highQuestion: "お風呂（お湯）に 入る前は カチカチなのに、入ると やわらかくなる 食べ物は なーんだ？",
+          hintLow: "おしょうがつや ぜんざいで たべる 白い ものだよ！",
+          hintHigh: "冬によく食べる、焼いたり 煮たりする 白い和食です。",
+          answerLow: "こたえ： おもち（お湯や ぜんざいの 中で やわらかくなるよ）",
+          answerHigh: "こたえ： おもち（カップ麺のめん、はるさめ 等でも すばらしい！）"
+        },
+        {
+          id: "quiz-5",
+          kind: "pattern",
+          lowTitle: "きまりを みつけよう！ かずの なぞ",
+          highTitle: "法則を見つけろ！ 数字パズル",
+          lowQuestion: "「 2 → 4 → 6 → ？ → 10 」\n「？」に 入る かずは いくつ かな？",
+          highQuestion: "「 2 → 4 → 8 → 16 → ？ 」\n「？」に 入る 数字は いくつ？",
+          hintLow: "2ずつ ふえているよ！",
+          hintHigh: "前の数を 2倍（×2）しているよ！",
+          answerLow: "こたえ： 8 （2とびで ふえて いるね）",
+          answerHigh: "こたえ： 32 （16 × 2 ＝ 32！）"
+        },
+        {
+          id: "quiz-6",
+          kind: "riddle",
+          lowTitle: "ことば へんしん クイズ！",
+          highTitle: "ことばの 並べかえ クイズ！",
+          lowQuestion: "「か・い・る」の 3もじを ならべかえると、うみの いきものに なるよ！ なーんだ？",
+          highQuestion: "「か・い・る」の 3文字を 並べかえて できる 海の生き物は なーんだ？",
+          hintLow: "「い」から はじまる 3もじの およぐ いきもの だよ。",
+          hintHigh: "ジャンプが得意な「い〇〇」です！",
+          answerLow: "こたえ： 「いるか」！（か・い・る → い・る・か）",
+          answerHigh: "こたえ： 「いるか」！（か・い・る → い・る・か）"
+        },
+        {
+          id: "quiz-7",
+          kind: "riddle",
+          lowTitle: "ある・なし クイズ！",
+          highTitle: "ある・なし 法則クイズ！",
+          lowQuestion: "【ある】いちご ・ にわとり ・ さんま ・ ごぼう\n【なし】りんご ・ あひる ・ さば ・ にんじん\nさて、「ある」の ひみつは なーんだ？",
+          highQuestion: "【ある】いちご ・ にわとり ・ さんま ・ しんぶんし ・ ごぼう\n【なし】りんご ・ あひる ・ さば ・ ざっし ・ にんじん\nさて、「ある」に共通する ルールは 何でしょう？",
+          hintLow: "さいしょの 2もじ（または 1もじ）を かぞえて みよう！ いち・に・さん…",
+          hintHigh: "言葉の はじめに「1・2・3・4・5」の 数字が かくれているよ！",
+          answerLow: "こたえ： さいしょに「1(いち)・2(に)・3(さん)・5(ご)」の すうじが かくれている！",
+          answerHigh: "こたえ： はじめに「1(いち)ご・2(に)わとり・3(さん)ま・4(し)んぶんし・5(ご)ぼう」と 数字が隠れている！"
+        },
+        {
+          id: "quiz-8",
+          kind: "riddle",
+          lowTitle: "かんじの ひらめき クイズ！",
+          highTitle: "漢字の 足し算クイズ！",
+          lowQuestion: "「木」と「木」を 2つ よこに ならべると、どんな かんじに なるかな？",
+          highQuestion: "「木」＋「木」＝ 林。では、「日」＋「月」を 横に組み合わせると どんな漢字になる？",
+          hintLow: "木が 2本 あつまった ところを かんがえて みよう。",
+          hintHigh: "「あかるい」という意味の 漢字だよ！",
+          answerLow: "こたえ： 「林（はやし）」！ （3つなら「森（もり）」だね）",
+          answerHigh: "こたえ： 「明（あかるい）」！"
+        },
+        {
+          id: "quiz-9",
+          kind: "pattern",
+          lowTitle: "とけい クイズ！",
+          highTitle: "時間の 計算クイズ！",
+          lowQuestion: "いま 8じ 15ふん です。あと 15ふん たつと なんじ なんふん かな？",
+          highQuestion: "朝の会が 8時15分に 始まり、8時30分に 終わります。何分間 かな？",
+          hintLow: "15 ＋ 15 を かんがえて みよう！",
+          hintHigh: "30 − 15 で すぐ 分かるね！",
+          answerLow: "こたえ： 8じ 30ぷん！",
+          answerHigh: "こたえ： 15分間！"
+        },
+        {
+          id: "quiz-10",
+          kind: "riddle",
+          lowTitle: "学校の もの なぞなぞ！",
+          highTitle: "学校にある もの ミステリー！",
+          lowQuestion: "まっ白な カラダで、こくばんに 字を かくと どんどん みじかく なるもの、なーんだ？",
+          highQuestion: "最初は 長いのに、みんなの 勉強を 助けるほど どんどん 小さくなって 消えていく 教室のアイテムは なーんだ？",
+          hintLow: "先生が こくばんに 字を かくときに もっているよ！",
+          hintHigh: "白だけでなく、赤・青・黄色も あるよ。",
+          answerLow: "こたえ： チョーク！",
+          answerHigh: "こたえ： チョーク（けしゴム も 大正解！）"
+        }
+      ],
+      trivia: [
+        {
+          id: "tri-1",
+          lowTitle: "あさ、お日さまの ひかりを あびると いいことが ある！",
+          highTitle: "朝の 太陽の光は「脳の 目覚まし時計」",
+          lowBody: "あさ 起きて お日さまの 光を あびると、あたまの なかの「たいないどけい」が ピタッと そろって、よるも ぐっすり ねむれる ように なるんだよ。",
+          highBody: "朝起きて 太陽の光を 浴びると、体の中の「体内時計」が リセットされます。さらに 元気のもとになる物質が 作られて、1時間目から 頭がシャキッと 動きやすくなります！",
+          lowMission: "✨ きょうの ミッション： おとなりの 人と「おはようございます！」と ニコッと 目を みて いおう！",
+          highMission: "✨ 今日の ミッション： 1時間目が 始まる前に、窓の外の空を 3秒だけ 見て深呼吸しよう！"
+        },
+        {
+          id: "tri-2",
+          lowTitle: "「ありがとう」を いうと、じぶんも げんきに なる！",
+          highTitle: "「ありがとう」は 相手も自分も 笑顔にする魔法",
+          lowBody: "ともだちに「ありがとう」と いわれると うれしいよね。じつは、いった 人じしんの こころも あたたかく なることが わかっているんだよ。",
+          highBody: "だれかに 感謝の気持ちを 伝えると、相手の心だけでなく、言った自分の 脳にも うれしい物質が出ることが 知られています。",
+          lowMission: "✨ きょうの ミッション： きょう 1日で、3かい「ありがとう」を いってみよう！",
+          highMission: "✨ 今日の ミッション： 帰りの会までに 友だちへ「ありがとう」を 3回 伝えてみよう！"
+        },
+        {
+          id: "tri-3",
+          lowTitle: "えんぴつの「HB」って なにの いみ？",
+          highTitle: "えんぴつの「HB」「2B」の アルファベットの秘密",
+          lowBody: "「H」は かたい（Hard）、「B」は くろい・こい（Black）という えいごの かしらもじ なんだよ！ だから「2B」は とっても こく かけるんだね。",
+          highBody: "「H」は Hard（かたい）、「B」は Black（黒い・濃い）の頭文字です。「HB」はその真ん中。実は「F（Firm＝しっかりした）」という 濃さの鉛筆も あるんですよ。",
+          lowMission: "✨ きょうの ミッション： じぶんの えんぴつに かいてある もじを たしかめて みよう！",
+          highMission: "✨ 今日の ミッション： 自分の筆箱の鉛筆が「2B」か「B」か「HB」か 確認してみよう！"
+        },
+        {
+          id: "tri-4",
+          lowTitle: "シロクマの け は、ほんとうは「しろ」じゃ ない！？",
+          highTitle: "ホッキョクグマの 毛は 実は「白」ではない！？",
+          lowBody: "シロクマの けは とうめい（すきとおって いる）で、ひふは まっくろ！ 光が はんしゃして 白く みえて いるんだよ。",
+          highBody: "北極にいる ホッキョクグマの 毛は、実は 透明な ストローのような 構造をしていて、太陽の光を 反射して 白く見えています。中の皮膚は 熱を吸収しやすいよう 黒色です！",
+          lowMission: "✨ きょうの ミッション： きょう おうちで この ひみつを おしえて あげよう！",
+          highMission: "✨ 今日の ミッション： 理科や社会の時間に「見た目とちがうこと」に 1つ気づいてみよう！"
+        },
+        {
+          id: "tri-5",
+          lowTitle: "キリンが 1日に ねる じかんは たったの…？",
+          highTitle: "キリンの 睡眠時間は 1日に 約20分！？",
+          lowBody: "おおきな キリンは、てきに おそわれない ように、立ったまま ちょっとずつ しか ねないんだよ。1日ぜんぶ あわせても 20ぷん くらい！",
+          highBody: "草食動物の キリンは、肉食動物から 身を守るため、立ったまま 数分ずつしか 眠りません。深く眠るのは 横になった ほんの少しの時間で、合計しても 1日約20分〜1時間ほどと 言われます。",
+          lowMission: "✨ きょうの ミッション： みんなは 夜 9じかんくらい しっかり ねようね！",
+          highMission: "✨ 今日の ミッション： 昨日の夜は 何時間ねたか、指折りで 確かめてみよう！"
+        },
+        {
+          id: "tri-6",
+          lowTitle: "にじの いろは、くに によって かぞえかたが ちがう！",
+          highTitle: "虹は「7色」と 決まっていない国も ある！",
+          lowBody: "日本では にじを「7いろ」と いうけれど、5いろ や 6いろ、2いろ と かぞえる くにも あるんだよ。おなじ そらでも おもしろいね！",
+          highBody: "日本では 赤・橙・黄・緑・青・藍・紫の 7色と言いますが、アメリカやイギリスでは 6色、ドイツでは 5色と数えることが多いそうです。言葉や文化によって 色の分け方が 違うのです。",
+          lowMission: "✨ きょうの ミッション： じぶんの すきな いろを おとなりの 人と おしえあおう！",
+          highMission: "✨ 今日の ミッション： 今日の帰り道、空の雲や色の中で「一番きれいな色」を 探してみよう！"
+        },
+        {
+          id: "tri-7",
+          lowTitle: "かめ の こうら は、なんと「あばらぼね」の なかま！",
+          highTitle: "カメの 甲羅は「あばら骨」が 進化したもの！",
+          lowBody: "カメの せなかの かたい こうらは、おうちの ように ぬぐことは できないよ。ほねが 大きく かわって できた 体の一部 なんだよ。",
+          highBody: "アニメでは 甲羅をぬぐカメも いますが、本当は 背骨や あばら骨（肋骨）が 広がって 甲羅になっており、体としっかり くっついています。",
+          lowMission: "✨ きょうの ミッション： じぶんの せすじを ピンと のばして いい しせいに なろう！",
+          highMission: "✨ 今日の ミッション： 授業のはじめの 1分間だけ、背筋をピンと伸ばしてみよう！"
+        },
+        {
+          id: "tri-8",
+          lowTitle: "学校（がっこう）の チャイムの おとは「お寺の かね」が もと！？",
+          highTitle: "学校の「キーンコーンカーンコーン」は ロンドン生まれ！",
+          lowBody: "がっこうの チャイムは、イギリスの 大きな とけいの かね（ウェストミンスターの かね）の おとを まねして つくられたんだよ。",
+          highBody: "日本の学校の チャイムの 音色は、イギリスの ロンドンにある 大きな時計台（ビッグ・ベン）の 鐘のメロディ「ウェストミンスターの鐘」から 取り入れられました。",
+          lowMission: "✨ きょうの ミッション： つぎの チャイムが なったら、しずかに すわって きいてみよう！",
+          highMission: "✨ 今日の ミッション： 次のチャイムで「チャイム着席」を クラス全員で 決めよう！"
+        },
+        {
+          id: "tri-9",
+          lowTitle: "バナナは「木」じゃなくて「草（くさ）」の なかま！",
+          highTitle: "バナナが なるのは「木」ではなく 大きな「草」！",
+          lowBody: "バナナが なっている 高い みき みたいな ところは、じつは かたい 木 ではなくて、はっぱが たくさん かさなった「大きな 草」なんだよ。",
+          highBody: "バナナの木に見える 部分は、葉のつけねが 重なり合って 高く伸びたもので、植物の 分類としては「木」ではなく「草（多年草）」の 仲間なんです。",
+          lowMission: "✨ きょうの ミッション： こうていの くさや きを 1つだけ よく みて みよう！",
+          highMission: "✨ 今日の ミッション： 給食や 帰り道で「これって草？木？」と 1つ観察してみよう！"
+        },
+        {
+          id: "tri-10",
+          lowTitle: "人の ほね は、赤ちゃんの ときの ほうが 多い！？",
+          highTitle: "大人の骨は 約206本、赤ちゃんは 約300本以上！",
+          lowBody: "あかちゃんの ころは 300ぽん いじょう ある ほねが、おおきく なるうちに くっついて、おとなに なると だいたい 206ぽんに なるんだよ！",
+          highBody: "赤ちゃんの 骨は 成長しやすいように 細かく分かれていて 約300〜350本ありますが、成長とともに 骨どうしが くっつき、大人になると 約206本になります。",
+          lowMission: "✨ きょうの ミッション： きゅうしょくを よく かんで たべよう！",
+          highMission: "✨ 今日の ミッション： 今日は ひと口 30回 かむのを 1回だけ チャレンジしてみよう！"
+        }
+      ]
+    };
+
+    /* ==========================================================================
+       SVG ビルダー：ふしぎ生き物（10体）＆ 観察クイズ図形（3種）
+       ========================================================================== */
+    function buildCreatureSvg(creatureId) {
+      var svgs = {
+        "cre-1":
+          /* 羽つきたい焼きトカゲ */
+          '<svg viewBox="0 0 240 200" aria-label="羽つきたい焼きトカゲのイラスト">' +
+            '<ellipse cx="120" cy="176" rx="74" ry="12" fill="#DCE6FF"/>' +
+            '<path d="M55 82 C20 55, 22 32, 68 58 Z" fill="#FFF3B0" stroke="#2B2D42" stroke-width="4"/>' +
+            '<path d="M165 78 C202 45, 208 26, 152 54 Z" fill="#FFF3B0" stroke="#2B2D42" stroke-width="4"/>' +
+            '<path d="M40 120 Q85 65 155 88 Q195 102 212 80 Q204 115 178 124 Q198 142 204 156 Q168 148 148 138 Q88 152 40 120 Z" fill="#F4A261" stroke="#2B2D42" stroke-width="4" stroke-linejoin="round"/>' +
+            '<path d="M90 96 L90 132 M112 92 L112 135 M134 94 L134 134" stroke="#C86D2D" stroke-width="4" stroke-linecap="round"/>' +
+            '<circle cx="68" cy="108" r="9" fill="#FFFFFF" stroke="#2B2D42" stroke-width="3"/>' +
+            '<circle cx="66" cy="108" r="4" fill="#2B2D42"/>' +
+            '<path d="M48 122 Q58 130 68 124" fill="none" stroke="#2B2D42" stroke-width="3" stroke-linecap="round"/>' +
+            '<path d="M78 142 L72 166 M126 140 L132 166" stroke="#2B2D42" stroke-width="5" stroke-linecap="round"/>' +
+          '</svg>',
+        "cre-2":
+          /* 傘星クラゲ */
+          '<svg viewBox="0 0 240 200" aria-label="傘星クラゲのイラスト">' +
+            '<path d="M44 104 C44 40, 196 40, 196 104 Z" fill="#70A1FF" stroke="#2B2D42" stroke-width="4"/>' +
+            '<line x1="120" y1="30" x2="120" y2="104" stroke="#2B2D42" stroke-width="4" stroke-linecap="round"/>' +
+            '<polygon points="90,62 94,72 105,72 96,78 99,88 90,82 81,88 84,78 75,72 86,72" fill="#FFE066" stroke="#2B2D42" stroke-width="2"/>' +
+            '<polygon points="150,58 153,66 162,66 155,71 158,79 150,74 142,79 145,71 138,66 147,66" fill="#FFE066" stroke="#2B2D42" stroke-width="2"/>' +
+            '<circle cx="105" cy="92" r="5" fill="#2B2D42"/><circle cx="135" cy="92" r="5" fill="#2B2D42"/>' +
+            '<path d="M78 106 Q68 138 84 166 M106 106 Q116 140 100 172 M134 106 Q124 140 140 172 M162 106 Q172 138 156 166" fill="none" stroke="#4F7CFF" stroke-width="6" stroke-linecap="round"/>' +
+          '</svg>',
+        "cre-3":
+          /* タイヤ足ペンギン */
+          '<svg viewBox="0 0 240 200" aria-label="タイヤ足ペンギンのイラスト">' +
+            '<ellipse cx="120" cy="100" rx="48" ry="62" fill="#2B2D42"/>' +
+            '<ellipse cx="120" cy="112" rx="34" ry="46" fill="#FFFFFF"/>' +
+            '<polygon points="120,76 136,84 120,92" fill="#FFB547" stroke="#2B2D42" stroke-width="3"/>' +
+            '<circle cx="104" cy="68" r="6" fill="#FFFFFF"/><circle cx="104" cy="68" r="3" fill="#2B2D42"/>' +
+            '<circle cx="136" cy="68" r="6" fill="#FFFFFF"/><circle cx="136" cy="68" r="3" fill="#2B2D42"/>' +
+            '<circle cx="90" cy="160" r="22" fill="#3B3E52" stroke="#2B2D42" stroke-width="4"/><circle cx="90" cy="160" r="9" fill="#CBD5E1"/>' +
+            '<circle cx="150" cy="160" r="22" fill="#3B3E52" stroke="#2B2D42" stroke-width="4"/><circle cx="150" cy="160" r="9" fill="#CBD5E1"/>' +
+            '<path d="M72 95 L46 118 M168 95 L194 118" stroke="#2B2D42" stroke-width="10" stroke-linecap="round"/>' +
+          '</svg>',
+        "cre-4":
+          /* 虹メガネタコ */
+          '<svg viewBox="0 0 240 200" aria-label="虹メガネタコのイラスト">' +
+            '<circle cx="120" cy="78" r="46" fill="#FF758F" stroke="#2B2D42" stroke-width="4"/>' +
+            '<rect x="76" y="64" width="38" height="24" rx="8" fill="#A0E7E5" stroke="#4F7CFF" stroke-width="5"/>' +
+            '<rect x="126" y="64" width="38" height="24" rx="8" fill="#FFE066" stroke="#FF6B6B" stroke-width="5"/>' +
+            '<line x1="114" y1="76" x2="126" y2="76" stroke="#2B2D42" stroke-width="4"/>' +
+            '<circle cx="95" cy="76" r="5" fill="#2B2D42"/><circle cx="145" cy="76" r="5" fill="#2B2D42"/>' +
+            '<path d="M110 98 Q120 108 130 98" fill="none" stroke="#2B2D42" stroke-width="4" stroke-linecap="round"/>' +
+            '<path d="M84 118 Q54 150 46 170 M104 122 Q86 156 82 178 M120 124 Q120 158 120 180 M136 122 Q154 156 158 178 M156 118 Q186 150 194 170" fill="none" stroke="#FF758F" stroke-width="11" stroke-linecap="round"/>' +
+          '</svg>',
+        "cre-5":
+          /* きのこ屋根カメ */
+          '<svg viewBox="0 0 240 200" aria-label="きのこ屋根カメのイラスト">' +
+            '<path d="M46 116 C46 46, 186 46, 186 116 Z" fill="#FF6B6B" stroke="#2B2D42" stroke-width="4"/>' +
+            '<circle cx="84" cy="82" r="10" fill="#FFFFFF"/><circle cx="122" cy="66" r="12" fill="#FFFFFF"/><circle cx="154" cy="92" r="9" fill="#FFFFFF"/>' +
+            '<rect x="52" y="116" width="128" height="22" rx="10" fill="#2EBD85" stroke="#2B2D42" stroke-width="4"/>' +
+            '<circle cx="196" cy="116" r="20" fill="#2EBD85" stroke="#2B2D42" stroke-width="4"/>' +
+            '<circle cx="202" cy="111" r="4" fill="#2B2D42"/>' +
+            '<rect x="70" y="138" width="22" height="28" rx="8" fill="#2EBD85" stroke="#2B2D42" stroke-width="4"/>' +
+            '<rect x="142" y="138" width="22" height="28" rx="8" fill="#2EBD85" stroke="#2B2D42" stroke-width="4"/>' +
+          '</svg>',
+        "cre-6":
+          /* 雲たてがみライオン */
+          '<svg viewBox="0 0 240 200" aria-label="雲たてがみライオンのイラスト">' +
+            '<circle cx="80" cy="70" r="26" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="4"/>' +
+            '<circle cx="120" cy="54" r="30" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="4"/>' +
+            '<circle cx="160" cy="70" r="26" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="4"/>' +
+            '<circle cx="72" cy="108" r="26" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="4"/>' +
+            '<circle cx="168" cy="108" r="26" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="4"/>' +
+            '<circle cx="120" cy="134" r="26" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="4"/>' +
+            '<circle cx="120" cy="96" r="40" fill="#FFB547" stroke="#2B2D42" stroke-width="4"/>' +
+            '<circle cx="104" cy="90" r="5" fill="#2B2D42"/><circle cx="136" cy="90" r="5" fill="#2B2D42"/>' +
+            '<polygon points="120,100 112,110 128,110" fill="#2B2D42"/>' +
+            '<path d="M108 118 Q120 126 132 118" fill="none" stroke="#2B2D42" stroke-width="3" stroke-linecap="round"/>' +
+          '</svg>',
+        "cre-7":
+          /* えんぴつ角ヤギ */
+          '<svg viewBox="0 0 240 200" aria-label="えんぴつ角ヤギのイラスト">' +
+            '<polygon points="78,74 64,22 92,66" fill="#FFB547" stroke="#2B2D42" stroke-width="4"/>' +
+            '<polygon points="64,22 72,38 58,36" fill="#2B2D42"/>' +
+            '<polygon points="162,74 176,22 148,66" fill="#FFB547" stroke="#2B2D42" stroke-width="4"/>' +
+            '<polygon points="176,22 182,36 168,38" fill="#2B2D42"/>' +
+            '<ellipse cx="120" cy="112" rx="46" ry="44" fill="#FFFFFF" stroke="#2B2D42" stroke-width="4"/>' +
+            '<circle cx="102" cy="102" r="5" fill="#2B2D42"/><circle cx="138" cy="102" r="5" fill="#2B2D42"/>' +
+            '<path d="M110 124 Q120 132 130 124" fill="none" stroke="#2B2D42" stroke-width="3"/>' +
+            '<path d="M112 156 L120 180 L128 156" fill="#E2E8F0" stroke="#2B2D42" stroke-width="3"/>' +
+          '</svg>',
+        "cre-8":
+          /* 時計おなかフクロウ */
+          '<svg viewBox="0 0 240 200" aria-label="時計おなかフクロウのイラスト">' +
+            '<ellipse cx="120" cy="110" rx="56" ry="64" fill="#8D6E63" stroke="#2B2D42" stroke-width="4"/>' +
+            '<circle cx="96" cy="78" r="16" fill="#FFFFFF" stroke="#2B2D42" stroke-width="3"/>' +
+            '<circle cx="144" cy="78" r="16" fill="#FFFFFF" stroke="#2B2D42" stroke-width="3"/>' +
+            '<circle cx="96" cy="78" r="6" fill="#2B2D42"/><circle cx="144" cy="78" r="6" fill="#2B2D42"/>' +
+            '<polygon points="120,86 112,98 128,98" fill="#FFB547" stroke="#2B2D42" stroke-width="3"/>' +
+            '<circle cx="120" cy="136" r="28" fill="#FFFDF5" stroke="#2B2D42" stroke-width="4"/>' +
+            '<line x1="120" y1="136" x2="120" y2="116" stroke="#4F7CFF" stroke-width="4" stroke-linecap="round"/>' +
+            '<line x1="120" y1="136" x2="136" y2="142" stroke="#FF6B6B" stroke-width="4" stroke-linecap="round"/>' +
+          '</svg>',
+        "cre-9":
+          /* 音符しっぽネコ */
+          '<svg viewBox="0 0 240 200" aria-label="音符しっぽネコのイラスト">' +
+            '<path d="M162 140 Q198 136 196 84 L196 52 L218 62" fill="none" stroke="#4F7CFF" stroke-width="8" stroke-linecap="round"/>' +
+            '<ellipse cx="186" cy="142" rx="14" ry="10" fill="#4F7CFF"/>' +
+            '<polygon points="74,64 84,32 102,56" fill="#FFE066" stroke="#2B2D42" stroke-width="4"/>' +
+            '<polygon points="160,64 150,32 132,56" fill="#FFE066" stroke="#2B2D42" stroke-width="4"/>' +
+            '<circle cx="117" cy="108" r="52" fill="#FFE066" stroke="#2B2D42" stroke-width="4"/>' +
+            '<circle cx="98" cy="102" r="6" fill="#2B2D42"/><circle cx="136" cy="102" r="6" fill="#2B2D42"/>' +
+            '<path d="M110 116 Q117 124 124 116" fill="none" stroke="#2B2D42" stroke-width="3"/>' +
+            '<line x1="56" y1="108" x2="80" y2="110" stroke="#2B2D42" stroke-width="3"/>' +
+            '<line x1="154" y1="110" x2="178" y2="108" stroke="#2B2D42" stroke-width="3"/>' +
+          '</svg>',
+        "cre-10":
+          /* おにぎり甲羅カニ */
+          '<svg viewBox="0 0 240 200" aria-label="おにぎり甲羅カニのイラスト">' +
+            '<path d="M56 112 L34 86 L46 72" fill="none" stroke="#FF6B6B" stroke-width="8" stroke-linecap="round"/>' +
+            '<path d="M184 112 L206 86 L194 72" fill="none" stroke="#FF6B6B" stroke-width="8" stroke-linecap="round"/>' +
+            '<path d="M120 42 C142 42, 178 110, 170 132 C164 148, 76 148, 70 132 C62 110, 98 42, 120 42 Z" fill="#FFFFFF" stroke="#2B2D42" stroke-width="4"/>' +
+            '<rect x="94" y="108" width="52" height="34" rx="6" fill="#2B2D42"/>' +
+            '<circle cx="102" cy="84" r="6" fill="#2B2D42"/><circle cx="138" cy="84" r="6" fill="#2B2D42"/>' +
+            '<path d="M70 136 L44 156 M76 146 L52 168 M170 136 L196 156 M164 146 L188 168" stroke="#FF6B6B" stroke-width="7" stroke-linecap="round"/>' +
+          '</svg>'
+      };
+      return svgs[creatureId] || svgs["cre-1"];
+    }
+
+    function buildQuizSvg(svgType) {
+      if (svgType === "shapes_1") {
+        return (
+          '<svg viewBox="0 0 520 150" style="max-width:520px; width:100%; height:auto;">' +
+            '<polygon points="60,26 70,54 100,54 76,72 85,100 60,82 35,100 44,72 20,54 50,54" fill="#FFD166" stroke="#2B2D42" stroke-width="3"/>' +
+            '<circle cx="145" cy="70" r="30" fill="#4F7CFF" stroke="#2B2D42" stroke-width="3"/>' +
+            '<polygon points="230,26 240,54 270,54 246,72 255,100 230,82 205,100 214,72 190,54 220,54" fill="#FFD166" stroke="#2B2D42" stroke-width="3"/>' +
+            '<polygon points="315,34 352,100 278,100" fill="#2EBD85" stroke="#2B2D42" stroke-width="3"/>' +
+            '<circle cx="395" cy="70" r="30" fill="#4F7CFF" stroke="#2B2D42" stroke-width="3"/>' +
+            '<polygon points="470,26 480,54 510,54 486,72 495,100 470,82 445,100 454,72 430,54 460,54" fill="#FFD166" stroke="#2B2D42" stroke-width="3"/>' +
+          '</svg>'
+        );
+      }
+      if (svgType === "sequence_1") {
+        return (
+          '<svg viewBox="0 0 520 130" style="max-width:520px; width:100%; height:auto;">' +
+            '<rect x="16" y="18" width="108" height="94" rx="16" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="3"/>' +
+            '<text x="70" y="80" text-anchor="middle" font-size="52">🍎</text>' +
+            '<rect x="142" y="18" width="108" height="94" rx="16" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="3"/>' +
+            '<text x="196" y="80" text-anchor="middle" font-size="52">⭐</text>' +
+            '<rect x="268" y="18" width="108" height="94" rx="16" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="3"/>' +
+            '<text x="322" y="80" text-anchor="middle" font-size="52">☂️</text>' +
+            '<rect x="394" y="18" width="108" height="94" rx="16" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="3"/>' +
+            '<text x="448" y="80" text-anchor="middle" font-size="52">🚀</text>' +
+          '</svg>'
+        );
+      }
+      if (svgType === "odd_one_out") {
+        var shapes = "";
+        for (var row = 0; row < 3; row++) {
+          for (var col = 0; col < 3; col++) {
+            var cx = 90 + col * 140;
+            var cy = 36 + row * 48;
+            var isUpsideDown = (row === 1 && col === 2);
+            if (isUpsideDown) {
+              shapes += '<polygon points="' + (cx - 18) + ',' + (cy - 14) + ' ' + (cx + 18) + ',' + (cy - 14) + ' ' + cx + ',' + (cy + 16) + '" fill="#4F7CFF" stroke="#2B2D42" stroke-width="3"/>';
+            } else {
+              shapes += '<polygon points="' + cx + ',' + (cy - 16) + ' ' + (cx - 18) + ',' + (cy + 14) + ' ' + (cx + 18) + ',' + (cy + 14) + '" fill="#4F7CFF" stroke="#2B2D42" stroke-width="3"/>';
+            }
+          }
+        }
+        return '<svg viewBox="0 0 460 165" style="max-width:460px; width:100%; height:auto;">' + shapes + '</svg>';
+      }
+      return "";
+    }
+
+    /* ==========================================================================
+       合計ネタ数のカウント純粋関数（テスト検証用）
+       ========================================================================== */
+    function countBuiltinItems() {
+      var total = 0;
+      for (var i = 0; i < GENRE_META.length; i++) {
+        var genreId = GENRE_META[i].id;
+        total += (BUILTIN_ITEMS[genreId] || []).length;
+      }
+      return total;
+    }
+
+    /* ==========================================================================
+       ブラウザUI起動
+       ========================================================================== */
+    function initMorningSwitchBoard() {
+      var safeStorage = createSafeStorage();
+      var STORAGE_KEY = "morning_switch_board_state_v1";
+
+      var state = {
+        gradeLevel: "low",
+        activeGenre: "debate",
+        currentIndex: 0,
+        soundOn: true,
+        quizHintOpen: false,
+        quizAnswerOpen: false,
+        quizMemoryHidden: false,
+        doneMap: {},
+        votesMap: {},
+        encyclopedia: {},
+        customItems: { debate: [], creature: [], quiz: [], trivia: [] },
+        timerTotalSeconds: 60,
+        timerRemainingSeconds: 60,
+        timerRunning: false
+      };
+
+      /* 保存データの復元 */
+      try {
+        var rawSaved = safeStorage.getItem(STORAGE_KEY);
+        if (rawSaved) {
+          var parsed = JSON.parse(rawSaved);
+          if (parsed.gradeLevel) state.gradeLevel = parsed.gradeLevel;
+          if (parsed.activeGenre) state.activeGenre = parsed.activeGenre;
+          if (typeof parsed.soundOn === "boolean") state.soundOn = parsed.soundOn;
+          if (parsed.doneMap) state.doneMap = parsed.doneMap;
+          if (parsed.votesMap) state.votesMap = parsed.votesMap;
+          if (parsed.encyclopedia) state.encyclopedia = parsed.encyclopedia;
+          if (parsed.customItems) {
+            state.customItems.debate = parsed.customItems.debate || [];
+            state.customItems.quiz = parsed.customItems.quiz || [];
+            state.customItems.trivia = parsed.customItems.trivia || [];
+          }
+        }
+      } catch (error) {
+        /* 破損データ時はデフォルトで起動 */
+      }
+
+      function persistState() {
+        safeStorage.setItem(STORAGE_KEY, JSON.stringify({
+          gradeLevel: state.gradeLevel,
+          activeGenre: state.activeGenre,
+          soundOn: state.soundOn,
+          doneMap: state.doneMap,
+          votesMap: state.votesMap,
+          encyclopedia: state.encyclopedia,
+          customItems: state.customItems
+        }));
+      }
+
+      /* Web Audio API チャイム */
+      var audioContext = null;
+      function playChime(notes) {
+        if (!state.soundOn) {
+          return;
+        }
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          if (!audioContext) audioContext = new AudioCtx();
+          if (audioContext.state === "suspended") audioContext.resume();
+          var t = audioContext.currentTime;
+          for (var i = 0; i < notes.length; i++) {
+            var osc = audioContext.createOscillator();
+            var gain = audioContext.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(notes[i], t);
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.exponentialRampToValueAtTime(0.11, t + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+            osc.connect(gain);
+            gain.connect(audioContext.destination);
+            osc.start(t);
+            osc.stop(t + 0.27);
+            t += 0.14;
+          }
+        } catch (error) {
+          /* 無視 */
+        }
+      }
+
+      var el = {
+        todayDateLabel: document.getElementById("todayDateLabel"),
+        gradeToggleBtn: document.getElementById("gradeToggleBtn"),
+        rouletteBtn: document.getElementById("rouletteBtn"),
+        openEncyclopediaBtn: document.getElementById("openEncyclopediaBtn"),
+        openCustomModalBtn: document.getElementById("openCustomModalBtn"),
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        fullscreenBtn: document.getElementById("fullscreenBtn"),
+        genreTabs: document.getElementById("genreTabs"),
+        timerReadout: document.getElementById("timerReadout"),
+        timerProgressBar: document.getElementById("timerProgressBar"),
+        timerStartPauseBtn: document.getElementById("timerStartPauseBtn"),
+        timerResetBtn: document.getElementById("timerResetBtn"),
+        stageCard: document.getElementById("stageCard"),
+        stageCategoryPill: document.getElementById("stageCategoryPill"),
+        stageIndexPill: document.getElementById("stageIndexPill"),
+        stageDoneBadge: document.getElementById("stageDoneBadge"),
+        stageSubProgress: document.getElementById("stageSubProgress"),
+        stageHeadline: document.getElementById("stageHeadline"),
+        stageBodyArea: document.getElementById("stageBodyArea"),
+        prevItemBtn: document.getElementById("prevItemBtn"),
+        markDoneBtn: document.getElementById("markDoneBtn"),
+        nextItemBtn: document.getElementById("nextItemBtn"),
+        encyclopediaModal: document.getElementById("encyclopediaModal"),
+        closeEncyclopediaBtn: document.getElementById("closeEncyclopediaBtn"),
+        encyclopediaGrid: document.getElementById("encyclopediaGrid"),
+        customModal: document.getElementById("customModal"),
+        closeCustomModalBtn: document.getElementById("closeCustomModalBtn"),
+        customItemForm: document.getElementById("customItemForm"),
+        customGenreSelect: document.getElementById("customGenreSelect"),
+        customTitleInput: document.getElementById("customTitleInput"),
+        customFieldsArea: document.getElementById("customFieldsArea")
+      };
+
+      /* 日付表示 */
+      var now = new Date();
+      var weekdays = ["日", "月", "火", "水", "木", "金", "土"];
+      el.todayDateLabel.textContent =
+        now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（" + weekdays[now.getDay()] + "）";
+
+      function getItemsForGenre(genreId) {
+        var builtins = BUILTIN_ITEMS[genreId] || [];
+        var customs = state.customItems[genreId] || [];
+        return builtins.concat(customs);
+      }
+
+      function getCurrentItem() {
+        var list = getItemsForGenre(state.activeGenre);
+        if (state.currentIndex >= list.length) {
+          state.currentIndex = 0;
+        }
+        return list[state.currentIndex];
+      }
+
+      /* タイマー機能 */
+      var timerInterval = null;
+      function renderTimer() {
+        var mins = Math.floor(state.timerRemainingSeconds / 60);
+        var secs = state.timerRemainingSeconds % 60;
+        el.timerReadout.textContent = (mins < 10 ? "0" : "") + mins + ":" + (secs < 10 ? "0" : "") + secs;
+        el.timerReadout.classList.toggle("is-urgent", state.timerRemainingSeconds <= 5 && state.timerRemainingSeconds > 0);
+        var pct = state.timerTotalSeconds > 0 ? Math.round((state.timerRemainingSeconds / state.timerTotalSeconds) * 100) : 0;
+        el.timerProgressBar.style.width = pct + "%";
+        el.timerProgressBar.style.backgroundColor = pct <= 25 ? "#FF6B6B" : "#2EBD85";
+        el.timerStartPauseBtn.textContent = state.timerRunning ? "⏸ とめる" : "▶ スタート";
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          window.clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        state.timerRunning = false;
+        renderTimer();
+      }
+
+      function startTimerWithSeconds(sec) {
+        stopTimer();
+        if (typeof sec === "number") {
+          state.timerTotalSeconds = sec;
+          state.timerRemainingSeconds = sec;
+        }
+        if (state.timerRemainingSeconds <= 0) {
+          state.timerRemainingSeconds = state.timerTotalSeconds;
+        }
+        state.timerRunning = true;
+        renderTimer();
+        timerInterval = window.setInterval(function () {
+          state.timerRemainingSeconds -= 1;
+          if (state.timerRemainingSeconds <= 0) {
+            state.timerRemainingSeconds = 0;
+            stopTimer();
+            playChime([523.25, 659.25, 783.99]);
+            var item = getCurrentItem();
+            if (state.activeGenre === "quiz" && item && item.kind === "memory" && !state.quizMemoryHidden) {
+              state.quizMemoryHidden = true;
+              renderStage();
+            }
+          } else {
+            renderTimer();
+          }
+        }, 1000);
+      }
+
+      function toggleTimer() {
+        if (state.timerRunning) {
+          stopTimer();
+        } else {
+          startTimerWithSeconds(null);
+        }
+      }
+
+      /* ジャンルタブ描画 */
+      function renderGenreTabs() {
+        el.genreTabs.innerHTML = "";
+        for (var i = 0; i < GENRE_META.length; i++) {
+          var g = GENRE_META[i];
+          var list = getItemsForGenre(g.id);
+          var doneCount = 0;
+          for (var j = 0; j < list.length; j++) {
+            if (state.doneMap[list[j].id]) doneCount += 1;
+          }
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "genre-tab" + (state.activeGenre === g.id ? " is-active" : "");
+          btn.textContent = g.label + " (" + doneCount + "/" + list.length + ")";
+          btn.addEventListener("click", (function (gid) {
+            return function () {
+              state.activeGenre = gid;
+              state.currentIndex = 0;
+              state.quizHintOpen = false;
+              state.quizAnswerOpen = false;
+              state.quizMemoryHidden = false;
+              persistState();
+              renderAll();
+            };
+          })(g.id));
+          el.genreTabs.appendChild(btn);
+        }
+      }
+
+      function renderHeaderButtons() {
+        var isHigh = state.gradeLevel === "high";
+        el.gradeToggleBtn.textContent = isHigh ? "📚 3〜6年生（ふりがな付）" : "🎒 1・2年生（ひらがな）";
+        el.gradeToggleBtn.setAttribute("aria-pressed", String(isHigh));
+        el.soundToggleBtn.textContent = state.soundOn ? "🔊 おと: オン" : "🔇 おと: オフ";
+        el.soundToggleBtn.setAttribute("aria-pressed", String(state.soundOn));
+      }
+
+      /* ステージ中央描画 */
+      function renderStage() {
+        var isHigh = state.gradeLevel === "high";
+        var list = getItemsForGenre(state.activeGenre);
+        var item = getCurrentItem();
+        if (!item) return;
+
+        var metaObj = GENRE_META.filter(function (g) { return g.id === state.activeGenre; })[0];
+        el.stageCategoryPill.textContent = metaObj ? metaObj.label : "";
+        el.stageIndexPill.textContent = (state.currentIndex + 1) + " / " + list.length;
+        var isDone = Boolean(state.doneMap[item.id]);
+        el.stageDoneBadge.classList.toggle("hidden", !isDone);
+        el.markDoneBtn.textContent = isDone ? "✅ 実施ずみ（おして戻す）" : "✅ きょうやった！";
+
+        var totalDoneAll = Object.keys(state.doneMap).filter(function (k) { return state.doneMap[k]; }).length;
+        el.stageSubProgress.textContent = "ぜんぶで " + totalDoneAll + " / " + (countBuiltinItems() + state.customItems.debate.length + state.customItems.quiz.length + state.customItems.trivia.length) + " クリア";
+
+        el.stageHeadline.innerHTML = isHigh ? item.highTitle : item.lowTitle;
+        el.stageBodyArea.innerHTML = "";
+
+        if (state.activeGenre === "debate") {
+          renderDebateStage(item, isHigh);
+        } else if (state.activeGenre === "creature") {
+          renderCreatureStage(item, isHigh);
+        } else if (state.activeGenre === "quiz") {
+          renderQuizStage(item, isHigh);
+        } else if (state.activeGenre === "trivia") {
+          renderTriviaStage(item, isHigh);
+        }
+      }
+
+      function renderDebateStage(item, isHigh) {
+        var votes = state.votesMap[item.id] || { a: 0, b: 0 };
+        var total = votes.a + votes.b;
+        var pctA = total > 0 ? Math.round((votes.a / total) * 100) : 50;
+        var pctB = total > 0 ? 100 - pctA : 50;
+
+        var wrap = document.createElement("div");
+        wrap.innerHTML =
+          '<div class="debate-grid">' +
+            '<div class="debate-option-card is-side-a">' +
+              '<div class="debate-option-title"><span class="debate-tag">A</span><span>' + (isHigh ? item.highA : item.lowA) + '</span></div>' +
+              '<div class="vote-controls">' +
+                '<span class="vote-count-big" style="color:var(--primary-dark);">✋ ' + votes.a + ' にん</span>' +
+                '<div style="display:flex; gap:8px;">' +
+                  '<button type="button" class="btn btn-soft" data-vote="a-minus">−1</button>' +
+                  '<button type="button" class="btn btn-primary" data-vote="a-plus">＋1 たす</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="debate-option-card is-side-b">' +
+              '<div class="debate-option-title"><span class="debate-tag">B</span><span>' + (isHigh ? item.highB : item.lowB) + '</span></div>' +
+              '<div class="vote-controls">' +
+                '<span class="vote-count-big" style="color:var(--accent-dark);">✋ ' + votes.b + ' にん</span>' +
+                '<div style="display:flex; gap:8px;">' +
+                  '<button type="button" class="btn btn-soft" data-vote="b-minus">−1</button>' +
+                  '<button type="button" class="btn btn-accent" data-vote="b-plus">＋1 たす</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="vote-bar-container">' +
+            '<div class="vote-bar-track">' +
+              '<div class="vote-bar-a" style="width:' + pctA + '%"></div>' +
+              '<div class="vote-bar-b" style="width:' + pctB + '%"></div>' +
+            '</div>' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-weight:800;">' +
+              '<span>A：' + (total > 0 ? pctA + '%' : '0%') + ' ／ B：' + (total > 0 ? pctB + '%' : '0%') + '（ごうけい ' + total + 'にん）</span>' +
+              '<button type="button" class="btn btn-soft" data-vote="reset">↺ にんずう リセット</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="talk-prompt-box">💬 ' + (isHigh ? item.highTalk : item.lowTalk) + '</div>';
+
+        el.stageBodyArea.appendChild(wrap);
+
+        wrap.querySelector('[data-vote="a-plus"]').addEventListener("click", function () {
+          votes.a += 1; state.votesMap[item.id] = votes; playChime([587.33]); persistState(); renderStage();
+        });
+        wrap.querySelector('[data-vote="a-minus"]').addEventListener("click", function () {
+          votes.a = Math.max(0, votes.a - 1); state.votesMap[item.id] = votes; persistState(); renderStage();
+        });
+        wrap.querySelector('[data-vote="b-plus"]').addEventListener("click", function () {
+          votes.b += 1; state.votesMap[item.id] = votes; playChime([659.25]); persistState(); renderStage();
+        });
+        wrap.querySelector('[data-vote="b-minus"]').addEventListener("click", function () {
+          votes.b = Math.max(0, votes.b - 1); state.votesMap[item.id] = votes; persistState(); renderStage();
+        });
+        wrap.querySelector('[data-vote="reset"]').addEventListener("click", function () {
+          state.votesMap[item.id] = { a: 0, b: 0 }; persistState(); renderStage();
+        });
+      }
+
+      function renderCreatureStage(item, isHigh) {
+        var saved = state.encyclopedia[item.id] || { name: "", skill: "", food: "" };
+        var wrap = document.createElement("div");
+        wrap.className = "creature-layout";
+        wrap.innerHTML =
+          '<div class="creature-art-box">' + buildCreatureSvg(item.id) + '</div>' +
+          '<div class="creature-form-grid">' +
+            '<div class="talk-prompt-box" style="margin-top:0;">👀 ' + (isHigh ? item.highHint : item.lowHint) + '</div>' +
+            '<div>' +
+              '<label style="font-weight:800; display:block; margin-bottom:4px;">🏷️ なまえ</label>' +
+              '<input id="creatureNameInput" type="text" class="big-input" placeholder="れい：たいやきドラゴン" value="' + escapeAttr(saved.name) + '">' +
+            '</div>' +
+            '<div>' +
+              '<label style="font-weight:800; display:block; margin-bottom:4px;">⚡ とくぎ・ひみつ</label>' +
+              '<input id="creatureSkillInput" type="text" class="big-input" placeholder="れい：あまい においで 空をとぶ" value="' + escapeAttr(saved.skill) + '">' +
+            '</div>' +
+            '<div>' +
+              '<label style="font-weight:800; display:block; margin-bottom:4px;">🍓 すきな たべもの</label>' +
+              '<input id="creatureFoodInput" type="text" class="big-input" placeholder="れい：あんこ・きなこ" value="' + escapeAttr(saved.food) + '">' +
+            '</div>' +
+            '<div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">' +
+              '<button id="saveCreatureBtn" type="button" class="btn btn-primary">📖 クラス図かんに きろく！</button>' +
+              '<span id="creatureSavedFeedback" class="creature-saved-banner ' + (saved.name ? "" : "hidden") + '">' +
+                (saved.name ? "✨ とうろくずみ：「" + escapeHtml(saved.name) + "」" : "") +
+              '</span>' +
+            '</div>' +
+          '</div>';
+
+        el.stageBodyArea.appendChild(wrap);
+
+        document.getElementById("saveCreatureBtn").addEventListener("click", function () {
+          var nameVal = document.getElementById("creatureNameInput").value.trim();
+          var skillVal = document.getElementById("creatureSkillInput").value.trim();
+          var foodVal = document.getElementById("creatureFoodInput").value.trim();
+          if (!nameVal) {
+            nameVal = "ふしぎちゃん";
+          }
+          state.encyclopedia[item.id] = { name: nameVal, skill: skillVal, food: foodVal };
+          state.doneMap[item.id] = true;
+          playChime([523.25, 659.25, 783.99]);
+          persistState();
+          renderAll();
+        });
+      }
+
+      function renderQuizStage(item, isHigh) {
+        var wrap = document.createElement("div");
+        if (item.svgType) {
+          var visualBox = document.createElement("div");
+          visualBox.className = "quiz-visual-box";
+          if (item.kind === "memory" && state.quizMemoryHidden) {
+            visualBox.innerHTML =
+              '<div class="quiz-hidden-veil">🙈 かくしたよ！ おもいだして こたえよう！</div>' +
+              '<div style="margin-top:10px;"><button id="showQuizPictureBtn" type="button" class="btn btn-soft">👀 もういちど みる</button></div>';
+          } else {
+            visualBox.innerHTML =
+              buildQuizSvg(item.svgType) +
+              (item.kind === "memory"
+                ? '<div style="margin-top:12px; display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">' +
+                    '<button id="start10SecQuizBtn" type="button" class="btn btn-accent">⏱️ 10びょう スタート（おわると かくれるよ）</button>' +
+                    '<button id="hideQuizPictureBtn" type="button" class="btn btn-soft">🙈 いま かくす</button>' +
+                  '</div>'
+                : "");
+          }
+          wrap.appendChild(visualBox);
+        }
+
+        var qTextDiv = document.createElement("div");
+        qTextDiv.className = "stage-body-text";
+        qTextDiv.innerHTML = (isHigh ? item.highQuestion : item.lowQuestion).replace(/\n/g, "<br>");
+        wrap.appendChild(qTextDiv);
+
+        var actionRow = document.createElement("div");
+        actionRow.style.cssText = "display:flex; gap:12px; flex-wrap:wrap; margin-top:18px;";
+        actionRow.innerHTML =
+          '<button id="quizHintBtn" type="button" class="btn btn-accent">💡 ヒントを みる</button>' +
+          '<button id="quizAnswerBtn" type="button" class="btn btn-primary">✨ こたえを ひらく</button>';
+        wrap.appendChild(actionRow);
+
+        if (state.quizHintOpen) {
+          var hintDiv = document.createElement("div");
+          hintDiv.className = "reveal-box is-hint";
+          hintDiv.innerHTML = "💡 ヒント： " + (isHigh ? item.hintHigh : item.hintLow);
+          wrap.appendChild(hintDiv);
+        }
+        if (state.quizAnswerOpen) {
+          var ansDiv = document.createElement("div");
+          ansDiv.className = "reveal-box is-answer";
+          ansDiv.innerHTML = "🎉 " + (isHigh ? item.answerHigh : item.answerLow);
+          wrap.appendChild(ansDiv);
+        }
+
+        el.stageBodyArea.appendChild(wrap);
+
+        var start10Btn = document.getElementById("start10SecQuizBtn");
+        if (start10Btn) {
+          start10Btn.addEventListener("click", function () {
+            state.quizMemoryHidden = false;
+            startTimerWithSeconds(10);
+          });
+        }
+        var hideBtn = document.getElementById("hideQuizPictureBtn");
+        if (hideBtn) {
+          hideBtn.addEventListener("click", function () {
+            state.quizMemoryHidden = true;
+            renderStage();
+          });
+        }
+        var showBtn = document.getElementById("showQuizPictureBtn");
+        if (showBtn) {
+          showBtn.addEventListener("click", function () {
+            state.quizMemoryHidden = false;
+            renderStage();
+          });
+        }
+
+        document.getElementById("quizHintBtn").addEventListener("click", function () {
+          state.quizHintOpen = !state.quizHintOpen;
+          renderStage();
+        });
+        document.getElementById("quizAnswerBtn").addEventListener("click", function () {
+          state.quizAnswerOpen = !state.quizAnswerOpen;
+          if (state.quizAnswerOpen) {
+            playChime([523.25, 783.99]);
+          }
+          renderStage();
+        });
+      }
+
+      function renderTriviaStage(item, isHigh) {
+        var wrap = document.createElement("div");
+        wrap.className = "trivia-mission-grid";
+        wrap.innerHTML =
+          '<div class="trivia-card">' +
+            '<div style="font-size:18px; font-weight:800; color:var(--primary-dark); margin-bottom:8px;">📖 きょうの ふしぎ・まめちしき</div>' +
+            '<div class="stage-body-text">' + (isHigh ? item.highBody : item.lowBody) + '</div>' +
+          '</div>' +
+          '<div class="mission-card">' +
+            '<div class="stage-body-text" style="font-weight:900;">' + (isHigh ? item.highMission : item.lowMission) + '</div>' +
+          '</div>';
+        el.stageBodyArea.appendChild(wrap);
+      }
+
+      function escapeHtml(text) {
+        return String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function escapeAttr(text) {
+        return escapeHtml(text).replace(/"/g, "&quot;");
+      }
+
+      function renderEncyclopediaModal() {
+        el.encyclopediaGrid.innerHTML = "";
+        var creatures = BUILTIN_ITEMS.creature;
+        var registeredCount = 0;
+        for (var i = 0; i < creatures.length; i++) {
+          var c = creatures[i];
+          var record = state.encyclopedia[c.id];
+          var card = document.createElement("div");
+          card.className = "encyclopedia-card";
+          if (record && record.name) {
+            registeredCount += 1;
+            card.innerHTML =
+              '<div style="height:120px; display:flex; align-items:center; justify-content:center;">' + buildCreatureSvg(c.id).replace('<svg ', '<svg style="max-height:115px; width:auto;" ') + '</div>' +
+              '<div style="font-weight:900; font-size:18px; margin-top:6px;">' + escapeHtml(record.name) + '</div>' +
+              '<div style="font-size:13px; margin-top:4px;">⚡ とくぎ：' + escapeHtml(record.skill || "ひみつ") + '</div>' +
+              '<div style="font-size:13px;">🍓 すき：' + escapeHtml(record.food || "ひみつ") + '</div>';
+          } else {
+            card.innerHTML =
+              '<div style="height:120px; display:flex; align-items:center; justify-content:center; opacity:0.35; filter:grayscale(1);">' + buildCreatureSvg(c.id).replace('<svg ', '<svg style="max-height:115px; width:auto;" ') + '</div>' +
+              '<div style="font-weight:800; color:var(--text-muted); margin-top:6px;">まだ なまえが ないよ（No.' + (i + 1) + '）</div>';
+          }
+          el.encyclopediaGrid.appendChild(card);
+        }
+        el.openEncyclopediaBtn.textContent = "📖 いきもの図かん (" + registeredCount + "/10)";
+      }
+
+      function renderCustomFormFields() {
+        var genre = el.customGenreSelect.value;
+        if (genre === "debate") {
+          el.customFieldsArea.innerHTML =
+            '<input id="cfSideA" type="text" class="big-input" required placeholder="せんたくし A（れい：カレー）">' +
+            '<input id="cfSideB" type="text" class="big-input" required placeholder="せんたくし B（れい：ラーメン）">' +
+            '<input id="cfTalk" type="text" class="big-input" placeholder="トークの ヒント（れい：すきな 理由を 1つ いおう）">';
+        } else if (genre === "quiz") {
+          el.customFieldsArea.innerHTML =
+            '<textarea id="cfQuestion" class="big-input" style="min-height:90px;" required placeholder="もんだいぶん"></textarea>' +
+            '<input id="cfHint" type="text" class="big-input" placeholder="ヒント">' +
+            '<input id="cfAnswer" type="text" class="big-input" required placeholder="こたえ">';
+        } else {
+          el.customFieldsArea.innerHTML =
+            '<textarea id="cfBody" class="big-input" style="min-height:90px;" required placeholder="まめちしきの ほんぶん"></textarea>' +
+            '<input id="cfMission" type="text" class="big-input" required placeholder="きょうの ミッション">';
+        }
+      }
+
+      function moveItem(delta) {
+        var list = getItemsForGenre(state.activeGenre);
+        state.currentIndex = (state.currentIndex + delta + list.length) % list.length;
+        state.quizHintOpen = false;
+        state.quizAnswerOpen = false;
+        state.quizMemoryHidden = false;
+        renderStage();
+      }
+
+      function spinRoulette() {
+        /* 未実施ネタを優先して全ジャンルから1つ抽選 */
+        var candidates = [];
+        for (var i = 0; i < GENRE_META.length; i++) {
+          var gid = GENRE_META[i].id;
+          var list = getItemsForGenre(gid);
+          for (var j = 0; j < list.length; j++) {
+            if (!state.doneMap[list[j].id]) {
+              candidates.push({ genre: gid, index: j });
+            }
+          }
+        }
+        if (candidates.length === 0) {
+          /* すべて実施済みなら全ネタから抽選 */
+          for (var g = 0; g < GENRE_META.length; g++) {
+            var genreId = GENRE_META[g].id;
+            var full = getItemsForGenre(genreId);
+            for (var idx = 0; idx < full.length; idx++) {
+              candidates.push({ genre: genreId, index: idx });
+            }
+          }
+        }
+        var picked = candidates[Math.floor(Math.random() * candidates.length)];
+        state.activeGenre = picked.genre;
+        state.currentIndex = picked.index;
+        state.quizHintOpen = false;
+        state.quizAnswerOpen = false;
+        state.quizMemoryHidden = false;
+        el.stageCard.classList.remove("is-roulette");
+        void el.stageCard.offsetWidth;
+        el.stageCard.classList.add("is-roulette");
+        playChime([523.25, 659.25, 783.99, 1046.5]);
+        persistState();
+        renderAll();
+      }
+
+      function renderAll() {
+        renderHeaderButtons();
+        renderGenreTabs();
+        renderTimer();
+        renderStage();
+        renderEncyclopediaModal();
+      }
+
+      /* ==========================================================================
+         イベント設定
+         ========================================================================== */
+      el.gradeToggleBtn.addEventListener("click", function () {
+        state.gradeLevel = state.gradeLevel === "low" ? "high" : "low";
+        persistState();
+        renderAll();
+      });
+
+      el.soundToggleBtn.addEventListener("click", function () {
+        state.soundOn = !state.soundOn;
+        persistState();
+        renderHeaderButtons();
+      });
+
+      el.rouletteBtn.addEventListener("click", spinRoulette);
+
+      el.fullscreenBtn.addEventListener("click", function () {
+        try {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen();
+          } else if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen();
+          } else {
+            document.body.classList.toggle("is-fullscreen-fallback");
+          }
+        } catch (error) {
+          document.body.classList.toggle("is-fullscreen-fallback");
+        }
+      });
+
+      var presetTimerBtns = document.querySelectorAll(".timer-preset-btn");
+      for (var tIdx = 0; tIdx < presetTimerBtns.length; tIdx++) {
+        presetTimerBtns[tIdx].addEventListener("click", function () {
+          var sec = Number(this.getAttribute("data-sec"));
+          stopTimer();
+          state.timerTotalSeconds = sec;
+          state.timerRemainingSeconds = sec;
+          renderTimer();
+        });
+      }
+
+      el.timerStartPauseBtn.addEventListener("click", toggleTimer);
+      el.timerResetBtn.addEventListener("click", function () {
+        stopTimer();
+        state.timerRemainingSeconds = state.timerTotalSeconds;
+        renderTimer();
+      });
+
+      el.prevItemBtn.addEventListener("click", function () { moveItem(-1); });
+      el.nextItemBtn.addEventListener("click", function () { moveItem(1); });
+
+      el.markDoneBtn.addEventListener("click", function () {
+        var item = getCurrentItem();
+        if (!item) return;
+        state.doneMap[item.id] = !state.doneMap[item.id];
+        if (state.doneMap[item.id]) {
+          playChime([523.25, 783.99]);
+        }
+        persistState();
+        renderAll();
+      });
+
+      el.openEncyclopediaBtn.addEventListener("click", function () {
+        renderEncyclopediaModal();
+        el.encyclopediaModal.classList.remove("hidden");
+      });
+      el.closeEncyclopediaBtn.addEventListener("click", function () {
+        el.encyclopediaModal.classList.add("hidden");
+      });
+
+      el.openCustomModalBtn.addEventListener("click", function () {
+        renderCustomFormFields();
+        el.customModal.classList.remove("hidden");
+      });
+      el.closeCustomModalBtn.addEventListener("click", function () {
+        el.customModal.classList.add("hidden");
+      });
+      el.customGenreSelect.addEventListener("change", renderCustomFormFields);
+
+      el.customItemForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        var genre = el.customGenreSelect.value;
+        var title = el.customTitleInput.value.trim();
+        var newId = "custom-" + Date.now();
+        if (genre === "debate") {
+          var sideA = document.getElementById("cfSideA").value.trim();
+          var sideB = document.getElementById("cfSideB").value.trim();
+          var talk = document.getElementById("cfTalk").value.trim() || "理由を 1つ そえて はっぴょう しよう！";
+          state.customItems.debate.push({
+            id: newId, lowTitle: title, highTitle: title,
+            lowA: sideA, highA: sideA, lowB: sideB, highB: sideB,
+            lowTalk: talk, highTalk: talk
+          });
+        } else if (genre === "quiz") {
+          var qText = document.getElementById("cfQuestion").value.trim();
+          var qHint = document.getElementById("cfHint").value.trim() || "よく かんがえて みよう！";
+          var qAns = document.getElementById("cfAnswer").value.trim();
+          state.customItems.quiz.push({
+            id: newId, kind: "riddle", lowTitle: title, highTitle: title,
+            lowQuestion: qText, highQuestion: qText,
+            hintLow: qHint, hintHigh: qHint,
+            answerLow: qAns, answerHigh: qAns
+          });
+        } else {
+          var bodyVal = document.getElementById("cfBody").value.trim();
+          var missionVal = document.getElementById("cfMission").value.trim();
+          state.customItems.trivia.push({
+            id: newId, lowTitle: title, highTitle: title,
+            lowBody: bodyVal, highBody: bodyVal,
+            lowMission: "✨ " + missionVal, highMission: "✨ " + missionVal
+          });
+        }
+        el.customItemForm.reset();
+        el.customModal.classList.add("hidden");
+        state.activeGenre = genre;
+        state.currentIndex = getItemsForGenre(genre).length - 1;
+        persistState();
+        renderAll();
+      });
+
+      /* キーボードショートカット（入力フォーム内では無視） */
+      document.addEventListener("keydown", function (event) {
+        var tag = event.target && event.target.tagName ? event.target.tagName.toLowerCase() : "";
+        if (tag === "input" || tag === "textarea" || tag === "select") {
+          return;
+        }
+        if (event.key === "ArrowLeft") {
+          event.preventDefault();
+          moveItem(-1);
+        } else if (event.key === "ArrowRight") {
+          event.preventDefault();
+          moveItem(1);
+        } else if (event.key === " ") {
+          event.preventDefault();
+          if (state.activeGenre === "quiz") {
+            state.quizAnswerOpen = !state.quizAnswerOpen;
+            renderStage();
+          }
+        } else if (event.key === "t" || event.key === "T") {
+          event.preventDefault();
+          toggleTimer();
+        }
+      });
+
+      renderAll();
+    }
+
+    if (typeof window !== "undefined" && typeof document !== "undefined") {
+      document.addEventListener("DOMContentLoaded", initMorningSwitchBoard);
+    }
+
+    if (typeof module !== "undefined" && module.exports) {
+      module.exports = {
+        createSafeStorage: createSafeStorage,
+        GENRE_META: GENRE_META,
+        BUILTIN_ITEMS: BUILTIN_ITEMS,
+        buildCreatureSvg: buildCreatureSvg,
+        buildQuizSvg: buildQuizSvg,
+        countBuiltinItems: countBuiltinItems
+      };
+    }
+  </script>
+</body>
+</html>

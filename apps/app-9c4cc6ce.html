@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>分数ピザ＆テープラボ｜小3〜5 算数</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.96); }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #FF7A45, var(--color-accent));
+    color: #FFFFFF;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title { margin: 0; font-size: 27px; }
+  .brand-sub { margin: 2px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+  .btn-primary { background: var(--color-primary); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-primary-dark); }
+  .btn-accent { background: var(--color-accent); color: var(--color-text); box-shadow: 0 3px 0 var(--color-accent-dark); }
+  .btn-success { background: var(--color-success); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-success-dark); }
+  .btn-outline { background: var(--color-surface); border: 2px solid var(--color-border); }
+  .btn-soft { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 2px solid #CFDDFC; }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn { background: var(--color-surface); border: 2px solid var(--color-border); font-size: 19px; padding: 12px; }
+  .tab-btn.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .fractions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .fraction-box {
+    border: 2px solid var(--color-border);
+    border-radius: 14px;
+    padding: 14px;
+    background: var(--color-bg);
+  }
+
+  .fraction-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .frac-notation {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    font-weight: 800;
+    font-size: 22px;
+    line-height: 1.1;
+    padding: 4px 10px;
+    background: #FFFFFF;
+    border-radius: 10px;
+    border: 2px solid var(--color-border);
+  }
+
+  .frac-bar {
+    width: 100%;
+    height: 3px;
+    background: var(--color-text);
+    margin: 2px 0;
+  }
+
+  .control-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  .tape-track {
+    position: relative;
+    height: 44px;
+    background: #FFFFFF;
+    border: 2px solid #555B75;
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 6px;
+  }
+
+  .tape-fill {
+    height: 100%;
+    transition: width 0.2s ease;
+  }
+
+  .summary-strip {
+    background: linear-gradient(135deg, #EEF3FF, #FFF8E7);
+    border: 2px solid #C6D7FA;
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+    align-items: center;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .choice-btn {
+    background: var(--color-bg);
+    border: 2px solid var(--color-primary);
+    font-size: 20px;
+    padding: 14px;
+  }
+
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .feedback-box.is-ok { background: var(--color-success-soft); border: 2px solid var(--color-success); color: #115E3E; }
+  .feedback-box.is-ng { background: var(--color-danger-soft); border: 2px solid var(--color-danger); color: #8E2424; }
+
+  .progress-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .q-pill {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+  .q-pill.is-current { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+  .q-pill.is-cleared { background: var(--color-success-soft); border-color: var(--color-success); color: #116242; }
+
+  .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+
+  @media (max-width: 820px) {
+    .fractions-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">🍕</div>
+      <div>
+        <h1 class="brand-title">分数ピザ＆テープラボ</h1>
+        <p class="brand-sub">切って・重ねて・通分や帯分数が ひと目でわかる！（小3〜5 算数）</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="scoreBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800;">★ クリア 0 / 8</span>
+      <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 音 オン</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="モード切替">
+    <button type="button" id="tabExploreBtn" class="tab-btn is-active">🍕 さわって実験モード</button>
+    <button type="button" id="tabChallengeBtn" class="tab-btn">🏆 チャレンジ問題（8問）</button>
+  </nav>
+
+  <!-- さわって実験モード -->
+  <section id="panelExplore" class="card">
+    <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button type="button" id="viewPizzaBtn" class="btn-primary">🍕 ピザ（円）で見る</button>
+        <button type="button" id="viewTapeBtn" class="btn-outline">📏 テープ（数直線）で見る</button>
+        <button type="button" id="toggleCommonLinesBtn" class="btn-accent">✨ 通分メモリ（最小公倍数）：オン</button>
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">
+        <button type="button" class="btn-soft" data-preset="1/2,1/3">1/2 と 1/3</button>
+        <button type="button" class="btn-soft" data-preset="2/4,1/2">2/4 と 1/2（同じ大きさ）</button>
+        <button type="button" class="btn-soft" data-preset="5/4,3/4">5/4（仮分数）と 3/4</button>
+      </div>
+    </div>
+
+    <div class="fractions-grid">
+      <!-- 分数A -->
+      <div class="fraction-box">
+        <div class="fraction-header">
+          <strong style="font-size:20px; color:#2554C7;">🔵 分数 A</strong>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="frac-notation">
+              <span id="numAText">1</span>
+              <span class="frac-bar"></span>
+              <span id="denAText">2</span>
+            </div>
+            <span id="descAText" style="font-size:16px; font-weight:700;"></span>
+          </div>
+        </div>
+        <div class="control-row">
+          <span>分子（上の数）：<strong id="numALabel">1</strong></span>
+          <div>
+            <button type="button" class="btn-outline" data-change="numA:-1">ー1</button>
+            <button type="button" class="btn-soft" data-change="numA:1">＋1</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <span>分母（下の数・いくつに分ける？）：<strong id="denALabel">2</strong></span>
+          <div>
+            <button type="button" class="btn-outline" data-change="denA:-1">ー1</button>
+            <button type="button" class="btn-soft" data-change="denA:1">＋1</button>
+          </div>
+        </div>
+        <div id="visualAContainer" style="margin-top:10px; text-align:center;"></div>
+      </div>
+
+      <!-- 分数B -->
+      <div class="fraction-box">
+        <div class="fraction-header">
+          <strong style="font-size:20px; color:#137A54;">🟢 分数 B</strong>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="frac-notation">
+              <span id="numBText">1</span>
+              <span class="frac-bar"></span>
+              <span id="denBText">3</span>
+            </div>
+            <span id="descBText" style="font-size:16px; font-weight:700;"></span>
+          </div>
+        </div>
+        <div class="control-row">
+          <span>分子（上の数）：<strong id="numBLabel">1</strong></span>
+          <div>
+            <button type="button" class="btn-outline" data-change="numB:-1">ー1</button>
+            <button type="button" class="btn-soft" data-change="numB:1">＋1</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <span>分母（下の数・いくつに分ける？）：<strong id="denBLabel">3</strong></span>
+          <div>
+            <button type="button" class="btn-outline" data-change="denB:-1">ー1</button>
+            <button type="button" class="btn-soft" data-change="denB:1">＋1</button>
+          </div>
+        </div>
+        <div id="visualBContainer" style="margin-top:10px; text-align:center;"></div>
+      </div>
+    </div>
+
+    <!-- 通分・比較・たし算ひき算まとめ -->
+    <div class="summary-strip" id="fractionSummaryStrip"></div>
+  </section>
+
+  <!-- チャレンジ問題モード -->
+  <section id="panelChallenge" class="card" style="display:none;">
+    <div class="progress-pills" id="questionPills"></div>
+    <div style="background:var(--color-primary-soft); border:2px solid #CFDDFC; border-radius:14px; padding:14px 16px;">
+      <div id="challengeCategoryBadge" style="font-size:15px; font-weight:800; color:var(--color-primary-dark); margin-bottom:4px;"></div>
+      <h2 id="challengePromptText" style="margin:0; font-size:22px;"></h2>
+    </div>
+    <div id="challengeVisualHint" style="margin:12px 0; text-align:center;"></div>
+    <div id="challengeChoicesBox" class="choice-grid"></div>
+    <div id="challengeFeedbackBox" class="feedback-box" style="display:none;"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" id="challengeHintBtn" class="btn-accent">💡 ヒント</button>
+      <button type="button" id="nextChallengeBtn" class="btn-success">つぎの問題 ▶</button>
+    </div>
+  </section>
+</div>
+
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 安全なストレージラッパーを作成する
+ * @param {Storage|null} storageBackend localStorage
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__frac_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') storageBackend.removeItem('__frac_probe__');
+      canUseBackend = true;
+    } catch (err) { canUseBackend = false; }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+/**
+ * 最大公約数（GCD）を求める
+ * @param {number} a 整数a
+ * @param {number} b 整数b
+ * @returns {number} 最大公約数
+ */
+function gcd(a, b) {
+  let x = Math.abs(Math.round(a)) || 0;
+  let y = Math.abs(Math.round(b)) || 0;
+  while (y !== 0) {
+    const t = x % y;
+    x = y;
+    y = t;
+  }
+  return x || 1;
+}
+
+/**
+ * 最小公倍数（LCM）を求める
+ * @param {number} a 整数a
+ * @param {number} b 整数b
+ * @returns {number} 最小公倍数
+ */
+function lcm(a, b) {
+  const x = Math.max(1, Math.abs(Math.round(a)));
+  const y = Math.max(1, Math.abs(Math.round(b)));
+  return (x * y) / gcd(x, y);
+}
+
+/**
+ * 分数の種類（真分数・仮分数・帯分数）と約分形を解析する
+ * @param {number} numerator 分子
+ * @param {number} denominator 分母
+ * @returns {Object} 解析情報
+ */
+function describeFraction(numerator, denominator) {
+  const den = Math.max(1, Math.round(denominator));
+  const num = Math.max(0, Math.round(numerator));
+  const divisor = gcd(num, den);
+  const simplifiedNumerator = num === 0 ? 0 : num / divisor;
+  const simplifiedDenominator = num === 0 ? 1 : den / divisor;
+  const wholePart = Math.floor(num / den);
+  const remainderNumerator = num % den;
+
+  let kind = 'proper';
+  let kindLabel = '真分数（1より小さい）';
+  let mixedText = num + '/' + den;
+
+  if (num === 0) {
+    kind = 'zero';
+    kindLabel = '0';
+    mixedText = '0';
+  } else if (num < den) {
+    kind = 'proper';
+    kindLabel = '真分数';
+  } else if (remainderNumerator === 0) {
+    kind = 'improper';
+    kindLabel = '仮分数（整数 ' + wholePart + '）';
+    mixedText = String(wholePart);
+  } else {
+    kind = 'improper';
+    kindLabel = '仮分数 → 帯分数：' + wholePart + ' と ' + remainderNumerator + '/' + den;
+    mixedText = wholePart + 'と' + remainderNumerator + '/' + den;
+  }
+
+  return {
+    numerator: num,
+    denominator: den,
+    value: num / den,
+    kind: kind,
+    kindLabel: kindLabel,
+    wholePart: wholePart,
+    remainderNumerator: remainderNumerator,
+    simplifiedNumerator: simplifiedNumerator,
+    simplifiedDenominator: simplifiedDenominator,
+    mixedText: mixedText
+  };
+}
+
+/**
+ * 2つの分数の通分・大小比較・和と差を計算する
+ * @param {number} numA 分数Aの分子
+ * @param {number} denA 分数Aの分母
+ * @param {number} numB 分数Bの分子
+ * @param {number} denB 分数Bの分母
+ * @returns {Object} 通分・比較・加減算の結果
+ */
+function compareAndCalculateFractions(numA, denA, numB, denB) {
+  const commonDen = lcm(denA, denB);
+  const convA = numA * (commonDen / denA);
+  const convB = numB * (commonDen / denB);
+  let comparisonSymbol = '=';
+  if (convA > convB) comparisonSymbol = '>';
+  if (convA < convB) comparisonSymbol = '<';
+
+  const sumNum = convA + convB;
+  const sumGcd = gcd(sumNum, commonDen);
+  const sumSimplifiedNum = sumNum === 0 ? 0 : sumNum / sumGcd;
+  const sumSimplifiedDen = sumNum === 0 ? 1 : commonDen / sumGcd;
+
+  const canSubtract = convA >= convB;
+  const diffNum = Math.abs(convA - convB);
+  const diffGcd = gcd(diffNum, commonDen);
+  const diffSimplifiedNum = diffNum === 0 ? 0 : diffNum / diffGcd;
+  const diffSimplifiedDen = diffNum === 0 ? 1 : commonDen / diffGcd;
+
+  return {
+    commonDenominator: commonDen,
+    convertedNumA: convA,
+    convertedNumB: convB,
+    comparisonSymbol: comparisonSymbol,
+    sumNumerator: sumNum,
+    sumDenominator: commonDen,
+    sumSimplifiedNum: sumSimplifiedNum,
+    sumSimplifiedDen: sumSimplifiedDen,
+    canSubtract: canSubtract,
+    diffNumerator: diffNum,
+    diffDenominator: commonDen,
+    diffSimplifiedNum: diffSimplifiedNum,
+    diffSimplifiedDen: diffSimplifiedDen
+  };
+}
+
+/**
+ * ピザ（円）SVG文字列を生成する（仮分数の場合は最大2枚のピザを描画）
+ * @param {number} numerator 分子
+ * @param {number} denominator 分母
+ * @param {number} commonDenominator 通分分母
+ * @param {boolean} showCommonLines 通分補助線を表示するか
+ * @param {string} fillColor 塗りつぶし色
+ * @returns {string} SVG文字列
+ */
+function buildPizzaSvg(numerator, denominator, commonDenominator, showCommonLines, fillColor) {
+  const den = Math.max(1, denominator);
+  const num = Math.max(0, numerator);
+  const pizzaCount = num > den ? 2 : 1;
+  const svgW = pizzaCount === 2 ? 310 : 170;
+  let inner = '';
+
+  for (let p = 0; p < pizzaCount; p += 1) {
+    const cx = p === 0 ? 85 : 225;
+    const cy = 75;
+    const r = 64;
+    const filledSlices = Math.max(0, Math.min(den, num - p * den));
+
+    inner += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#FFFDF9" stroke="#555B75" stroke-width="3"/>';
+
+    if (filledSlices === den) {
+      inner += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + fillColor + '" opacity="0.82"/>';
+    } else if (filledSlices > 0) {
+      const sweepDeg = (filledSlices / den) * 360;
+      const endRad = ((sweepDeg - 90) * Math.PI) / 180;
+      const x2 = cx + r * Math.cos(endRad);
+      const y2 = cy + r * Math.sin(endRad);
+      const largeArc = sweepDeg > 180 ? 1 : 0;
+      const d = 'M ' + cx + ' ' + cy + ' L ' + cx + ' ' + (cy - r) +
+        ' A ' + r + ' ' + r + ' 0 ' + largeArc + ' 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) + ' Z';
+      inner += '<path d="' + d + '" fill="' + fillColor + '" opacity="0.82"/>';
+    }
+
+    // 通分補助点線
+    if (showCommonLines && commonDenominator > den && commonDenominator <= 36) {
+      for (let c = 0; c < commonDenominator; c += 1) {
+        const rad = (((c * 360) / commonDenominator - 90) * Math.PI) / 180;
+        const lx = cx + r * Math.cos(rad);
+        const ly = cy + r * Math.sin(rad);
+        inner += '<line x1="' + cx + '" y1="' + cy + '" x2="' + lx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="#FFB547" stroke-width="1.2" stroke-dasharray="3 3"/>';
+      }
+    }
+
+    // 元の分母の分割線
+    if (den > 1) {
+      for (let s = 0; s < den; s += 1) {
+        const rad = (((s * 360) / den - 90) * Math.PI) / 180;
+        const lx = cx + r * Math.cos(rad);
+        const ly = cy + r * Math.sin(rad);
+        inner += '<line x1="' + cx + '" y1="' + cy + '" x2="' + lx.toFixed(1) + '" y2="' + ly.toFixed(1) + '" stroke="#2B2D42" stroke-width="2"/>';
+      }
+    }
+    inner += '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="none" stroke="#2B2D42" stroke-width="2.5"/>';
+  }
+
+  return '<svg viewBox="0 0 ' + svgW + ' 150" style="max-width:' + svgW + 'px; width:100%; height:auto;">' + inner + '</svg>';
+}
+
+/**
+ * チャレンジ問題バンク（全8問）
+ */
+const FRACTION_CHALLENGES = [
+  {
+    id: 'frac_q1',
+    category: '小3・分数の大きさくらべ',
+    prompt: '1枚のピザを分けたとき、「1/3」と「1/4」では どちらが 大きい？',
+    previewA: [1, 3],
+    previewB: [1, 4],
+    choices: ['1/3 のほうが 大きい', '1/4 のほうが 大きい', 'どちらも 同じ大きさ'],
+    correctIndex: 0,
+    hint: '3人で分けた1きれ（1/3）と、4人で分けた1きれ（1/4）を ピザで見くらべよう！'
+  },
+  {
+    id: 'frac_q2',
+    category: '小3・同じ分母のたし算',
+    prompt: '「2/5 ＋ 1/5」の 答えは どれ？（分母は そのまま？）',
+    previewA: [2, 5],
+    previewB: [1, 5],
+    choices: ['3/10', '3/5', '2/5', '1/5'],
+    correctIndex: 1,
+    hint: '1/5 が 2こ と 1こ なので、あわせて 1/5 が 3こ（3/5）になるよ！'
+  },
+  {
+    id: 'frac_q3',
+    category: '小4・仮分数と帯分数',
+    prompt: '仮分数「7/4」を 帯分数（整数と真分数）に なおすと どれ？',
+    previewA: [7, 4],
+    previewB: [4, 4],
+    choices: ['1 と 3/4', '1 と 1/4', '2 と 1/4', '3 と 1/4'],
+    correctIndex: 0,
+    hint: '4/4 で ピザが まるごと1枚！ のこりは 7－4＝3きれ（3/4）だね！'
+  },
+  {
+    id: 'frac_q4',
+    category: '小4〜5・同じ大きさの分数',
+    prompt: '「1/2」と ぴったり 同じ大きさの 分数は どれ？',
+    previewA: [1, 2],
+    previewB: [3, 6],
+    choices: ['2/3', '3/6', '2/6', '3/4'],
+    correctIndex: 1,
+    hint: '半分（1/2）を 6等分したメモリで見ると、6このうちの 3こ分（3/6）だね！'
+  },
+  {
+    id: 'frac_q5',
+    category: '小5・約分（やくぶん）',
+    prompt: '「6/8」を 分母がいちばん小さい分数に 約分すると どれ？',
+    previewA: [6, 8],
+    previewB: [3, 4],
+    choices: ['2/4', '3/4', '3/8', '1/2'],
+    correctIndex: 1,
+    hint: '分子の6と 分母の8を どちらも「2」でわると 3/4 になるよ！'
+  },
+  {
+    id: 'frac_q6',
+    category: '小5・異分母分数のたし算（通分）',
+    prompt: '「1/2 ＋ 1/3」を 通分して 計算すると 答えは どれ？',
+    previewA: [1, 2],
+    previewB: [1, 3],
+    choices: ['2/5', '5/6', '2/6', '3/5'],
+    correctIndex: 1,
+    hint: '分母を 6 にそろえると「3/6 ＋ 2/6 ＝ 5/6」になるよ！'
+  },
+  {
+    id: 'frac_q7',
+    category: '小5・異分母分数のひき算',
+    prompt: '「3/4 ー 1/6」を 通分して 計算すると 答えは どれ？',
+    previewA: [3, 4],
+    previewB: [1, 6],
+    choices: ['2/2', '7/12', '5/12', '1/3'],
+    correctIndex: 1,
+    hint: '4と6の最小公倍数は 12！「9/12 ー 2/12 ＝ 7/12」だね！'
+  },
+  {
+    id: 'frac_q8',
+    category: '小5・帯分数になるたし算',
+    prompt: '「2/3 ＋ 1/2」を 計算すると 答えは どれ？',
+    previewA: [2, 3],
+    previewB: [1, 2],
+    choices: ['3/5', '5/6', '7/6（1と1/6）', '4/6'],
+    correctIndex: 2,
+    hint: '分母を 6 に通分すると「4/6 ＋ 3/6 ＝ 7/6（1と1/6）」になるよ！'
+  }
+];
+
+/**
+ * 分数チャレンジ問題の正誤を判定する
+ * @param {Object} question 問題オブジェクト
+ * @param {number} selectedIndex 回答選択肢インデックス
+ * @returns {{ isCorrect: boolean, message: string }}
+ */
+function evaluateFractionChallenge(question, selectedIndex) {
+  if (!question) return { isCorrect: false, message: '' };
+  const isCorrect = selectedIndex === question.correctIndex;
+  return {
+    isCorrect: isCorrect,
+    message: isCorrect
+      ? '〇 大せいかい！「' + question.choices[question.correctIndex] + '」で バッチリ！'
+      : '× おしい！ ヒント：' + question.hint
+  };
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initFractionApp() {
+  if (typeof document === 'undefined' || !document.getElementById('fractionSummaryStrip')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+  const STORAGE_KEY_CLEARED = 'fraction_pizza_lab_cleared_v1';
+  const STORAGE_KEY_SOUND = 'fraction_pizza_lab_sound_v1';
+
+  const state = {
+    mode: 'explore',
+    viewType: 'pizza',
+    showCommonLines: true,
+    numA: 1,
+    denA: 2,
+    numB: 1,
+    denB: 3,
+    soundEnabled: safeStorage.getItem(STORAGE_KEY_SOUND) !== 'false',
+    currentQuestionIndex: 0,
+    clearedIds: []
+  };
+
+  try {
+    const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY_CLEARED) || '[]');
+    if (Array.isArray(saved)) state.clearedIds = saved;
+  } catch (err) { state.clearedIds = []; }
+
+  let audioCtx = null;
+  function playTone(freq, duration) {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.1));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.1));
+    } catch (err) {}
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function buildTapeHtml(num, den, commonDen, showCommon, colorHex) {
+    const maxUnits = Math.max(num, den) > den ? 2 : 1;
+    const widthPct = Math.min(100, (num / (den * maxUnits)) * 100);
+    let ticksHtml = '';
+    const totalTicks = den * maxUnits;
+    for (let i = 1; i < totalTicks; i += 1) {
+      const leftPct = (i / totalTicks) * 100;
+      const isWhole = i === den;
+      ticksHtml += '<div style="position:absolute; top:0; bottom:0; left:' + leftPct + '%; width:' + (isWhole ? '3px' : '2px') + '; background:#2B2D42;"></div>';
+    }
+    if (showCommon && commonDen > den && commonDen <= 36) {
+      const commonTicks = commonDen * maxUnits;
+      for (let c = 1; c < commonTicks; c += 1) {
+        const leftPct = (c / commonTicks) * 100;
+        ticksHtml += '<div style="position:absolute; top:0; bottom:0; left:' + leftPct + '%; width:1px; border-left:1px dashed #FFB547;"></div>';
+      }
+    }
+    return (
+      '<div>' +
+        '<div class="tape-track">' +
+          '<div class="tape-fill" style="width:' + widthPct.toFixed(1) + '%; background:' + colorHex + '; opacity:0.82;"></div>' +
+          ticksHtml +
+        '</div>' +
+        '<div style="display:flex; justify-content:space-between; font-size:14px; font-weight:700;">' +
+          '<span>0</span>' +
+          (maxUnits === 2 ? '<span>1</span><span>2</span>' : '<span>1</span>') +
+        '</div>' +
+      '</div>'
+    );
+  }
+
+  function renderExplore() {
+    const infoA = describeFraction(state.numA, state.denA);
+    const infoB = describeFraction(state.numB, state.denB);
+    const calc = compareAndCalculateFractions(state.numA, state.denA, state.numB, state.denB);
+
+    document.getElementById('numAText').textContent = String(state.numA);
+    document.getElementById('denAText').textContent = String(state.denA);
+    document.getElementById('numALabel').textContent = String(state.numA);
+    document.getElementById('denALabel').textContent = String(state.denA);
+    document.getElementById('descAText').textContent = infoA.kindLabel;
+
+    document.getElementById('numBText').textContent = String(state.numB);
+    document.getElementById('denBText').textContent = String(state.denB);
+    document.getElementById('numBLabel').textContent = String(state.numB);
+    document.getElementById('denBLabel').textContent = String(state.denB);
+    document.getElementById('descBText').textContent = infoB.kindLabel;
+
+    const visA = document.getElementById('visualAContainer');
+    const visB = document.getElementById('visualBContainer');
+    if (state.viewType === 'pizza') {
+      visA.innerHTML = buildPizzaSvg(state.numA, state.denA, calc.commonDenominator, state.showCommonLines, '#4F7CFF');
+      visB.innerHTML = buildPizzaSvg(state.numB, state.denB, calc.commonDenominator, state.showCommonLines, '#2EBD85');
+    } else {
+      visA.innerHTML = buildTapeHtml(state.numA, state.denA, calc.commonDenominator, state.showCommonLines, '#4F7CFF');
+      visB.innerHTML = buildTapeHtml(state.numB, state.denB, calc.commonDenominator, state.showCommonLines, '#2EBD85');
+    }
+
+    const sumDesc = describeFraction(calc.sumSimplifiedNum, calc.sumSimplifiedDen);
+    const diffDesc = describeFraction(calc.diffSimplifiedNum, calc.diffSimplifiedDen);
+
+    document.getElementById('fractionSummaryStrip').innerHTML =
+      '<div>' +
+        '<div style="font-size:15px; color:var(--color-text-muted); font-weight:700;">大きさくらべ＆通分（分母を ' + calc.commonDenominator + ' にそろえる）</div>' +
+        '<div style="font-size:22px; font-weight:800; margin-top:4px;">' +
+          state.numA + '/' + state.denA + '（' + calc.convertedNumA + '/' + calc.commonDenominator + '） ' +
+          '<span style="color:var(--color-primary-dark); font-size:26px;">' + calc.comparisonSymbol + '</span> ' +
+          state.numB + '/' + state.denB + '（' + calc.convertedNumB + '/' + calc.commonDenominator + '）' +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div style="font-size:15px; color:var(--color-text-muted); font-weight:700;">たし算（A ＋ B）</div>' +
+        '<div style="font-size:21px; font-weight:800; color:#136B49;">' +
+          calc.convertedNumA + '/' + calc.commonDenominator + ' ＋ ' + calc.convertedNumB + '/' + calc.commonDenominator +
+          ' ＝ ' + calc.sumNumerator + '/' + calc.commonDenominator +
+          (calc.sumSimplifiedDen !== calc.commonDenominator ? ' ＝ ' + calc.sumSimplifiedNum + '/' + calc.sumSimplifiedDen : '') +
+          (sumDesc.wholePart >= 1 && sumDesc.remainderNumerator > 0 ? '（' + sumDesc.mixedText + '）' : '') +
+        '</div>' +
+      '</div>' +
+      '<div>' +
+        '<div style="font-size:15px; color:var(--color-text-muted); font-weight:700;">ちがい・ひき算（大きい方 ー 小さい方）</div>' +
+        '<div style="font-size:21px; font-weight:800; color:#21409A;">' +
+          calc.diffNumerator + '/' + calc.commonDenominator +
+          (calc.diffSimplifiedDen !== calc.commonDenominator && calc.diffNumerator > 0 ? ' ＝ ' + diffDesc.mixedText : '') +
+        '</div>' +
+      '</div>';
+
+    document.getElementById('scoreBadge').textContent =
+      '★ クリア ' + state.clearedIds.length + ' / ' + FRACTION_CHALLENGES.length;
+  }
+
+  function renderChallenge() {
+    const q = FRACTION_CHALLENGES[state.currentQuestionIndex];
+    const pillsEl = document.getElementById('questionPills');
+    pillsEl.innerHTML = '';
+    FRACTION_CHALLENGES.forEach(function (item, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = state.clearedIds.indexOf(item.id) !== -1;
+      btn.className = 'q-pill' + (idx === state.currentQuestionIndex ? ' is-current' : '') + (isCleared ? ' is-cleared' : '');
+      btn.textContent = (isCleared ? '★' : '') + '第' + (idx + 1) + '問';
+      btn.addEventListener('click', function () {
+        playTone(520, 0.06);
+        state.currentQuestionIndex = idx;
+        renderChallenge();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    document.getElementById('challengeCategoryBadge').textContent = q.category;
+    document.getElementById('challengePromptText').textContent = q.prompt;
+    document.getElementById('challengeFeedbackBox').style.display = 'none';
+
+    const commonDen = lcm(q.previewA[1], q.previewB[1]);
+    document.getElementById('challengeVisualHint').innerHTML =
+      '<div style="display:flex; flex-wrap:wrap; justify-content:center; gap:24px; align-items:center;">' +
+        '<div><strong>' + q.previewA[0] + '/' + q.previewA[1] + '</strong><br>' + buildPizzaSvg(q.previewA[0], q.previewA[1], commonDen, true, '#4F7CFF') + '</div>' +
+        '<div><strong>' + q.previewB[0] + '/' + q.previewB[1] + '</strong><br>' + buildPizzaSvg(q.previewB[0], q.previewB[1], commonDen, true, '#2EBD85') + '</div>' +
+      '</div>';
+
+    const choicesBox = document.getElementById('challengeChoicesBox');
+    choicesBox.innerHTML = '';
+    q.choices.forEach(function (choiceText, cIdx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = choiceText;
+      btn.addEventListener('click', function () {
+        const res = evaluateFractionChallenge(q, cIdx);
+        const fb = document.getElementById('challengeFeedbackBox');
+        fb.style.display = 'block';
+        fb.className = 'feedback-box ' + (res.isCorrect ? 'is-ok' : 'is-ng');
+        fb.textContent = res.message;
+        if (res.isCorrect) {
+          playTone(660, 0.12);
+          setTimeout(function () { playTone(880, 0.18); }, 110);
+          triggerConfetti();
+          if (state.clearedIds.indexOf(q.id) === -1) {
+            state.clearedIds.push(q.id);
+            safeStorage.setItem(STORAGE_KEY_CLEARED, JSON.stringify(state.clearedIds));
+          }
+          renderExplore();
+        } else {
+          playTone(330, 0.16);
+        }
+      });
+      choicesBox.appendChild(btn);
+    });
+  }
+
+  document.querySelectorAll('[data-change]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const parts = btn.dataset.change.split(':');
+      const key = parts[0];
+      const delta = Number(parts[1]) || 0;
+      if (key === 'numA') state.numA = Math.max(0, Math.min(state.denA * 2, state.numA + delta));
+      if (key === 'denA') {
+        state.denA = Math.max(1, Math.min(12, state.denA + delta));
+        state.numA = Math.min(state.numA, state.denA * 2);
+      }
+      if (key === 'numB') state.numB = Math.max(0, Math.min(state.denB * 2, state.numB + delta));
+      if (key === 'denB') {
+        state.denB = Math.max(1, Math.min(12, state.denB + delta));
+        state.numB = Math.min(state.numB, state.denB * 2);
+      }
+      playTone(540, 0.06);
+      renderExplore();
+    });
+  });
+
+  document.querySelectorAll('[data-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const pairs = btn.dataset.preset.split(',');
+      const a = pairs[0].split('/').map(Number);
+      const b = pairs[1].split('/').map(Number);
+      state.numA = a[0]; state.denA = a[1];
+      state.numB = b[0]; state.denB = b[1];
+      playTone(600, 0.07);
+      renderExplore();
+    });
+  });
+
+  document.getElementById('viewPizzaBtn').addEventListener('click', function () {
+    state.viewType = 'pizza';
+    document.getElementById('viewPizzaBtn').className = 'btn-primary';
+    document.getElementById('viewTapeBtn').className = 'btn-outline';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('viewTapeBtn').addEventListener('click', function () {
+    state.viewType = 'tape';
+    document.getElementById('viewTapeBtn').className = 'btn-primary';
+    document.getElementById('viewPizzaBtn').className = 'btn-outline';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('toggleCommonLinesBtn').addEventListener('click', function (e) {
+    state.showCommonLines = !state.showCommonLines;
+    e.currentTarget.textContent = '✨ 通分メモリ（最小公倍数）：' + (state.showCommonLines ? 'オン' : 'オフ');
+    playTone(560, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabExploreBtn').addEventListener('click', function () {
+    document.getElementById('tabExploreBtn').classList.add('is-active');
+    document.getElementById('tabChallengeBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'block';
+    document.getElementById('panelChallenge').style.display = 'none';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabChallengeBtn').addEventListener('click', function () {
+    document.getElementById('tabChallengeBtn').classList.add('is-active');
+    document.getElementById('tabExploreBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'none';
+    document.getElementById('panelChallenge').style.display = 'block';
+    playTone(520, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('challengeHintBtn').addEventListener('click', function () {
+    const q = FRACTION_CHALLENGES[state.currentQuestionIndex];
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box is-ok';
+    fb.textContent = '💡 ヒント：' + q.hint;
+    playTone(600, 0.06);
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', function () {
+    state.currentQuestionIndex = (state.currentQuestionIndex + 1) % FRACTION_CHALLENGES.length;
+    playTone(560, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function (e) {
+    state.soundEnabled = !state.soundEnabled;
+    safeStorage.setItem(STORAGE_KEY_SOUND, state.soundEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.soundEnabled ? '🔊 音 オン' : '🔇 音 オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  });
+
+  renderExplore();
+})();
+</script>
+</body>
+</html>

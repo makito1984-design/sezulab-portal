@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>球技 3D作戦ボード</title>
+  <style>
+    :root {
+      --primary: #4F7CFF;
+      --primary-dark: #355FE0;
+      --accent: #FFB547;
+      --safe: #2EBD85;
+      --danger: #FF6B6B;
+      --purple: #7C3AED;
+      --bg: #F7F9FF;
+      --text: #2B2D42;
+      --muted: #64748B;
+      --card-bg: rgba(255, 255, 255, 0.94);
+      --border: rgba(43, 45, 66, 0.13);
+      --shadow: 0 8px 28px rgba(43, 45, 66, 0.15);
+      --font: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      color: var(--text);
+      background: linear-gradient(180deg, #C7E3FF 0%, #EAF4FF 55%, #F7F9FF 100%);
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: grab;
+    }
+    #canvas-container.mode-action { cursor: pointer; }
+    #canvas-container:active { cursor: grabbing; }
+
+    #labels-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 5;
+    }
+
+    .player-badge {
+      position: absolute;
+      transform: translate(-50%, -125%);
+      padding: 2px 6px;
+      border-radius: 999px;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      pointer-events: auto;
+      cursor: pointer;
+    }
+    .player-badge.team-red { background: #EF4444; }
+    .player-badge.team-blue { background: #2563EB; }
+    .player-badge.selected {
+      transform: translate(-50%, -135%) scale(1.18);
+      box-shadow: 0 0 0 3px #FACC15, 0 4px 10px rgba(0, 0, 0, 0.35);
+      z-index: 30;
+    }
+
+    .wp-badge {
+      position: absolute;
+      transform: translate(-50%, -130%);
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #7C3AED;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 800;
+      border: 1.5px solid #FFFFFF;
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.4);
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    /* 上部バー */
+    #top-bar {
+      position: fixed;
+      top: 10px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+      z-index: 20;
+    }
+
+    .top-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+
+    .title-pill {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 7px 14px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .title-pill h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    .status-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .edit-mode-bar {
+      display: flex;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      gap: 4px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(8px);
+    }
+
+    .mode-pill {
+      height: 38px;
+      padding: 0 11px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .mode-pill:hover { background: #EEF3FF; }
+    .mode-pill.active { background: var(--primary); color: #FFFFFF; }
+
+    .icon-btn {
+      min-width: 44px;
+      height: 46px;
+      padding: 0 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--card-bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .icon-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary-dark);
+    }
+
+    /* 選手目線バナー */
+    #pov-banner {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(124, 58, 237, 0.94);
+      color: #FFFFFF;
+      border: 2px solid #FFFFFF;
+      border-radius: 999px;
+      padding: 7px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      z-index: 25;
+      display: none;
+      align-items: center;
+      gap: 12px;
+      white-space: nowrap;
+    }
+    #pov-banner.show { display: flex; }
+    #pov-banner button {
+      border: none;
+      border-radius: 999px;
+      background: #FFFFFF;
+      color: #5B21B6;
+      font-family: var(--font);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    /* 左操作パネル */
+    #control-panel {
+      position: fixed;
+      top: 66px;
+      left: 12px;
+      bottom: 84px;
+      width: 294px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+    #control-panel.collapsed {
+      transform: translateX(-318px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .panel-scroll {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .section-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--muted);
+      margin: 0 0 6px 2px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .btn-full { grid-column: span 2; }
+
+    .ui-btn {
+      min-height: 40px;
+      padding: 5px 8px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .ui-btn:hover { background: #F0F5FF; border-color: #B4C6FC; }
+    .ui-btn:active { transform: scale(0.96); }
+    .ui-btn.active { background: var(--primary); border-color: var(--primary-dark); color: #FFFFFF; }
+    .ui-btn.safe-active { background: var(--safe); border-color: #15803D; color: #FFFFFF; }
+    .ui-btn.warn-active { background: #FF9F1C; border-color: #D97706; color: #FFFFFF; }
+    .ui-btn.purple-active { background: var(--purple); border-color: #5B21B6; color: #FFFFFF; }
+    .ui-btn.danger-btn { color: #DC2626; border-color: #FECACA; background: #FEF2F2; }
+
+    .card-box {
+      background: #F4F7FF;
+      border: 1.5px solid #DBEAFE;
+      border-radius: 12px;
+      padding: 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .card-box.purple-box {
+      background: #F5F3FF;
+      border-color: #DDD6FE;
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .range-row > span:first-child { white-space: nowrap; flex-shrink: 0; }
+    .range-row input[type="range"] { flex: 1; min-width: 0; accent-color: var(--primary); cursor: pointer; }
+    .range-val { min-width: 58px; text-align: right; white-space: nowrap; flex-shrink: 0; color: var(--primary-dark); }
+
+    .selected-player-pill {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #FFFFFF;
+      border: 1.5px solid #DDD6FE;
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .hint-text {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #5B21B6;
+      line-height: 1.4;
+    }
+
+    /* 下部タイムライン＆視点バー */
+    #timeline-bar {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      min-height: 62px;
+      background: var(--card-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(10px);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .play-controls { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .scene-tabs { display: flex; align-items: center; gap: 6px; flex: 1; overflow-x: auto; padding: 2px 0; }
+
+    .scene-tab {
+      height: 42px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .scene-tab.active {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(79, 124, 255, 0.3);
+    }
+
+    .camera-bar { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .camera-bar .ui-btn { min-height: 38px; padding: 4px 10px; font-size: 12.5px; }
+
+    /* トースト通知 */
+    #toast {
+      position: fixed;
+      top: 68px;
+      right: 12px;
+      background: rgba(43, 45, 66, 0.92);
+      color: #FFFFFF;
+      padding: 9px 14px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 30;
+      opacity: 0;
+      transform: translateY(-8px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    #error-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 100;
+    }
+    #error-overlay.show { display: flex; }
+    .error-card {
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 28px;
+      max-width: 480px;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div id="canvas-container" aria-label="球技3Dコート表示エリア"></div>
+  <div id="labels-layer"></div>
+
+  <!-- 上部バー -->
+  <header id="top-bar">
+    <div class="top-group">
+      <button id="btn-toggle-panel" class="icon-btn active" type="button">☰ さくせん</button>
+      <div class="title-pill">
+        <h1>球技 3D作戦ボード</h1>
+        <span id="badge-sport" class="status-badge">⚽ サッカー（5対5）</span>
+      </div>
+    </div>
+
+    <div class="top-group">
+      <div class="edit-mode-bar" role="group" aria-label="操作モード切替">
+        <button class="mode-pill active" data-edit="orbit" type="button">🔄 視点回転</button>
+        <button class="mode-pill" data-edit="drag" type="button">✋ 選手・ボール移動</button>
+        <button class="mode-pill" data-edit="route" type="button">🛣 ルート指定</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 選手目線モード中の案内バナー -->
+  <div id="pov-banner">
+    <span id="pov-banner-text">👁 赤1 の目線で見ているよ</span>
+    <button id="btn-exit-pov" type="button">✕ 全体にもどる</button>
+  </div>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <!-- 左操作パネル -->
+  <aside id="control-panel" aria-label="作戦設定パネル">
+    <div class="panel-scroll">
+      <!-- ① 種目と人数 -->
+      <section>
+        <h2 class="section-title">① 球技（コート）と人数</h2>
+        <div class="card-box">
+          <div class="grid-2" id="sport-buttons">
+            <button class="ui-btn active" data-sport="soccer" type="button">⚽ サッカー</button>
+            <button class="ui-btn" data-sport="basketball" type="button">🏀 ミニバス</button>
+            <button class="ui-btn" data-sport="portball" type="button">🤾 ポートボール</button>
+            <button class="ui-btn" data-sport="dodgeball" type="button">🔴 ドッジボール</button>
+            <button class="ui-btn btn-full" data-sport="volleyball" type="button">🏐 ソフトバレー</button>
+          </div>
+          <div class="range-row">
+            <span>1チーム人数</span>
+            <input id="input-team-size" type="range" min="3" max="8" value="5" />
+            <span id="val-team-size" class="range-val">5対5</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ② お手本作戦プリセット -->
+      <section>
+        <h2 class="section-title">② お手本作戦（すぐ動かせる！）</h2>
+        <div id="preset-list" style="display:flex; flex-direction:column; gap:6px;"></div>
+      </section>
+
+      <!-- ③ えらんだ選手の操作（目線＆ルート指定） -->
+      <section>
+        <h2 class="section-title">③ えらんだ選手の目線・ルート</h2>
+        <div class="card-box purple-box">
+          <div class="selected-player-pill">
+            <span id="selected-player-label">えらび中：赤1</span>
+            <span style="font-size:11px; color:var(--muted);">クリックで切替</span>
+          </div>
+          <button id="btn-pov-selected" class="ui-btn purple-active" type="button">👁 この選手の目線で見る</button>
+          <div class="hint-text">
+            上の「🛣 ルート指定」を選んでコートをクリックすると、この選手が次のステップへ走り込むカーブ道を作れます。
+          </div>
+          <div class="grid-2">
+            <button id="btn-wp-undo" class="ui-btn" style="min-height:34px; font-size:12px;" type="button">↩ 1つ戻す</button>
+            <button id="btn-wp-clear" class="ui-btn danger-btn" style="min-height:34px; font-size:12px;" type="button">🗑 クリア</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ④ 表示・保存 -->
+      <section>
+        <h2 class="section-title">④ 表示・再生スピード・保存</h2>
+        <div style="display:flex; flex-direction:column; gap:6px;">
+          <button id="btn-toggle-lines" class="ui-btn active" type="button">🧭 動き・パス矢印：ON</button>
+          <button id="btn-toggle-speed" class="ui-btn" type="button">⏱ 再生スピード：ふつう</button>
+          <div class="grid-2">
+            <button id="btn-export-json" class="ui-btn" type="button">💾 保存(JSON)</button>
+            <button id="btn-import-json" class="ui-btn" type="button">📂 読込(JSON)</button>
+          </div>
+          <input id="file-import-input" type="file" accept=".json" style="display:none;" />
+        </div>
+      </section>
+    </div>
+  </aside>
+
+  <!-- 下部タイムライン＆視点バー -->
+  <footer id="timeline-bar" aria-label="ステップタイムラインと視点">
+    <div class="play-controls">
+      <button id="btn-play-all" class="ui-btn safe-active" style="min-width:116px;" type="button">▶ 作戦を再生</button>
+      <button id="btn-add-step" class="ui-btn" type="button">＋ ステップ追加</button>
+      <button id="btn-del-step" class="ui-btn danger-btn" type="button" title="今のステップを削除">🗑</button>
+    </div>
+
+    <div id="scene-tabs" class="scene-tabs"></div>
+
+    <div class="camera-bar" aria-label="視点切替">
+      <button class="ui-btn" data-view="iso" type="button">全体</button>
+      <button class="ui-btn" data-view="top" type="button">真上から</button>
+      <button class="ui-btn" data-view="side" type="button">サイド</button>
+      <button class="ui-btn" data-view="goal" type="button">ゴール裏</button>
+      <button class="ui-btn" data-view="pov" type="button">👁 選手目線</button>
+    </div>
+  </footer>
+
+  <!-- エラーフォールバック -->
+  <div id="error-overlay">
+    <div class="error-card">
+      <h2 style="margin-top:0;">3D表示の準備ができませんでした</h2>
+      <p style="line-height:1.6;">
+        3D描画ライブラリ（Three.js）の読み込みに失敗しました。<br />
+        インターネット接続をご確認のうえ、再読み込みしてください。
+      </p>
+    </div>
+  </div>
+
+  <!-- Three.js（CDN版） -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      if (typeof THREE === 'undefined') {
+        document.getElementById('error-overlay').classList.add('show');
+        return;
+      }
+
+      // ============================================================
+      // 種目定義・お手本作戦プリセット（小学校定番5種目）
+      // コート座標：幅 36 (X: -18..+18)、奥行き 22 (Z: -11..+11)
+      // 赤チーム（左 -X → 右 +X 攻め）、青チーム（右 +X → 左 -X 攻め）
+      // ============================================================
+      const STORAGE_KEY = 'ball_sports_3d_tactics_v1';
+
+      const SPORTS = {
+        soccer:     { name: '⚽ サッカー',      defaultSize: 5, ballArc: 2.2, ballColor: 'soccer' },
+        basketball: { name: '🏀 ミニバス',      defaultSize: 5, ballArc: 2.6, ballColor: 'basket' },
+        portball:   { name: '🤾 ポートボール',  defaultSize: 6, ballArc: 3.0, ballColor: 'basket' },
+        dodgeball:  { name: '🔴 ドッジボール',  defaultSize: 8, ballArc: 2.0, ballColor: 'dodge' },
+        volleyball: { name: '🏐 ソフトバレー',  defaultSize: 4, ballArc: 5.8, ballColor: 'volley' }
+      };
+
+      const CAMERA_PRESETS = {
+        iso:  { target: [0, 1.0, 0], radius: 48, theta: 0.25, phi: 0.90 },
+        top:  { target: [0, 0, 0],   radius: 50, theta: 0.0,  phi: 0.08 },
+        side: { target: [0, 1.5, 0], radius: 42, theta: 0.0,  phi: 1.24 },
+        goal: { target: [0, 1.8, 0], radius: 44, theta: -Math.PI / 2, phi: 1.22 }
+      };
+
+      /**
+       * 種目・チーム人数に応じた基本フォーメーションを生成
+       */
+      function makeBasePositions(sport, teamSize) {
+        const red = [];
+        const blue = [];
+        for (let i = 0; i < teamSize; i++) {
+          const ratio = teamSize <= 1 ? 0 : (i / (teamSize - 1)) * 2 - 1;
+          if (sport === 'dodgeball' && i >= teamSize - 2 && teamSize >= 5) {
+            // 後ろ2人は相手側の外野に配置
+            const outSideZ = (i === teamSize - 2) ? -9.5 : 9.5;
+            red.push({ x: 12, z: outSideZ });
+            blue.push({ x: -12, z: outSideZ });
+          } else if (sport === 'portball' && i === 0) {
+            // 1番は相手陣のゴール台（ゴールマン）
+            red.push({ x: 16.5, z: 0 });
+            blue.push({ x: -16.5, z: 0 });
+          } else if (sport === 'volleyball') {
+            const col = i % 2;
+            const row = Math.floor(i / 2);
+            const rMax = Math.max(1, Math.ceil(teamSize / 2) - 1);
+            const rz = rMax === 0 ? 0 : (row / rMax) * 12 - 6;
+            red.push({ x: -5.5 - col * 6.5, z: rz });
+            blue.push({ x: 5.5 + col * 6.5, z: rz });
+          } else if (i === 0 && (sport === 'soccer' || sport === 'basketball')) {
+            // 1番はキーパー／ガード位置
+            red.push({ x: -15.0, z: 0 });
+            blue.push({ x: 15.0, z: 0 });
+          } else {
+            const rx = (i % 2 === 0) ? -9.5 : -4.5;
+            const rz = ratio * 7.5;
+            red.push({ x: rx, z: rz });
+            blue.push({ x: -rx, z: rz });
+          }
+        }
+        return { red, blue };
+      }
+
+      /**
+       * 種目別のお手本作戦（各2種）を生成
+       */
+      function getPresetsForSport(sport, teamSize) {
+        const base = makeBasePositions(sport, teamSize);
+        const clone = (o) => JSON.parse(JSON.stringify(o));
+
+        if (sport === 'soccer') {
+          // ① パス＆ゴー
+          const s1 = clone(base);
+          const s2 = clone(base);
+          const s3 = clone(base);
+          if (teamSize >= 4) {
+            s1.red[1] = { x: -4, z: 4 }; s1.red[2] = { x: 2, z: -4 }; s1.red[3] = { x: -1, z: 0 };
+            s1.blue[1] = { x: 4, z: 3 }; s1.blue[2] = { x: 6, z: -3 };
+            // ステップ2：赤2へパスして赤1がスペースへ走り込む
+            s2.red[1] = { x: 7, z: 5.5 }; s2.red[2] = { x: 4, z: -3 }; s2.red[3] = { x: 5, z: -1 };
+            s2.blue[1] = { x: 6, z: -1 }; s2.blue[2] = { x: 9, z: -3 };
+            // ステップ3：走り込んだ赤1へスルーパス＆シュート！
+            s3.red[1] = { x: 12, z: 3 }; s3.red[2] = { x: 7, z: -2 }; s3.red[3] = { x: 9, z: 0 };
+            s3.blue[1] = { x: 10, z: 1 }; s3.blue[2] = { x: 12, z: -2 };
+          }
+          // ② サイドこうげき
+          const w1 = clone(base);
+          const w2 = clone(base);
+          const w3 = clone(base);
+          if (teamSize >= 4) {
+            w1.red[1] = { x: -2, z: 0 }; w1.red[2] = { x: 2, z: 8.5 }; w1.red[3] = { x: 3, z: -2 };
+            w2.red[1] = { x: 6, z: 1 }; w2.red[2] = { x: 13.5, z: 8.5 }; w2.red[3] = { x: 10, z: -1.5 };
+            w3.red[1] = { x: 11, z: 2.5 }; w3.red[2] = { x: 14, z: 7.5 }; w3.red[3] = { x: 13, z: -0.5 };
+          }
+          return [
+            {
+              title: '⚡ お手本1：パス＆ゴー（スペースへ走る）',
+              steps: [
+                { name: 'ステップ1：パス',   ball: { x: -3.2, z: 4.0 },   waypoints: { r1: [{ x: 2, z: 6.5 }] }, ...s1 },
+                { name: 'ステップ2：走る',   ball: { x: 4.2, z: -2.8 },   waypoints: {}, ...s2 },
+                { name: 'ステップ3：シュート', ball: { x: 17.5, z: 0.5 }, waypoints: {}, ...s3 }
+              ]
+            },
+            {
+              title: '🌊 お手本2：サイドこうげき（クロス）',
+              steps: [
+                { name: 'ステップ1：外へ',     ball: { x: -1.5, z: 0 },   waypoints: { r2: [{ x: 8, z: 9.5 }] }, ...w1 },
+                { name: 'ステップ2：かけ上がる', ball: { x: 13.2, z: 8.2 }, waypoints: {}, ...w2 },
+                { name: 'ステップ3：ゴール前', ball: { x: 17.5, z: -0.5 }, waypoints: {}, ...w3 }
+              ]
+            }
+          ];
+        }
+
+        if (sport === 'basketball') {
+          const b1 = clone(base), b2 = clone(base), b3 = clone(base);
+          if (teamSize >= 4) {
+            b1.red[1] = { x: 2, z: 0 }; b1.red[2] = { x: 8, z: 6.5 }; b1.red[3] = { x: 8, z: -6.5 };
+            b1.blue[1] = { x: 6, z: 0.5 }; b1.blue[2] = { x: 11, z: 5 }; b1.blue[3] = { x: 11, z: -5 };
+            b2.red[1] = { x: 12, z: -2.5 }; b2.red[2] = { x: 9.5, z: 6.5 }; b2.red[3] = { x: 10, z: -6 };
+            b2.blue[1] = { x: 10, z: 2.5 }; b2.blue[2] = { x: 12, z: 5.5 }; b2.blue[3] = { x: 13, z: -4 };
+            b3.red[1] = { x: 14.2, z: -1.2 }; b3.red[2] = { x: 11, z: 5 }; b3.red[3] = { x: 12, z: -5 };
+          }
+          const c1 = clone(base), c2 = clone(base), c3 = clone(base);
+          if (teamSize >= 4) {
+            c1.red[1] = { x: 2, z: -3 }; c1.red[2] = { x: 6, z: 4 }; c1.red[3] = { x: 10, z: -1 };
+            c2.red[1] = { x: 9, z: 5.5 }; c2.red[2] = { x: 7, z: -1.5 }; c2.red[3] = { x: 13, z: -3 };
+            c3.red[1] = { x: 13.5, z: 2.5 }; c3.red[2] = { x: 10, z: -2 }; c3.red[3] = { x: 14, z: -2 };
+          }
+          return [
+            {
+              title: '⚡ お手本1：パス＆ラン（ゴール下へ）',
+              steps: [
+                { name: 'ステップ1：パス',     ball: { x: 2.5, z: 0 },    waypoints: { r1: [{ x: 7, z: -4.5 }] }, ...b1 },
+                { name: 'ステップ2：切りこむ', ball: { x: 9.5, z: 6.2 },  waypoints: {}, ...b2 },
+                { name: 'ステップ3：シュート', ball: { x: 16.5, z: 0 },   waypoints: {}, ...b3 }
+              ]
+            },
+            {
+              title: '🧱 お手本2：スクリーン作戦（かべ作り）',
+              steps: [
+                { name: 'ステップ1：かべを作る', ball: { x: 2.5, z: -3 }, waypoints: { r1: [{ x: 5.5, z: 3.5 }] }, ...c1 },
+                { name: 'ステップ2：まわる',     ball: { x: 9.2, z: 5.2 }, waypoints: {}, ...c2 },
+                { name: 'ステップ3：ゴール！',   ball: { x: 16.5, z: 0 },  waypoints: {}, ...c3 }
+              ]
+            }
+          ];
+        }
+
+        if (sport === 'portball') {
+          const p1 = clone(base), p2 = clone(base), p3 = clone(base);
+          if (teamSize >= 4) {
+            p1.red[1] = { x: 0, z: 5 }; p1.red[2] = { x: 6, z: -5 }; p1.red[3] = { x: 10, z: 4 };
+            p2.red[1] = { x: 7, z: 6 }; p2.red[2] = { x: 9, z: -5.5 }; p2.red[3] = { x: 12, z: 1.5 };
+            p3.red[1] = { x: 11, z: 5 }; p3.red[2] = { x: 12, z: -4 }; p3.red[3] = { x: 13, z: 1 };
+          }
+          const q1 = clone(base), q2 = clone(base), q3 = clone(base);
+          if (teamSize >= 4) {
+            q1.red[1] = { x: -8, z: 0 }; q1.red[2] = { x: 2, z: -7 }; q1.red[3] = { x: 8, z: 6 };
+            q2.red[1] = { x: 1, z: -2 }; q2.red[2] = { x: 10, z: -6.5 }; q2.red[3] = { x: 12, z: 4 };
+            q3.red[1] = { x: 6, z: 0 }; q3.red[2] = { x: 12, z: -5 }; q3.red[3] = { x: 13, z: 3 };
+          }
+          return [
+            {
+              title: '⚡ お手本1：横パスくずし（ガードをかわす）',
+              steps: [
+                { name: 'ステップ1：横パス',     ball: { x: 0.5, z: 5 },    waypoints: {}, ...p1 },
+                { name: 'ステップ2：逆サイドへ', ball: { x: 9.0, z: -5.2 }, waypoints: {}, ...p2 },
+                { name: 'ステップ3：台へパス！', ball: { x: 16.5, z: 0 },   waypoints: {}, ...p3 }
+              ]
+            },
+            {
+              title: '🚀 お手本2：ロングパス速攻',
+              steps: [
+                { name: 'ステップ1：うばう',     ball: { x: -7.5, z: 0 },   waypoints: { r2: [{ x: 6, z: -8.5 }] }, ...q1 },
+                { name: 'ステップ2：サイドへ',   ball: { x: 10.0, z: -6.2 }, waypoints: {}, ...q2 },
+                { name: 'ステップ3：ゴール台！', ball: { x: 16.5, z: 0 },    waypoints: {}, ...q3 }
+              ]
+            }
+          ];
+        }
+
+        if (sport === 'dodgeball') {
+          const d1 = clone(base), d2 = clone(base), d3 = clone(base);
+          const outIdx = Math.max(1, teamSize - 2);
+          d1.red[0] = { x: -4, z: 0 };
+          d2.red[0] = { x: -5, z: 2 }; d2.blue[0] = { x: 6, z: 2 }; d2.blue[1] = { x: 9, z: -3 };
+          d3.blue[0] = { x: 4, z: 1 }; d3.blue[1] = { x: 8, z: 4 };
+          return [
+            {
+              title: '⚡ お手本1：外野はさみうちパス',
+              steps: [
+                { name: 'ステップ1：外野へパス', ball: { x: -3.5, z: 0 }, waypoints: {}, ...d1 },
+                { name: 'ステップ2：後ろから',   ball: { x: d2.red[outIdx].x, z: d2.red[outIdx].z }, waypoints: {}, ...d2 },
+                { name: 'ステップ3：アタック！', ball: { x: 6.5, z: 1.5 }, waypoints: {}, ...d3 }
+              ]
+            },
+            {
+              title: '🔄 お手本2：左右外野ゆさぶり',
+              steps: [
+                { name: 'ステップ1：上外野へ', ball: { x: d1.red[outIdx].x, z: -9.5 }, waypoints: {}, ...d1 },
+                { name: 'ステップ2：下外野へ', ball: { x: d2.red[Math.min(teamSize - 1, outIdx + 1)].x, z: 9.5 }, waypoints: {}, ...d2 },
+                { name: 'ステップ3：ねらう！', ball: { x: 8, z: 2 }, waypoints: {}, ...d3 }
+              ]
+            }
+          ];
+        }
+
+        // ソフトバレー
+        const v1 = clone(base), v2 = clone(base), v3 = clone(base);
+        v2.red[0] = { x: -3.5, z: 0 }; v2.red[1] = { x: -4.5, z: -5 };
+        v3.red[0] = { x: -3.0, z: 0 }; v3.red[1] = { x: -2.0, z: -4.5 };
+        return [
+          {
+            title: '⚡ お手本1：3だんこうげき（レシーブ→トス→アタック）',
+            steps: [
+              { name: 'ステップ1：レシーブ', ball: { x: -11, z: 3 },  waypoints: {}, ...v1 },
+              { name: 'ステップ2：トス',     ball: { x: -3.5, z: 0 }, waypoints: { r1: [{ x: -4.5, z: -6.5 }] }, ...v2 },
+              { name: 'ステップ3：アタック', ball: { x: 12, z: -4 },  waypoints: {}, ...v3 }
+            ]
+          },
+          {
+            title: '🎯 お手本2：フェイント落とし（ネットぎわ）',
+            steps: [
+              { name: 'ステップ1：レシーブ', ball: { x: -11, z: -3 }, waypoints: {}, ...v1 },
+              { name: 'ステップ2：トス',     ball: { x: -3.5, z: 0 }, waypoints: {}, ...v2 },
+              { name: 'ステップ3：ぽとり！', ball: { x: 3.5, z: 4.5 }, waypoints: {}, ...v3 }
+            ]
+          }
+        ];
+      }
+
+      // ============================================================
+      // アプリ状態
+      // ============================================================
+      const state = {
+        sport: 'soccer',
+        teamSize: 5,
+        editMode: 'orbit',        // 'orbit' | 'drag' | 'route'
+        selectedPlayerKey: 'r1',  // 'r0'..'r7' | 'b0'..'b7'
+        isPovMode: false,
+        showLines: true,
+        slowSpeed: false,
+        steps: [],                // { name, red: [{x,z}], blue: [{x,z}], ball: {x,z}, waypoints: { r1: [{x,z}] } }
+        currentStepIndex: 0,
+        isPlaying: false,
+        playFrom: 0,
+        playPhase: 'move',        // 'move' | 'hold'
+        playTimer: 0
+      };
+
+      // ============================================================
+      // Three.js シーン初期化
+      // ============================================================
+      const container = document.getElementById('canvas-container');
+      const labelsLayer = document.getElementById('labels-layer');
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.2, 400);
+
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      container.appendChild(renderer.domElement);
+
+      const hemiLight = new THREE.HemisphereLight(0xFFFFFF, 0xB8D0E8, 0.65);
+      hemiLight.position.set(0, 60, 0);
+      scene.add(hemiLight);
+
+      const dirLight = new THREE.DirectionalLight(0xFFFDF5, 0.58);
+      dirLight.position.set(22, 55, 30);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      const sh = 32;
+      dirLight.shadow.camera.left = -sh;
+      dirLight.shadow.camera.right = sh;
+      dirLight.shadow.camera.top = sh;
+      dirLight.shadow.camera.bottom = -sh;
+      scene.add(dirLight);
+
+      // ============================================================
+      // 5種目の3Dコート生成（白飛びしないCanvasテクスチャ＋立体設備）
+      // ============================================================
+      const courtGroup = new THREE.Group();
+      scene.add(courtGroup);
+
+      function buildCourtForSport(sport) {
+        while (courtGroup.children.length > 0) {
+          courtGroup.remove(courtGroup.children[0]);
+        }
+
+        // 外周の床（体育館フロア or 芝生）
+        const outerColor = (sport === 'soccer') ? 0x8BC34A : (sport === 'dodgeball' ? 0xC8B898 : 0xBFA07A);
+        const outer = new THREE.Mesh(
+          new THREE.PlaneGeometry(110, 80),
+          new THREE.MeshBasicMaterial({ color: outerColor })
+        );
+        outer.rotation.x = -Math.PI / 2;
+        outer.position.y = -0.06;
+        courtGroup.add(outer);
+
+        // コートCanvasテクスチャ（1024×626）
+        const cvs = document.createElement('canvas');
+        cvs.width = 1024;
+        cvs.height = 626;
+        const ctx = cvs.getContext('2d');
+
+        if (sport === 'soccer') {
+          // 芝生ストライプ
+          for (let i = 0; i < 12; i++) {
+            ctx.fillStyle = (i % 2 === 0) ? '#4CAF50' : '#43A047';
+            ctx.fillRect((1024 / 12) * i, 0, 1024 / 12 + 1, 626);
+          }
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(24, 24, 976, 578);
+          ctx.beginPath();
+          ctx.moveTo(512, 24); ctx.lineTo(512, 602); ctx.stroke();
+          ctx.beginPath();
+          ctx.arc(512, 313, 86, 0, Math.PI * 2); ctx.stroke();
+          // ペナルティエリア
+          ctx.strokeRect(24, 158, 150, 310);
+          ctx.strokeRect(850, 158, 150, 310);
+        } else if (sport === 'basketball') {
+          ctx.fillStyle = '#D9A86C';
+          ctx.fillRect(0, 0, 1024, 626);
+          // 木目ライン
+          ctx.strokeStyle = 'rgba(139, 90, 43, 0.14)';
+          ctx.lineWidth = 2;
+          for (let y = 0; y < 626; y += 22) {
+            ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(1024, y); ctx.stroke();
+          }
+          // ペイントエリア
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.28)';
+          ctx.fillRect(24, 218, 170, 190);
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.28)';
+          ctx.fillRect(830, 218, 170, 190);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(24, 24, 976, 578);
+          ctx.beginPath(); ctx.moveTo(512, 24); ctx.lineTo(512, 602); ctx.stroke();
+          ctx.beginPath(); ctx.arc(512, 313, 76, 0, Math.PI * 2); ctx.stroke();
+          // 3ポイントアーク
+          ctx.beginPath(); ctx.arc(70, 313, 210, -Math.PI * 0.45, Math.PI * 0.45); ctx.stroke();
+          ctx.beginPath(); ctx.arc(954, 313, 210, Math.PI * 0.55, Math.PI * 1.45); ctx.stroke();
+        } else if (sport === 'portball') {
+          ctx.fillStyle = '#D9A86C';
+          ctx.fillRect(0, 0, 1024, 626);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(24, 24, 976, 578);
+          ctx.beginPath(); ctx.moveTo(512, 24); ctx.lineTo(512, 602); ctx.stroke();
+          // ゴールエリア半円
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.22)';
+          ctx.beginPath(); ctx.arc(65, 313, 130, -Math.PI / 2, Math.PI / 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.22)';
+          ctx.beginPath(); ctx.arc(959, 313, 130, Math.PI / 2, (3 * Math.PI) / 2); ctx.fill(); ctx.stroke();
+        } else if (sport === 'dodgeball') {
+          ctx.fillStyle = '#DEC8A2';
+          ctx.fillRect(0, 0, 1024, 626);
+          // 内野（赤陣・青陣）
+          ctx.fillStyle = 'rgba(239, 68, 68, 0.12)';
+          ctx.fillRect(140, 110, 372, 406);
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.12)';
+          ctx.fillRect(512, 110, 372, 406);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(24, 24, 976, 578);
+          ctx.strokeRect(140, 110, 744, 406);
+          ctx.beginPath(); ctx.moveTo(512, 24); ctx.lineTo(512, 602); ctx.stroke();
+        } else if (sport === 'volleyball') {
+          ctx.fillStyle = '#D9A86C';
+          ctx.fillRect(0, 0, 1024, 626);
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+          ctx.fillRect(80, 60, 864, 506);
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.lineWidth = 6;
+          ctx.strokeRect(80, 60, 864, 506);
+          ctx.beginPath(); ctx.moveTo(512, 60); ctx.lineTo(512, 566); ctx.stroke();
+          // アタックライン
+          ctx.setLineDash([12, 10]);
+          ctx.beginPath();
+          ctx.moveTo(370, 60); ctx.lineTo(370, 566);
+          ctx.moveTo(654, 60); ctx.lineTo(654, 566);
+          ctx.stroke();
+        }
+
+        const tex = new THREE.CanvasTexture(cvs);
+        const floor = new THREE.Mesh(
+          new THREE.PlaneGeometry(38, 23.2),
+          new THREE.MeshBasicMaterial({ map: tex })
+        );
+        floor.rotation.x = -Math.PI / 2;
+        floor.position.y = -0.01;
+        courtGroup.add(floor);
+
+        // ---- 種目別の3D立体ゴール・ネット ----
+        const whiteMat = new THREE.MeshStandardMaterial({ color: 0xF8FAFC, roughness: 0.5 });
+        const netMat = new THREE.MeshBasicMaterial({ color: 0xFFFFFF, transparent: true, opacity: 0.38, side: THREE.DoubleSide });
+
+        if (sport === 'soccer') {
+          const makeGoal = (xSide) => {
+            const g = new THREE.Group();
+            const postGeo = new THREE.CylinderGeometry(0.14, 0.14, 3.2, 8);
+            const p1 = new THREE.Mesh(postGeo, whiteMat); p1.position.set(0, 1.6, -3.2);
+            const p2 = new THREE.Mesh(postGeo, whiteMat); p2.position.set(0, 1.6, 3.2);
+            const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 6.6, 8), whiteMat);
+            bar.rotation.x = Math.PI / 2; bar.position.set(0, 3.2, 0);
+            const backNet = new THREE.Mesh(new THREE.BoxGeometry(1.8, 3.1, 6.3), netMat);
+            backNet.position.set(xSide > 0 ? 0.9 : -0.9, 1.55, 0);
+            g.add(p1, p2, bar, backNet);
+            g.position.set(xSide, 0, 0);
+            return g;
+          };
+          courtGroup.add(makeGoal(-18.2), makeGoal(18.2));
+        } else if (sport === 'basketball') {
+          const makeHoop = (xSide) => {
+            const g = new THREE.Group();
+            const dir = xSide > 0 ? -1 : 1;
+            const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 4.6, 8), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+            pole.position.set(0, 2.3, 0);
+            const board = new THREE.Mesh(new THREE.BoxGeometry(0.18, 1.8, 2.8), whiteMat);
+            board.position.set(dir * 0.9, 4.3, 0);
+            const rim = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.06, 8, 18), new THREE.MeshStandardMaterial({ color: 0xF97316 }));
+            rim.rotation.x = Math.PI / 2;
+            rim.position.set(dir * 1.45, 3.85, 0);
+            g.add(pole, board, rim);
+            g.position.set(xSide, 0, 0);
+            return g;
+          };
+          courtGroup.add(makeHoop(-18.0), makeHoop(18.0));
+        } else if (sport === 'portball') {
+          const makeStand = (xSide, col) => {
+            const stand = new THREE.Mesh(
+              new THREE.BoxGeometry(2.2, 0.85, 2.6),
+              new THREE.MeshStandardMaterial({ color: col, roughness: 0.6 })
+            );
+            stand.position.set(xSide, 0.425, 0);
+            stand.castShadow = true;
+            return stand;
+          };
+          courtGroup.add(makeStand(-16.5, 0x2563EB), makeStand(16.5, 0xEF4444));
+        } else if (sport === 'volleyball') {
+          const poleGeo = new THREE.CylinderGeometry(0.14, 0.14, 4.6, 8);
+          const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155 });
+          const p1 = new THREE.Mesh(poleGeo, poleMat); p1.position.set(0, 2.3, -10.2);
+          const p2 = new THREE.Mesh(poleGeo, poleMat); p2.position.set(0, 2.3, 10.2);
+          const net = new THREE.Mesh(new THREE.PlaneGeometry(20.2, 1.7), netMat);
+          net.rotation.y = Math.PI / 2;
+          net.position.set(0, 3.55, 0);
+          const topTape = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 20.4), whiteMat);
+          topTape.position.set(0, 4.4, 0);
+          courtGroup.add(p1, p2, net, topTape);
+        }
+      }
+
+      // ============================================================
+      // 3D選手アバター（赤1〜8・青1〜8）＆ 3Dボール
+      // ============================================================
+      const playersGroup = new THREE.Group();
+      scene.add(playersGroup);
+
+      const trailGroup = new THREE.Group();
+      scene.add(trailGroup);
+
+      const playerMap = new Map(); // key('r0'..'b7') -> { key, team, idx, label, root, bodyPivot, leftLeg, rightLeg, leftArm, rightArm, hitMesh, badgeEl }
+      let draggableHitMeshes = [];
+
+      const sharedGeos = {
+        head:   new THREE.SphereGeometry(0.36, 12, 12),
+        torso:  new THREE.BoxGeometry(0.7, 0.86, 0.44),
+        arm:    new THREE.BoxGeometry(0.22, 0.7, 0.22),
+        leg:    new THREE.BoxGeometry(0.25, 0.72, 0.25),
+        hitCyl: new THREE.CylinderGeometry(0.85, 0.85, 2.4, 8)
+      };
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xFDE2C4, roughness: 0.7 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1E293B, roughness: 0.75 });
+      const redMat = new THREE.MeshStandardMaterial({ color: 0xEF4444, roughness: 0.55 });
+      const blueMat = new THREE.MeshStandardMaterial({ color: 0x2563EB, roughness: 0.55 });
+      const invMat = new THREE.MeshBasicMaterial({ visible: false });
+
+      // 3Dボール
+      const ballMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(0.45, 16, 16),
+        new THREE.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 0.45 })
+      );
+      ballMesh.castShadow = true;
+      ballMesh.userData = { isBall: true };
+      scene.add(ballMesh);
+
+      const ballHit = new THREE.Mesh(new THREE.SphereGeometry(0.95, 10, 10), invMat);
+      ballHit.userData = { isBall: true };
+      ballMesh.add(ballHit);
+
+      function updateBallAppearance(sport) {
+        const type = SPORTS[sport].ballColor;
+        if (type === 'soccer') {
+          const c = document.createElement('canvas'); c.width = 128; c.height = 64;
+          const x = c.getContext('2d');
+          x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, 128, 64);
+          x.fillStyle = '#1E293B';
+          for (let i = 0; i < 6; i++) {
+            x.beginPath(); x.arc(16 + i * 22, (i % 2 === 0) ? 20 : 44, 9, 0, Math.PI * 2); x.fill();
+          }
+          ballMesh.material.map = new THREE.CanvasTexture(c);
+          ballMesh.material.color.setHex(0xFFFFFF);
+        } else {
+          ballMesh.material.map = null;
+          if (type === 'basket') ballMesh.material.color.setHex(0xF97316);
+          else if (type === 'dodge') ballMesh.material.color.setHex(0xEF4444);
+          else ballMesh.material.color.setHex(0xFACC15);
+        }
+        ballMesh.material.needsUpdate = true;
+      }
+
+      function rebuildPlayers() {
+        while (playersGroup.children.length > 0) playersGroup.remove(playersGroup.children[0]);
+        playerMap.forEach((p) => p.badgeEl.remove());
+        playerMap.clear();
+        draggableHitMeshes = [ballHit];
+
+        const makeOne = (team, idx) => {
+          const key = `${team === 'red' ? 'r' : 'b'}${idx}`;
+          const label = `${team === 'red' ? '赤' : '青'}${idx + 1}`;
+          const tMat = (team === 'red') ? redMat : blueMat;
+
+          const root = new THREE.Group();
+          const bodyPivot = new THREE.Group();
+          root.add(bodyPivot);
+
+          const leftLeg = new THREE.Mesh(sharedGeos.leg, pantsMat); leftLeg.position.set(-0.18, 0.36, 0);
+          const rightLeg = new THREE.Mesh(sharedGeos.leg, pantsMat); rightLeg.position.set(0.18, 0.36, 0);
+          const torso = new THREE.Mesh(sharedGeos.torso, tMat); torso.position.y = 1.12; torso.castShadow = true;
+          const head = new THREE.Mesh(sharedGeos.head, skinMat); head.position.y = 1.84;
+
+          const leftArm = new THREE.Group(); leftArm.position.set(-0.48, 1.46, 0);
+          const lArmM = new THREE.Mesh(sharedGeos.arm, tMat); lArmM.position.y = -0.32; leftArm.add(lArmM);
+          const rightArm = new THREE.Group(); rightArm.position.set(0.48, 1.46, 0);
+          const rArmM = new THREE.Mesh(sharedGeos.arm, tMat); rArmM.position.y = -0.32; rightArm.add(rArmM);
+
+          bodyPivot.add(leftLeg, rightLeg, torso, head, leftArm, rightArm);
+
+          const hitMesh = new THREE.Mesh(sharedGeos.hitCyl, invMat);
+          hitMesh.position.y = 1.2;
+          hitMesh.userData = { playerKey: key };
+          root.add(hitMesh);
+          draggableHitMeshes.push(hitMesh);
+
+          const badgeEl = document.createElement('div');
+          badgeEl.className = `player-badge team-${team}`;
+          badgeEl.textContent = label;
+          badgeEl.addEventListener('click', (e) => {
+            e.stopPropagation();
+            selectPlayer(key);
+          });
+          labelsLayer.appendChild(badgeEl);
+
+          playersGroup.add(root);
+          playerMap.set(key, { key, team, idx, label, root, bodyPivot, leftLeg, rightLeg, leftArm, rightArm, hitMesh, badgeEl });
+        };
+
+        for (let i = 0; i < state.teamSize; i++) makeOne('red', i);
+        for (let i = 0; i < state.teamSize; i++) makeOne('blue', i);
+
+        if (!playerMap.has(state.selectedPlayerKey)) {
+          state.selectedPlayerKey = 'r1';
+          if (!playerMap.has(state.selectedPlayerKey)) state.selectedPlayerKey = 'r0';
+        }
+        selectPlayer(state.selectedPlayerKey);
+      }
+
+      function selectPlayer(key) {
+        if (!playerMap.has(key)) return;
+        state.selectedPlayerKey = key;
+        playerMap.forEach((p, k) => p.badgeEl.classList.toggle('selected', k === key));
+        const p = playerMap.get(key);
+        document.getElementById('selected-player-label').textContent = `えらび中：${p.label}`;
+        document.getElementById('pov-banner-text').textContent = `👁 ${p.label} の目線で見ているよ`;
+        if (state.isPovMode) {
+          updatePovVisibility();
+        }
+      }
+
+      // ============================================================
+      // ステップ座標・ルート曲線・パス軌道計算
+      // ============================================================
+      let wpBadgeItems = [];
+
+      function getPlayerPosInStep(step, key) {
+        const isRed = key.startsWith('r');
+        const idx = Number(key.slice(1));
+        const arr = isRed ? step.red : step.blue;
+        return arr[idx] || { x: 0, z: 0 };
+      }
+
+      function computePlayerCurvePos(stepA, stepB, key, t) {
+        const a = getPlayerPosInStep(stepA, key);
+        const b = getPlayerPosInStep(stepB, key);
+        const wps = (stepA.waypoints && stepA.waypoints[key]) ? stepA.waypoints[key] : [];
+        if (wps.length > 0) {
+          const pts = [
+            new THREE.Vector3(a.x, 0, a.z),
+            ...wps.map((w) => new THREE.Vector3(w.x, 0, w.z)),
+            new THREE.Vector3(b.x, 0, b.z)
+          ];
+          const curve = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.35);
+          const pt = curve.getPoint(t);
+          return { x: pt.x, z: pt.z };
+        }
+        return { x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t };
+      }
+
+      function computeBallPos(stepA, stepB, t) {
+        const a = stepA.ball || { x: 0, z: 0 };
+        const b = stepB.ball || { x: 0, z: 0 };
+        const dist = Math.hypot(b.x - a.x, b.z - a.z);
+        const maxArc = SPORTS[state.sport].ballArc;
+        const arcH = dist > 2.0 ? Math.sin(t * Math.PI) * Math.min(maxArc, 0.8 + dist * 0.16) : 0;
+        return {
+          x: a.x + (b.x - a.x) * t,
+          y: 0.46 + arcH,
+          z: a.z + (b.z - a.z) * t
+        };
+      }
+
+      function applyStepImmediate(stepIdx) {
+        const st = state.steps[stepIdx];
+        if (!st) return;
+        playerMap.forEach((p, key) => {
+          const pos = getPlayerPosInStep(st, key);
+          const standY = (state.sport === 'portball' && p.idx === 0) ? 0.85 : 0;
+          p.root.position.set(pos.x, standY, pos.z);
+          p.root.rotation.y = (p.team === 'red') ? Math.PI / 2 : -Math.PI / 2;
+        });
+        const bp = st.ball || { x: 0, z: 0 };
+        ballMesh.position.set(bp.x, 0.46, bp.z);
+        rebuildLinesAndWaypoints();
+      }
+
+      function rebuildLinesAndWaypoints() {
+        while (trailGroup.children.length > 0) trailGroup.remove(trailGroup.children[0]);
+        for (const item of wpBadgeItems) item.el.remove();
+        wpBadgeItems = [];
+
+        if (!state.showLines || state.steps.length < 2) return;
+        const idxA = state.currentStepIndex;
+        const idxB = (idxA + 1) % state.steps.length;
+        const stepA = state.steps[idxA];
+        const stepB = state.steps[idxB];
+        if (!stepA || !stepB) return;
+
+        // 選手の移動ライン＋経由ピン
+        playerMap.forEach((p, key) => {
+          const a = getPlayerPosInStep(stepA, key);
+          const b = getPlayerPosInStep(stepB, key);
+          const wps = (stepA.waypoints && stepA.waypoints[key]) ? stepA.waypoints[key] : [];
+          if (Math.hypot(b.x - a.x, b.z - a.z) < 0.25 && wps.length === 0) return;
+
+          const pts = [];
+          const segs = 16;
+          for (let s = 0; s <= segs; s++) {
+            const pt = computePlayerCurvePos(stepA, stepB, key, s / segs);
+            pts.push(new THREE.Vector3(pt.x, 0.16, pt.z));
+          }
+          const curve = new THREE.CatmullRomCurve3(pts);
+          const colorNum = (p.team === 'red') ? 0xEF4444 : 0x2563EB;
+          const tube = new THREE.Mesh(
+            new THREE.TubeGeometry(curve, 24, 0.11, 6, false),
+            new THREE.MeshBasicMaterial({ color: colorNum, transparent: true, opacity: 0.78 })
+          );
+          trailGroup.add(tube);
+
+          // 経由ピン＆番号バッジ
+          wps.forEach((wp, wi) => {
+            const pin = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.12, 0.12, 1.8, 8),
+              new THREE.MeshBasicMaterial({ color: 0x7C3AED })
+            );
+            pin.position.set(wp.x, 0.9, wp.z);
+            trailGroup.add(pin);
+
+            const el = document.createElement('div');
+            el.className = 'wp-badge';
+            el.textContent = `${p.label}-${wi + 1}`;
+            labelsLayer.appendChild(el);
+            wpBadgeItems.push({ el, pos: new THREE.Vector3(wp.x, 2.0, wp.z) });
+          });
+        });
+
+        // ボールのパス・シュート軌道（黄色い山なりアーチ）
+        const ba = stepA.ball || { x: 0, z: 0 };
+        const bb = stepB.ball || { x: 0, z: 0 };
+        if (Math.hypot(bb.x - ba.x, bb.z - ba.z) > 0.4) {
+          const bPts = [];
+          for (let s = 0; s <= 18; s++) {
+            const bp = computeBallPos(stepA, stepB, s / 18);
+            bPts.push(new THREE.Vector3(bp.x, bp.y, bp.z));
+          }
+          const bCurve = new THREE.CatmullRomCurve3(bPts);
+          const bTube = new THREE.Mesh(
+            new THREE.TubeGeometry(bCurve, 24, 0.13, 6, false),
+            new THREE.MeshBasicMaterial({ color: 0xF59E0B, transparent: true, opacity: 0.9 })
+          );
+          trailGroup.add(bTube);
+        }
+      }
+
+      // ============================================================
+      // カメラ制御（俯瞰オービット ＋ 👁 一人称 選手目線カメラ）
+      // ============================================================
+      const camCtrl = {
+        target: new THREE.Vector3(0, 1.0, 0),
+        goalTarget: new THREE.Vector3(0, 1.0, 0),
+        radius: 48,
+        goalRadius: 48,
+        theta: 0.25,
+        goalTheta: 0.25,
+        phi: 0.90,
+        goalPhi: 0.90,
+        isOrbiting: false,
+        orbitMode: 'rotate',
+        lastX: 0, lastY: 0, downX: 0, downY: 0,
+        pinchDist: 0, pinchMidX: 0, pinchMidY: 0
+      };
+
+      function setCameraPreset(key) {
+        if (key === 'pov') {
+          enterPovMode();
+          return;
+        }
+        exitPovMode();
+        const p = CAMERA_PRESETS[key] || CAMERA_PRESETS.iso;
+        const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+        const rad = aspect < 1.3 ? p.radius * (1.3 / Math.max(0.75, aspect)) : p.radius;
+        camCtrl.goalTarget.set(p.target[0], p.target[1], p.target[2]);
+        camCtrl.goalRadius = rad;
+        camCtrl.goalTheta = p.theta;
+        camCtrl.goalPhi = p.phi;
+      }
+
+      function enterPovMode() {
+        state.isPovMode = true;
+        document.getElementById('pov-banner').classList.add('show');
+        updatePovVisibility();
+        const p = playerMap.get(state.selectedPlayerKey);
+        if (p) showToast(`${p.label} の目線に切り替えました！`);
+      }
+
+      function exitPovMode() {
+        state.isPovMode = false;
+        document.getElementById('pov-banner').classList.remove('show');
+        updatePovVisibility();
+      }
+
+      function updatePovVisibility() {
+        playerMap.forEach((p, k) => {
+          const hideSelf = state.isPovMode && k === state.selectedPlayerKey;
+          p.root.visible = !hideSelf;
+        });
+      }
+
+      function updateCamera() {
+        if (state.isPovMode) {
+          const p = playerMap.get(state.selectedPlayerKey);
+          if (p) {
+            const eyePos = new THREE.Vector3(p.root.position.x, p.root.position.y + 1.85, p.root.position.z);
+            // ボールと相手ゴールの中間方向を自然に見る
+            const goalX = (p.team === 'red') ? 17.5 : -17.5;
+            const lookTarget = new THREE.Vector3(
+              ballMesh.position.x * 0.65 + goalX * 0.35,
+              1.35,
+              ballMesh.position.z * 0.7
+            );
+            if (eyePos.distanceTo(lookTarget) < 1.5) {
+              lookTarget.set(goalX, 1.4, 0);
+            }
+            camera.position.lerp(eyePos, 0.22);
+            camCtrl.target.lerp(lookTarget, 0.16);
+            camera.lookAt(camCtrl.target);
+            return;
+          }
+        }
+
+        const lerp = 0.15;
+        camCtrl.target.lerp(camCtrl.goalTarget, lerp);
+        camCtrl.radius += (camCtrl.goalRadius - camCtrl.radius) * lerp;
+        camCtrl.theta += (camCtrl.goalTheta - camCtrl.theta) * lerp;
+        camCtrl.phi += (camCtrl.goalPhi - camCtrl.phi) * lerp;
+
+        const sinPhi = Math.sin(camCtrl.phi);
+        camera.position.set(
+          camCtrl.target.x + camCtrl.radius * sinPhi * Math.sin(camCtrl.theta),
+          camCtrl.target.y + camCtrl.radius * Math.cos(camCtrl.phi),
+          camCtrl.target.z + camCtrl.radius * sinPhi * Math.cos(camCtrl.theta)
+        );
+        camera.lookAt(camCtrl.target);
+      }
+
+      // ============================================================
+      // マウス・タッチ操作（回転・選手/ボールドラッグ・ルート経由点クリック）
+      // ============================================================
+      const raycaster = new THREE.Raycaster();
+      const pointerNDC = new THREE.Vector2();
+      const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+      const dragInfo = { active: false, isBall: false, playerKey: null };
+
+      function getGroundHit(cx, cy, out) {
+        pointerNDC.x = (cx / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(cy / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        return raycaster.ray.intersectPlane(groundPlane, out);
+      }
+
+      function tryStartDrag(cx, cy) {
+        if (state.editMode !== 'drag') return false;
+        pointerNDC.x = (cx / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(cy / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(draggableHitMeshes, false);
+        if (hits.length === 0) return false;
+        if (state.isPlaying) togglePlayAll(false);
+        const ud = hits[0].object.userData;
+        dragInfo.active = true;
+        dragInfo.isBall = !!ud.isBall;
+        dragInfo.playerKey = ud.playerKey || null;
+        if (dragInfo.playerKey) selectPlayer(dragInfo.playerKey);
+        return true;
+      }
+
+      function updateDrag(cx, cy) {
+        if (!dragInfo.active) return;
+        const pt = new THREE.Vector3();
+        if (!getGroundHit(cx, cy, pt)) return;
+        const nx = Math.max(-18.5, Math.min(18.5, pt.x));
+        const nz = Math.max(-11.2, Math.min(11.2, pt.z));
+        const curStep = state.steps[state.currentStepIndex];
+        if (!curStep) return;
+
+        if (dragInfo.isBall) {
+          curStep.ball = { x: nx, z: nz };
+          ballMesh.position.set(nx, 0.46, nz);
+        } else if (dragInfo.playerKey) {
+          const isRed = dragInfo.playerKey.startsWith('r');
+          const idx = Number(dragInfo.playerKey.slice(1));
+          const arr = isRed ? curStep.red : curStep.blue;
+          arr[idx] = { x: nx, z: nz };
+          const p = playerMap.get(dragInfo.playerKey);
+          if (p) p.root.position.set(nx, p.root.position.y, nz);
+        }
+        rebuildLinesAndWaypoints();
+      }
+
+      function handleClickOnCourt(cx, cy) {
+        pointerNDC.x = (cx / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(cy / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+
+        // 選手クリックなら選択切替
+        const pHits = raycaster.intersectObjects(draggableHitMeshes, false);
+        if (pHits.length > 0 && pHits[0].object.userData.playerKey) {
+          selectPlayer(pHits[0].object.userData.playerKey);
+          return;
+        }
+
+        // ルート指定モード時はコートクリックで経由点を追加
+        if (state.editMode === 'route') {
+          const pt = new THREE.Vector3();
+          if (getGroundHit(cx, cy, pt) && Math.abs(pt.x) <= 19 && Math.abs(pt.z) <= 11.5) {
+            if (state.isPlaying) togglePlayAll(false);
+            const cur = state.steps[state.currentStepIndex];
+            if (!cur.waypoints) cur.waypoints = {};
+            if (!cur.waypoints[state.selectedPlayerKey]) cur.waypoints[state.selectedPlayerKey] = [];
+            cur.waypoints[state.selectedPlayerKey].push({ x: pt.x, z: pt.z });
+            state.showLines = true;
+            syncLineToggleUI();
+            rebuildLinesAndWaypoints();
+            saveToLocalStorage();
+            const p = playerMap.get(state.selectedPlayerKey);
+            showToast(`${p ? p.label : ''} のルート経由点を追加しました`);
+          }
+        }
+      }
+
+      const domEl = renderer.domElement;
+      domEl.addEventListener('contextmenu', (e) => e.preventDefault());
+
+      domEl.addEventListener('mousedown', (e) => {
+        camCtrl.downX = e.clientX; camCtrl.downY = e.clientY;
+        if (e.button === 0 && tryStartDrag(e.clientX, e.clientY)) return;
+        if (state.isPovMode) return;
+        camCtrl.isOrbiting = true;
+        camCtrl.orbitMode = (e.button === 2 || e.shiftKey) ? 'pan' : 'rotate';
+        camCtrl.lastX = e.clientX; camCtrl.lastY = e.clientY;
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (dragInfo.active) { updateDrag(e.clientX, e.clientY); return; }
+        if (!camCtrl.isOrbiting) return;
+        const dx = e.clientX - camCtrl.lastX;
+        const dy = e.clientY - camCtrl.lastY;
+        camCtrl.lastX = e.clientX; camCtrl.lastY = e.clientY;
+        if (camCtrl.orbitMode === 'rotate') {
+          camCtrl.goalTheta -= dx * 0.007;
+          camCtrl.goalPhi = Math.max(0.08, Math.min(1.42, camCtrl.goalPhi - dy * 0.007));
+        } else {
+          const spd = camCtrl.goalRadius * 0.0014;
+          const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+          const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+          camCtrl.goalTarget.addScaledVector(right, -dx * spd);
+          camCtrl.goalTarget.addScaledVector(fwd, dy * spd);
+        }
+      });
+
+      window.addEventListener('mouseup', (e) => {
+        const wasDrag = dragInfo.active;
+        if (dragInfo.active) { dragInfo.active = false; saveToLocalStorage(); }
+        camCtrl.isOrbiting = false;
+        if (!wasDrag && e.button === 0 && Math.hypot(e.clientX - camCtrl.downX, e.clientY - camCtrl.downY) < 6) {
+          handleClickOnCourt(e.clientX, e.clientY);
+        }
+      });
+
+      domEl.addEventListener('wheel', (e) => {
+        if (state.isPovMode) return;
+        e.preventDefault();
+        camCtrl.goalRadius = Math.max(14, Math.min(100, camCtrl.goalRadius * (1 + e.deltaY * 0.001)));
+      }, { passive: false });
+
+      // タッチ操作（iPad・電子黒板対応）
+      domEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          camCtrl.downX = t.clientX; camCtrl.downY = t.clientY;
+          if (tryStartDrag(t.clientX, t.clientY)) return;
+          if (state.isPovMode) return;
+          camCtrl.isOrbiting = true; camCtrl.orbitMode = 'rotate';
+          camCtrl.lastX = t.clientX; camCtrl.lastY = t.clientY;
+        } else if (e.touches.length === 2 && !state.isPovMode) {
+          dragInfo.active = false; camCtrl.isOrbiting = false;
+          const t0 = e.touches[0], t1 = e.touches[1];
+          camCtrl.pinchDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+        }
+      }, { passive: true });
+
+      domEl.addEventListener('touchmove', (e) => {
+        e.preventDefault();
+        if (e.touches.length === 1) {
+          const t = e.touches[0];
+          if (dragInfo.active) { updateDrag(t.clientX, t.clientY); return; }
+          if (camCtrl.isOrbiting) {
+            camCtrl.goalTheta -= (t.clientX - camCtrl.lastX) * 0.007;
+            camCtrl.goalPhi = Math.max(0.08, Math.min(1.42, camCtrl.goalPhi - (t.clientY - camCtrl.lastY) * 0.007));
+            camCtrl.lastX = t.clientX; camCtrl.lastY = t.clientY;
+          }
+        } else if (e.touches.length === 2 && !state.isPovMode) {
+          const t0 = e.touches[0], t1 = e.touches[1];
+          const nd = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+          if (camCtrl.pinchDist > 0) camCtrl.goalRadius = Math.max(14, Math.min(100, camCtrl.goalRadius * (camCtrl.pinchDist / nd)));
+          camCtrl.pinchDist = nd;
+        }
+      }, { passive: false });
+
+      domEl.addEventListener('touchend', (e) => {
+        const wasDrag = dragInfo.active;
+        if (dragInfo.active) { dragInfo.active = false; saveToLocalStorage(); }
+        camCtrl.isOrbiting = false;
+        if (!wasDrag && e.changedTouches.length === 1) {
+          const t = e.changedTouches[0];
+          if (Math.hypot(t.clientX - camCtrl.downX, t.clientY - camCtrl.downY) < 10) {
+            handleClickOnCourt(t.clientX, t.clientY);
+          }
+        }
+      });
+
+      // ============================================================
+      // UIイベント・状態同期
+      // ============================================================
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+      }
+
+      function updateSportBadge() {
+        const info = SPORTS[state.sport];
+        document.getElementById('badge-sport').textContent = `${info.name}（${state.teamSize}対${state.teamSize}）`;
+        document.getElementById('val-team-size').textContent = `${state.teamSize}対${state.teamSize}`;
+      }
+
+      function renderPresetButtons() {
+        const box = document.getElementById('preset-list');
+        box.innerHTML = '';
+        const presets = getPresetsForSport(state.sport, state.teamSize);
+        presets.forEach((pr) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ui-btn';
+          btn.style.justifyContent = 'flex-start';
+          btn.style.whiteSpace = 'normal';
+          btn.style.textAlign = 'left';
+          btn.style.lineHeight = '1.3';
+          btn.style.padding = '7px 10px';
+          btn.textContent = pr.title;
+          btn.addEventListener('click', () => {
+            if (state.isPlaying) togglePlayAll(false);
+            state.steps = JSON.parse(JSON.stringify(pr.steps));
+            state.currentStepIndex = 0;
+            renderStepTabs();
+            applyStepImmediate(0);
+            saveToLocalStorage();
+            showToast(`「${pr.title}」を読みこみました`);
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function renderStepTabs() {
+        const box = document.getElementById('scene-tabs');
+        box.innerHTML = '';
+        state.steps.forEach((st, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `scene-tab ${idx === state.currentStepIndex ? 'active' : ''}`;
+          btn.textContent = st.name;
+          btn.addEventListener('click', () => {
+            if (state.isPlaying) togglePlayAll(false);
+            state.currentStepIndex = idx;
+            applyStepImmediate(idx);
+            renderStepTabs();
+          });
+          box.appendChild(btn);
+        });
+      }
+
+      function syncLineToggleUI() {
+        const btn = document.getElementById('btn-toggle-lines');
+        btn.classList.toggle('active', state.showLines);
+        btn.textContent = state.showLines ? '🧭 動き・パス矢印：ON' : '🧭 動き・パス矢印：OFF';
+      }
+
+      function togglePlayAll(force) {
+        const next = (force !== undefined) ? force : !state.isPlaying;
+        if (next && state.steps.length < 2) {
+          showToast('ステップを2つ以上作ると再生できます');
+          return;
+        }
+        state.isPlaying = next;
+        const btn = document.getElementById('btn-play-all');
+        if (state.isPlaying) {
+          state.playFrom = state.currentStepIndex;
+          state.playPhase = 'move';
+          state.playTimer = 0;
+          btn.textContent = '⏸ 停止';
+          btn.classList.remove('safe-active');
+          btn.classList.add('warn-active');
+        } else {
+          btn.textContent = '▶ 作戦を再生';
+          btn.classList.remove('warn-active');
+          btn.classList.add('safe-active');
+          applyStepImmediate(state.currentStepIndex);
+        }
+      }
+
+      function switchSport(sportKey, loadPreset = true) {
+        if (state.isPlaying) togglePlayAll(false);
+        state.sport = sportKey;
+        if (loadPreset) {
+          state.teamSize = SPORTS[sportKey].defaultSize;
+          document.getElementById('input-team-size').value = String(state.teamSize);
+          state.steps = JSON.parse(JSON.stringify(getPresetsForSport(sportKey, state.teamSize)[0].steps));
+          state.currentStepIndex = 0;
+        }
+        document.querySelectorAll('#sport-buttons .ui-btn').forEach((b) => {
+          b.classList.toggle('active', b.getAttribute('data-sport') === sportKey);
+        });
+        buildCourtForSport(sportKey);
+        updateBallAppearance(sportKey);
+        rebuildPlayers();
+        updateSportBadge();
+        renderPresetButtons();
+        renderStepTabs();
+        applyStepImmediate(state.currentStepIndex);
+        saveToLocalStorage();
+      }
+
+      // ボタン接続
+      document.getElementById('btn-toggle-panel').addEventListener('click', (e) => {
+        const collapsed = document.getElementById('control-panel').classList.toggle('collapsed');
+        e.currentTarget.classList.toggle('active', !collapsed);
+      });
+
+      document.querySelectorAll('.edit-mode-bar .mode-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.editMode = btn.getAttribute('data-edit');
+          document.querySelectorAll('.edit-mode-bar .mode-pill').forEach((b) => b.classList.toggle('active', b === btn));
+          container.classList.toggle('mode-action', state.editMode !== 'orbit');
+          if (state.editMode === 'drag') showToast('選手やボールをドラッグして動かせるよ');
+          if (state.editMode === 'route') showToast('コートをクリックすると、えらんだ選手の走りこみ道を作れるよ');
+        });
+      });
+
+      document.querySelectorAll('#sport-buttons .ui-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchSport(btn.getAttribute('data-sport'), true));
+      });
+
+      document.getElementById('input-team-size').addEventListener('input', (e) => {
+        if (state.isPlaying) togglePlayAll(false);
+        state.teamSize = Number(e.target.value);
+        state.steps = JSON.parse(JSON.stringify(getPresetsForSport(state.sport, state.teamSize)[0].steps));
+        state.currentStepIndex = 0;
+        rebuildPlayers();
+        updateSportBadge();
+        renderPresetButtons();
+        renderStepTabs();
+        applyStepImmediate(0);
+        saveToLocalStorage();
+      });
+
+      document.getElementById('btn-pov-selected').addEventListener('click', () => enterPovMode());
+      document.getElementById('btn-exit-pov').addEventListener('click', () => exitPovMode());
+
+      document.getElementById('btn-wp-undo').addEventListener('click', () => {
+        const cur = state.steps[state.currentStepIndex];
+        if (cur && cur.waypoints && cur.waypoints[state.selectedPlayerKey]?.length > 0) {
+          cur.waypoints[state.selectedPlayerKey].pop();
+          rebuildLinesAndWaypoints();
+          saveToLocalStorage();
+          showToast('経由点を1つ戻しました');
+        }
+      });
+
+      document.getElementById('btn-wp-clear').addEventListener('click', () => {
+        const cur = state.steps[state.currentStepIndex];
+        if (cur && cur.waypoints) {
+          cur.waypoints[state.selectedPlayerKey] = [];
+          rebuildLinesAndWaypoints();
+          saveToLocalStorage();
+          showToast('この選手のルートをクリアしました');
+        }
+      });
+
+      document.getElementById('btn-toggle-lines').addEventListener('click', () => {
+        state.showLines = !state.showLines;
+        syncLineToggleUI();
+        rebuildLinesAndWaypoints();
+      });
+
+      document.getElementById('btn-toggle-speed').addEventListener('click', (e) => {
+        state.slowSpeed = !state.slowSpeed;
+        e.currentTarget.textContent = state.slowSpeed ? '⏱ 再生スピード：ゆっくり' : '⏱ 再生スピード：ふつう';
+        e.currentTarget.classList.toggle('active', state.slowSpeed);
+      });
+
+      document.getElementById('btn-play-all').addEventListener('click', () => togglePlayAll());
+
+      document.getElementById('btn-add-step').addEventListener('click', () => {
+        if (state.isPlaying) togglePlayAll(false);
+        const cur = state.steps[state.currentStepIndex];
+        const copy = JSON.parse(JSON.stringify(cur));
+        copy.name = `ステップ${state.steps.length + 1}`;
+        copy.waypoints = {};
+        state.steps.push(copy);
+        state.currentStepIndex = state.steps.length - 1;
+        renderStepTabs();
+        applyStepImmediate(state.currentStepIndex);
+        saveToLocalStorage();
+        showToast(`${copy.name} を追加しました`);
+      });
+
+      document.getElementById('btn-del-step').addEventListener('click', () => {
+        if (state.steps.length <= 1) { showToast('ステップは最低1つ必要です'); return; }
+        if (state.isPlaying) togglePlayAll(false);
+        state.steps.splice(state.currentStepIndex, 1);
+        state.currentStepIndex = Math.max(0, state.currentStepIndex - 1);
+        renderStepTabs();
+        applyStepImmediate(state.currentStepIndex);
+        saveToLocalStorage();
+        showToast('ステップを削除しました');
+      });
+
+      document.querySelectorAll('.camera-bar .ui-btn').forEach((btn) => {
+        btn.addEventListener('click', () => setCameraPreset(btn.getAttribute('data-view')));
+      });
+
+      // 保存・読込
+      function saveToLocalStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            sport: state.sport,
+            teamSize: state.teamSize,
+            steps: state.steps
+          }));
+        } catch (e) {}
+      }
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify({ sport: state.sport, teamSize: state.teamSize, steps: state.steps }, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `球技作戦_${state.sport}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('作戦データ（JSON）を保存しました');
+      });
+
+      const fileInput = document.getElementById('file-import-input');
+      document.getElementById('btn-import-json').addEventListener('click', () => fileInput.click());
+      fileInput.addEventListener('change', (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(String(reader.result));
+            if (!data.sport || !Array.isArray(data.steps)) throw new Error();
+            state.teamSize = Math.max(3, Math.min(8, Number(data.teamSize) || 5));
+            document.getElementById('input-team-size').value = String(state.teamSize);
+            state.steps = data.steps;
+            state.currentStepIndex = 0;
+            switchSport(data.sport, false);
+            showToast('作戦データを読み込みました');
+          } catch (err) {
+            showToast('読み込みに失敗しました');
+          }
+          fileInput.value = '';
+        };
+        reader.readAsText(f);
+      });
+
+      // 2Dラベル投影
+      const projVec = new THREE.Vector3();
+      function updateLabelsProjection() {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        playerMap.forEach((p, key) => {
+          if (!p.root.visible) { p.badgeEl.style.display = 'none'; return; }
+          projVec.set(p.root.position.x, p.root.position.y + 2.35, p.root.position.z).project(camera);
+          if (projVec.z >= 1 || projVec.x < -1.05 || projVec.x > 1.05 || projVec.y < -1.05 || projVec.y > 1.05) {
+            p.badgeEl.style.display = 'none';
+          } else {
+            p.badgeEl.style.display = 'block';
+            p.badgeEl.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+            p.badgeEl.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+          }
+        });
+        for (const wb of wpBadgeItems) {
+          projVec.copy(wb.pos).project(camera);
+          if (projVec.z >= 1) {
+            wb.el.style.display = 'none';
+          } else {
+            wb.el.style.display = 'block';
+            wb.el.style.left = `${(projVec.x * 0.5 + 0.5) * w}px`;
+            wb.el.style.top = `${(-projVec.y * 0.5 + 0.5) * h}px`;
+          }
+        }
+      }
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // ============================================================
+      // メインアニメーションループ
+      // ============================================================
+      const clock = new THREE.Clock();
+      let prevElapsed = 0;
+
+      function animate() {
+        requestAnimationFrame(animate);
+        const elapsed = clock.getElapsedTime();
+        const dt = Math.min(0.05, Math.max(0, elapsed - prevElapsed));
+        prevElapsed = elapsed;
+
+        if (state.isPlaying && state.steps.length >= 2) {
+          state.playTimer += dt;
+          const moveDur = state.slowSpeed ? 3.4 : 2.1;
+          const holdDur = state.slowSpeed ? 1.4 : 0.85;
+          const idxA = state.playFrom;
+          const idxB = (idxA + 1) % state.steps.length;
+          const stepA = state.steps[idxA];
+          const stepB = state.steps[idxB];
+
+          if (state.playPhase === 'move') {
+            const rawT = Math.min(1, state.playTimer / moveDur);
+            const t = rawT * rawT * (3 - 2 * rawT);
+            const tAhead = Math.min(1, t + 0.03);
+
+            playerMap.forEach((p, key) => {
+              const cur = computePlayerCurvePos(stepA, stepB, key, t);
+              const nxt = computePlayerCurvePos(stepA, stepB, key, tAhead);
+              const standY = (state.sport === 'portball' && p.idx === 0) ? 0.85 : 0;
+              p.root.position.set(cur.x, standY, cur.z);
+              const dx = nxt.x - cur.x, dz = nxt.z - cur.z;
+              const moving = Math.hypot(dx, dz) > 0.02;
+              if (moving) {
+                p.root.rotation.y = Math.atan2(dx, dz);
+                const sw = Math.sin(elapsed * 13 + p.idx) * 0.72;
+                p.leftLeg.rotation.x = sw; p.rightLeg.rotation.x = -sw;
+                p.leftArm.rotation.x = -sw * 0.8; p.rightArm.rotation.x = sw * 0.8;
+                p.bodyPivot.position.y = Math.abs(Math.sin(elapsed * 13 + p.idx)) * 0.16;
+              } else {
+                p.leftLeg.rotation.x = p.rightLeg.rotation.x = 0;
+                p.leftArm.rotation.x = p.rightArm.rotation.x = 0;
+                p.bodyPivot.position.y = 0;
+              }
+            });
+
+            const bp = computeBallPos(stepA, stepB, t);
+            ballMesh.position.set(bp.x, bp.y, bp.z);
+            ballMesh.rotation.x += dt * 7;
+            ballMesh.rotation.z += dt * 5;
+
+            if (rawT >= 1) {
+              state.currentStepIndex = idxB;
+              state.playFrom = idxB;
+              state.playPhase = 'hold';
+              state.playTimer = 0;
+              renderStepTabs();
+              rebuildLinesAndWaypoints();
+            }
+          } else {
+            playerMap.forEach((p) => {
+              p.leftLeg.rotation.x = p.rightLeg.rotation.x = 0;
+              p.leftArm.rotation.x = p.rightArm.rotation.x = 0;
+              p.bodyPivot.position.y = 0;
+            });
+            if (state.playTimer >= holdDur) {
+              state.playPhase = 'move';
+              state.playTimer = 0;
+            }
+          }
+        }
+
+        updateCamera();
+        renderer.render(scene, camera);
+        updateLabelsProjection();
+      }
+
+      // 初期起動
+      setCameraPreset('iso');
+      switchSport('soccer', true);
+      animate();
+    })();
+  </script>
+</body>
+</html>

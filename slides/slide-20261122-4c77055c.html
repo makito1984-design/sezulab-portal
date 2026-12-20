@@ -1,0 +1,2499 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生成AIって、中で何が起きているの？｜小学校教員のための生成AIの仕組み入門</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #263354 0%, #161E31 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* 各スライドの基本スタイル */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 32px 48px 24px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* 背景装飾の控えめなドット・図形 */
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.08) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .section-pill.red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 29px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 15px;
+      min-height: 0;
+      padding: 10px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・バッジ・メッセージバー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 15.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 12px 20px;
+      font-size: 16.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+      color: #FFFFFF;
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+      color: #FFFFFF;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 16px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .hl-blue {
+      color: var(--color-primary-dark);
+      background: linear-gradient(transparent 62%, rgba(79, 124, 255, 0.22) 62%);
+      font-weight: 800;
+    }
+
+    .hl-orange {
+      color: #9A4E00;
+      background: linear-gradient(transparent 62%, rgba(255, 181, 71, 0.42) 62%);
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       スライド個別スタイル
+       ========================================================================== */
+
+    /* スライド1：表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF4FF 60%, #FFF5E5 100%);
+      padding: 40px 52px 26px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.18fr 1.02fr;
+      gap: 32px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .cover-title {
+      margin: 0 0 16px 0;
+      font-size: 44px;
+      line-height: 1.24;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-word {
+      color: #D97706;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 24px 0;
+      font-size: 20px;
+      line-height: 1.5;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 15px;
+      color: var(--color-text-sub);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* スライド2：識別AI vs 生成AI */
+    .compare-card {
+      background: #FFFFFF;
+      border-radius: 18px;
+      padding: 18px 22px;
+      border: 2px solid var(--color-border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .compare-card.classic-ai {
+      border-color: #93B4FF;
+      background: linear-gradient(180deg, #F5F8FF 0%, #FFFFFF 36%);
+    }
+
+    .compare-card.gen-ai {
+      border-color: var(--color-accent);
+      background: linear-gradient(180deg, #FFF7E8 0%, #FFFFFF 36%);
+      box-shadow: 0 10px 26px rgba(255, 159, 28, 0.14);
+    }
+
+    .role-tag {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .classic-ai .role-tag {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .gen-ai .role-tag {
+      background: var(--color-accent);
+      color: #FFFFFF;
+    }
+
+    .metaphor-box {
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14.5px;
+      line-height: 1.48;
+    }
+
+    .classic-ai .metaphor-box {
+      background: var(--color-primary-soft);
+      color: #1E3A8A;
+    }
+
+    .gen-ai .metaphor-box {
+      background: var(--color-accent-soft);
+      color: #7A3E00;
+    }
+
+    /* スライド4：3ステップ（トークン・意味地図・アテンション） */
+    .mechanism-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-top: 6px solid var(--color-primary);
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .mechanism-card.orange {
+      border-top-color: var(--color-accent);
+    }
+
+    .mechanism-card.purple {
+      border-top-color: var(--color-purple);
+    }
+
+    .step-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    /* スライド5：3段階の学習フロー */
+    .flow-3col {
+      display: grid;
+      grid-template-columns: 1fr 36px 1fr 36px 1fr;
+      gap: 8px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .stage-card {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* スライド7：ハルシネーション */
+    .hallucination-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 22px;
+      align-items: stretch;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .caution-item {
+      background: #FFFFFF;
+      border: 1.5px solid #FAD2D2;
+      border-left: 5px solid var(--color-danger);
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    /* スライド8：プロンプト4つのコツ */
+    .tip-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tip-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .tip-num {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      color: #FFFFFF;
+      font-size: 18px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .prompt-sample {
+      background: #F4F7FF;
+      border-left: 4px solid var(--color-primary);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1E3A8A;
+      font-weight: 700;
+    }
+
+    /* スライド10：学年別の伝え方 */
+    .grade-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grade-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    .speech-bubble {
+      background: #F8FAFC;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.5;
+      color: var(--color-primary-dark);
+    }
+
+    /* スライド11：安全4チェック */
+    .safety-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+
+    .safety-num {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      color: #FFFFFF;
+      font-size: 19px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .reason-chip {
+      margin-top: 8px;
+      background: #F7F9FF;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #1E3A8A;
+      font-weight: 700;
+    }
+
+    /* スライド12：まとめ */
+    .summary-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-top: 5px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 15px 18px;
+    }
+
+    .summary-card.orange {
+      border-top-color: var(--color-accent);
+    }
+
+    .summary-card.green {
+      border-top-color: var(--color-success);
+    }
+
+    .roadmap-row {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .roadmap-step {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.2s ease;
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-primary);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #3B68F0;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 発表者メモパネル */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    /* スライド一覧モーダル */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       書き出し補助モード（?export=1&slide=N 用）
+       ========================================================================== */
+    body.export-mode {
+      width: 1280px;
+      height: 720px;
+      background: #FFFFFF;
+      overflow: hidden;
+    }
+
+    body.export-mode .presentation-viewport {
+      display: block;
+      width: 1280px;
+      height: 720px;
+      background: #FFFFFF;
+    }
+
+    body.export-mode .stage {
+      width: 1280px;
+      height: 720px;
+      transform: none !important;
+    }
+
+    body.export-mode .slide {
+      border-radius: 0;
+      box-shadow: none;
+    }
+
+    body.export-mode .controls-bar,
+    body.export-mode .notes-drawer,
+    body.export-mode .overview-modal {
+      display: none !important;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        bottom: auto !important;
+        left: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        overflow: hidden !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+
+      .slide:last-of-type {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：生成AIって、中で何が起きているの？"
+        data-notes="先生方、こんにちは。本日は『生成AIの仕組み』をテーマにお話しします。すでにChatGPTやGeminiを使ったことがある先生方も多いと思いますが、AIが中でどうやって答えを作っているのかを知ると、プロンプトのコツや注意点、さらには子どもへの説明の仕方まで一気につながるようになります。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">小学校教員のための生成AIリテラシー</div>
+            <h1 class="cover-title">
+              <span class="accent-word">生成AI</span>って、<br>
+              中で何が起きているの？
+            </h1>
+            <p class="cover-subtitle">
+              「しくみ」がわかると、<br>
+              使い方も・注意点も・子どもへの伝え方も見えてくる
+            </p>
+            <div class="cover-meta">
+              <span>対象：小学校の先生（校内研修・勉強会向け）</span>
+              <span>｜</span>
+              <span>2026年11月</span>
+            </div>
+          </div>
+
+          <div class="cover-visual" aria-hidden="true">
+            <svg viewBox="0 0 460 350" width="100%" height="320">
+              <!-- 先生の入力 -->
+              <rect x="16" y="18" width="428" height="62" rx="14" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2"/>
+              <text x="34" y="44" font-size="13" font-weight="800" fill="#4F7CFF">先生の入力（プロンプト）</text>
+              <text x="34" y="66" font-size="15" font-weight="800" fill="#1E3A8A">「小3向けに、じしゃくのクイズを…」</text>
+
+              <path d="M230 82 L230 106" stroke="#4F7CFF" stroke-width="3"/>
+              <polygon points="223,104 230,115 237,104" fill="#4F7CFF"/>
+
+              <!-- 生成AIの頭の中（確率バー） -->
+              <rect x="16" y="118" width="428" height="144" rx="16" fill="#FFF7E8" stroke="#FF9F1C" stroke-width="2.5"/>
+              <text x="230" y="144" text-anchor="middle" font-size="15" font-weight="900" fill="#9A4E00">生成AIの頭の中：次に来そうな言葉を確率で予測！</text>
+
+              <!-- 候補1 -->
+              <text x="34" y="176" font-size="13.5" font-weight="800" fill="#2B2D42">「つくって」</text>
+              <rect x="148" y="162" width="210" height="18" rx="9" fill="#FFE2B3"/>
+              <rect x="148" y="162" width="176" height="18" rx="9" fill="#FF9F1C"/>
+              <text x="370" y="176" font-size="13.5" font-weight="900" fill="#9A4E00">84%</text>
+
+              <!-- 候補2 -->
+              <text x="34" y="208" font-size="13.5" font-weight="700" fill="#52607A">「考えて」</text>
+              <rect x="148" y="194" width="210" height="18" rx="9" fill="#FFE2B3"/>
+              <rect x="148" y="194" width="28" height="18" rx="9" fill="#FFB547"/>
+              <text x="370" y="208" font-size="13.5" font-weight="700" fill="#52607A">11%</text>
+
+              <!-- 候補3 -->
+              <text x="34" y="240" font-size="13.5" font-weight="700" fill="#52607A">「おしえて」</text>
+              <rect x="148" y="226" width="210" height="18" rx="9" fill="#FFE2B3"/>
+              <rect x="148" y="226" width="12" height="18" rx="9" fill="#FFD08A"/>
+              <text x="370" y="240" font-size="13.5" font-weight="700" fill="#52607A">3%</text>
+
+              <path d="M230 264 L230 286" stroke="#2EBD85" stroke-width="3"/>
+              <polygon points="223,284 230,295 237,284" fill="#2EBD85"/>
+
+              <!-- 出力 -->
+              <rect x="16" y="296" width="428" height="44" rx="12" fill="#2EBD85"/>
+              <text x="230" y="324" text-anchor="middle" font-size="15.5" font-weight="800" fill="#FFFFFF">1語ずつつないで、新しい文章やイラストを生み出す！</text>
+            </svg>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 小学校教員向け研修資料</span>
+          <span class="page-number">01 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：「これまでのAI」と「生成AI」の違い
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="「見分けるAI」から「新しく生み出すAI」へ"
+        data-notes="まず、これまでのAIと『生成AI』の違いから整理します。実はAI自体は昔から身近にありました。たとえば迷惑メールの振り分けやスマホの顔認証、漢字の手書き認識などです。これらは『見分けるAI』でした。それに対して生成AIは、文章やイラストなど『新しいものをゼロから生み出すAI』です。Google検索とも違い、毎回その場で言葉を紡ぎ出します。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ 生成AIってなに？</span>
+          <h2 class="slide-title">「見分けるAI」から「新しく生み出すAI」へ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1; min-height: 0;">
+            <!-- 左：これまでのAI -->
+            <div class="compare-card classic-ai">
+              <div>
+                <span class="role-tag">これまでのAI（識別型AI）</span>
+                <h3 style="margin: 0; font-size: 22px; font-weight: 900; color: #1E3A8A;">答えを「見分ける・分類する」</h3>
+              </div>
+
+              <svg viewBox="0 0 460 130" width="100%" height="125" aria-hidden="true">
+                <rect x="12" y="18" width="120" height="92" rx="14" fill="#FFFFFF" stroke="#93B4FF" stroke-width="2"/>
+                <text x="72" y="56" text-anchor="middle" font-size="28">🖼️</text>
+                <text x="72" y="86" text-anchor="middle" font-size="13" font-weight="700" fill="#2B2D42">手書き文字・写真</text>
+
+                <path d="M140 64 L184 64" stroke="#4F7CFF" stroke-width="3"/>
+                <polygon points="182,58 194,64 182,70" fill="#4F7CFF"/>
+
+                <rect x="196" y="24" width="90" height="80" rx="14" fill="#4F7CFF"/>
+                <text x="241" y="60" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">判定</text>
+                <text x="241" y="80" text-anchor="middle" font-size="12" fill="#DCE4F5">AかBか？</text>
+
+                <path d="M292 64 L328 64" stroke="#1E3A8A" stroke-width="3"/>
+                <polygon points="326,58 338,64 326,70" fill="#1E3A8A"/>
+
+                <rect x="340" y="18" width="108" height="42" rx="10" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2"/>
+                <text x="394" y="44" text-anchor="middle" font-size="14" font-weight="800" fill="#146E4B">〇 ねこ！</text>
+                <rect x="340" y="70" width="108" height="42" rx="10" fill="#FFFFFF" stroke="#DCE4F5" stroke-width="1.5"/>
+                <text x="394" y="96" text-anchor="middle" font-size="13" fill="#52607A">× いぬ</text>
+              </svg>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-blue">例</span><span>スマホの顔認証、迷惑メールの振り分け、手書き漢字の自動採点</span></li>
+                <li><span class="bullet-icon bullet-blue">特</span><span>あらかじめ決まった選択肢の中から<strong>「どれか」を当てる</strong>のが得意</span></li>
+              </ul>
+
+              <div class="metaphor-box">
+                <strong>🏫 学校でたとえると…</strong><br>
+                プリントの丸つけや持ち物の仕分けを高速でこなす<strong>「すごい目利き・仕分け係」</strong>
+              </div>
+            </div>
+
+            <!-- 右：生成AI -->
+            <div class="compare-card gen-ai">
+              <div>
+                <span class="role-tag">生成AI（Generative AI）</span>
+                <h3 style="margin: 0; font-size: 22px; font-weight: 900; color: #9A4E00;">新しいものを「生み出す（創る）」</h3>
+              </div>
+
+              <svg viewBox="0 0 460 130" width="100%" height="125" aria-hidden="true">
+                <rect x="12" y="18" width="132" height="92" rx="14" fill="#FFFFFF" stroke="#FFB547" stroke-width="2"/>
+                <text x="78" y="54" text-anchor="middle" font-size="26">💬</text>
+                <text x="78" y="82" text-anchor="middle" font-size="13" font-weight="700" fill="#9A4E00">「おたより書いて」</text>
+                <text x="78" y="98" text-anchor="middle" font-size="11" fill="#52607A">「挿絵を描いて」</text>
+
+                <path d="M150 64 L184 64" stroke="#FF9F1C" stroke-width="3"/>
+                <polygon points="182,58 194,64 182,70" fill="#FF9F1C"/>
+
+                <rect x="196" y="24" width="94" height="80" rx="14" fill="#FF9F1C"/>
+                <text x="243" y="59" text-anchor="middle" font-size="15" font-weight="900" fill="#FFFFFF">生成</text>
+                <text x="243" y="80" text-anchor="middle" font-size="12" fill="#FFF7E8">組み合わせ</text>
+
+                <path d="M294 64 L326 64" stroke="#2EBD85" stroke-width="3"/>
+                <polygon points="324,58 336,64 324,70" fill="#2EBD85"/>
+
+                <rect x="338" y="14" width="110" height="102" rx="12" fill="#FFFDF8" stroke="#2EBD85" stroke-width="2"/>
+                <text x="393" y="40" text-anchor="middle" font-size="13" font-weight="800" fill="#146E4B">📝 新しい文章</text>
+                <text x="393" y="63" text-anchor="middle" font-size="13" font-weight="800" fill="#146E4B">🎨 イラスト</text>
+                <text x="393" y="86" text-anchor="middle" font-size="13" font-weight="800" fill="#146E4B">🎵 音声・音楽</text>
+                <text x="393" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#52607A">💻 プログラム</text>
+              </svg>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-orange">例</span><span>学級通信の下書き、授業の導入クイズ、オリジナル挿絵、学習アプリ</span></li>
+                <li><span class="bullet-icon bullet-orange">特</span><span>世の中にまだない表現を<strong>毎回その場で新しく作り出す</strong>のが得意</span></li>
+              </ul>
+
+              <div class="metaphor-box">
+                <strong>🏫 学校でたとえると…</strong><br>
+                図書館の本を何万冊も読み込んで、お願いに合わせて下書きを作ってくれる<strong>「創作パートナー」</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">検索との違い</span>
+            <span>Google検索は「すでにあるページを探して持ってくる」道具。<strong>生成AIは「学習した知識をもとに、その場で言葉や絵を新しく紡ぎ出す」道具</strong>です。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ 生成AIってなに？</span>
+          <span class="page-number">02 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：【核心①】次の一語を確率で予測するマシン
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="核心①：次に来そうな言葉を確率で当て続けるマシン"
+        data-notes="では、生成AIは頭の中でどうやって文章を作っているのでしょうか。一番大事なポイントは『次に来そうな言葉を確率で当て続けている』という仕組みです。『むかしむかし、あるところに、おじいさんと…』と入力すると、一番確率が高い『おばあさんが』を選び、またその続きを予測して1語ずつつないでいきます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ 生成AIの仕組み（核心①）</span>
+          <h2 class="slide-title">正体は「次に来そうな言葉を確率で当て続けるマシン」</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 中央大型SVG図解 -->
+          <div class="card" style="padding: 16px 22px;">
+            <svg viewBox="0 0 1120 250" width="100%" height="236" aria-hidden="true">
+              <!-- STEP A：これまでの文章 -->
+              <rect x="8" y="34" width="320" height="176" rx="16" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="2.5"/>
+              <text x="168" y="66" text-anchor="middle" font-size="15" font-weight="800" fill="#4F7CFF">① これまでの文（文脈）</text>
+              <rect x="26" y="88" width="284" height="86" rx="12" fill="#FFFFFF" stroke="#B6CCFF" stroke-width="1.5"/>
+              <text x="168" y="124" text-anchor="middle" font-size="17" font-weight="800" fill="#1E3A8A">「むかしむかし、あるところに</text>
+              <text x="168" y="154" text-anchor="middle" font-size="18" font-weight="900" fill="#D97706">おじいさんと [ ？ ] 」</text>
+
+              <!-- 矢印1 -->
+              <path d="M336 122 L380 122" stroke="#4F7CFF" stroke-width="4"/>
+              <polygon points="378,113 394,122 378,131" fill="#4F7CFF"/>
+
+              <!-- STEP B：確率計算 -->
+              <rect x="398" y="14" width="388" height="218" rx="16" fill="#FFF7E8" stroke="#FF9F1C" stroke-width="2.5"/>
+              <text x="592" y="44" text-anchor="middle" font-size="15.5" font-weight="900" fill="#9A4E00">② AIが計算する「次の言葉の確率」</text>
+
+              <!-- バー1 -->
+              <rect x="418" y="62" width="348" height="36" rx="8" fill="#FFFFFF" stroke="#FF9F1C" stroke-width="2"/>
+              <text x="432" y="85" font-size="15" font-weight="900" fill="#9A4E00">おばあさんが</text>
+              <rect x="546" y="70" width="150" height="20" rx="6" fill="#FF9F1C"/>
+              <text x="708" y="86" font-size="15" font-weight="900" fill="#9A4E00">82%</text>
+
+              <!-- バー2 -->
+              <rect x="418" y="106" width="348" height="32" rx="8" fill="#FFFFFF" stroke="#DCE4F5" stroke-width="1.5"/>
+              <text x="432" y="127" font-size="14" font-weight="700" fill="#52607A">いぬが</text>
+              <rect x="546" y="113" width="28" height="16" rx="5" fill="#FFB547"/>
+              <text x="708" y="127" font-size="14" font-weight="700" fill="#52607A">9%</text>
+
+              <!-- バー3 -->
+              <rect x="418" y="146" width="348" height="32" rx="8" fill="#FFFFFF" stroke="#DCE4F5" stroke-width="1.5"/>
+              <text x="432" y="167" font-size="14" font-weight="700" fill="#52607A">子どもが</text>
+              <rect x="546" y="153" width="18" height="16" rx="5" fill="#FFD08A"/>
+              <text x="708" y="167" font-size="14" font-weight="700" fill="#52607A">5%</text>
+
+              <!-- バー4 -->
+              <rect x="418" y="186" width="348" height="32" rx="8" fill="#FFFFFF" stroke="#DCE4F5" stroke-width="1.5"/>
+              <text x="432" y="207" font-size="14" font-weight="700" fill="#52607A">ロボットが</text>
+              <rect x="546" y="193" width="6" height="16" rx="3" fill="#FFE2B3"/>
+              <text x="708" y="207" font-size="14" font-weight="700" fill="#52607A">1%</text>
+
+              <!-- 矢印2 -->
+              <path d="M794 122 L836 122" stroke="#2EBD85" stroke-width="4"/>
+              <polygon points="834,113 850,122 834,131" fill="#2EBD85"/>
+
+              <!-- STEP C：1語ずつ繰り返す -->
+              <rect x="854" y="34" width="258" height="176" rx="16" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2.5"/>
+              <text x="983" y="66" text-anchor="middle" font-size="15" font-weight="800" fill="#146E4B">③ 1語ずつくり返す！</text>
+              <text x="983" y="102" text-anchor="middle" font-size="15" font-weight="800" fill="#2B2D42">「おばあさんが」を追加</text>
+              <text x="983" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#52607A">↓ また次の1語を予測</text>
+              <text x="983" y="156" text-anchor="middle" font-size="15" font-weight="800" fill="#2B2D42">「すんで」→「いました。」</text>
+              <rect x="876" y="170" width="214" height="28" rx="8" fill="#2EBD85"/>
+              <text x="983" y="189" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">↻ 超高速で文が完成！</text>
+            </svg>
+          </div>
+
+          <div class="grid-2">
+            <div class="card" style="padding: 15px 20px; border-left: 5px solid var(--color-primary);">
+              <h3 class="card-title" style="font-size: 17.5px; color: #1E3A8A; margin-bottom: 6px;">
+                🧠 人間のように「心や意味」を理解しているわけではない
+              </h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #52607A;">
+                AIは「桃太郎がかわいそう」と感情で感じているのではなく、<strong>「この並びの次には、この言葉が来やすい」という統計的なつながり</strong>を毎回計算しています。
+              </p>
+            </div>
+
+            <div class="card" style="padding: 15px 20px; border-left: 5px solid var(--color-accent);">
+              <h3 class="card-title" style="font-size: 17.5px; color: #9A4E00; margin-bottom: 6px;">
+                🎲 同じ質問でも「毎回少し違う答え」になる理由
+              </h3>
+              <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #52607A;">
+                毎回1位（82%）ばかり選ぶと同じ文章になるため、あえて2位や3位の言葉も混ぜる<strong>「適度なゆらぎ」</strong>を入れて、自然なバリエーションを作っています。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 生成AIの仕組み（核心①）</span>
+          <span class="page-number">03 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：【核心②】トークン化・意味の地図・アテンション
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="核心②：言葉を「かけら（トークン）」に分けて「文脈」を読む"
+        data-notes="では、どうやって言葉の意味や文脈を見分けているのでしょう。秘密は3つあります。1つ目は言葉を『トークン』というかけらに分けて番号にすること。2つ目は意味が似た言葉が近くに来る『意味の地図』を持つこと。3つ目は『アテンション（注目）』という仕組みで、たとえば同じ『はし』でも『川』があれば橋、『給食』があれば箸と判断できる点です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ 生成AIの仕組み（核心②）</span>
+          <h2 class="slide-title">AIは言葉を「かけら（トークン）」に分けて「文脈」を読む</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <!-- ステップ1：トークン化 -->
+            <div class="mechanism-card">
+              <div>
+                <span class="step-badge" style="background: var(--color-primary-soft); color: #1E3A8A;">仕組み 1 ｜ トークン化</span>
+                <h3 style="margin: 8px 0 6px; font-size: 19px; color: #1E3A8A;">ことばを「かけら」に分ける</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  コンピュータは文字のままでは計算できないため、文章を<strong>「トークン」</strong>と呼ばれる細かなかけらに分け、すべて数字（ID）に変換します。
+                </p>
+              </div>
+
+              <svg viewBox="0 0 320 145" width="100%" height="140" aria-hidden="true">
+                <rect x="10" y="10" width="300" height="36" rx="8" fill="#EEF3FF"/>
+                <text x="160" y="33" text-anchor="middle" font-size="16" font-weight="800" fill="#1E3A8A">「小学校の先生」</text>
+                <path d="M160 48 L160 66" stroke="#4F7CFF" stroke-width="2.5"/>
+                <polygon points="154,64 160,72 166,64" fill="#4F7CFF"/>
+
+                <rect x="12" y="76" width="96" height="58" rx="10" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2"/>
+                <text x="60" y="101" text-anchor="middle" font-size="15" font-weight="800" fill="#1E3A8A">小学校</text>
+                <text x="60" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#4F7CFF">ID: 4821</text>
+
+                <rect x="116" y="76" width="88" height="58" rx="10" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2"/>
+                <text x="160" y="101" text-anchor="middle" font-size="15" font-weight="800" fill="#1E3A8A">の</text>
+                <text x="160" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#4F7CFF">ID: 109</text>
+
+                <rect x="212" y="76" width="96" height="58" rx="10" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="2"/>
+                <text x="260" y="101" text-anchor="middle" font-size="15" font-weight="800" fill="#1E3A8A">先生</text>
+                <text x="260" y="123" text-anchor="middle" font-size="12" font-weight="700" fill="#4F7CFF">ID: 3190</text>
+              </svg>
+
+              <div style="font-size: 13px; color: #1E3A8A; background: #F4F7FF; padding: 8px 10px; border-radius: 8px; font-weight: 700;">
+                💡 だから1文字ずつの文字数数えは少し苦手！
+              </div>
+            </div>
+
+            <!-- ステップ2：意味の地図 -->
+            <div class="mechanism-card orange">
+              <div>
+                <span class="step-badge" style="background: var(--color-accent-soft); color: #9A4E00;">仕組み 2 ｜ 意味の地図（ベクトル）</span>
+                <h3 style="margin: 8px 0 6px; font-size: 19px; color: #9A4E00;">言葉の近さを「地図」で表す</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  同じ文脈でよく使われる言葉同士を、見えない多次元の<strong>「意味の地図」の近い場所</strong>に配置して、言葉どうしの関係をつかみます。
+                </p>
+              </div>
+
+              <svg viewBox="0 0 320 145" width="100%" height="140" aria-hidden="true">
+                <rect x="8" y="8" width="304" height="128" rx="12" fill="#FFFDF8" stroke="#FFD08A" stroke-width="1.5"/>
+                <!-- グループ1：くだもの -->
+                <circle cx="84" cy="54" r="42" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <circle cx="68" cy="44" r="5" fill="#FF9F1C"/>
+                <text x="77" y="48" font-size="13" font-weight="800" fill="#9A4E00">りんご</text>
+                <circle cx="72" cy="68" r="5" fill="#FF9F1C"/>
+                <text x="81" y="72" font-size="13" font-weight="800" fill="#9A4E00">みかん</text>
+
+                <!-- グループ2：教科 -->
+                <circle cx="226" cy="86" r="46" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="1.5" stroke-dasharray="4 3"/>
+                <circle cx="204" cy="76" r="5" fill="#4F7CFF"/>
+                <text x="213" y="80" font-size="13" font-weight="800" fill="#1E3A8A">算数</text>
+                <circle cx="212" cy="100" r="5" fill="#4F7CFF"/>
+                <text x="221" y="104" font-size="13" font-weight="800" fill="#1E3A8A">国語</text>
+              </svg>
+
+              <div style="font-size: 13px; color: #9A4E00; background: #FFF7E8; padding: 8px 10px; border-radius: 8px; font-weight: 700;">
+                💡 言い換えや類語が上手なのはこのおかげ！
+              </div>
+            </div>
+
+            <!-- ステップ3：アテンション -->
+            <div class="mechanism-card purple">
+              <div>
+                <span class="step-badge" style="background: var(--color-purple-soft); color: #4C2EC9;">仕組み 3 ｜ 文脈に注目（Attention）</span>
+                <h3 style="margin: 8px 0 6px; font-size: 19px; color: #4C2EC9;">つながる言葉を見抜く</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  一文全体を見渡し、<strong>「どの言葉とどの言葉が関係しているか」</strong>にスポットライトを当てて（Attention）意味を判断します。
+                </p>
+              </div>
+
+              <svg viewBox="0 0 320 145" width="100%" height="140" aria-hidden="true">
+                <rect x="10" y="12" width="300" height="56" rx="10" fill="#F3EFFF" stroke="#7C5CFC" stroke-width="1.5"/>
+                <text x="26" y="45" font-size="15" font-weight="800" fill="#2B2D42">「</text>
+                <rect x="40" y="25" width="36" height="28" rx="6" fill="#7C5CFC"/>
+                <text x="58" y="44" text-anchor="middle" font-size="15" font-weight="800" fill="#FFFFFF">川</text>
+                <text x="82" y="45" font-size="15" font-weight="800" fill="#2B2D42">で</text>
+                <rect x="100" y="25" width="44" height="28" rx="6" fill="#FFFFFF" stroke="#7C5CFC" stroke-width="2"/>
+                <text x="122" y="44" text-anchor="middle" font-size="15" font-weight="900" fill="#4C2EC9">はし</text>
+                <text x="150" y="45" font-size="15" font-weight="800" fill="#2B2D42">を渡る」→</text>
+                <text x="256" y="45" font-size="17" font-weight="900" fill="#4C2EC9">橋 🌉</text>
+                <path d="M58 25 Q90 10 122 25" fill="none" stroke="#7C5CFC" stroke-width="2.5"/>
+
+                <rect x="10" y="80" width="300" height="56" rx="10" fill="#E9F9F2" stroke="#2EBD85" stroke-width="1.5"/>
+                <text x="22" y="113" font-size="15" font-weight="800" fill="#2B2D42">「</text>
+                <rect x="34" y="93" width="46" height="28" rx="6" fill="#2EBD85"/>
+                <text x="57" y="112" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">給食</text>
+                <text x="84" y="113" font-size="15" font-weight="800" fill="#2B2D42">で</text>
+                <rect x="102" y="93" width="44" height="28" rx="6" fill="#FFFFFF" stroke="#2EBD85" stroke-width="2"/>
+                <text x="124" y="112" text-anchor="middle" font-size="15" font-weight="900" fill="#146E4B">はし</text>
+                <text x="152" y="113" font-size="15" font-weight="800" fill="#2B2D42">を使う」→</text>
+                <text x="258" y="113" font-size="17" font-weight="900" fill="#146E4B">箸 🥢</text>
+                <path d="M57 93 Q90 78 124 93" fill="none" stroke="#2EBD85" stroke-width="2.5"/>
+              </svg>
+
+              <div style="font-size: 13px; color: #4C2EC9; background: #F3EFFF; padding: 8px 10px; border-radius: 8px; font-weight: 700;">
+                💡 これが「Transformer」という大発明の核！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ポイント</span>
+            <span>言葉を数字にして「意味の近さ」と「文脈のつながり」を同時に見ることで、<strong>人間のような自然な文章</strong>が作れるようになりました。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 生成AIの仕組み（核心②）</span>
+          <span class="page-number">04 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：【核心③】なぜこんなに物知り？「3段階の学習」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="核心③：生成AIはどうやって賢くなる？「3段階の学び」"
+        data-notes="では、最初からあんなに物知りだったのでしょうか。いいえ、生成AIは大きく3段階のトレーニングを受けて育っています。1段階目は大量の文章を読む『事前学習』、2段階目は質問に答える型を覚える『指示学習』、3段階目は人間が『これはいい答え、これはダメ』と評価してマナーを整える『RLHF』です。この巨大な言葉の頭脳をLLMと呼びます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ 生成AIの仕組み（核心③）</span>
+          <h2 class="slide-title">なぜこんなに物知り？生成AIが育つ「3段階の学び」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="flow-3col">
+            <!-- 第1段階 -->
+            <div class="stage-card" style="border-top: 7px solid var(--color-primary);">
+              <div>
+                <span class="role-tag" style="background: var(--color-primary-soft); color: #1E3A8A;">第1段階 ｜ 事前学習</span>
+                <h3 style="margin: 6px 0 8px; font-size: 20px; color: #1E3A8A;">📚 大量の読書で土台づくり</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  Webサイトや書籍、百科事典など膨大な文章を読み込み、<strong>「言葉のつなぎ方」と「世の中の知識」</strong>を覚えます。
+                </p>
+              </div>
+
+              <div style="background: #F4F7FF; border-radius: 12px; padding: 12px; font-size: 13.5px; line-height: 1.5; color: #1E3A8A;">
+                <strong>穴埋めクイズを何億回も練習！</strong><br>
+                「日本の首都は［？］」→「東京」<br>
+                文の続きを予測する基礎体力をつける。
+              </div>
+
+              <div style="font-size: 13px; font-weight: 800; color: #4F7CFF;">
+                ※この時点では、まだ「質問に丁寧に答える」のは苦手
+              </div>
+            </div>
+
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="32" height="32">
+                <path d="M4 18h24M21 10l9 8-9 8" fill="none" stroke="#4F7CFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- 第2段階 -->
+            <div class="stage-card" style="border-top: 7px solid var(--color-accent);">
+              <div>
+                <span class="role-tag" style="background: var(--color-accent-soft); color: #9A4E00;">第2段階 ｜ 指示学習</span>
+                <h3 style="margin: 6px 0 8px; font-size: 20px; color: #9A4E00;">💬 「受け答えの型」を練習</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  「要約して」「表にまとめて」「小学生にわかる言葉で」といった<strong>お願いと、お手本の答えのペア</strong>を学びます。
+                </p>
+              </div>
+
+              <div style="background: #FFF7E8; border-radius: 12px; padding: 12px; font-size: 13.5px; line-height: 1.5; color: #9A4E00;">
+                <strong>先生からの指示に応じる練習！</strong><br>
+                質問されたら続きを勝手につづるのではなく、<strong>対話として答える姿勢</strong>が身につく。
+              </div>
+
+              <div style="font-size: 13px; font-weight: 800; color: #D97706;">
+                💡 ファインチューニング（SFT）
+              </div>
+            </div>
+
+            <div class="flow-arrow" aria-hidden="true">
+              <svg viewBox="0 0 36 36" width="32" height="32">
+                <path d="M4 18h24M21 10l9 8-9 8" fill="none" stroke="#2EBD85" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <!-- 第3段階 -->
+            <div class="stage-card" style="border-top: 7px solid var(--color-success); background: linear-gradient(180deg, #F6FDF9 0%, #FFFFFF 45%);">
+              <div>
+                <span class="role-tag" style="background: var(--color-success-soft); color: #146E4B;">第3段階 ｜ 人間による調整</span>
+                <h3 style="margin: 6px 0 8px; font-size: 20px; color: #146E4B;">🤝 マナーと安全性を磨く</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  複数の返答を<strong>人間が見比べて評価</strong>し、「親切で正確・危険なことは言わない」方向へ調整します。
+                </p>
+              </div>
+
+              <div style="background: #E9F9F2; border-radius: 12px; padding: 12px; font-size: 13.5px; line-height: 1.5; color: #146E4B;">
+                <strong>人からフィードバックをもらう！</strong><br>
+                「〇 子どもにも優しい表現」<br>
+                「× 乱暴・不正確な断定」
+              </div>
+
+              <div style="font-size: 13px; font-weight: 800; color: #146E4B;">
+                💡 RLHF（人間からの強化学習）
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">よく聞く用語</span>
+            <span>こうして育った巨大な言葉の頭脳を <strong>LLM（大規模言語モデル：Large Language Model）</strong> と呼びます（Gemini や ChatGPT の心臓部）。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 生成AIの仕組み（核心③）</span>
+          <span class="page-number">05 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：マルチモーダル＆画像生成の仕組み
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="絵を描いたり声で話したりできる理由（マルチモーダル＆画像生成）"
+        data-notes="最近の生成AIは文字だけでなく、写真を読み取ったり、音声で話したり、イラストを描いたりできます。これは文字・画像・音声をすべて共通の『数字の言葉』で扱える『マルチモーダル』の仕組みと、砂嵐のようなノイズから少しずつ絵を浮かび上がらせる『拡散モデル』という技術のおかげです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">02 ｜ 広がり続ける生成AI</span>
+          <h2 class="slide-title">文字だけじゃない！絵や声まで扱える仕組み</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1; min-height: 0;">
+            <!-- 左：マルチモーダル -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <span class="role-tag" style="background: var(--color-primary-soft); color: #1E3A8A;">マルチモーダル（多感覚の統合）</span>
+                <h3 style="margin: 4px 0 8px; font-size: 20px; color: #1E3A8A;">文字・画像・音声を「共通の数字」で理解</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  文字も、写真の色も、声の波形も、AIの中ではすべて<strong>共通の「数字の地図」</strong>に変換されるため、種類をまたいでやり取りできます。
+                </p>
+              </div>
+
+              <svg viewBox="0 0 460 155" width="100%" height="150" aria-hidden="true">
+                <rect x="12" y="12" width="118" height="38" rx="10" fill="#EEF3FF" stroke="#4F7CFF" stroke-width="1.5"/>
+                <text x="71" y="36" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">📝 文字（文）</text>
+
+                <rect x="12" y="58" width="118" height="38" rx="10" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="1.5"/>
+                <text x="71" y="82" text-anchor="middle" font-size="14" font-weight="800" fill="#9A4E00">📷 写真・PDF</text>
+
+                <rect x="12" y="104" width="118" height="38" rx="10" fill="#E9F9F2" stroke="#2EBD85" stroke-width="1.5"/>
+                <text x="71" y="128" text-anchor="middle" font-size="14" font-weight="800" fill="#146E4B">🎤 音声・動画</text>
+
+                <path d="M136 31 L184 70" stroke="#4F7CFF" stroke-width="2.5"/>
+                <path d="M136 77 L184 77" stroke="#FF9F1C" stroke-width="2.5"/>
+                <path d="M136 123 L184 84" stroke="#2EBD85" stroke-width="2.5"/>
+
+                <rect x="188" y="34" width="118" height="86" rx="16" fill="#1E3A8A"/>
+                <text x="247" y="70" text-anchor="middle" font-size="14" font-weight="800" fill="#FFFFFF">共通の頭脳</text>
+                <text x="247" y="92" text-anchor="middle" font-size="11.5" fill="#DCE4F5">数字の地図で統合</text>
+
+                <path d="M310 77 L342 77" stroke="#1E3A8A" stroke-width="3"/>
+                <polygon points="340,71 350,77 340,83" fill="#1E3A8A"/>
+
+                <rect x="352" y="24" width="100" height="106" rx="12" fill="#F4F7FF" stroke="#4F7CFF" stroke-width="1.5"/>
+                <text x="402" y="54" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">学校での例</text>
+                <text x="402" y="76" text-anchor="middle" font-size="11.5" fill="#2B2D42">黒板の写真→</text>
+                <text x="402" y="94" text-anchor="middle" font-size="11.5" fill="#2B2D42">まとめ作成</text>
+                <text x="402" y="114" text-anchor="middle" font-size="11.5" fill="#2B2D42">音声で相談</text>
+              </svg>
+
+              <div style="background: #F4F7FF; padding: 9px 12px; border-radius: 10px; font-size: 13.5px; color: #1E3A8A; font-weight: 700;">
+                💡 「画像を見て、文章で解説する」が自然にできる理由！
+              </div>
+            </div>
+
+            <!-- 右：画像生成（拡散モデル） -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+              <div>
+                <span class="role-tag" style="background: var(--color-accent-soft); color: #9A4E00;">画像生成の仕組み（拡散モデル）</span>
+                <h3 style="margin: 4px 0 8px; font-size: 20px; color: #9A4E00;">「砂嵐の霧」から絵を浮かび上がらせる</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  テレビの砂嵐のようなランダムな点（ノイズ）から出発し、<strong>指示に近づくよう少しずつノイズを消して</strong>絵を仕上げます。
+                </p>
+              </div>
+
+              <svg viewBox="0 0 460 155" width="100%" height="150" aria-hidden="true">
+                <!-- 段階1：砂嵐 -->
+                <rect x="10" y="18" width="90" height="90" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+                <circle cx="28" cy="36" r="3" fill="#64748B"/><circle cx="52" cy="48" r="2.5" fill="#475569"/>
+                <circle cx="76" cy="34" r="3" fill="#94A3B8"/><circle cx="38" cy="72" r="3" fill="#475569"/>
+                <circle cx="64" cy="84" r="2.5" fill="#64748B"/><circle cx="84" cy="64" r="3" fill="#475569"/>
+                <circle cx="26" cy="92" r="2.5" fill="#94A3B8"/><circle cx="56" cy="66" r="2" fill="#334155"/>
+                <text x="55" y="130" text-anchor="middle" font-size="12" font-weight="800" fill="#52607A">① 砂嵐(ノイズ)</text>
+
+                <path d="M104 63 L118 63" stroke="#FF9F1C" stroke-width="2.5"/>
+                <polygon points="116,58 124,63 116,68" fill="#FF9F1C"/>
+
+                <!-- 段階2：ぼんやり -->
+                <rect x="126" y="18" width="90" height="90" rx="10" fill="#FFF7E8" stroke="#FFD08A" stroke-width="2"/>
+                <circle cx="171" cy="62" r="26" fill="#FFE2B3" opacity="0.7"/>
+                <circle cx="156" cy="46" r="8" fill="#FFD08A" opacity="0.6"/>
+                <circle cx="186" cy="46" r="8" fill="#FFD08A" opacity="0.6"/>
+                <text x="171" y="130" text-anchor="middle" font-size="12" font-weight="800" fill="#9A4E00">② ぼんやり輪郭</text>
+
+                <path d="M220 63 L234 63" stroke="#FF9F1C" stroke-width="2.5"/>
+                <polygon points="232,58 240,63 232,68" fill="#FF9F1C"/>
+
+                <!-- 段階3：色と形 -->
+                <rect x="242" y="18" width="90" height="90" rx="10" fill="#FFF5E6" stroke="#FFB547" stroke-width="2"/>
+                <circle cx="287" cy="64" r="24" fill="#FFD08A"/>
+                <polygon points="266,46 274,30 282,44" fill="#FFB547"/>
+                <polygon points="308,46 300,30 292,44" fill="#FFB547"/>
+                <circle cx="278" cy="60" r="2.5" fill="#9A4E00"/>
+                <circle cx="296" cy="60" r="2.5" fill="#9A4E00"/>
+                <text x="287" y="130" text-anchor="middle" font-size="12" font-weight="800" fill="#9A4E00">③ 色・形が整う</text>
+
+                <path d="M336 63 L350 63" stroke="#2EBD85" stroke-width="2.5"/>
+                <polygon points="348,58 356,63 348,68" fill="#2EBD85"/>
+
+                <!-- 段階4：完成 -->
+                <rect x="358" y="18" width="92" height="90" rx="10" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2.5"/>
+                <circle cx="404" cy="66" r="24" fill="#FFB547" stroke="#9A4E00" stroke-width="2"/>
+                <polygon points="382,48 389,28 399,44" fill="#FFB547" stroke="#9A4E00" stroke-width="2"/>
+                <polygon points="426,48 419,28 409,44" fill="#FFB547" stroke="#9A4E00" stroke-width="2"/>
+                <circle cx="395" cy="62" r="3" fill="#2B2D42"/>
+                <circle cx="413" cy="62" r="3" fill="#2B2D42"/>
+                <path d="M398 73 Q404 79 410 73" fill="none" stroke="#2B2D42" stroke-width="2" stroke-linecap="round"/>
+                <text x="404" y="130" text-anchor="middle" font-size="12" font-weight="800" fill="#146E4B">④ くっきり完成！</text>
+              </svg>
+
+              <div style="background: #FFF7E8; padding: 9px 12px; border-radius: 10px; font-size: 13.5px; color: #9A4E00; font-weight: 700;">
+                💡 ネットの画像を切り貼りしているのではなく、毎回新しく描いています！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 広がり続ける生成AI</span>
+          <span class="page-number">06 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：【超重要】ハルシネーションの正体
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="なぜAIは堂々とウソをつく？「ハルシネーション」の正体"
+        data-notes="仕組みを知ると一番納得できるのが『なぜAIは堂々とウソをつくのか』です。AIの目的は事実確認ではなく『自然な次の言葉をつなぐこと』です。そのため、知らない地域のことや最新の出来事でも、それっぽい言葉を確率で並べて穴埋めしてしまいます。これがハルシネーションです。悪意があるわけではなく、仕組み上の性質なんです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">03 ｜ 仕組みからわかる「弱点」</span>
+          <h2 class="slide-title">なぜAIは堂々とウソをつく？「ハルシネーション」の正体</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="hallucination-layout">
+            <!-- 左：メカニズム図解 -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 6px solid var(--color-danger);">
+              <div>
+                <h3 style="margin: 0 0 8px; font-size: 19px; color: #B71C1C;">
+                  👻 ハルシネーション（幻覚）が起きる理由
+                </h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  AIは「本当かどうか」を調べるデータベースではなく、<strong>「流れが自然な言葉」を確率でつなぐ装置</strong>です。知らないことも「それっぽい言葉」で穴埋めしてしまいます。
+                </p>
+              </div>
+
+              <svg viewBox="0 0 480 185" width="100%" height="175" aria-hidden="true">
+                <rect x="10" y="10" width="460" height="44" rx="10" fill="#EEF3FF"/>
+                <text x="24" y="37" font-size="14" font-weight="800" fill="#1E3A8A">質問：「〇〇小学校の創立年の記念行事について教えて」</text>
+
+                <path d="M240 56 L240 76" stroke="#EF5350" stroke-width="2.5"/>
+                <polygon points="234,74 240,83 246,74" fill="#EF5350"/>
+
+                <rect x="10" y="84" width="460" height="90" rx="12" fill="#FFEEEE" stroke="#EF5350" stroke-width="2"/>
+                <text x="240" y="108" text-anchor="middle" font-size="14" font-weight="800" fill="#B71C1C">AIの中：詳しい記録を知らないけれど…</text>
+                <text x="240" y="132" text-anchor="middle" font-size="13.5" fill="#2B2D42">「創立」「記念」の次に来やすい言葉を確率でつなぐ</text>
+                <rect x="46" y="142" width="388" height="24" rx="6" fill="#FFFFFF"/>
+                <text x="240" y="159" text-anchor="middle" font-size="13" font-weight="800" fill="#B71C1C">→「昭和〇年に地域のお祭りを…」と架空の話を堂々と出力！</text>
+              </svg>
+
+              <div style="background: #FFEEEE; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #7F1D1D; font-weight: 700;">
+                ⚠️ 悪気があってウソをつくのではなく、「確率で文章を完成させる」性質そのものが原因！
+              </div>
+            </div>
+
+            <!-- 右：学校現場で起きやすい4場面 -->
+            <div style="display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+              <div style="font-size: 15.5px; font-weight: 800; color: #1E3A8A;">🏫 小学校現場で特に注意したい4つの場面</div>
+
+              <div class="caution-item">
+                <span class="bullet-icon bullet-red">1</span>
+                <div>
+                  <strong style="font-size: 15.5px; color: #B71C1C;">地域の歴史・学校独自の情報</strong>
+                  <div style="font-size: 13.5px; color: #52607A; margin-top: 2px;">学区の史跡、地元の名産、学校行事のルールなど、ネットに少ない情報は作り話になりやすい。</div>
+                </div>
+              </div>
+
+              <div class="caution-item">
+                <span class="bullet-icon bullet-red">2</span>
+                <div>
+                  <strong style="font-size: 15.5px; color: #B71C1C;">正確な計算・漢字の画数・文字数</strong>
+                  <div style="font-size: 13.5px; color: #52607A; margin-top: 2px;">文章の確率予測で答えるため、大きな桁の計算や「何文字以内」「画数・学年配当漢字」はずれることがある。</div>
+                </div>
+              </div>
+
+              <div class="caution-item">
+                <span class="bullet-icon bullet-red">3</span>
+                <div>
+                  <strong style="font-size: 15.5px; color: #B71C1C;">最新のニュース・今年度の改訂</strong>
+                  <div style="font-size: 13.5px; color: #52607A; margin-top: 2px;">学習が終わった時点までの情報しか持っていない場合、最新の統計や制度変更を知らないことがある。</div>
+                </div>
+              </div>
+
+              <div class="caution-item">
+                <span class="bullet-icon bullet-red">4</span>
+                <div>
+                  <strong style="font-size: 15.5px; color: #B71C1C;">実在しない書籍名・URL</strong>
+                  <div style="font-size: 13.5px; color: #52607A; margin-top: 2px;">「参考資料を教えて」と聞くと、それらしい書名やURLを新しく作り出してしまうことがある。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">大事な心がまえ</span>
+            <span>「何でも正しい百科事典」ではなく、<strong>「下書きは得意だが、事実確認は人間がする相棒」</strong>と思うと安心して使えます。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 仕組みからわかる「弱点」</span>
+          <span class="page-number">07 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：仕組みがわかれば上達する！「プロンプト4つのコツ」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="仕組みがわかると納得！よい答えを引き出す「4つのコツ」"
+        data-notes="実は、AIへの上手な頼み方（プロンプト）も、仕組みを知っているとすごく納得できます。AIは『前の言葉（文脈）から次を予測する』ので、最初に詳しい前提やお手本を渡すほど、確率の候補がピタッと絞られて精度が上がります。特別な呪文は不要で、教育実習生に丁寧に伝える感覚と同じです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">04 ｜ 仕組みを活かす使い方のコツ</span>
+          <h2 class="slide-title">仕組みがわかると納得！よい答えを引き出す「4つのコツ」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="padding: 10px 18px; font-size: 15.5px;">
+            「前の言葉（文脈）」をもとに続きの確率を決める仕組みだからこそ、<strong>最初に具体的な材料を渡すほど答えの質が上がる</strong>！
+          </div>
+
+          <div class="grid-2x2" style="flex: 1; min-height: 0;">
+            <!-- コツ1 -->
+            <div class="tip-card">
+              <div class="tip-head">
+                <div class="tip-num" style="background: var(--color-primary);">1</div>
+                <div>
+                  <h3 style="margin: 0; font-size: 18px; color: #1E3A8A;">「役割」と「相手」を決める</h3>
+                  <div style="font-size: 13px; color: #52607A;">言葉づかいと難易度の確率が一気に絞られる</div>
+                </div>
+              </div>
+              <div class="prompt-sample">
+                「あなたは小学校の担任です。<strong>小学2年生にも読めるやさしい言葉</strong>で、遠足のおやくそくを書いてください。」
+              </div>
+            </div>
+
+            <!-- コツ2 -->
+            <div class="tip-card">
+              <div class="tip-head">
+                <div class="tip-num" style="background: var(--color-accent);">2</div>
+                <div>
+                  <h3 style="margin: 0; font-size: 18px; color: #9A4E00;">「条件」と「出力の形式」を指定する</h3>
+                  <div style="font-size: 13px; color: #52607A;">ほしい形を先に文脈に置くと、その形式で続きを書く</div>
+                </div>
+              </div>
+              <div class="prompt-sample" style="background: #FFF7E8; border-left-color: var(--color-accent); color: #7A3E00;">
+                「<strong>箇条書き3つ</strong>で、それぞれ<strong>80字以内</strong>の表にまとめて。難しい専門用語は使わないで。」
+              </div>
+            </div>
+
+            <!-- コツ3 -->
+            <div class="tip-card">
+              <div class="tip-head">
+                <div class="tip-num" style="background: var(--color-success);">3</div>
+                <div>
+                  <h3 style="margin: 0; font-size: 18px; color: #146E4B;">「元の資料」や「お手本」を先に渡す</h3>
+                  <div style="font-size: 13px; color: #52607A;">うろ覚えで穴埋めするのを防ぎ、ウソを減らせる</div>
+                </div>
+              </div>
+              <div class="prompt-sample" style="background: #E9F9F2; border-left-color: var(--color-success); color: #146E4B;">
+                「次の<strong>行事メモ（箇条書き）だけをもとに</strong>、保護者向けお便りの下書きを作ってください。」
+              </div>
+            </div>
+
+            <!-- コツ4 -->
+            <div class="tip-card">
+              <div class="tip-head">
+                <div class="tip-num" style="background: var(--color-purple);">4</div>
+                <div>
+                  <h3 style="margin: 0; font-size: 18px; color: #4C2EC9;">1回で決めず「対話」で磨く</h3>
+                  <div style="font-size: 13px; color: #52607A;">直前のやり取り全体が、次の予測の新しい文脈になる</div>
+                </div>
+              </div>
+              <div class="prompt-sample" style="background: #F3EFFF; border-left-color: var(--color-purple); color: #4C2EC9;">
+                「2番目のアイデアが良いです。<strong>子どもがもっと体験できる形に</strong>アレンジして、導入セリフも足して。」
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">いちばんのコツ</span>
+            <span>特別な「魔法の呪文」はありません。<strong>「初めて教室に来た教育実習生に、背景とゴールを丁寧に説明する」</strong>のが最高の頼み方です！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 仕組みを活かす使い方のコツ</span>
+          <span class="page-number">08 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 9：弱点を補う2つの最新進化（RAG と AIエージェント）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="「ウソをつく」「話すだけ」の弱点はどう進化している？"
+        data-notes="ここまで見てきた生成AIの2つの弱点、『うろ覚えでウソをつくこと』と『チャット画面で話すだけで終わること』。この2つを乗り越えるために生まれたのが、資料を検索してから答えるRAGという仕組み（たとえばNotebookLM）と、PCの道具を使って完成品まで作る生成AIエージェント（たとえばAntigravity）です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">04 ｜ 弱点を補う進化</span>
+          <h2 class="slide-title">「ウソをつく」「話すだけ」の弱点はどう進化している？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1; min-height: 0;">
+            <!-- 進化1：RAG -->
+            <div class="card" style="border-top: 7px solid var(--color-purple); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;">
+              <div>
+                <span class="role-tag" style="background: var(--color-purple-soft); color: #4C2EC9;">進化① ｜ 資料を見てから答える（RAG）</span>
+                <h3 style="margin: 4px 0 8px; font-size: 20px; color: #4C2EC9;">うろ覚えをやめて「カンペ」を検索</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  記憶だけで確率予測するのではなく、先に<strong>登録されたPDFやWeb資料を検索し、該当箇所を見ながら</strong>文章を組み立てる仕組みです。
+                </p>
+              </div>
+
+              <svg viewBox="0 0 460 132" width="100%" height="128" aria-hidden="true">
+                <rect x="8" y="20" width="106" height="92" rx="12" fill="#F3EFFF" stroke="#7C5CFC" stroke-width="2"/>
+                <text x="61" y="54" text-anchor="middle" font-size="26">📚</text>
+                <text x="61" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="#4C2EC9">先生の資料</text>
+                <text x="61" y="100" text-anchor="middle" font-size="11" fill="#52607A">指導要領・指導書</text>
+
+                <path d="M118 66 L154 66" stroke="#7C5CFC" stroke-width="3"/>
+                <polygon points="152,60 162,66 152,72" fill="#7C5CFC"/>
+
+                <rect x="164" y="20" width="132" height="92" rx="12" fill="#FFFFFF" stroke="#7C5CFC" stroke-width="2"/>
+                <text x="230" y="52" text-anchor="middle" font-size="14" font-weight="800" fill="#4C2EC9">① 該当箇所を検索</text>
+                <text x="230" y="76" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">② 根拠をもとに</text>
+                <text x="230" y="96" text-anchor="middle" font-size="14" font-weight="800" fill="#1E3A8A">わかりやすく要約</text>
+
+                <path d="M300 66 L332 66" stroke="#2EBD85" stroke-width="3"/>
+                <polygon points="330,60 340,66 330,72" fill="#2EBD85"/>
+
+                <rect x="342" y="20" width="110" height="92" rx="12" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2"/>
+                <text x="397" y="56" text-anchor="middle" font-size="22">✅</text>
+                <text x="397" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="#146E4B">根拠つきの</text>
+                <text x="397" y="100" text-anchor="middle" font-size="13" font-weight="800" fill="#146E4B">正確な回答</text>
+              </svg>
+
+              <div style="background: #F3EFFF; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #4C2EC9; font-weight: 700;">
+                代表例：<strong>NotebookLM（Gemini Notebook）</strong><br>
+                → 大量の学校資料・副読本からウソなく要点を取り出せる！
+              </div>
+            </div>
+
+            <!-- 進化2：AIエージェント -->
+            <div class="card" style="border-top: 7px solid var(--color-accent); display: flex; flex-direction: column; justify-content: space-between; gap: 10px; background: linear-gradient(180deg, #FFFBF3 0%, #FFFFFF 40%);">
+              <div>
+                <span class="role-tag" style="background: var(--color-accent-soft); color: #9A4E00;">進化② ｜ 道具を使って確認（AIエージェント）</span>
+                <h3 style="margin: 4px 0 8px; font-size: 20px; color: #9A4E00;">「言葉の頭脳」に手足と確認力をつける</h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: #52607A;">
+                  文章予測だけで終わらず、PCのファイル操作や計算・動作テストといった<strong>道具を自分で動かし、確かめてから完成品を納品</strong>します。
+                </p>
+              </div>
+
+              <svg viewBox="0 0 460 132" width="100%" height="128" aria-hidden="true">
+                <rect x="8" y="20" width="106" height="92" rx="12" fill="#FFF5E6" stroke="#FF9F1C" stroke-width="2"/>
+                <text x="61" y="54" text-anchor="middle" font-size="26">🎯</text>
+                <text x="61" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="#9A4E00">先生のゴール</text>
+                <text x="61" y="100" text-anchor="middle" font-size="11" fill="#52607A">教材・アプリ依頼</text>
+
+                <path d="M118 66 L150 66" stroke="#FF9F1C" stroke-width="3"/>
+                <polygon points="148,60 158,66 148,72" fill="#FF9F1C"/>
+
+                <rect x="160" y="14" width="140" height="104" rx="12" fill="#FFFFFF" stroke="#FF9F1C" stroke-width="2"/>
+                <text x="230" y="42" text-anchor="middle" font-size="13.5" font-weight="800" fill="#9A4E00">計画 → 作成</text>
+                <text x="230" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="#2B2D42">→ 動作チェック</text>
+                <text x="230" y="86" text-anchor="middle" font-size="13.5" font-weight="800" fill="#146E4B">→ 手直し</text>
+                <text x="230" y="106" text-anchor="middle" font-size="11.5" font-weight="700" fill="#D97706">↻ ルールに沿って実行</text>
+
+                <path d="M304 66 L332 66" stroke="#2EBD85" stroke-width="3"/>
+                <polygon points="330,60 340,66 330,72" fill="#2EBD85"/>
+
+                <rect x="342" y="20" width="110" height="92" rx="12" fill="#E9F9F2" stroke="#2EBD85" stroke-width="2"/>
+                <text x="397" y="56" text-anchor="middle" font-size="22">📄</text>
+                <text x="397" y="82" text-anchor="middle" font-size="13" font-weight="800" fill="#146E4B">印刷プリント</text>
+                <text x="397" y="100" text-anchor="middle" font-size="13" font-weight="800" fill="#146E4B">動く学習アプリ</text>
+              </svg>
+
+              <div style="background: #FFF5E6; padding: 10px 12px; border-radius: 10px; font-size: 13.5px; color: #9A4E00; font-weight: 700;">
+                代表例：<strong>Google Antigravity</strong><br>
+                → プリントも学習アプリも完成ファイルとして作成！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">最新の活用スタイル</span>
+            <span><strong>生成AI（頭脳）</strong> ＋ <strong>資料検索（正確さ）</strong> ＋ <strong>AIエージェント（手足と確認）</strong> を組み合わせるのが今の王道です。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 弱点を補う進化</span>
+          <span class="page-number">09 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 10：小学生に「生成AIの仕組み」をどう伝える？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="小学生に「生成AIの仕組み」をどう伝える？（学年別ヒント）"
+        data-notes="先生が仕組みを理解していると、子どもから『AIってどうやって考えてるの？』と聞かれたときにも発達段階に合わせて答えられます。低学年には『ことばづくりのお手伝いロボット』、中学年には『続きを予想するコンピュータ』、高学年には『確率で予測するからウソや偏りもある道具』と伝えるのがおすすめです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">05 ｜ 教室での指導・情報活用能力</span>
+          <h2 class="slide-title">子どもに「AIってなに？」と聞かれたときの伝え方（学年別）</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <!-- 低学年 -->
+            <div class="grade-card" style="border-top: 7px solid var(--color-accent);">
+              <div>
+                <span class="grade-pill" style="background: var(--color-accent-soft); color: #9A4E00;">低学年（1・2年生）</span>
+                <h3 style="margin: 8px 0 10px; font-size: 19px; color: #9A4E00;">身近なたとえで「道具」と知る</h3>
+                <div class="speech-bubble" style="background: #FFF9F0; color: #7A3E00;">
+                  「たくさんの本を読んだ、<strong>ことばづくりのお手伝いロボット</strong>だよ。でも心はないし、まちがえることもあるよ。」
+                </div>
+              </div>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-orange">✓</span><span>人間と同じように気持ちがあるわけではないことを伝える</span></li>
+                <li><span class="bullet-icon bullet-orange">✓</span><span>先生が操作して大型提示し、みんなで「ほんとかな？」と確かめる</span></li>
+              </ul>
+
+              <div style="font-size: 13px; font-weight: 700; color: #9A4E00; background: #FFF5E6; padding: 9px 12px; border-radius: 10px;">
+                🎯 ねらい：「なんでも正しい魔法」ではないと知る
+              </div>
+            </div>
+
+            <!-- 中学年 -->
+            <div class="grade-card" style="border-top: 7px solid var(--color-primary);">
+              <div>
+                <span class="grade-pill" style="background: var(--color-primary-soft); color: #1E3A8A;">中学年（3・4年生）</span>
+                <h3 style="margin: 8px 0 10px; font-size: 19px; color: #1E3A8A;">「続きを予想する」仕組みを体験</h3>
+                <div class="speech-bubble">
+                  「次に来そうな言葉を<strong>予想して、新しい文や絵をつくるコンピュータ</strong>だよ。だから時々それっぽいウソもつくんだ。」
+                </div>
+              </div>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-blue">✓</span><span>「検索」との違いを話し合い、AIが毎回文を組み立てていることを知る</span></li>
+                <li><span class="bullet-icon bullet-blue">✓</span><span>AIの間違いを見つける<strong>「先生役になって添削」</strong>活動と相性◎</span></li>
+              </ul>
+
+              <div style="font-size: 13px; font-weight: 700; color: #1E3A8A; background: #EEF3FF; padding: 9px 12px; border-radius: 10px;">
+                🎯 ねらい：答えをうのみにせず、自分で確かめる習慣
+              </div>
+            </div>
+
+            <!-- 高学年 -->
+            <div class="grade-card" style="border-top: 7px solid var(--color-success);">
+              <div>
+                <span class="grade-pill" style="background: var(--color-success-soft); color: #146E4B;">高学年（5・6年生）</span>
+                <h3 style="margin: 8px 0 10px; font-size: 19px; color: #146E4B;">確率・データ・責任を論理的に理解</h3>
+                <div class="speech-bubble" style="background: #F4FCF8; color: #146E4B;">
+                  「大量のデータから<strong>確率で予測して出力する技術</strong>。元のデータしだいで間違いや偏りが出るから、最後は人が判断しよう。」
+                </div>
+              </div>
+
+              <ul class="clean-list">
+                <li><span class="bullet-icon bullet-green">✓</span><span>自分の考えを先にまとめてから、AIと意見を比較する</span></li>
+                <li><span class="bullet-icon bullet-green">✓</span><span>複数の資料での裏取り、個人情報・著作権への配慮を学ぶ</span></li>
+              </ul>
+
+              <div style="font-size: 13px; font-weight: 700; color: #146E4B; background: #E9F9F2; padding: 9px 12px; border-radius: 10px;">
+                🎯 ねらい：AIを使いこなす「情報活用能力」の育成
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner green">
+            <span class="banner-badge">教室でのポイント</span>
+            <span>仕組みを少し伝えるだけで、子どもはAIを「丸写しする相手」ではなく<strong>「特性を知って上手に付き合う道具」</strong>として捉えられます。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ 教室での指導・情報活用能力</span>
+          <span class="page-number">10 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 11：仕組みから納得する「学校現場の4チェック」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="仕組みを知っているから守れる「安全・安心の4チェック」"
+        data-notes="安全面のルールも、仕組みを知っていると『なぜダメなのか』が腹落ちします。入力データが学習や改善に使われる可能性があるから個人情報は入れない。確率予測でハルシネーションが起きるから先生が必ず確認する。学習データ由来の偏りや著作権に注意し、子どもの思考を守るためにガイドラインの範囲内で使います。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">05 ｜ 安全・安心に使うために</span>
+          <h2 class="slide-title">仕組みを知っているから納得して守れる「4つの安全チェック」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2" style="flex: 1; min-height: 0;">
+            <!-- チェック1 -->
+            <div class="safety-card">
+              <div class="safety-num" style="background: #EF5350;">1</div>
+              <div>
+                <h3 style="margin: 0 0 6px; font-size: 18px; color: #B71C1C;">個人情報・機密情報を入力しない</h3>
+                <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #2B2D42;">
+                  児童の本名・写真・成績・家庭の情報は入力せず、<strong>「Aさん」「児童1」</strong>等に置き換えて相談します。
+                </p>
+                <div class="reason-chip" style="background: #FFEEEE; color: #7F1D1D;">
+                  🔍 仕組みの理由：入力内容がAIの学習やサービス改善に使われる設定の場合があるため（学校契約・学習オフ設定の確認も必須）。
+                </div>
+              </div>
+            </div>
+
+            <!-- チェック2 -->
+            <div class="safety-card">
+              <div class="safety-num" style="background: #4F7CFF;">2</div>
+              <div>
+                <h3 style="margin: 0 0 6px; font-size: 18px; color: #1E3A8A;">事実・数値・漢字は必ず人間が確認する</h3>
+                <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #2B2D42;">
+                  歴史の年号・算数の答え・配布プリントの学年配当漢字は、<strong>そのまま配らず必ず先生の目で確認</strong>します。
+                </p>
+                <div class="reason-chip">
+                  🔍 仕組みの理由：確率予測で文をつなぐ仕組みのため、ハルシネーション（もっともらしい誤り）をゼロにはできないため。
+                </div>
+              </div>
+            </div>
+
+            <!-- チェック3 -->
+            <div class="safety-card">
+              <div class="safety-num" style="background: #FF9F1C;">3</div>
+              <div>
+                <h3 style="margin: 0 0 6px; font-size: 18px; color: #9A4E00;">著作権・情報の偏り（バイアス）に気をつける</h3>
+                <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #2B2D42;">
+                  教科書本文や既存作品をそのまま入れずオリジナルで作成。生成された画像や文章に<strong>不自然な偏りがないか</strong>も確認します。
+                </p>
+                <div class="reason-chip" style="background: #FFF7E8; color: #7A3E00;">
+                  🔍 仕組みの理由：大量の既存データから学ぶため、学習元にある思い込みや似た表現が出力に混ざることがあるため。
+                </div>
+              </div>
+            </div>
+
+            <!-- チェック4 -->
+            <div class="safety-card">
+              <div class="safety-num" style="background: #2EBD85;">4</div>
+              <div>
+                <h3 style="margin: 0 0 6px; font-size: 18px; color: #146E4B;">子どもの「まず自分で考える時間」を守る</h3>
+                <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #2B2D42;">
+                  年齢制限・自治体ルールを守りつつ、AIを使う前には<strong>子ども自身が考え、そのあとでAIと比較する順序</strong>を大切にします。
+                </p>
+                <div class="reason-chip" style="background: #E9F9F2; color: #146E4B;">
+                  🔍 文科省ガイドライン Ver.2.0：「人間中心」の考え方のもと、学びの主役である子どもの思考力を育てるため。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">結論</span>
+            <span>「何かわからないから禁止」ではなく、<strong>「仕組みと限界を知ったうえで、大人が責任を持って賢く使う」</strong>時代へ。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ 安全・安心に使うために</span>
+          <span class="page-number">11 / 12</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 12：まとめ ＆ 今日から意識したい3つのこと
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="まとめ ＆ 明日からできる3アクション"
+        data-notes="最後に今日のまとめです。生成AIは次に来そうな言葉を確率で予測して新しく生み出すマシンです。だからこそ、材料を丁寧に渡すほど精度が上がり、ウソが混ざることもあると知っていれば安全に使えます。まずは明日、プロンプトに『役割・対象学年・形式』の3つを入れて試してみてください。ご清聴ありがとうございました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">06 ｜ まとめ ＆ 明日からできること</span>
+          <h2 class="slide-title">「仕組み」がわかれば、AIはこわくない・もっと味方になる</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <!-- 今日の3ポイント -->
+          <div class="grid-3">
+            <div class="summary-card">
+              <div style="font-size: 13px; font-weight: 800; color: #4F7CFF; margin-bottom: 4px;">POINT 1 ｜ 正体</div>
+              <h3 style="margin: 0 0 6px; font-size: 17.5px; color: #1E3A8A;">確率で「次の一語」を予測</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52607A;">
+                検索ではなく、言葉をトークンと意味の地図でとらえ、<strong>文脈に合う続きを確率で新しく生み出す</strong>仕組みです。
+              </p>
+            </div>
+
+            <div class="summary-card orange">
+              <div style="font-size: 13px; font-weight: 800; color: #D97706; margin-bottom: 4px;">POINT 2 ｜ 弱点とコツ</div>
+              <h3 style="margin: 0 0 6px; font-size: 17.5px; color: #9A4E00;">ウソは仕組み上の性質</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52607A;">
+                知らないことも確率でつなぐため誤りが出ます。<strong>役割・条件・資料を渡して</strong>、最後は先生が確認します。
+              </p>
+            </div>
+
+            <div class="summary-card green">
+              <div style="font-size: 13px; font-weight: 800; color: #146E4B; margin-bottom: 4px;">POINT 3 ｜ これからの進化</div>
+              <h3 style="margin: 0 0 6px; font-size: 17.5px; color: #146E4B;">資料検索＋AIエージェントへ</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #52607A;">
+                Notebookでの根拠抽出や、<strong>Antigravity等のAIエージェント</strong>による実作業の自動化へ広がっています。
+              </p>
+            </div>
+          </div>
+
+          <!-- 明日からできる3アクション -->
+          <div style="background: #EEF3FF; border-radius: 16px; padding: 14px 18px; border: 1.5px solid #C9D8FF;">
+            <div style="font-size: 15px; font-weight: 800; color: #1E3A8A; margin-bottom: 10px;">
+              🚀 明日からできる「3つのアクション」
+            </div>
+            <div class="roadmap-row">
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #4F7CFF;">Action 1 ｜ 頼み方を変える</div>
+                <strong style="font-size: 15px; color: #1E3A8A;">「役割・学年・形式」を添える</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  まず最初の文脈を具体的に渡して、答えの精度が変わることを体験する。
+                </div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 26 26" width="24" height="24">
+                  <path d="M4 13h16M14 7l6 6-6 6" fill="none" stroke="#4F7CFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #D97706;">Action 2 ｜ 確かめる習慣</div>
+                <strong style="font-size: 15px; color: #9A4E00;">1回「ほんとかな？」と裏取り</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  数値・固有名詞・指導書の内容と照らし合わせる目を大切にする。
+                </div>
+              </div>
+
+              <div class="flow-arrow" aria-hidden="true">
+                <svg viewBox="0 0 26 26" width="24" height="24">
+                  <path d="M4 13h16M14 7l6 6-6 6" fill="none" stroke="#2EBD85" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+
+              <div class="roadmap-step">
+                <div style="font-size: 12px; font-weight: 800; color: #146E4B;">Action 3 ｜ 次のステップへ</div>
+                <strong style="font-size: 15px; color: #146E4B;">「動くAI（エージェント）」も知る</strong>
+                <div style="font-size: 13px; color: #52607A; margin-top: 3px; line-height: 1.4;">
+                  チャットから一歩進み、プリントや学習アプリ制作も自動化できる世界へ。
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 20px; padding: 12px 24px;">
+            <span>ご清聴ありがとうございました！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 小学校教員向け研修スライド</span>
+          <span class="page-number">12 / 12</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 12</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.96;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        /* 発表者メモを更新 */
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        /* 一覧モーダルのハイライト更新 */
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /**
+       * 発表者メモの表示／非表示を切り替える
+       */
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      /**
+       * スライド一覧モーダルの表示／非表示を切り替える
+       */
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      /**
+       * 全画面表示を切り替える
+       */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {
+            /* ブラウザ制限時は無視 */
+          });
+        } else {
+          document.exitFullscreen().catch(function () {
+            /* 終了失敗時は無視 */
+          });
+        }
+      }
+
+      /* ボタンイベント登録 */
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* タッチスワイプ操作（iPad等向け） */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      /* 印刷前後にステージの縮小を解除・復元する */
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        if (!document.body.classList.contains("export-mode")) {
+          updateStageScale();
+        }
+      });
+
+      /* URLパラメータによる書き出しモード判定 */
+      const urlParams = new URLSearchParams(window.location.search);
+      const isExportMode = urlParams.get("export") === "1";
+      const requestedSlideNumber = Number(urlParams.get("slide") || "1");
+      const initialSlideIndex = Number.isFinite(requestedSlideNumber) && requestedSlideNumber >= 1
+        ? Math.min(totalSlides - 1, Math.floor(requestedSlideNumber) - 1)
+        : 0;
+
+      /* 初期化 */
+      buildOverviewGrid();
+      if (isExportMode) {
+        document.body.classList.add("export-mode");
+        stageElement.style.transform = "none";
+      } else {
+        window.addEventListener("resize", updateStageScale);
+        updateStageScale();
+      }
+      showSlide(initialSlideIndex);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1692 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>科学的根拠で読み解く！「紙の読書」と「デジタルの読書」〜脳科学・メタ分析と賢い使い分け〜</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（教育AIカンパニー標準・UD設計）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #24365C 0%, #141C2F 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.08) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .section-pill.red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・表・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 13px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .key-banner.red {
+      background: linear-gradient(90deg, #FFEEEE 0%, #FFF9F9 100%);
+      border-color: var(--color-danger);
+      color: #B71C1C;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+    }
+
+    .key-banner.red .banner-badge {
+      background: var(--color-danger);
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: #F8FAFF;
+      border: 1px dashed #B8CAFF;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.orange {
+      background: #FFF9F0;
+      border-color: #F6C376;
+      color: #8A4600;
+    }
+
+    .example-box.green {
+      background: #F2FBF7;
+      border-color: #8CE0BD;
+      color: #0F5E3E;
+    }
+
+    .example-box.red {
+      background: #FFF5F5;
+      border-color: #FEB2B2;
+      color: #9B2C2C;
+    }
+
+    .example-box.purple {
+      background: #F8F5FF;
+      border-color: #C3B2FF;
+      color: #4326B8;
+    }
+
+    .stat-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 13.8px;
+    }
+
+    .compare-table th {
+      padding: 9px 14px;
+      text-align: left;
+      font-weight: 800;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .compare-table td {
+      padding: 8.5px 14px;
+      border-bottom: 1px solid var(--color-border);
+      line-height: 1.45;
+      vertical-align: middle;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* 診断ボタン */
+    .diag-btn {
+      appearance: none;
+      border: 1.5px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .diag-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+
+    .diag-btn.selected {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary);
+    }
+
+    /* 表紙スタイル */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF3FF 52%, #FFF5E5 100%);
+      padding: 36px 50px 24px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1.05fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 39px;
+      line-height: 1.25;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 18px 0;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 13.8px;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-primary);
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：科学的根拠で読み解く「紙の読書」と「デジタルの読書」"
+        data-notes="『紙の本とデジタル端末、結局どっちで読むのがいいの？』という疑問に対し、個人の感想ではなく、世界規模のメタ分析（計60万人超）や昭和大学・東京大学の脳科学研究などの確かな科学的根拠（エビデンス）をもとに整理したスライドです。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">🔬 エビデンスに基づく読書と学びの解説スライド</div>
+            <h1 class="cover-title">
+              科学的根拠で読み解く！<br>
+              <span style="color: #D97706;">「紙の読書」</span>と<br>
+              <span style="color: #4F7CFF;">「デジタルの読書」</span>
+            </h1>
+            <p class="cover-subtitle">
+              世界の大規模メタ分析・脳科学・生理学の研究から見えた<br>
+              「本当の違い」と「目的別の賢い使い分け」
+            </p>
+            <div class="cover-meta">
+              <div>📊 <strong>心理学・教育学</strong>：Delgadoら(2018・17万人) / Clinton(2019) / Altamuraら(2023・47万人) / Furenesら(2021)</div>
+              <div>🧠 <strong>脳科学・生理学</strong>：昭和大学 本間氏ら(2022・ため息と前頭前野) / 東京大学 酒井教授ら(脳画像研究)</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div style="font-size: 16px; font-weight: 800; color: #1E3A8A; text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #DCE4F5;">
+              📌 本スライドの全体構成（全9ページ）
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <div style="background: #EEF3FF; border: 1.5px solid #C9D8FF; border-radius: 12px; padding: 10px 14px;">
+                <strong style="font-size: 14.5px; color: #1E3A8A;">① まず結論：科学が示す「2つの媒体の役割」</strong>
+                <div style="font-size: 12.5px; color: #52607A; margin-top: 2px;">「紙が絶対」ではなく目的と発達段階による使い分けが鍵</div>
+              </div>
+              <div style="background: #FFF5E6; border: 1.5px solid #F6C376; border-radius: 12px; padding: 10px 14px;">
+                <strong style="font-size: 14.5px; color: #9A4E00;">② 3大エビデンス（メタ分析・子どもの習慣・脳科学）</strong>
+                <div style="font-size: 12.5px; color: #52607A; margin-top: 2px;">スクリーン劣位効果・小中学生の読書習慣・スマホと「ため息」の実験</div>
+              </div>
+              <div style="background: #F3EFFF; border: 1.5px solid #C3B2FF; border-radius: 12px; padding: 10px 14px;">
+                <strong style="font-size: 14.5px; color: #4C2EC9;">③ なぜ差がつくのか？（4つの科学的メカニズム）</strong>
+                <div style="font-size: 12.5px; color: #52607A; margin-top: 2px;">認知マップ・浅読み仮説・メタ認知の過信・脳の過活動</div>
+              </div>
+              <div style="background: #E9F9F2; border: 1.5px solid #8CE0BD; border-radius: 12px; padding: 10px 14px;">
+                <strong style="font-size: 14.5px; color: #146E4B;">④ デジタルならではの強み ＆ 実践的な使い分け＆対策</strong>
+                <div style="font-size: 12.5px; color: #52607A; margin-top: 2px;">UD支援・語彙学習・目的別おすすめ診断＆デジタル読書の工夫</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 紙とデジタルの読書：科学的根拠まとめ</span>
+          <span class="page-number">1 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：まず結論（科学が示す全体像）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="01：結論ファースト｜科学が示す「紙」と「デジタル」の本当の関係"
+        data-notes="まずは結論からです。近年の膨大な研究を総合すると、『じっくり理解し定着させたい学習や説明文、小中学生の読書習慣づくり』では紙が明確に優位です。一方で、『検索・語彙習得・読み上げ等のユニバーサルデザイン支援』ではデジタルに大きな強みがあります。二項対立ではなく、科学的根拠に基づく使い分けが大切です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ 結論ファースト（科学の全体像）</span>
+          <h2 class="slide-title">科学の結論：「深い理解・学習は紙」「検索・個別支援はデジタル」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            感情論や「昔ながらの好み」ではなく、<strong>世界数十万人規模のデータと脳計測</strong>から、2つの媒体の得意・不得意が科学的に明らかになっています。
+          </div>
+
+          <div class="grid-2" style="flex: 1;">
+            <!-- 紙の領域 -->
+            <div class="card" style="border: 2.5px solid var(--color-accent); background: linear-gradient(180deg, #FFF9F0 0%, #FFFFFF 35%);">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="background: var(--color-accent); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 8px;">📖 紙の読書が科学的に優位な領域</span>
+                <span style="font-size: 24px;">🏆</span>
+              </div>
+              <h3 class="card-title" style="color: #9A4E00;">深い読解・知識の定着・基礎的な読書習慣</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li><span class="bullet-icon bullet-orange">1</span><div><strong>説明文・教科書・資料の熟読</strong>（内容理解のテストスコアが一貫して高い）</div></li>
+                <li><span class="bullet-icon bullet-orange">2</span><div><strong>時間制限のある読解やテスト勉強</strong>（自分の理解度を正確に把握できる）</div></li>
+                <li><span class="bullet-icon bullet-orange">3</span><div><strong>小・中学生の読書習慣づくり</strong>（紙の本を読む習慣が読解力育成に強く効く）</div></li>
+                <li><span class="bullet-icon bullet-orange">4</span><div><strong>脳の疲労を抑えた長文への没入</strong>（深い呼吸が保たれ、前頭前野が過負荷になりにくい）</div></li>
+              </ul>
+            </div>
+
+            <!-- デジタルの領域 -->
+            <div class="card" style="border: 2.5px solid var(--color-primary); background: linear-gradient(180deg, #EEF3FF 0%, #FFFFFF 35%);">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="background: var(--color-primary); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 8px;">📱 デジタル読書に大きな強みがある領域</span>
+                <span style="font-size: 24px;">⚡</span>
+              </div>
+              <h3 class="card-title">合理的配慮（UD）・検索・語彙獲得・携行性</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li><span class="bullet-icon bullet-blue">1</span><div><strong>読みの困難さへの支援（UD）</strong>（音声読み上げ・文字拡大・配色変更が読解を強力に補助）</div></li>
+                <li><span class="bullet-icon bullet-blue">2</span><div><strong>語彙の習得と調べ物</strong>（ワンタップ辞書やキーワード検索、複数資料の横断比較）</div></li>
+                <li><span class="bullet-icon bullet-blue">3</span><div><strong>物語文（小説）のスキマ読書</strong>（フィクションでは紙との読解差がほとんど消える）</div></li>
+                <li><span class="bullet-icon bullet-blue">4</span><div><strong>動画・音声連動の学習教材</strong>（物語や仕組みと密接に連動した良質な仕掛け）</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">重要</span>
+            <span>「紙かデジタルか」の二者択一ではなく、<strong>それぞれの脳への影響を知って使い分けること</strong>が教育・学習のベストプラクティスです。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ 科学の結論（全体像）</span>
+          <span class="page-number">2 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：エビデンス① 大規模メタ分析（Delgado 2018 / Clinton 2019）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="02：エビデンス① 大規模メタ分析（17万人調査・スクリーン劣位効果）"
+        data-notes="最初の科学的根拠は、世界中の数十件の研究を統合して検証する『メタ分析』です。2018年のDelgadoらの研究（のべ17.1万人）では、紙のほうが読解力が高い『スクリーン劣位効果』が確認されました。驚くべきことに、生まれたときからデジタル機器に触れている若い世代でもこの差は縮まっていません。また2019年のClintonの研究では、画面で読むと『わかったつもり』になりやすいというメタ認知のズレも明らかになりました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ 科学的根拠①：心理学・教育学の大規模メタ分析</span>
+          <h2 class="slide-title">17万人規模のデータが示す「スクリーン劣位効果」と「わかったつもり」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- Delgado et al. (2018) -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="stat-badge" style="background: var(--color-accent-soft); color: #9A4E00;">Delgado ら（2018）</span>
+                <span style="font-size: 12.5px; font-weight: 800; color: #52607A;">54研究・計 171,055人 分析</span>
+              </div>
+              <h3 class="card-title" style="color: #9A4E00;">紙のほうが一貫して読解力が高い（効果量 g = -0.21）</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-orange">●</span>
+                  <div><strong>文章の種類による差</strong>：紙の優位性が強く出るのは<strong>「説明文・情報テキスト」</strong>。小説などの物語文（フィクション）では媒体の差はほぼ見られなかった。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-orange">●</span>
+                  <div><strong>時間制限の影響</strong>：制限時間があるときや長文ほど、画面での読解力低下が大きくなる。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-orange">●</span>
+                  <div><strong>「デジタルネイティブ」でも同じ</strong>：2000年〜2017年にかけて、若い世代ほど画面に慣れて差が縮まるどころか、むしろ紙の優位性が拡大する傾向が見られた。</div>
+                </li>
+              </ul>
+              <div class="example-box orange">
+                📌 論文タイトル：<em>"Don't throw away your printed books"（印刷された本を捨てないで）</em>
+              </div>
+            </div>
+
+            <!-- Clinton (2019) -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="stat-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">Clinton（2019）</span>
+                <span style="font-size: 12.5px; font-weight: 800; color: #52607A;">33実験（無作為化比較）分析</span>
+              </div>
+              <h3 class="card-title">画面だと「わかったつもり（過信）」になりやすい</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-blue">●</span>
+                  <div><strong>同じ速さで読んでも理解が浅い</strong>：紙と画面で読むスピードに差はないが、読解スコアは紙が優位（<strong>効果量 g = -0.25</strong>）。つまり画面は学習効率が下がる。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">●</span>
+                  <div><strong>メタ認知のキャリブレーション（正確さ）</strong>：画面で読んだ人は<strong>「よく理解できた！」と自分の理解度を過大評価（過信）</strong>しやすい一方、紙では「ここはわかっていない」と正確に自己診断できた。</div>
+                </li>
+              </ul>
+              <!-- 簡易視覚イメージ -->
+              <div style="background: #F4F7FF; border-radius: 12px; padding: 10px 14px; margin-top: auto;">
+                <div style="font-size: 12.5px; font-weight: 800; color: #1E3A8A; margin-bottom: 6px;">📊 「実際の理解度」と「本人の自信」のズレ</div>
+                <div style="display: flex; flex-direction: column; gap: 5px; font-size: 12.5px;">
+                  <div>📖 <strong>紙の本</strong>：本人の自信 ≒ 実際の理解度（ズレが少なく復習できる！）</div>
+                  <div>📱 <strong>画面</strong>：本人の自信 ＞ 実際の理解度（<strong>わかったつもりで読み飛ばす</strong>）</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 科学的根拠①：Delgado et al. (2018) / Clinton (2019) メタ分析</span>
+          <span class="page-number">3 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：エビデンス② 子ども・小中学生のデータ（Altamura 2023 / Furenes 2021）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="03：エビデンス② 子ども・小中学生への影響（47万人調査＆絵本メタ分析）"
+        data-notes="学校の先生や保護者にとって特に重要なのが、子ども・小中学生を対象とした2つの最新メタ分析です。2023年のAltamuraら（約47万人対象）の研究では、日常の『紙の読書習慣』は読解力と強いプラスの関係があるのに、余暇の『デジタル読書習慣』は小・中学生においてはなんとマイナスの相関を示しました。また2021年のFurenesらの幼児・低学年向け研究では、デジタル絵本の『物語に関係ない余計な仕掛け』が理解を邪魔することが示されています。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">03 ｜ 科学的根拠②：子どもの発達段階と読書習慣（最新メタ分析）</span>
+          <h2 class="slide-title">47万人調査で判明！小・中学生期こそ「紙の読書習慣」が効く理由</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- Altamura et al. (2023) -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="stat-badge" style="background: var(--color-success-soft); color: #146E4B;">Altamura ら（2023）</span>
+                <span style="font-size: 12.5px; font-weight: 800; color: #52607A;">40データ・約 47万人 分析</span>
+              </div>
+              <h3 class="card-title" style="color: #146E4B;">余暇の「デジタル読書習慣」と読解力の関係</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.48;">
+                紙の読書習慣は年齢を問わず読解力と<strong>中〜強の正の相関（プラス）</strong>があるのに対し、余暇のデジタル読書習慣は全体で<strong>ほぼ無相関（r = 0.055）</strong>でした。
+              </p>
+
+              <!-- 発達段階による違い SVG/ビジュアル -->
+              <div style="background: #F2FBF7; border: 1.5px solid #8CE0BD; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="font-size: 13px; font-weight: 800; color: #0F5E3E;">🎓 学年（発達段階）による劇的な違い</div>
+                <div style="display: flex; align-items: center; justify-content: space-between; background: #FFF5F5; border-left: 4px solid var(--color-danger); padding: 7px 10px; border-radius: 8px; font-size: 13px;">
+                  <span><strong>小学生・中学生</strong>（基礎形成期）</span>
+                  <strong style="color: #B71C1C;">📉 負の相関（マイナス）</strong>
+                </div>
+                <div style="display: flex; align-items: center; justify-content: space-between; background: #EEF3FF; border-left: 4px solid var(--color-primary); padding: 7px 10px; border-radius: 8px; font-size: 13px;">
+                  <span><strong>高校生・大学生</strong>（自立期）</span>
+                  <strong style="color: #1E3A8A;">📈 わずかな正の相関へ転じる</strong>
+                </div>
+              </div>
+              <div class="example-box green">
+                💡 小中学生の時期に断片的なデジタル文章ばかり読むと、長文を粘り強く読み解く力が育ちにくいことが示唆されています。
+              </div>
+            </div>
+
+            <!-- Furenes et al. (2021) -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="stat-badge" style="background: var(--color-purple-soft); color: #4C2EC9;">Furenes ら（2021）</span>
+                <span style="font-size: 12.5px; font-weight: 800; color: #52607A;">39実験・1〜8歳 1,812人</span>
+              </div>
+              <h3 class="card-title" style="color: #4C2EC9;">幼児・低学年の「デジタル絵本 vs 紙の絵本」</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-purple">1</span>
+                  <div><strong>単純なデジタル化は紙に劣る</strong>：紙の絵本をそのまま画面にしただけ（＋基本読み上げ程度）では、<strong>紙のほうが物語理解度が高い</strong>。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-purple">2</span>
+                  <div><strong>「仕掛け」の質が明暗を分ける</strong>：物語の展開と密接に連動した良質な動画・音声がある場合はデジタルが上回ることもあるが、<strong>話と無関係なタップ遊び・ゲーム要素は理解を大きく妨げる</strong>。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-purple">3</span>
+                  <div><strong>大人の読み聞かせの強さ</strong>：大人（親・先生）が隣で質問しながら紙の絵本を読む体験は、子どもが一人でデジタル絵本を読むより高い理解を生む。</div>
+                </li>
+              </ul>
+              <div class="example-box purple">
+                📚 なお、デジタル絵本の<strong>内蔵辞書機能</strong>は「物語への集中」は少し切らすものの、<strong>「語彙（言葉）の習得」にはプラス</strong>の効果が確認されています。
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 科学的根拠②：Altamura et al. (2023) / Furenes et al. (2021)</span>
+          <span class="page-number">4 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：エビデンス③ 脳科学・生理学（昭和大学 2022 / 東大研究）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="04：エビデンス③ 脳科学・生理学の実験（スマホ読書と「ため息」の秘密）"
+        data-notes="続いて脳科学・生理学の実験です。2022年に昭和大学の本間元康氏らが国際科学雑誌『Scientific Reports』で発表し世界中で話題になった研究では、スマホで読むと『ため息（深い呼吸）』が減り、脳の前頭前野が過剰に緊張（過活動）してテストの点数が下がることが突き止められました。また東京大学の酒井邦嘉教授らのMRI研究でも、紙のほうが脳の省エネ処理や記憶定着に有利であることが示されています。"
+      >
+        <header class="slide-header">
+          <span class="section-pill red">04 ｜ 科学的根拠③：脳科学・生理学の実証実験（日本の最新研究）</span>
+          <h2 class="slide-title">脳で何が起きている？スマホ読書は「ため息」が減り脳が過活動になる！</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：昭和大学 本間氏ら (2022) -->
+            <div class="card" style="border: 2px solid var(--color-danger); background: linear-gradient(180deg, #FFF7F7 0%, #FFFFFF 32%);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="stat-badge" style="background: var(--color-danger); color: #FFFFFF;">昭和大学・本間元康氏ら（2022）</span>
+                <span style="font-size: 12px; font-weight: 800; color: #52607A;">Scientific Reports 掲載</span>
+              </div>
+              <h3 class="card-title" style="color: #B71C1C;">前頭前野の脳血流と「呼吸（ため息）」を同時計測</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                成人34名に同じ小説（村上春樹作品など）を「紙」と「スマホ」で読ませ、脳血流（NIRS）と呼吸、読解テストを比較。
+              </p>
+
+              <!-- 視覚的なバー比較（SVG） -->
+              <div style="background: #FFFFFF; border: 1.5px solid #FAD2D2; border-radius: 12px; padding: 10px 14px;">
+                <div style="font-size: 12.5px; font-weight: 800; color: #2B2D42; margin-bottom: 6px;">📈 読解テストの平均スコア（10点満点）</div>
+                <svg viewBox="0 0 460 76" width="100%" height="76" role="img" aria-label="紙8.9点とスマホ7.4点の比較グラフ">
+                  <text x="0" y="22" font-size="13" font-weight="800" fill="#146E4B">📖 紙の読書</text>
+                  <rect x="105" y="7" width="300" height="22" rx="6" fill="#E9F9F2"/>
+                  <rect x="105" y="7" width="267" height="22" rx="6" fill="#2EBD85"/>
+                  <text x="380" y="23" font-size="14" font-weight="900" fill="#146E4B">8.9 点</text>
+
+                  <text x="0" y="58" font-size="13" font-weight="800" fill="#B71C1C">📱 スマホ読書</text>
+                  <rect x="105" y="43" width="300" height="22" rx="6" fill="#FFEEEE"/>
+                  <rect x="105" y="43" width="222" height="22" rx="6" fill="#EF5350"/>
+                  <text x="335" y="59" font-size="14" font-weight="900" fill="#B71C1C">7.4 点</text>
+                </svg>
+              </div>
+
+              <div class="example-box red">
+                🫁 <strong>なぜ下がった？</strong>：人間は「ため息（深呼吸）」で脳の緊張をリセットします。スマホでは画面の刺激により<strong>ため息が激減し、前頭前野が緊張・過活動しっぱなし</strong>になって理解力が低下しました！
+              </div>
+            </div>
+
+            <!-- 右：東京大学 酒井教授らの脳科学＋総合メカニズム -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="stat-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">東京大学・酒井邦嘉教授ら</span>
+                <span style="font-size: 12px; font-weight: 800; color: #52607A;">MRI脳画像研究など</span>
+              </div>
+              <h3 class="card-title">紙の読書は「脳の省エネ処理」と「記憶の結びつき」に有利</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-blue">🧠</span>
+                  <div>
+                    <strong>脳の効率的な処理（省エネ化）</strong><br>
+                    紙媒体で読む場合は言語野の一部が余計な負担をかけず効率的に文脈を処理できる一方、デジタル画面では処理に余計なエネルギーや時間がかかる傾向が確認されています。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">🗺️</span>
+                  <div>
+                    <strong>物理的な空間情報と「海馬」の連携</strong><br>
+                    紙の本や紙の手帳への書き込みでは、「ページの位置」「本の厚み」「手触り」といった豊富な空間的手がかりが、記憶を司る<strong>海馬（かいば）</strong>などの働きを強く刺激します。
+                  </div>
+                </li>
+              </ul>
+
+              <div class="example-box">
+                💡 <strong>脳科学からのアドバイス</strong>：デジタルで読むときも、途中で<strong>意識的に「ふーっ」と深い呼吸（ため息）</strong>をすることで、脳の過活動をリセットする効果が期待できます！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 科学的根拠③：昭和大学（2022）/ 東京大学 脳画像研究</span>
+          <span class="page-number">5 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：なぜ紙とデジタルで差がつくのか？（4つのメカニズム）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="05：なぜ差が生まれるのか？科学が解明した「4つのメカニズム」"
+        data-notes="ここまでの実験結果を整理すると、紙とデジタルで読解力に差がつく理由は大きく4つのメカニズムに集約されます。『①空間的な認知マップ』『②浅読み仮説（流し読みスイッチ）』『③メタ認知の過信』『④脳の過活動と注意の分断』です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">05 ｜ 差が生まれる理由（認知心理学・脳科学の4大メカニズム）</span>
+          <h2 class="slide-title">なぜ画面だと理解が浅くなりやすい？科学が解明した「4つの理由」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <!-- 理由1 -->
+            <div class="card" style="border-left: 6px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">メカニズム ① ｜ 記憶の手がかり</div>
+              <h3 class="card-title">🗺️ 空間的「認知マップ」の欠如</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                紙の本は「左ページの右下あたり」「本のちょうど真ん中の厚み」という<strong>物理的な位置・触覚の情報と文章の内容がセットで脳に記録</strong>されます。無限スクロール画面ではこの地図が描けません。
+              </p>
+            </div>
+
+            <!-- 理由2 -->
+            <div class="card" style="border-left: 6px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">メカニズム ② ｜ 習慣の無意識スイッチ</div>
+              <h3 class="card-title" style="color: #9A4E00;">⚡ 浅読み仮説（Shallowing Hypothesis）</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                普段SNSやWebで短い情報を素早く「流し読み（スキャニング）」する癖がついているため、<strong>画面を見た瞬間に脳が自動で浅読みモードに切り替わり</strong>、深い熟読になりにくくなります。
+              </p>
+            </div>
+
+            <!-- 理由3 -->
+            <div class="card" style="border-left: 6px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">メカニズム ③ ｜ 自己診断のズレ</div>
+              <h3 class="card-title" style="color: #4C2EC9;">😎 メタ認知の過信（「わかったつもり」）</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                画面ではスイスイ読めている感覚が強いため、自分の理解度を実際以上に高く見積もってしまいます（Clinton, 2019）。その結果、<strong>「ん？どういう意味？」と立ち止まって読み返す回数</strong>が減ります。
+              </p>
+            </div>
+
+            <!-- 理由4 -->
+            <div class="card" style="border-left: 6px solid var(--color-danger);">
+              <div style="font-size: 12px; font-weight: 800; color: #B71C1C;">メカニズム ④ ｜ 認知負荷と緊張</div>
+              <h3 class="card-title" style="color: #B71C1C;">🔔 脳の過活動 ＆ 注意の分断（マルチタスク）</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                通知・リンク・別アプリが常にすぐ隣にある環境自体が脳に「マルチタスク負荷」をかけます。さらに光刺激やため息の減少（昭和大, 2022）が重なり、<strong>深い没入が妨げられます</strong>。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ポイント</span>
+            <span>画面が悪いのではなく、<strong>「人間の脳と身体が、紙の物理情報や深い呼吸を頼りに進化・学習してきた」</strong>ことが本質です。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ なぜ差が生まれるのか？（4つの科学的メカニズム）</span>
+          <span class="page-number">6 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：デジタル読書ならではの「3つの科学的メリット」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="06：公平な視点｜デジタル読書ならではの「3つの科学的メリット」"
+        data-notes="科学的にフェアな視点も忘れてはいけません。『デジタルはすべてダメ』では決してなく、デジタルだからこそ実現できる強力なメリットも実証されています。特に、読み書きに困難のある子どもを支える『アクセシビリティ・合理的配慮（UD）』と、ワンタップ辞書による『語彙習得』は紙にはない大きな力です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ 公平な視点（デジタル読書ならではの強み）</span>
+          <h2 class="slide-title">紙にはできない！デジタル読書がもたらす「3つの科学的メリット」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <!-- メリット1：UD支援 -->
+            <div class="card" style="border-top: 5px solid var(--color-success); background: linear-gradient(180deg, #F4FCF8 0%, #FFFFFF 38%);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">デジタルの強み ① ｜ 個別最適・合理的配慮</div>
+              <h3 class="card-title" style="color: #146E4B;">♿ アクセシビリティ＆UD支援</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                <strong>文字サイズの拡大、行間・フォント変更、背景色調整、音声読み上げ（TTS）、読む行のハイライト</strong>などが自由自在。
+              </p>
+              <div class="example-box green">
+                🌟 読み書きに困難のある子ども（ディスレクシア等）や視覚特性のある学習者にとっては、<strong>「読む負担を減らし、本来の理解力を引き出す」</strong>不可欠なツール！
+              </div>
+            </div>
+
+            <!-- メリット2：語彙習得＆検索 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">デジタルの強み ② ｜ 即時アクセス＆調べ学習</div>
+              <h3 class="card-title">🔎 語彙習得（内蔵辞書）＆ 高速検索</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                わからない言葉をタップ1つで調べられる内蔵辞書機能は、<strong>語彙（言葉）の習得に明確なプラス効果</strong>が報告されています（Furenes et al., 2021）。
+              </p>
+              <div class="example-box">
+                📚 大量の資料からのキーワード検索や、複数文献の横断比較ではデジタルが圧倒的に効率的！
+              </div>
+            </div>
+
+            <!-- メリット3：物語文＆マルチメディア -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">デジタルの強み ③ ｜ 読書量とイメージ補助</div>
+              <h3 class="card-title" style="color: #4C2EC9;">📱 物語のスキマ読書＆動画連動</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                小説などの物語文（フィクション）では紙とデジタルの読解差が小さいため（Delgado et al., 2018）、<strong>何百冊も持ち歩いて読書量を増やす</strong>手段として非常に優秀です。
+              </p>
+              <div class="example-box purple">
+                🎬 また、理科の仕組みや歴史など静止画では伝わりにくい概念を「内容と連動した動画・図解」で補える点も大きな強み！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner green">
+            <span class="banner-badge">結論</span>
+            <span>「紙かデジタルか」で対立するのではなく、<strong>「誰が・何の目的で読むか」に合わせて最適解を選ぶ</strong>のが科学的アプローチです。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ デジタル読書ならではの3つの科学的メリット</span>
+          <span class="page-number">7 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：賢い使い分け＆デジタルで読むときの4つの対策（診断ボタン付き！）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="07：目的別の賢い使い分け ＆ デジタル読書の科学的4対策"
+        data-notes="では実際の学校や家庭でどう使い分ければよいでしょうか。左側の表のように目的で選び、どうしてもデジタル端末で重要な資料や教科書を読むときは、右側の『科学的4対策（通知オフ・ページめくりやE-ink・意識的な深呼吸・自分の言葉で要約）』を取り入れると理解度の低下を防げます。下の診断ボタンも押して試せます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">07 ｜ 実践ガイド（目的別の使い分け ＆ デジタル読書の対策）</span>
+          <h2 class="slide-title">科学に基づく「場面別の使い分け」＆デジタルで深く読む4つの工夫</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：使い分け表 -->
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <table class="compare-table" style="flex: 1;">
+                <thead>
+                  <tr>
+                    <th style="background: #F1F5F9; color: #334155;">読む場面・目的</th>
+                    <th style="background: #EEF3FF; color: #1E3A8A; width: 32%;">おすすめ媒体</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>教科書・説明文・テスト勉強</strong></td>
+                    <td><strong style="color: #9A4E00;">📖 紙（or 電子ペーパー）</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>小・中学生の読書習慣づくり</strong></td>
+                    <td><strong style="color: #9A4E00;">📖 紙の本を中心に</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>調べ物・辞書引き・大量検索</strong></td>
+                    <td><strong style="color: #1E3A8A;">💻 デジタル</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>小説・娯楽のスキマ時間読書</strong></td>
+                    <td><strong style="color: #1E3A8A;">📱 デジタルも◎</strong></td>
+                  </tr>
+                  <tr>
+                    <td><strong>読みの困難さへのUD支援</strong></td>
+                    <td><strong style="color: #146E4B;">🎧 デジタル（読上げ等）</strong></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- 右：デジタルで読むときの4つの科学的対策 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">🛡️ デジタルで重要な文章を読むときの「4つの科学的対策」</div>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-blue">1</span>
+                  <div><strong>通知オフ＆全画面（シングルタスク化）</strong>：別タブや通知を切り、マルチタスクによる認知負荷をなくす。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">2</span>
+                  <div><strong>ページめくり表示／電子ペーパー（E-ink）</strong>：連続スクロールを避け、空間的な位置感覚と目の負担を改善。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">3</span>
+                  <div><strong>意識して「ため息（深呼吸）」をする</strong>：昭和大の研究に基づき、区切りごとに深呼吸して脳の過活動をリセット！</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">4</span>
+                  <div><strong>途中で立ち止まり「自分の言葉で要約」</strong>：メモを取る・3行でまとめることで「わかったつもり（過信）」を防ぐ！</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- ミニインタラクティブ：場面別ワンクリック診断 -->
+          <div style="background: #FFFFFF; border: 1.5px solid var(--color-border); border-radius: 14px; padding: 10px 16px; display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;">
+              <span style="font-size: 13.5px; font-weight: 800; color: var(--color-primary-dark);">🧭 場面別クイック診断（押すと科学的おすすめを表示）：</span>
+              <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+                <button type="button" class="diag-btn" data-case="study">理科・社会のテスト勉強</button>
+                <button type="button" class="diag-btn" data-case="novel">通勤・通学で小説を読む</button>
+                <button type="button" class="diag-btn" data-case="ud">文字を読むのが苦手な子</button>
+                <button type="button" class="diag-btn" data-case="habit">小学生の朝の読書</button>
+              </div>
+            </div>
+            <div id="diagResult" style="background: var(--color-primary-soft); color: var(--color-primary-dark); border-radius: 8px; padding: 7px 12px; font-size: 13.5px; font-weight: 700;">
+              👆 上の場面ボタンを押すと、研究エビデンスに基づくおすすめの媒体と理由が表示されます。
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ 場面別の使い分け ＆ デジタルで深く読む4つの工夫</span>
+          <span class="page-number">8 / 9</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 9：まとめ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="08：まとめ｜学校・家庭で明日から活かせる3つのアクション"
+        data-notes="最後のまとめです。紙の読書には『深い理解・空間記憶・小中学生の読解力育成』という揺るぎない強みがあり、デジタル読書には『UD支援・検索・語彙習得』という強みがあります。それぞれの科学的特徴を知ったうえで、学校と家庭でベストなハイブリッド読書環境を作っていきましょう。ご清聴ありがとうございました。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">08 ｜ まとめ ＆ 明日からできる3アクション</span>
+          <h2 class="slide-title">まとめ：科学を味方に、「紙」と「デジタル」のハイブリッド読書へ</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #D97706;">ACTION 1 ｜ 学びの土台は「紙」で</div>
+              <h3 class="card-title" style="color: #9A4E00;">説明文・長文・朝の読書は紙を大切に</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                特に小・中学生期や情報密度の高い学習資料では、<strong>紙の本・紙のノートへの書き込み</strong>を軸にすることで読解力と定着を最大化します。
+              </p>
+              <div class="example-box orange">
+                📖 根拠：Delgado(2018) / Altamura(2023)
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">ACTION 2 ｜ 支援と検索は「デジタル」で</div>
+              <h3 class="card-title">読み上げ・拡大・辞書機能を積極活用</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                読みに困難がある子どもへのUD配慮や、調べ学習での横断検索・語彙チェックにはデジタル端末の強みを存分に活かします。
+              </p>
+              <div class="example-box">
+                🎧 根拠：Furenes(2021) ほかUD研究
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-success);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">ACTION 3 ｜ デジタルの「読み方」を教える</div>
+              <h3 class="card-title" style="color: #146E4B;">通知オフ・深呼吸・要約の習慣づけ</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                画面を読むときは<strong>「浅読みになりやすい」「わかったつもりになりやすい」</strong>と子ども自身に知らせ、深呼吸やメモ取りをセットにします。
+              </p>
+              <div class="example-box green">
+                🫁 根拠：Clinton(2019) / 昭和大学(2022)
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 18px; padding: 13px 24px;">
+            <span>🌟 「紙 vs デジタル」の対立を超え、科学的根拠に基づいた『最高のハイブリッド読書』を届けよう！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>08 ｜ まとめ（主要出典：Delgado 2018 / Clinton 2019 / Furenes 2021 / 本間ら 2022 / Altamura 2023）</span>
+          <span class="page-number">9 / 9</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 9</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      /* スライド8：場面別クイック診断 */
+      const diagButtons = Array.from(document.querySelectorAll(".diag-btn"));
+      const diagResult = document.getElementById("diagResult");
+      const diagMessages = {
+        study: "📖 おすすめ：【紙（教科書・紙ノート）】説明文や時間制限のある学習は紙のほうが読解スコアが高く（Delgado 2018）、自分の理解度も正確に把握できます（Clinton 2019）。",
+        novel: "📱 おすすめ：【デジタルも◎（スマホ・電子書籍）】物語文（フィクション）では紙とデジタルの読解力差がほぼ消えるため、スキマ時間の読書量を増やすのに最適です！",
+        ud: "🎧 おすすめ：【デジタル（読み上げ・拡大・配色変更）】文字サイズ調整や音声読み上げ（TTS）が認知負荷を大きく下げ、本来の理解力を引き出す強力な合理的配慮になります！",
+        habit: "📖 おすすめ：【紙の本を中心に】47万人規模のメタ分析（Altamura 2023）では、小・中学生期の読解力育成には「紙の本を読む習慣」が圧倒的に効果的と示されています。"
+      };
+
+      diagButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const key = btn.getAttribute("data-case");
+          diagButtons.forEach(function (b) { b.classList.remove("selected"); });
+          btn.classList.add("selected");
+          if (diagResult && diagMessages[key]) {
+            diagResult.textContent = diagMessages[key];
+          }
+        });
+      });
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        updateStageScale();
+      });
+
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

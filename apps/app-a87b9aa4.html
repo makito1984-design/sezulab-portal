@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>とけい・時間マスター｜小1〜3 算数</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 20px;
+    line-height: 1.55;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button {
+    font-family: inherit;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 50px;
+    min-width: 50px;
+    padding: 10px 16px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+    user-select: none;
+  }
+
+  button:active:not(:disabled) {
+    transform: scale(0.96);
+  }
+
+  button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .app-shell {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--color-primary), #6D93FF);
+    color: #FFFFFF;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .brand-title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.25;
+  }
+
+  .brand-sub {
+    margin: 2px 0 0;
+    font-size: 16px;
+    color: var(--color-text-muted);
+  }
+
+  .btn-primary {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    box-shadow: 0 3px 0 var(--color-primary-dark);
+  }
+
+  .btn-accent {
+    background: var(--color-accent);
+    color: var(--color-text);
+    box-shadow: 0 3px 0 var(--color-accent-dark);
+  }
+
+  .btn-success {
+    background: var(--color-success);
+    color: #FFFFFF;
+    box-shadow: 0 3px 0 var(--color-success-dark);
+  }
+
+  .btn-outline {
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+  }
+
+  .btn-soft {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    border: 2px solid #CFDDFC;
+  }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .tab-btn {
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    font-size: 20px;
+    padding: 12px;
+  }
+
+  .tab-btn.is-active {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    border-color: var(--color-primary-dark);
+  }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .clock-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: 20px;
+    align-items: center;
+  }
+
+  .clock-stage {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #analogClockSvg {
+    width: 100%;
+    max-width: 340px;
+    height: auto;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+  }
+
+  #analogClockSvg:active {
+    cursor: grabbing;
+  }
+
+  .digital-panel {
+    background: var(--color-primary-soft);
+    border: 2px solid #C8D8FA;
+    border-radius: 16px;
+    padding: 14px 18px;
+    text-align: center;
+    margin-bottom: 12px;
+  }
+
+  .digital-time-large {
+    font-size: 36px;
+    font-weight: 800;
+    color: var(--color-primary-dark);
+    margin: 4px 0;
+  }
+
+  .elapsed-panel {
+    background: var(--color-accent-soft);
+    border: 2px solid var(--color-accent);
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+  }
+
+  .step-buttons-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .challenge-choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .choice-btn {
+    background: var(--color-bg);
+    border: 2px solid var(--color-primary);
+    padding: 14px;
+    font-size: 22px;
+  }
+
+  .choice-btn:hover {
+    background: var(--color-primary-soft);
+  }
+
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+
+  .feedback-box.is-ok {
+    background: var(--color-success-soft);
+    border: 2px solid var(--color-success);
+    color: #115E3E;
+  }
+
+  .feedback-box.is-ng {
+    background: var(--color-danger-soft);
+    border: 2px solid var(--color-danger);
+    color: #8E2424;
+  }
+
+  .progress-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .q-pill {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+
+  .q-pill.is-current {
+    background: var(--color-primary);
+    color: #FFFFFF;
+    border-color: var(--color-primary-dark);
+  }
+
+  .q-pill.is-cleared {
+    background: var(--color-success-soft);
+    border-color: var(--color-success);
+    color: #116242;
+  }
+
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1200;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+
+  @media (max-width: 820px) {
+    .clock-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">🕰️</div>
+      <div>
+        <h1 class="brand-title">とけい・時間マスター</h1>
+        <p class="brand-sub">はりを うごかして「なんじ なんぷん」と「時間のすすみかた」を はっけん！（小1〜3 算数）</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="scoreBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800; font-size:17px;">★ クリア 0 / 8</span>
+      <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 おと オン</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="モードきりかえ">
+    <button type="button" id="tabExploreBtn" class="tab-btn is-active">🖐️ さわって じっけんモード</button>
+    <button type="button" id="tabChallengeBtn" class="tab-btn">🏆 チャレンジ もんだい（8もん）</button>
+  </nav>
+
+  <div class="card">
+    <div class="clock-layout">
+      <!-- 左：インタラクティブ時計SVG -->
+      <div class="clock-stage">
+        <svg id="analogClockSvg" viewBox="0 0 320 320" aria-label="アナログとけい">
+          <circle cx="160" cy="160" r="146" fill="#FFFFFF" stroke="#4F7CFF" stroke-width="8"/>
+          <path id="elapsedSectorPath" d="" fill="rgba(255, 181, 71, 0.35)" stroke="#FFB547" stroke-width="2"/>
+          <g id="clockTicksGroup"></g>
+          <g id="clockNumbersGroup"></g>
+          <!-- スタート時刻のゴースト針 -->
+          <line id="startGhostHand" x1="160" y1="160" x2="160" y2="54" stroke="#FFB547" stroke-width="4" stroke-dasharray="6 4" stroke-linecap="round" style="display:none;"/>
+          <!-- みじかい針（時針） -->
+          <line id="hourHandLine" x1="160" y1="160" x2="160" y2="82" stroke="#FF6B6B" stroke-width="10" stroke-linecap="round"/>
+          <!-- ながい針（分針） -->
+          <line id="minuteHandLine" x1="160" y1="160" x2="160" y2="42" stroke="#4F7CFF" stroke-width="7" stroke-linecap="round"/>
+          <circle id="minuteHandKnob" cx="160" cy="42" r="14" fill="#4F7CFF" stroke="#FFFFFF" stroke-width="3"/>
+          <circle cx="160" cy="160" r="9" fill="#2B2D42"/>
+        </svg>
+        <div style="font-size:16px; color:var(--color-text-muted); text-align:center;">
+          💡 青い「ながい はり」を ゆびや マウスで くるくる まわせるよ！
+        </div>
+      </div>
+
+      <!-- 右：実験パネル / 問題パネル切替 -->
+      <div>
+        <!-- さわって実験パネル -->
+        <div id="panelExplore">
+          <div class="digital-panel">
+            <div style="font-size:16px; font-weight:700; color:var(--color-text-muted);">いまの じこく（デジタルとけい）</div>
+            <div class="digital-time-large" id="digitalTimeText">3じ 00ふん</div>
+            <div id="clockHintReading" style="font-size:17px; color:var(--color-text);">みじかい はりは「3」、ながい はりは「0（12）」</div>
+          </div>
+
+          <div class="elapsed-panel">
+            <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+              <strong>⏱️ 時間の ものさし（なんぷん すすんだ？）</strong>
+              <button type="button" id="setStartAnchorBtn" class="btn-accent" style="min-height:42px; padding:6px 12px; font-size:16px;">📌 いまを スタートにする</button>
+            </div>
+            <div id="elapsedTimeSummary" style="font-size:19px; font-weight:700;">スタート（3じ 00ふん）から：0ふん</div>
+          </div>
+
+          <div style="font-weight:700; margin-bottom:6px; font-size:17px;">ボタンで はりを うごかす：</div>
+          <div class="step-buttons-grid">
+            <button type="button" class="btn-soft" data-step-min="1">＋1ふん</button>
+            <button type="button" class="btn-soft" data-step-min="5">＋5ふん</button>
+            <button type="button" class="btn-soft" data-step-min="10">＋10ぷん</button>
+            <button type="button" class="btn-soft" data-step-min="30">＋30ぷん</button>
+            <button type="button" class="btn-outline" data-step-min="-5">ー5ふん</button>
+            <button type="button" class="btn-outline" data-step-min="-10">ー10ぷん</button>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <button type="button" id="toggleMinuteLabelsBtn" class="btn-outline">🔢「5・10・15…」のガイド：オン</button>
+            <button type="button" id="randomTimeBtn" class="btn-outline">🎲 ランダムな じこく</button>
+          </div>
+        </div>
+
+        <!-- チャレンジ問題パネル -->
+        <div id="panelChallenge" style="display:none;">
+          <div class="progress-pills" id="questionPills"></div>
+          <div style="background:var(--color-primary-soft); border:2px solid #CFDDFC; border-radius:14px; padding:14px 16px;">
+            <div id="challengeCategoryBadge" style="font-size:15px; font-weight:800; color:var(--color-primary-dark); margin-bottom:4px;"></div>
+            <h2 id="challengePromptText" style="margin:0; font-size:23px;"></h2>
+          </div>
+
+          <!-- 4択ボタン領域 -->
+          <div id="challengeChoicesBox" class="challenge-choice-grid"></div>
+
+          <!-- 針あわせ問題の操作領域 -->
+          <div id="challengeHandSetBox" style="display:none; margin:14px 0;">
+            <p style="margin:0 0 10px; font-size:18px;">左のとけいの はりを まわすか、下のボタンで あわせてね！</p>
+            <div class="step-buttons-grid">
+              <button type="button" class="btn-soft" data-step-min="5">＋5ふん</button>
+              <button type="button" class="btn-soft" data-step-min="15">＋15ふん</button>
+              <button type="button" class="btn-soft" data-step-min="60">＋1じかん</button>
+              <button type="button" class="btn-outline" data-step-min="-5">ー5ふん</button>
+              <button type="button" class="btn-outline" data-step-min="-15">ー15ふん</button>
+              <button type="button" class="btn-outline" data-step-min="-60">ー1じかん</button>
+            </div>
+            <button type="button" id="submitHandAnswerBtn" class="btn-primary" style="width:100%;">✅ この じこくで こたえあわせ！</button>
+          </div>
+
+          <div id="challengeFeedbackBox" class="feedback-box" style="display:none;"></div>
+
+          <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+            <button type="button" id="challengeHintBtn" class="btn-accent">💡 ヒント</button>
+            <button type="button" id="nextChallengeBtn" class="btn-success">つぎの もんだい ▶</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * localStorageの例外に備えた安全なストレージラッパーを生成する
+ * @param {Storage|null} storageBackend localStorageインスタンス
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__clock_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') {
+        storageBackend.removeItem('__clock_probe__');
+      }
+      canUseBackend = true;
+    } catch (err) {
+      canUseBackend = false;
+    }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+/**
+ * 12時間制（720分周期）に分を正規化する
+ * @param {number} totalMinutes 任意の分
+ * @returns {number} 0〜719の正規化された分
+ */
+function normalizeMinutes(totalMinutes) {
+  const num = Number(totalMinutes) || 0;
+  return ((Math.round(num) % 720) + 720) % 720;
+}
+
+/**
+ * 総分数（0〜719）から時・分・表示テキスト・針の角度を計算する
+ * @param {number} totalMinutes 総分数
+ * @returns {{ normalized: number, hours: number, minutes: number, text: string, paddedText: string, hourAngle: number, minuteAngle: number }}
+ */
+function formatClockTime(totalMinutes) {
+  const norm = normalizeMinutes(totalMinutes);
+  const rawHour = Math.floor(norm / 60);
+  const hours = rawHour === 0 ? 12 : rawHour;
+  const minutes = norm % 60;
+  const paddedMin = minutes < 10 ? '0' + minutes : String(minutes);
+  const minuteAngle = minutes * 6;
+  const hourAngle = (rawHour * 30) + (minutes * 0.5);
+
+  return {
+    normalized: norm,
+    hours: hours,
+    minutes: minutes,
+    text: hours + 'じ ' + minutes + 'ふん',
+    paddedText: hours + ':' + paddedMin,
+    hourAngle: hourAngle,
+    minuteAngle: minuteAngle
+  };
+}
+
+/**
+ * 開始時刻から現在時刻までの経過時間（12時間時計の前進差分）を計算する
+ * @param {number} startMinutes 開始時刻（分）
+ * @param {number} currentMinutes 現在時刻（分）
+ * @returns {{ totalMinutes: number, hours: number, minutes: number, label: string }}
+ */
+function calculateElapsedDuration(startMinutes, currentMinutes) {
+  const startNorm = normalizeMinutes(startMinutes);
+  const currNorm = normalizeMinutes(currentMinutes);
+  const diff = (currNorm - startNorm + 720) % 720;
+  const hrs = Math.floor(diff / 60);
+  const mins = diff % 60;
+  let label = '';
+  if (diff === 0) {
+    label = '0ふん';
+  } else if (hrs === 0) {
+    label = mins + 'ふん';
+  } else if (mins === 0) {
+    label = hrs + 'じかん（' + diff + 'ふん）';
+  } else {
+    label = hrs + 'じかん ' + mins + 'ふん（ぜんぶで ' + diff + 'ふん）';
+  }
+  return {
+    totalMinutes: diff,
+    hours: hrs,
+    minutes: mins,
+    label: label
+  };
+}
+
+/**
+ * 時計文字盤上の経過扇形SVGパス文字列を生成する
+ * @param {number} cx 中心X
+ * @param {number} cy 中心Y
+ * @param {number} radius 半径
+ * @param {number} startAngleDeg 開始角度（12時方向を0度とした時計回り角度）
+ * @param {number} sweepAngleDeg 角度幅（0〜360度）
+ * @returns {string} SVG path d属性
+ */
+function buildSectorPath(cx, cy, radius, startAngleDeg, sweepAngleDeg) {
+  if (!sweepAngleDeg || sweepAngleDeg <= 0) {
+    return '';
+  }
+  const clampedSweep = Math.min(359.9, Math.max(0, sweepAngleDeg));
+  const startRad = ((startAngleDeg - 90) * Math.PI) / 180;
+  const endRad = ((startAngleDeg + clampedSweep - 90) * Math.PI) / 180;
+  const x1 = cx + radius * Math.cos(startRad);
+  const y1 = cy + radius * Math.sin(startRad);
+  const x2 = cx + radius * Math.cos(endRad);
+  const y2 = cy + radius * Math.sin(endRad);
+  const largeArc = clampedSweep > 180 ? 1 : 0;
+  return (
+    'M ' + cx + ' ' + cy +
+    ' L ' + x1.toFixed(2) + ' ' + y1.toFixed(2) +
+    ' A ' + radius + ' ' + radius + ' 0 ' + largeArc + ' 1 ' + x2.toFixed(2) + ' ' + y2.toFixed(2) +
+    ' Z'
+  );
+}
+
+/**
+ * チャレンジ問題バンク（全8問：よみかた・針あわせ・タイムマシン）
+ */
+const CLOCK_CHALLENGES = [
+  {
+    id: 'clock_q1',
+    type: 'read',
+    category: '小1・とけいの よみかた',
+    initialMinutes: 4 * 60 + 30,
+    prompt: 'とけいは いま なんじ なんぷん ですか？',
+    choices: ['4じ 30ぷん', '4じ 6ぷん', '5じ 30ぷん', '6じ 20ぷん'],
+    correctIndex: 0,
+    hint: 'ながい はりが「6」のときは、5×6＝30ぷん だよ！'
+  },
+  {
+    id: 'clock_q2',
+    type: 'read',
+    category: '小1〜2・ひっかけ注意！',
+    initialMinutes: 9 * 60 + 55,
+    prompt: 'とけいは いま なんじ なんぷん？（みじかい はりに ちゅうい！）',
+    choices: ['10じ 55ふん', '9じ 55ふん', '9じ 11ふん', '11じ 50ぷん'],
+    correctIndex: 1,
+    hint: 'もうすぐ 10じ だけど、まだ 10じには なっていないよ。9じ 55ふん だね！'
+  },
+  {
+    id: 'clock_q3',
+    type: 'set_hand',
+    category: '小1〜2・はりを あわせよう',
+    initialMinutes: 2 * 60,
+    targetMinutes: 2 * 60 + 25,
+    prompt: 'とけいの はりを うごかして「2じ 25ふん」に あわせよう！',
+    hint: 'みじかい はりは 2と3のあいだ、ながい はりは「5（25ふん）」に あわせよう！'
+  },
+  {
+    id: 'clock_q4',
+    type: 'set_hand',
+    category: '小2・はりを あわせよう',
+    initialMinutes: 7 * 60,
+    targetMinutes: 7 * 60 + 45,
+    prompt: 'とけいの はりを うごかして「7じ 45ふん」に あわせよう！',
+    hint: 'ながい はりの「9」が 45ふん だよ！'
+  },
+  {
+    id: 'clock_q5',
+    type: 'read',
+    category: '小2・なんぷん後かな？',
+    initialMinutes: 3 * 60 + 10,
+    prompt: 'いまは「3じ 10ぷん」です。これから 30ぷん おやつを 食べると、おわるのは なんじ なんぷん？',
+    choices: ['3じ 30ぷん', '3じ 40ぷん', '4じ 10ぷん', '4じ 00ふん'],
+    correctIndex: 1,
+    hint: '10ぷん に 30ぷん を たすと 40ぷん になるね！'
+  },
+  {
+    id: 'clock_q6',
+    type: 'read',
+    category: '小2〜3・じかんを またぐ問題',
+    initialMinutes: 8 * 60 + 40,
+    prompt: 'いまは「8じ 40ぷん」です。35ふん後は なんじ なんぷん になる？',
+    choices: ['8じ 75ふん', '9じ 05ふん', '9じ 15ふん', '9じ 25ふん'],
+    correctIndex: 2,
+    hint: '8じ40ぷん から 20ぷん で「9じちょうど」。のこりの 15ふん を すすめよう！'
+  },
+  {
+    id: 'clock_q7',
+    type: 'set_hand',
+    category: '小2〜3・タイムマシンではりあわせ',
+    initialMinutes: 10 * 60 + 15,
+    targetMinutes: 9 * 60 + 50,
+    prompt: 'いまは「10じ 15ふん」です。その「25ふん前」の じこくに はりを もどそう！',
+    hint: '15ふん もどると 10じ00ふん。そこから あと10ぷん もどると…？'
+  },
+  {
+    id: 'clock_q8',
+    type: 'read',
+    category: '小3・かかった じかん',
+    initialMinutes: 1 * 60 + 20,
+    prompt: '「1じ 20ぷん」から「2じ 10ぷん」まで 本を よみました。なんぷん間 よみましたか？',
+    choices: ['30ぷん間', '40ぷん間', '50ぷん間', '1じかん 10ぷん間'],
+    correctIndex: 2,
+    hint: '1じ20ぷん から 2じ までが 40ぷん。さらに 10ぷん すすむので 40＋10＝50ぷん間！'
+  }
+];
+
+/**
+ * チャレンジ問題の正誤を判定する
+ * @param {Object} question 問題オブジェクト
+ * @param {number|null} selectedChoiceIndex 選択された4択インデックス
+ * @param {number} currentClockMinutes 現在の時計の分数
+ * @returns {{ isCorrect: boolean, message: string }}
+ */
+function evaluateClockChallenge(question, selectedChoiceIndex, currentClockMinutes) {
+  if (!question) {
+    return { isCorrect: false, message: '' };
+  }
+  if (question.type === 'set_hand') {
+    const normCurrent = normalizeMinutes(currentClockMinutes);
+    const normTarget = normalizeMinutes(question.targetMinutes);
+    const isCorrect = normCurrent === normTarget;
+    const targetInfo = formatClockTime(normTarget);
+    const currentInfo = formatClockTime(normCurrent);
+    return {
+      isCorrect: isCorrect,
+      message: isCorrect
+        ? '〇 大せいかい！ ぴったり「' + targetInfo.text + '」に あわせられたね！'
+        : '× おしい！ いまは「' + currentInfo.text + '」だよ。' + question.hint
+    };
+  }
+  const isCorrect = selectedChoiceIndex === question.correctIndex;
+  return {
+    isCorrect: isCorrect,
+    message: isCorrect
+      ? '〇 大せいかい！「' + question.choices[question.correctIndex] + '」で バッチリ！'
+      : '× おしい！ ヒント：' + question.hint
+  };
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initClockApp() {
+  if (typeof document === 'undefined' || !document.getElementById('analogClockSvg')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+  const STORAGE_KEY_CLEARED = 'clock_time_master_cleared_v1';
+  const STORAGE_KEY_SOUND = 'clock_time_master_sound_v1';
+
+  const state = {
+    mode: 'explore',
+    currentMinutes: 3 * 60,
+    startAnchorMinutes: 3 * 60,
+    showMinuteLabels: true,
+    soundEnabled: safeStorage.getItem(STORAGE_KEY_SOUND) !== 'false',
+    isDraggingHand: false,
+    currentQuestionIndex: 0,
+    clearedIds: []
+  };
+
+  try {
+    const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY_CLEARED) || '[]');
+    if (Array.isArray(saved)) {
+      state.clearedIds = saved;
+    }
+  } catch (err) {
+    state.clearedIds = [];
+  }
+
+  let audioCtx = null;
+  function playTone(freq, duration, volume) {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(volume || 0.06, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.1));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.1));
+    } catch (err) {}
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function buildClockFaceDial() {
+    const ticksG = document.getElementById('clockTicksGroup');
+    const numsG = document.getElementById('clockNumbersGroup');
+    ticksG.innerHTML = '';
+    numsG.innerHTML = '';
+
+    for (let m = 0; m < 60; m += 1) {
+      const angleRad = ((m * 6 - 90) * Math.PI) / 180;
+      const isMajor = m % 5 === 0;
+      const rOuter = 138;
+      const rInner = isMajor ? 125 : 132;
+      const x1 = 160 + rInner * Math.cos(angleRad);
+      const y1 = 160 + rInner * Math.sin(angleRad);
+      const x2 = 160 + rOuter * Math.cos(angleRad);
+      const y2 = 160 + rOuter * Math.sin(angleRad);
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1.toFixed(1));
+      line.setAttribute('y1', y1.toFixed(1));
+      line.setAttribute('x2', x2.toFixed(1));
+      line.setAttribute('y2', y2.toFixed(1));
+      line.setAttribute('stroke', isMajor ? '#2B2D42' : '#A5B4D4');
+      line.setAttribute('stroke-width', isMajor ? '3.5' : '1.5');
+      ticksG.appendChild(line);
+    }
+
+    for (let h = 1; h <= 12; h += 1) {
+      const angleRad = ((h * 30 - 90) * Math.PI) / 180;
+      const rHour = 102;
+      const hx = 160 + rHour * Math.cos(angleRad);
+      const hy = 160 + rHour * Math.sin(angleRad) + 7;
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', hx.toFixed(1));
+      text.setAttribute('y', hy.toFixed(1));
+      text.setAttribute('text-anchor', 'middle');
+      text.setAttribute('font-size', '22');
+      text.setAttribute('font-weight', '800');
+      text.setAttribute('fill', '#2B2D42');
+      text.textContent = String(h);
+      numsG.appendChild(text);
+
+      if (state.showMinuteLabels) {
+        const minVal = (h * 5) % 60;
+        const rMin = 154;
+        const mx = 160 + rMin * Math.cos(angleRad);
+        const my = 160 + rMin * Math.sin(angleRad) + 4;
+        const mText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        mText.setAttribute('x', mx.toFixed(1));
+        mText.setAttribute('y', my.toFixed(1));
+        mText.setAttribute('text-anchor', 'middle');
+        mText.setAttribute('font-size', '12');
+        mText.setAttribute('font-weight', '700');
+        mText.setAttribute('fill', '#355EE0');
+        mText.textContent = String(minVal);
+        numsG.appendChild(mText);
+      }
+    }
+  }
+
+  function renderClockHands() {
+    const info = formatClockTime(state.currentMinutes);
+    const hourRad = ((info.hourAngle - 90) * Math.PI) / 180;
+    const minRad = ((info.minuteAngle - 90) * Math.PI) / 180;
+
+    const hx = 160 + 74 * Math.cos(hourRad);
+    const hy = 160 + 74 * Math.sin(hourRad);
+    const mx = 160 + 114 * Math.cos(minRad);
+    const my = 160 + 114 * Math.sin(minRad);
+
+    const hourLine = document.getElementById('hourHandLine');
+    hourLine.setAttribute('x2', hx.toFixed(2));
+    hourLine.setAttribute('y2', hy.toFixed(2));
+
+    const minLine = document.getElementById('minuteHandLine');
+    minLine.setAttribute('x2', mx.toFixed(2));
+    minLine.setAttribute('y2', my.toFixed(2));
+
+    const knob = document.getElementById('minuteHandKnob');
+    knob.setAttribute('cx', mx.toFixed(2));
+    knob.setAttribute('cy', my.toFixed(2));
+
+    document.getElementById('digitalTimeText').textContent = info.text + '（' + info.paddedText + '）';
+    document.getElementById('clockHintReading').textContent =
+      'みじかい はりは「' + info.hours + '」、ながい はりは「' + info.minutes + 'ふん」';
+
+    // スタートからの経過扇形を描画
+    const startInfo = formatClockTime(state.startAnchorMinutes);
+    const elapsed = calculateElapsedDuration(state.startAnchorMinutes, state.currentMinutes);
+    const sectorEl = document.getElementById('elapsedSectorPath');
+    const ghostEl = document.getElementById('startGhostHand');
+
+    if (state.mode === 'explore' && elapsed.totalMinutes > 0) {
+      const sweepDeg = Math.min(359.9, (elapsed.totalMinutes % 60 === 0 && elapsed.totalMinutes > 0) ? 359.9 : (elapsed.totalMinutes % 60) * 6);
+      sectorEl.setAttribute('d', buildSectorPath(160, 160, 118, startInfo.minuteAngle, sweepDeg));
+      const ghostRad = ((startInfo.minuteAngle - 90) * Math.PI) / 180;
+      ghostEl.setAttribute('x2', (160 + 110 * Math.cos(ghostRad)).toFixed(2));
+      ghostEl.setAttribute('y2', (160 + 110 * Math.sin(ghostRad)).toFixed(2));
+      ghostEl.style.display = 'block';
+    } else {
+      sectorEl.setAttribute('d', '');
+      ghostEl.style.display = 'none';
+    }
+
+    document.getElementById('elapsedTimeSummary').textContent =
+      'スタート（' + startInfo.text + '）から：' + elapsed.label;
+    document.getElementById('scoreBadge').textContent =
+      '★ クリア ' + state.clearedIds.length + ' / ' + CLOCK_CHALLENGES.length;
+  }
+
+  function renderChallengeView() {
+    const q = CLOCK_CHALLENGES[state.currentQuestionIndex];
+    const pillsEl = document.getElementById('questionPills');
+    pillsEl.innerHTML = '';
+    CLOCK_CHALLENGES.forEach(function (item, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = state.clearedIds.indexOf(item.id) !== -1;
+      btn.className = 'q-pill' + (idx === state.currentQuestionIndex ? ' is-current' : '') + (isCleared ? ' is-cleared' : '');
+      btn.textContent = (isCleared ? '★' : '') + '第' + (idx + 1) + '問';
+      btn.addEventListener('click', function () {
+        playTone(520, 0.07, 0.05);
+        loadChallengeQuestion(idx);
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    document.getElementById('challengeCategoryBadge').textContent = q.category;
+    document.getElementById('challengePromptText').textContent = q.prompt;
+    document.getElementById('challengeFeedbackBox').style.display = 'none';
+
+    const choicesBox = document.getElementById('challengeChoicesBox');
+    const handSetBox = document.getElementById('challengeHandSetBox');
+
+    if (q.type === 'set_hand') {
+      choicesBox.style.display = 'none';
+      handSetBox.style.display = 'block';
+    } else {
+      choicesBox.style.display = 'grid';
+      handSetBox.style.display = 'none';
+      choicesBox.innerHTML = '';
+      q.choices.forEach(function (choiceLabel, cIdx) {
+        const cBtn = document.createElement('button');
+        cBtn.type = 'button';
+        cBtn.className = 'choice-btn';
+        cBtn.textContent = choiceLabel;
+        cBtn.addEventListener('click', function () {
+          handleChallengeAnswer(cIdx);
+        });
+        choicesBox.appendChild(cBtn);
+      });
+    }
+  }
+
+  function loadChallengeQuestion(index) {
+    state.currentQuestionIndex = index;
+    const q = CLOCK_CHALLENGES[index];
+    state.currentMinutes = q.initialMinutes;
+    renderClockHands();
+    renderChallengeView();
+  }
+
+  function handleChallengeAnswer(choiceIdx) {
+    const q = CLOCK_CHALLENGES[state.currentQuestionIndex];
+    const result = evaluateClockChallenge(q, choiceIdx, state.currentMinutes);
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box ' + (result.isCorrect ? 'is-ok' : 'is-ng');
+    fb.textContent = result.message;
+
+    if (result.isCorrect) {
+      playTone(660, 0.12, 0.08);
+      setTimeout(function () { playTone(880, 0.2, 0.09); }, 110);
+      triggerConfetti();
+      if (state.clearedIds.indexOf(q.id) === -1) {
+        state.clearedIds.push(q.id);
+        safeStorage.setItem(STORAGE_KEY_CLEARED, JSON.stringify(state.clearedIds));
+      }
+      renderClockHands();
+      renderChallengeView();
+      fb.style.display = 'block';
+    } else {
+      playTone(330, 0.18, 0.06);
+    }
+  }
+
+  // SVGポインター回転操作
+  const svgEl = document.getElementById('analogClockSvg');
+  function updateClockFromPointer(clientX, clientY) {
+    const rect = svgEl.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    let deg = (Math.atan2(dy, dx) * 180) / Math.PI + 90;
+    if (deg < 0) deg += 360;
+    const newMinuteInHour = Math.round(deg / 6) % 60;
+    const oldInfo = formatClockTime(state.currentMinutes);
+    const oldMin = oldInfo.minutes;
+    let delta = newMinuteInHour - oldMin;
+    if (delta > 30) delta -= 60;
+    if (delta < -30) delta += 60;
+    if (delta !== 0) {
+      state.currentMinutes = normalizeMinutes(state.currentMinutes + delta);
+      playTone(480 + (newMinuteInHour * 4), 0.03, 0.03);
+      renderClockHands();
+    }
+  }
+
+  svgEl.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    state.isDraggingHand = true;
+    if (typeof svgEl.setPointerCapture === 'function') {
+      try { svgEl.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    updateClockFromPointer(e.clientX, e.clientY);
+  });
+  svgEl.addEventListener('pointermove', function (e) {
+    if (!state.isDraggingHand) return;
+    e.preventDefault();
+    updateClockFromPointer(e.clientX, e.clientY);
+  });
+  svgEl.addEventListener('pointerup', function () { state.isDraggingHand = false; });
+  svgEl.addEventListener('pointercancel', function () { state.isDraggingHand = false; });
+
+  // イベント登録
+  document.querySelectorAll('[data-step-min]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const step = Number(btn.dataset.stepMin) || 0;
+      state.currentMinutes = normalizeMinutes(state.currentMinutes + step);
+      playTone(540, 0.06, 0.05);
+      renderClockHands();
+    });
+  });
+
+  document.getElementById('setStartAnchorBtn').addEventListener('click', function () {
+    state.startAnchorMinutes = state.currentMinutes;
+    playTone(620, 0.09, 0.07);
+    renderClockHands();
+  });
+
+  document.getElementById('toggleMinuteLabelsBtn').addEventListener('click', function (e) {
+    state.showMinuteLabels = !state.showMinuteLabels;
+    e.currentTarget.textContent = '🔢「5・10・15…」のガイド：' + (state.showMinuteLabels ? 'オン' : 'オフ');
+    playTone(520, 0.06, 0.05);
+    buildClockFaceDial();
+  });
+
+  document.getElementById('randomTimeBtn').addEventListener('click', function () {
+    const randomFiveMin = Math.floor(Math.random() * 144) * 5;
+    state.currentMinutes = randomFiveMin;
+    state.startAnchorMinutes = randomFiveMin;
+    playTone(580, 0.08, 0.06);
+    renderClockHands();
+  });
+
+  document.getElementById('tabExploreBtn').addEventListener('click', function () {
+    state.mode = 'explore';
+    document.getElementById('tabExploreBtn').classList.add('is-active');
+    document.getElementById('tabChallengeBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'block';
+    document.getElementById('panelChallenge').style.display = 'none';
+    playTone(520, 0.06, 0.05);
+    renderClockHands();
+  });
+
+  document.getElementById('tabChallengeBtn').addEventListener('click', function () {
+    state.mode = 'challenge';
+    document.getElementById('tabChallengeBtn').classList.add('is-active');
+    document.getElementById('tabExploreBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'none';
+    document.getElementById('panelChallenge').style.display = 'block';
+    playTone(520, 0.06, 0.05);
+    loadChallengeQuestion(state.currentQuestionIndex);
+  });
+
+  document.getElementById('submitHandAnswerBtn').addEventListener('click', function () {
+    handleChallengeAnswer(null);
+  });
+
+  document.getElementById('challengeHintBtn').addEventListener('click', function () {
+    const q = CLOCK_CHALLENGES[state.currentQuestionIndex];
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box is-ok';
+    fb.textContent = '💡 ヒント：' + q.hint;
+    playTone(600, 0.07, 0.05);
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', function () {
+    const nextIdx = (state.currentQuestionIndex + 1) % CLOCK_CHALLENGES.length;
+    playTone(560, 0.07, 0.05);
+    loadChallengeQuestion(nextIdx);
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function (e) {
+    state.soundEnabled = !state.soundEnabled;
+    safeStorage.setItem(STORAGE_KEY_SOUND, state.soundEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.soundEnabled ? '🔊 おと オン' : '🔇 おと オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  });
+
+  buildClockFaceDial();
+  renderClockHands();
+})();
+</script>
+</body>
+</html>

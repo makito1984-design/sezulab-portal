@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google AI Pro「画像・動画生成」徹底深掘りガイド｜初心者でもわかるクリエイティブ全機能</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（教育AIカンパニー標準）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #2B2354 0%, #151B30 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 92, 252, 0.1) 0%, rgba(124, 92, 252, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .section-pill.red {
+      background: var(--color-danger-soft);
+      color: #B71C1C;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27.5px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 13px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.purple {
+      background: linear-gradient(90deg, #F3EFFF 0%, #FDFBFF 100%);
+      border-color: var(--color-purple);
+      color: #3E21A8;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+    }
+
+    .key-banner.purple .banner-badge {
+      background: var(--color-purple);
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-purple);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: #F8FAFF;
+      border: 1px dashed #B8CAFF;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.orange {
+      background: #FFF9F0;
+      border-color: #F6C376;
+      color: #8A4600;
+    }
+
+    .example-box.green {
+      background: #F2FBF7;
+      border-color: #8CE0BD;
+      color: #0F5E3E;
+    }
+
+    .example-box.purple {
+      background: #F8F5FF;
+      border-color: #C3B2FF;
+      color: #4326B8;
+    }
+
+    .prompt-box {
+      background: #1E293B;
+      color: #F8FAFC;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      border-left: 4px solid var(--color-accent-light);
+    }
+
+    .icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    /* 表紙スタイル */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #F3EFFF 52%, #FFF5E5 100%);
+      padding: 36px 50px 24px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.12fr 1.08fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: #4C2EC9;
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 40px;
+      line-height: 1.25;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-word {
+      color: #7C5CFC;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 18px 0;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14px;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 16px 36px rgba(76, 46, 201, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-purple);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #6644E8;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-purple);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-purple);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：Google AI Pro 画像・動画生成 徹底深掘りガイド"
+        data-notes="このスライドでは、Google AI Proの中でも特に進化が目覚ましい『画像生成・動画生成（クリエイティブ機能）』だけに焦点を当てて、どんなツールがあり、初心者でもどうすれば思い通りのイラストや動画が作れるのかを徹底的に深掘りします。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">🎨🎬 テーマ別・徹底深掘りスライド（初心者向け図解＆実例つき）</div>
+            <h1 class="cover-title">
+              Google AI Pro<br>
+              <span class="accent-word">「画像・動画の生成」</span><br>
+              徹底深掘りガイド
+            </h1>
+            <p class="cover-subtitle">
+              挿絵イラスト・4コマ漫画から、音付きのリアル動画（Veo）、<br>
+              毎月1,000クレジットの映像スタジオ「Google Flow」まで完全解説！
+            </p>
+            <div class="cover-meta">
+              <div>🎨 <strong>画像生成</strong>：Nano Banana / Imagen / Whisk（文字入れ・キャラ固定・画像合体）</div>
+              <div>🎬 <strong>動画生成</strong>：Veo / Google Flow / Google Vids / Google フォト（毎月約50本生成OK）</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div style="font-size: 16px; font-weight: 800; color: #4C2EC9; text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #DCE4F5;">
+              📌 このスライドで深掘りする内容（全10ページ）
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+              <div style="background: #F8F5FF; border: 1.5px solid #D8CEFF; border-radius: 14px; padding: 12px 14px;">
+                <div style="font-size: 13px; font-weight: 800; color: #7C5CFC; margin-bottom: 6px;">🎨 前半：画像の生成と編集</div>
+                <ul class="clean-list" style="gap: 6px;">
+                  <li style="font-size: 13.5px;">● <strong>会話で手直し＆同じキャラ維持</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>日本語の文字入り図解・ポスター</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>3枚の画像を合体（Whisk方式）</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>コピペで使える画像プロンプト4選</strong></li>
+                </ul>
+              </div>
+              <div style="background: #FFF9F0; border: 1.5px solid #F9D89C; border-radius: 14px; padding: 12px 14px;">
+                <div style="font-size: 13px; font-weight: 800; color: #D97706; margin-bottom: 6px;">🎬 後半：動画の生成と編集</div>
+                <ul class="clean-list" style="gap: 6px;">
+                  <li style="font-size: 13.5px;">● <strong>効果音も同時生成する「Veo」</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>Google Flowと1,000枠の使い道</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>Google Vids ＆ フォトAI編集</strong></li>
+                  <li style="font-size: 13.5px;">● <strong>失敗しない動画プロンプトの公式</strong></li>
+                </ul>
+              </div>
+            </div>
+            <div style="background: #EEF3FF; border-radius: 12px; padding: 10px 14px; font-size: 13.5px; color: #1E3A8A; font-weight: 700; text-align: center;">
+              💡 絵心や動画編集ソフトの知識は一切不要！「日本語の会話」だけで作れます
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ Google AI Pro「画像・動画生成」深掘りスライド</span>
+          <span class="page-number">1 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：全体マップ｜画像・動画を作る「5つの道具」と使い分け
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="全体マップ：画像・動画を作る5つの道具と使い分け"
+        data-notes="最初に全体マップです。Google AI Proで画像や動画を作るとき、実は『5つの道具（窓口）』があります。この表を見れば『イラストならGeminiチャット』『本格ショート動画ならGoogle Flow』『説明スライド動画ならGoogle Vids』と迷わず使い分けられます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">01 ｜ 全体マップ（5つの道具の使い分け）</span>
+          <h2 class="slide-title">どれを使えばいい？画像・動画を作る「5つの道具」早見マップ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            「名前がいろいろあって迷う…」という方も安心！<strong>作りたいものに合わせて次の5つの窓口を選ぶだけ</strong>です。
+          </div>
+
+          <div style="display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; flex: 1;">
+            <!-- 1. Geminiチャット -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 11.5px; font-weight: 800; color: var(--color-primary);">① いちばん手軽な窓口</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #1E3A8A;">Gemini チャット<br><span style="font-size: 12px; color: #52607A;">(Nano Banana / Imagen)</span></h3>
+              <div style="background: var(--color-primary-soft); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; color: #1E3A8A; text-align: center;">
+                🎨 イラスト・図解・文字入れ
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--color-text);">
+                普段のGeminiチャットで「〜の絵を描いて」「ここを直して」と会話するだけで挿絵や図解が完成！
+              </p>
+              <div class="example-box" style="font-size: 12px; padding: 6px 8px;">
+                <strong>消費枠</strong>：クレジット消費なし（0枠）でたっぷり生成OK
+              </div>
+            </div>
+
+            <!-- 2. Whisk / 画像ミックス -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 11.5px; font-weight: 800; color: var(--color-purple);">② 言葉いらずの画像合体</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #4C2EC9;">Whisk / 素材合体<br><span style="font-size: 12px; color: #52607A;">(Google Labs / Flow)</span></h3>
+              <div style="background: var(--color-purple-soft); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; color: #4C2EC9; text-align: center;">
+                🧩 キャラ×背景×画風を合体
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--color-text);">
+                文章で説明する代わりに「キャラ画像」「背景画像」「画風画像」をポンと入れて新しい1枚に合成！
+              </p>
+              <div class="example-box purple" style="font-size: 12px; padding: 6px 8px;">
+                <strong>強み</strong>：手持ちキャラの顔を固定したまま別場面へ！
+              </div>
+            </div>
+
+            <!-- 3. Google Flow (Veo) -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 11.5px; font-weight: 800; color: #D97706;">③ 本格AIショート動画</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #9A4E00;">Google Flow<br><span style="font-size: 12px; color: #52607A;">(動画生成AI「Veo」搭載)</span></h3>
+              <div style="background: var(--color-accent-soft); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; color: #9A4E00; text-align: center;">
+                🎬 音声つき動画・映画風映像
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--color-text);">
+                言葉や1枚のイラストから、リアルに動く映像と「効果音・環境音」を同時に生み出す映像制作スタジオ。
+              </p>
+              <div class="example-box orange" style="font-size: 12px; padding: 6px 8px;">
+                <strong>特典</strong>：毎月1,000クレジット付与（月約50本生成可）
+              </div>
+            </div>
+
+            <!-- 4. Google Vids -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-success);">
+              <div style="font-size: 11.5px; font-weight: 800; color: #146E4B;">④ 資料から説明ムービー</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #146E4B;">Google Vids<br><span style="font-size: 12px; color: #52607A;">(Workspace 動画アプリ)</span></h3>
+              <div style="background: var(--color-success-soft); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; color: #146E4B; text-align: center;">
+                📽️ スライド解説＋ナレーション
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--color-text);">
+                企画書やドキュメントをもとに、AIが「構成案・画面・BGM・読み上げ音声」つきの説明動画を自動作成！
+              </p>
+              <div class="example-box green" style="font-size: 12px; padding: 6px 8px;">
+                <strong>強み</strong>：行事紹介・手順説明・研修動画が数分で完成
+              </div>
+            </div>
+
+            <!-- 5. Google フォト -->
+            <div class="card" style="padding: 13px 14px; border-top: 5px solid var(--color-danger);">
+              <div style="font-size: 11.5px; font-weight: 800; color: #B71C1C;">⑤ 撮った写真のAI加工</div>
+              <h3 style="margin: 0; font-size: 16.5px; color: #B71C1C;">Google フォト<br><span style="font-size: 12px; color: #52607A;">(編集マジック＆動画化)</span></h3>
+              <div style="background: var(--color-danger-soft); border-radius: 8px; padding: 6px 8px; font-size: 12.5px; font-weight: 800; color: #B71C1C; text-align: center;">
+                📸 不要物消去・写真リミックス
+              </div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.45; color: var(--color-text);">
+                スマホで撮った写真から不要な人や物を消したり、静止画をAIで動かしてショート動画にしたりできます。
+              </p>
+              <div class="example-box" style="background: #FFF5F5; border-color: #FEB2B2; color: #9B2C2C; font-size: 12px; padding: 6px 8px;">
+                <strong>特典</strong>：生成AI編集機能の利用回数上限が大幅アップ
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner purple">
+            <span class="banner-badge">迷ったらこれ！</span>
+            <span>「ゼロから絵を描く」なら<strong>①Geminiチャット</strong>、「絵や言葉を動かす」なら<strong>③Google Flow</strong>、「説明ムービー」なら<strong>④Google Vids</strong>！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ 全体マップ（5つの道具の使い分け）</span>
+          <span class="page-number">2 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：【画像深掘り①】Geminiの画像生成（Nano Banana / Imagen）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="画像深掘り①：Nano Banana / Imagen の3大進化"
+        data-notes="ここからは前半の『画像生成』を3枚で深掘りします。最近のGeminiの画像生成モデル（通称Nano BananaやImagenシリーズ）は、ただ綺麗な絵を描くだけでなく、『会話での部分修正』『同じキャラクターの維持』『日本語テキストの正確な描画』という3つの点で劇的に進化しています。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">02 ｜ 画像生成の深掘り①（モデルの進化）</span>
+          <h2 class="slide-title">Geminiの画像生成（Nano Banana / Imagen）は何がすごいの？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: var(--color-primary);">
+            昔の画像生成AIでありがちだった<strong>「ちょっと直したいのに全部別の絵になる」「文字が謎の暗号になる」</strong>という弱点が解消されています！
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 進化1 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">💬</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">進化① 会話で部分修正</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">「そこだけ直して」が通じる</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                1枚出したあとに、<strong>「全体の構図はそのままで、帽子の色だけ赤に変えて」「背景を昼から夕方に変えて」</strong>とチャットで続けて頼めます。
+              </p>
+              <div class="example-box">
+                <strong>初心者メリット</strong>：最初から完璧な指示文を書かなくても、会話しながら理想の絵に近づけられます！
+              </div>
+            </div>
+
+            <!-- 進化2 -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #4C2EC9;">🧑‍🤝‍🧑</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">進化② キャラクターの一貫性</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">同じキャラで4コマや紙芝居も</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                一度作ったキャラクターや、アップロードしたマスコット画像の<strong>「顔立ち・髪型・服装」を保ったまま</strong>、笑ったり走ったりする別ポーズを作れます。
+              </p>
+              <div class="example-box purple">
+                <strong>初心者メリット</strong>：学級通信のマスコットや、授業用の4コマ漫画・紙芝居スライドが統一感バッチリに！
+              </div>
+            </div>
+
+            <!-- 進化3 -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45D00;">🔤</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">進化③ 日本語文字＆図解の描画</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">看板や黒板の日本語もくっきり</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                上位の<strong>Nano Banana Pro</strong>モデルなどでは、これまでAIが苦手だった<strong>「日本語のタイトル文字」や「矢印つきの図解イラスト」</strong>も高解像度で描けます。
+              </p>
+              <div class="example-box orange">
+                <strong>初心者メリット</strong>：「『読書週間』と書かれた黒板のイラスト」なども文字化けせずきれいに生成！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">豆知識</span>
+            <span>「Nano Banana（ナノ・バナナ）」はGeminiに直接組み込まれた画像生成・編集モデルの通称で、<strong>写真もイラストも図解も1つでこなす万能選手</strong>です。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 画像生成の深掘り①（Nano Banana / Imagen の進化）</span>
+          <span class="page-number">3 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：【画像深掘り②】言葉いらずの画像かけ合わせ（Whisk方式）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="画像深掘り②：3枚の画像をかけ合わせるWhisk方式"
+        data-notes="画像を生成するときに『どんな画風って言葉で書けばいいかわからない』と悩むことがあります。そこで便利なのが、WhiskやGoogle Flowの素材ミックス機能です。『被写体』『背景』『画風』の3つの見本画像をドラッグ＆ドロップするだけで、AIが自動で特徴を読み取って合体させてくれます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">03 ｜ 画像生成の深掘り②（画像かけ合わせ・リミックス）</span>
+          <h2 class="slide-title">言葉で説明しなくてOK！見本画像を合体させる「Whisk方式」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            「この絵のタッチが好きだけど、なんて言葉で指示すればいいかわからない…」というときは、<strong>見本画像をそのままAIに見せるだけ</strong>でOK！
+          </div>
+
+          <!-- 3枚のかけ合わせ図解 -->
+          <div style="display: grid; grid-template-columns: 1fr 40px 1fr 40px 1fr 48px 1.2fr; gap: 8px; align-items: stretch; flex: 1;">
+            <!-- 素材1：モデル -->
+            <div class="card" style="border: 2px solid var(--color-primary); text-align: center; justify-content: space-between;">
+              <div style="background: var(--color-primary); color: #FFFFFF; font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; width: fit-content; margin: 0 auto;">
+                画像① モデル（被写体）
+              </div>
+              <div style="font-size: 42px; line-height: 1;">🐕</div>
+              <h3 style="margin: 0; font-size: 17px; color: #1E3A8A;">登場させたいキャラ・物</h3>
+              <p style="margin: 0; font-size: 13px; color: var(--color-text-sub); line-height: 1.45;">
+                自分で描いたマスコットや、登場させたい人物・動物の写真をポンと入れる
+              </p>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: var(--color-primary);">＋</div>
+
+            <!-- 素材2：シーン -->
+            <div class="card" style="border: 2px solid var(--color-success); text-align: center; justify-content: space-between;">
+              <div style="background: var(--color-success); color: #FFFFFF; font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; width: fit-content; margin: 0 auto;">
+                画像② シーン（背景・場所）
+              </div>
+              <div style="font-size: 42px; line-height: 1;">🏫</div>
+              <h3 style="margin: 0; font-size: 17px; color: #146E4B;">置きたい場所・構図</h3>
+              <p style="margin: 0; font-size: 13px; color: var(--color-text-sub); line-height: 1.45;">
+                「桜の咲く校庭」「宇宙ステーション」など、背景にしたい画像を入れる
+              </p>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: var(--color-success);">＋</div>
+
+            <!-- 素材3：スタイル -->
+            <div class="card" style="border: 2px solid var(--color-accent); text-align: center; justify-content: space-between;">
+              <div style="background: var(--color-accent); color: #FFFFFF; font-size: 12.5px; font-weight: 800; padding: 4px 10px; border-radius: 999px; width: fit-content; margin: 0 auto;">
+                画像③ スタイル（画風）
+              </div>
+              <div style="font-size: 42px; line-height: 1;">🎨</div>
+              <h3 style="margin: 0; font-size: 17px; color: #9A4E00;">好きなタッチの見本</h3>
+              <p style="margin: 0; font-size: 13px; color: var(--color-text-sub); line-height: 1.45;">
+                「水彩絵本風」「クレイアニメ風」「3Dステッカー風」など見本画像を入れる
+              </p>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 900; color: var(--color-purple);">➡</div>
+
+            <!-- 完成品 -->
+            <div class="card" style="border: 2.5px solid var(--color-purple); background: linear-gradient(180deg, #F5F0FF 0%, #FFFFFF 45%); text-align: center; justify-content: space-between; box-shadow: 0 12px 26px rgba(124, 92, 252, 0.16);">
+              <div style="background: var(--color-purple); color: #FFFFFF; font-size: 12.5px; font-weight: 800; padding: 4px 12px; border-radius: 999px; width: fit-content; margin: 0 auto;">
+                ✨ 自動リミックス完成！
+              </div>
+              <div style="font-size: 44px; line-height: 1;">🖼️✨</div>
+              <h3 style="margin: 0; font-size: 18px; color: #4C2EC9;">3つの特徴が合体した新作画像！</h3>
+              <p style="margin: 0; font-size: 13px; color: var(--color-text); line-height: 1.45;">
+                裏側でGeminiが3枚の画像の特徴を読み解き、<strong>「あのキャラが、あの場所で、あの画風になっている絵」</strong>を自動生成！
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner purple">
+            <span class="banner-badge">活用ワザ</span>
+            <span>「正確な参照（高精細モード）」や Google Flow の「Ingredients（素材）」機能を使えば、<strong>学校や会社のオリジナルキャラを崩さず色んな場面に登場</strong>させられます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ 画像生成の深掘り②（画像かけ合わせ・Whisk方式）</span>
+          <span class="page-number">4 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：【画像深掘り③】初心者向け「画像プロンプト」4つの型
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="画像深掘り③：そのまま使える画像プロンプト4つの型"
+        data-notes="実際にGeminiで画像を頼むときのコツです。難しく考える必要はなく、『だれが・どこで何をしている・どんな画風で・何に使うか』の4つを日本語で伝えるだけです。ここに載せている4つの例文は、そのままコピーしてすぐ使えます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ 画像生成の深掘り③（実践プロンプト集）</span>
+          <h2 class="slide-title">今日からコピペで使える！画像プロンプト（指示文）「黄金の4要素」</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 公式バナー -->
+          <div style="background: var(--color-primary-dark); color: #FFFFFF; border-radius: 12px; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 800;">
+            <span>📐 失敗しない黄金の公式：</span>
+            <span style="background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 8px;">① 主役と動き</span>
+            <span>＋</span>
+            <span style="background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 8px;">② 場所・背景</span>
+            <span>＋</span>
+            <span style="background: #FFB547; color: #1E293B; padding: 4px 12px; border-radius: 8px;">③ 画風・タッチ</span>
+            <span>＋</span>
+            <span style="background: rgba(255,255,255,0.15); padding: 4px 12px; border-radius: 8px;">④ 縦横比・用途</span>
+          </div>
+
+          <div class="grid-2x2">
+            <!-- 型1 -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="font-size: 17px;">① おたより・プリント用のやさしい挿絵</h3>
+                <span style="font-size: 12px; font-weight: 800; color: var(--color-primary); background: var(--color-primary-soft); padding: 2px 10px; border-radius: 999px;">白背景で切り抜き不要</span>
+              </div>
+              <div class="prompt-box">
+                「小学生の男女2人が虫眼鏡でアサガオを笑顔で観察しているイラストを描いて。<strong>背景は真っ白で、パステル調のやさしい水彩画風</strong>、輪郭線ははっきり、正方形でお願いします。」
+              </div>
+              <div style="font-size: 12.5px; color: var(--color-text-sub);">
+                💡「背景は真っ白で」と入れると、Wordやドキュメントに貼ったときに周囲となじみます。
+              </div>
+            </div>
+
+            <!-- 型2 -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="font-size: 17px;">② 授業スライド用の「図解・文字入りカード」</h3>
+                <span style="font-size: 12px; font-weight: 800; color: #D97706; background: var(--color-accent-soft); padding: 2px 10px; border-radius: 999px;">Nano Banana Pro 得意技</span>
+              </div>
+              <div class="prompt-box">
+                「水の三態変化（氷・水・水蒸気）を小学生向けに説明する<strong>横長（16:9）の図解イラスト</strong>を作って。それぞれに<strong>『こおり』『みず』『すいじょうき』と大きな日本語ラベル</strong>を入れて。」
+              </div>
+              <div style="font-size: 12.5px; color: var(--color-text-sub);">
+                💡 入れたい文字は『 』で囲んで指定すると、正確に描き込まれます。
+              </div>
+            </div>
+
+            <!-- 型3 -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="font-size: 17px;">③ 同じキャラで別ポーズ（連続イラスト）</h3>
+                <span style="font-size: 12px; font-weight: 800; color: var(--color-purple); background: var(--color-purple-soft); padding: 2px 10px; border-radius: 999px;">会話で続けて指示</span>
+              </div>
+              <div class="prompt-box">
+                （1枚目を生成したあと続けて）<br>
+                「<strong>今描いてくれた柴犬のキャラクターの顔と赤いスカーフはそのままで</strong>、今度は黒板の前でチョークを持って『ポイント！』と指さしているポーズを描いて。」
+              </div>
+              <div style="font-size: 12.5px; color: var(--color-text-sub);">
+                💡 同じチャット欄で続けて頼むことで、AIが直前のキャラ設定を引き継ぎます。
+              </div>
+            </div>
+
+            <!-- 型4 -->
+            <div class="card">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="font-size: 17px;">④ 手持ちの写真・手描きメモを清書</h3>
+                <span style="font-size: 12px; font-weight: 800; color: #146E4B; background: var(--color-success-soft); padding: 2px 10px; border-radius: 999px;">画像添付＋指示</span>
+              </div>
+              <div class="prompt-box">
+                （紙に手描きしたラフ絵の写真を添付して）<br>
+                「添付した手描きイラストの構図とキャラクターの特徴をベースにして、<strong>プロの絵本作家が描いたような明るくカラフルなデジタルイラスト</strong>に清書して。」
+              </div>
+              <div style="font-size: 12.5px; color: var(--color-text-sub);">
+                💡 子どもや先生が紙に描いた鉛筆のラフ絵も、一瞬でフルカラー作品に変身します！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 画像生成の深掘り③（実践プロンプト集）</span>
+          <span class="page-number">5 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：【動画深掘り①】動画生成AI「Veo」は何がすごいの？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="動画深掘り①：動画生成AI「Veo」の3大特徴"
+        data-notes="ここからは後半の『動画生成』を4枚で深掘りします。Google AI Proで使える動画生成AI『Veo（ヴェオ）』の最大の特徴は、映像だけでなく『効果音や環境音も同時に生成される』こと、そして『最初に作った1枚のイラストをそのまま動画として動かせる』ことです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">05 ｜ 動画生成の深掘り①（最新モデル Veo の実力）</span>
+          <h2 class="slide-title">動画生成AI「Veo（ヴェオ）」が初心者でも感動する3つの理由</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box" style="border-left-color: var(--color-accent);">
+            Google DeepMindが開発した動画生成モデル<strong>「Veo（Veo 3 / 3.1系）」</strong>は、映像と音を一度に作り出す映画スタジオ級のAIです。
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 理由1：音声同時生成 -->
+            <div class="card" style="border-top: 5px solid var(--color-accent); background: linear-gradient(180deg, #FFFDF8 0%, #FFFFFF 100%);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45D00;">🔊</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">特徴① 音も同時に作られる！</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">効果音・環境音・BGMつき</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                従来の動画AIは無音でしたが、Veoは<strong>映像の動きにぴったり合った音（波の音、足音、鳥のさえずり、歓声、BGMなど）を同時に生成</strong>します！
+              </p>
+              <div class="example-box orange">
+                <strong>ここが便利</strong>：あとから効果音素材を探してタイミングを合わせる面倒な編集作業がいりません！
+              </div>
+            </div>
+
+            <!-- 理由2：1枚の画像から動画化 -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #4C2EC9;">🖼️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">特徴② イラストや写真を動かす</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">「お気に入りの1枚」が動き出す</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                文章だけから作るだけでなく、<strong>Geminiで作ったイラストや手持ちの写真を「最初の1コマ目」として渡し</strong>、「この子が手を振って走り出す動画にして」と動かせます。
+              </p>
+              <div class="example-box purple">
+                <strong>ここが便利</strong>：「どんな絵になるかガチャにならない」ので、初心者はまず画像を作ってから動かすのが大正解！
+              </div>
+            </div>
+
+            <!-- 理由3：リアルな物理法則とカメラワーク -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">🎥</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">特徴③ 本物のカメラのような動き</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">水の流れ・光・カメラ移動も自然</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                水しぶきや風の揺れ、影の動きなど現実の物理法則を深く理解。「ドローンで空から近づく」「ゆっくり横にカメラを振る」といった指示も忠実に再現します。
+              </p>
+              <div class="example-box">
+                <strong>ここが便利</strong>：理科や社会の導入で見せるイメージ映像や、迫力あるオープニング映像が一瞬で作れます。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">初心者おすすめの順番</span>
+            <span>いきなり動画を作るよりも、<strong>「① Geminiで気に入るイラストを1枚作る（0クレジット） ➡ ② そのイラストをVeoで動かす」</strong>と失敗しません！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ 動画生成の深掘り①（最新モデル Veo の実力）</span>
+          <span class="page-number">6 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：【動画深掘り②】Google Flow と毎月1,000クレジットの使い方
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="動画深掘り②：Google Flow と毎月1,000クレジットの仕組み"
+        data-notes="Google AI Proに付帯する『Google Flow』と『毎月1,000クレジット』について詳しく解説します。1,000クレジットでどれくらい動画が作れるかというと、標準的なモデル（Veo 3.1 Lite等）なら1本10〜20クレジットなので、毎月約50本前後の動画を生成できます。しかもシーンを繋げて1本の長い動画にするScenebuilder機能も備わっています。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">06 ｜ 動画生成の深掘り②（Google Flow ＆ クレジットの仕組み）</span>
+          <h2 class="slide-title">AI映像スタジオ「Google Flow」と毎月1,000クレジットの賢い使い方</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：クレジットの仕組み -->
+            <div class="card" style="border: 2px solid var(--color-accent); background: linear-gradient(180deg, #FFF9F0 0%, #FFFFFF 35%);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #D97706;">💳 毎月 1,000 AIクレジットってどれくらい使えるの？</div>
+              <h3 class="card-title" style="color: #9A4E00;">毎月およそ 50本 前後のショート動画が作れる！</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                Google AI Proでは、動画生成などに使える<strong>「AIクレジット」が毎月1,000枠</strong>もらえます（1か月間まとめて使えるので、週末に集中して作品作りも可能！）。
+              </p>
+
+              <!-- 消費目安テーブル -->
+              <div style="background: #FFFFFF; border: 1.5px solid #F6C376; border-radius: 12px; padding: 10px 14px; display: flex; flex-direction: column; gap: 7px;">
+                <div style="display: flex; justify-content: space-between; font-size: 13.5px; border-bottom: 1px dashed #E2E8F0; padding-bottom: 5px;">
+                  <span>🎨 <strong>画像の生成・編集（Nano Banana等）</strong></span>
+                  <strong style="color: var(--color-success);">0 クレジット（消費なし！）</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13.5px; border-bottom: 1px dashed #E2E8F0; padding-bottom: 5px;">
+                  <span>🎬 <strong>標準動画の生成（Veo 3.1 Lite 等）</strong></span>
+                  <strong style="color: #9A4E00;">1本 約10〜20 クレジット</strong>
+                </div>
+                <div style="display: flex; justify-content: space-between; font-size: 13.5px;">
+                  <span>🎞️ <strong>1,000クレジットで作れる本数の目安</strong></span>
+                  <strong style="color: var(--color-primary-dark);">月に 約50〜100本 相当！</strong>
+                </div>
+              </div>
+
+              <div class="example-box orange">
+                💡 画像生成は0クレジットなので、<strong>素材画像は納得いくまで何度でも作り直せます！</strong>
+              </div>
+            </div>
+
+            <!-- 右：Google Flow (Scenebuilder) でできる3つの編集技 -->
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-purple);">🎬 Google Flow（Scenebuilder）ならではの3大機能</div>
+              <h3 class="card-title">短い動画を繋げて「1本のストーリー映像」に仕上げる</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-purple">1</span>
+                  <div>
+                    <strong>Ingredients（素材・キャラ登録）</strong><br>
+                    最初に作った主人公キャラや背景画像を「素材」として登録しておくと、<strong>カットが変わっても同じ主人公のまま</strong>次のシーンを作れます。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-purple">2</span>
+                  <div>
+                    <strong>Extend（続きのシーンを延長）</strong><br>
+                    生成した5〜8秒の動画の最後の場面から、<strong>「そのあとドアを開けて外に出る」と続きをなめらかに延長</strong>して30秒・1分の動画に伸ばせます。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-purple">3</span>
+                  <div>
+                    <strong>Camera Control（カメラの動き指定）</strong><br>
+                    映画監督のように「ズームイン」「上空から見下ろす」「被写体を追いかける」などのカメラワークを直感的に指定できます。
+                  </div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">アクセス方法</span>
+            <span>ブラウザで <strong>Google Flow（labs.google/flow）</strong> または Gemini アプリの動画生成メニューを開くだけで、インストール不要ですぐ使えます。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ 動画生成の深掘り②（Google Flow ＆ クレジットの仕組み）</span>
+          <span class="page-number">7 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：【動画深掘り③】Google Vids と Google フォト AI編集
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="動画深掘り③：Google Vids と Google フォト AI編集"
+        data-notes="芸術的なショート動画を作るのがVeoやGoogle Flowなら、仕事や学校での『説明スライド動画』を作るのがGoogle Vids、そして普段スマホで撮った写真を加工・動画化するのがGoogle フォトです。この2つもGoogle AI Proで大幅に強化されます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">07 ｜ 動画・写真の深掘り③（Google Vids ＆ Google フォト）</span>
+          <h2 class="slide-title">説明ムービーなら「Google Vids」、スマホ写真なら「Google フォト」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- Google Vids -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-success-soft); color: #146E4B;">📽️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #146E4B;">Google Workspace の動画作成アプリ</div>
+                  <h3 class="card-title" style="color: #146E4B;">Gemini in Google Vids（説明動画の自動生成）</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                パワーポイントやGoogleスライドを作るような感覚で、<strong>「台本＋画面デザイン＋BGM＋ナレーション音声」が揃った解説動画</strong>をAIが自動組み立てしてくれます！
+              </p>
+              <div style="background: #F2FBF7; border: 1px solid #A7F3D0; border-radius: 12px; padding: 10px 14px;">
+                <div style="font-size: 13px; font-weight: 800; color: #0F5E3E; margin-bottom: 6px;">✨ 作り方はたったの3ステップ</div>
+                <ol style="margin: 0; padding-left: 20px; font-size: 13.5px; line-height: 1.55; color: #1E293B;">
+                  <li>「修学旅行の持ち物と注意点を説明する2分の動画を作って」と入力（ドライブ内の文書を添付してもOK）</li>
+                  <li>AIが<strong>シーン割りとナレーション原稿、フリー映像素材、BGM</strong>を自動で配置！</li>
+                  <li>文字や写真を少し手直ししてMP4動画として書き出し完成！</li>
+                </ol>
+              </div>
+              <div class="example-box green">
+                💡 自分の声を録音しなくても、自然なAIナレーションが原稿を読み上げてくれます！
+              </div>
+            </div>
+
+            <!-- Google フォト AI編集 -->
+            <div class="card" style="border-top: 5px solid var(--color-danger);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-danger-soft); color: #B71C1C;">📸</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #B71C1C;">スマホ・タブレットの写真アプリが進化</div>
+                  <h3 class="card-title" style="color: #B71C1C;">Google フォトの生成AI編集（利用上限拡大）</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                普段使っている「Google フォト」の中で、生成AIを使った魔法のような写真加工・動画化機能の利用回数上限が大きく引き上げられます。
+              </p>
+              <ul class="clean-list">
+                <li>
+                  <span class="bullet-icon" style="background: var(--color-danger-soft); color: #B71C1C;">🪄</span>
+                  <div>
+                    <strong>編集マジック（Magic Editor）</strong>：背景にたまたま写り込んだ通行人や看板を指でなぞって消したり、被写体の位置をずらしたり、曇り空を青空に変えられます。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon" style="background: var(--color-danger-soft); color: #B71C1C;">🎞️</span>
+                  <div>
+                    <strong>写真から動画生成 ＆ リミックス</strong>：思い出の静止画をAIでなめらかに動かしてショート動画にしたり、写真を3Dアニメ風・水彩画風に変身させられます。
+                  </div>
+                </li>
+              </ul>
+              <div class="example-box" style="background: #FFF5F5; border-color: #FEB2B2; color: #9B2C2C;">
+                💡 5TBの大容量ストレージと合わさることで、撮った写真・動画の保管からAI編集まで一括完結！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ 動画・写真の深掘り③（Google Vids ＆ Google フォト）</span>
+          <span class="page-number">8 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 9：【動画深掘り④】失敗しない！「動画生成プロンプト」のコツと実例
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="動画深掘り④：失敗しない動画生成プロンプトの公式と実例"
+        data-notes="実際にVeoやGoogle Flowで動画を生成するときのプロンプト（指示文）のコツです。静止画とちがって動画には『時間の流れ（動き）』『カメラワーク』『音』があります。この4点セットを添えるだけで、初心者でもプロが撮ったような映像が作れます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">08 ｜ 動画生成の深掘り④（動画プロンプトの公式と実例）</span>
+          <h2 class="slide-title">プロ並みの映像になる！動画生成プロンプト「4点セット」と実例</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 公式バナー -->
+          <div style="background: #4C2EC9; color: #FFFFFF; border-radius: 12px; padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; font-size: 15px; font-weight: 800;">
+            <span>🎬 動画プロンプトの公式：</span>
+            <span style="background: rgba(255,255,255,0.18); padding: 4px 12px; border-radius: 8px;">① 主役と動き</span>
+            <span>＋</span>
+            <span style="background: rgba(255,255,255,0.18); padding: 4px 12px; border-radius: 8px;">② 舞台・光・画風</span>
+            <span>＋</span>
+            <span style="background: #FFB547; color: #1E293B; padding: 4px 12px; border-radius: 8px;">③ カメラの動き</span>
+            <span>＋</span>
+            <span style="background: #2EBD85; color: #FFFFFF; padding: 4px 12px; border-radius: 8px;">④ 音・効果音</span>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 実例1 -->
+            <div class="card" style="border-top: 4px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">実例① ｜ 授業の導入・自然のリアル映像</div>
+              <h3 class="card-title" style="font-size: 16.5px;">タイムラプス・自然観察ムービー</h3>
+              <div class="prompt-box" style="font-size: 13px;">
+                「朝日が差し込む花壇で、<strong>アサガオのつぼみがゆっくりと開いて大輪の青い花が咲く</strong>様子。リアルな高画質映像、<strong>カメラが花に少しずつズームイン</strong>する。<strong>小鳥のさえずりと爽やかな朝の風の環境音</strong>。」
+              </div>
+              <div class="example-box" style="font-size: 12.5px;">
+                🎥 <strong>カメラと音の指定</strong>を入れることで、テレビ番組の導入のような臨場感が出ます！
+              </div>
+            </div>
+
+            <!-- 実例2 -->
+            <div class="card" style="border-top: 4px solid var(--color-purple);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">実例② ｜ イラストを動かす（画像＋指示）</div>
+              <h3 class="card-title" style="font-size: 16.5px;">マスコットキャラの挨拶アニメ</h3>
+              <div class="prompt-box" style="font-size: 13px;">
+                （Geminiで作ったキャラ画像を1コマ目に指定して）<br>
+                「このキャラクターが<strong>にっこり笑って画面に向かって両手で元気よく手を振り、最後にピョンとジャンプする</strong>2Dアニメーション。<strong>明るく楽しいポップス風のBGMと可愛いジャンプの効果音</strong>。」
+              </div>
+              <div class="example-box purple" style="font-size: 12.5px;">
+                🖼️ 1コマ目に画像を渡せば、キャラの顔が崩れずそのままアニメーションになります！
+              </div>
+            </div>
+
+            <!-- 実例3 -->
+            <div class="card" style="border-top: 4px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">実例③ ｜ 迫力あるシネマ風映像</div>
+              <h3 class="card-title" style="font-size: 16.5px;">歴史・物語の世界観イメージ動画</h3>
+              <div class="prompt-box" style="font-size: 13px;">
+                「夕暮れの海辺を走るレトロな列車。オレンジ色の夕日が海に反射してキラキラ輝いている。<strong>ドローンで上空から列車と並走するような滑らかなカメラワーク</strong>、映画風シネマティック、<strong>ガタンゴトンという列車の音と波の音</strong>。」
+              </div>
+              <div class="example-box orange" style="font-size: 12.5px;">
+                🎞️ 国語の物語教材の情景イメージや、イベントのオープニング映像にぴったり！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner purple">
+            <span class="banner-badge">ワンポイント</span>
+            <span>動画生成で覚えておきたい魔法の言葉：<strong>「カメラがゆっくりズームイン」「横から追いかける（トラッキング）」「ドローン空撮風」「スローモーション」</strong></span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>08 ｜ 動画生成の深掘り④（動画プロンプトの公式と実例）</span>
+          <span class="page-number">9 / 10</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 10：まとめ｜画像・動画生成を安全・楽しく使いこなすポイント
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="まとめ：目的別ツール選びと安全に使うための3ルール"
+        data-notes="最後のまとめスライドです。今日ご紹介した画像・動画生成ツールの選び方と、学校や仕事で安心して使うための3つのルール（個人情報・著作権・AI生成マークSynthIDの仕組み）をまとめています。まずはクレジット消費ゼロのGemini画像生成から気軽に試してみてください！"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">09 ｜ まとめ ＆ 安心・安全に使うルール</span>
+          <h2 class="slide-title">まとめ：目的に合った道具を選んで、安全・楽しくクリエイティブに！</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 12px;">
+          <!-- 目的別逆引きチャート -->
+          <div style="background: #FFFFFF; border: 1.5px solid var(--color-border); border-radius: 16px; padding: 14px 18px;">
+            <div style="font-size: 15px; font-weight: 800; color: var(--color-primary-dark); margin-bottom: 10px;">
+              🧭 迷ったときの「目的別・逆引きガイド」
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;">
+              <div style="background: var(--color-primary-soft); border-radius: 10px; padding: 10px 12px;">
+                <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">挿絵・図解・文字入り画像</div>
+                <strong style="font-size: 14.5px; color: #1E3A8A;">👉 Gemini チャット</strong>
+                <div style="font-size: 12px; color: #52607A; margin-top: 3px;">0クレジットで何度でも会話しながら手直しOK！</div>
+              </div>
+              <div style="background: var(--color-purple-soft); border-radius: 10px; padding: 10px 12px;">
+                <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">見本画像を合体・キャラ固定</div>
+                <strong style="font-size: 14.5px; color: #4C2EC9;">👉 Whisk / 素材合体</strong>
+                <div style="font-size: 12px; color: #52607A; margin-top: 3px;">キャラ×背景×画風の3枚をドラッグ＆ドロップ！</div>
+              </div>
+              <div style="background: var(--color-accent-soft); border-radius: 10px; padding: 10px 12px;">
+                <div style="font-size: 12px; font-weight: 800; color: #D97706;">音付きショート動画・アニメ</div>
+                <strong style="font-size: 14.5px; color: #9A4E00;">👉 Google Flow (Veo)</strong>
+                <div style="font-size: 12px; color: #52607A; margin-top: 3px;">毎月1,000クレジットで約50本の本格動画を作成！</div>
+              </div>
+              <div style="background: var(--color-success-soft); border-radius: 10px; padding: 10px 12px;">
+                <div style="font-size: 12px; font-weight: 800; color: #146E4B;">説明スライド動画・写真加工</div>
+                <strong style="font-size: 14.5px; color: #146E4B;">👉 Vids / Googleフォト</strong>
+                <div style="font-size: 12px; color: #52607A; margin-top: 3px;">ナレーション付き解説動画や写真の不要物消去に！</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 安全に使うための3つのルール -->
+          <div class="grid-3">
+            <div class="card" style="padding: 13px 16px; border-left: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">安心ルール① プライバシー保護</div>
+              <strong style="font-size: 15.5px; color: #1E3A8A;">実在の顔写真は許可なく入れない</strong>
+              <p style="margin: 0; font-size: 13px; color: #52607A; line-height: 1.45;">
+                児童や他人の顔写真を無断でAI生成の素材にするのは避け、自作イラストや風景写真を使いましょう。
+              </p>
+            </div>
+            <div class="card" style="padding: 13px 16px; border-left: 5px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: #D97706;">安心ルール② 著作権のマナー</div>
+              <strong style="font-size: 15.5px; color: #9A4E00;">有名なアニメ・ゲームキャラは避ける</strong>
+              <p style="margin: 0; font-size: 13px; color: #52607A; line-height: 1.45;">
+                「〇〇のキャラを描いて」ではなく、自分たちだけのオリジナルマスコットを作って育てるのがおすすめです。
+              </p>
+            </div>
+            <div class="card" style="padding: 13px 16px; border-left: 5px solid var(--color-success);">
+              <div style="font-size: 12px; font-weight: 800; color: #146E4B;">安心ルール③ 透明性（SynthID）</div>
+              <strong style="font-size: 15.5px; color: #146E4B;">見えない電子透かしで安心管理</strong>
+              <p style="margin: 0; font-size: 13px; color: #52607A; line-height: 1.45;">
+                Googleの生成画像・動画には電子透かし（SynthID）が自動で入り、おたより等でも「AIで作成」と添えると親切です。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 17px; padding: 10px 20px;">
+            <span>🚀 まずはクレジット消費ゼロの「Geminiで挿絵を1枚描いてもらう」ところから今日試してみましょう！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>09 ｜ まとめ ＆ 安心・安全に使うルール</span>
+          <span class="page-number">10 / 10</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 10</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        /* 発表者メモを更新 */
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        /* 一覧モーダルのハイライト更新 */
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /**
+       * 発表者メモの表示／非表示を切り替える
+       */
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      /**
+       * スライド一覧モーダルの表示／非表示を切り替える
+       */
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      /**
+       * 全画面表示を切り替える
+       */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {
+            /* ブラウザ制限時は無視 */
+          });
+        } else {
+          document.exitFullscreen().catch(function () {
+            /* 終了失敗時は無視 */
+          });
+        }
+      }
+
+      /* ボタンイベント登録 */
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* タッチスワイプ操作（iPad等向け） */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        updateStageScale();
+      });
+
+      /* 初期化 */
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

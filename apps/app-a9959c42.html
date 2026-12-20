@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>図形へんしん面積ラボ｜小4〜6 算数</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  button, input {
+    font-family: inherit;
+    font-size: 18px;
+  }
+
+  button {
+    font-weight: 700;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.96); }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--color-success), #199E6C);
+    color: #FFFFFF;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title { margin: 0; font-size: 27px; }
+  .brand-sub { margin: 2px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+  .btn-primary { background: var(--color-primary); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-primary-dark); }
+  .btn-accent { background: var(--color-accent); color: var(--color-text); box-shadow: 0 3px 0 var(--color-accent-dark); }
+  .btn-success { background: var(--color-success); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-success-dark); }
+  .btn-outline { background: var(--color-surface); border: 2px solid var(--color-border); }
+  .btn-soft { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 2px solid #CFDDFC; }
+  .btn-soft.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn { background: var(--color-surface); border: 2px solid var(--color-border); font-size: 19px; padding: 12px; }
+  .tab-btn.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .shape-selector-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .lab-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .svg-board-wrap {
+    background: #FFFFFF;
+    border: 2px solid #9AB0DF;
+    border-radius: 14px;
+    padding: 10px;
+    text-align: center;
+  }
+
+  .step-buttons-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin: 12px 0;
+  }
+
+  .step-btn {
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+    padding: 8px 10px;
+  }
+
+  .step-btn.is-active {
+    background: var(--color-accent);
+    border-color: var(--color-accent-dark);
+    color: var(--color-text);
+  }
+
+  .formula-card {
+    background: linear-gradient(135deg, #EEF3FF, #E9F9F2);
+    border: 2px solid #B8D0FA;
+    border-radius: 14px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .param-control {
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    padding: 10px 14px;
+    margin-bottom: 10px;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .choice-btn {
+    background: var(--color-bg);
+    border: 2px solid var(--color-primary);
+    font-size: 20px;
+    padding: 14px;
+  }
+
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .feedback-box.is-ok { background: var(--color-success-soft); border: 2px solid var(--color-success); color: #115E3E; }
+  .feedback-box.is-ng { background: var(--color-danger-soft); border: 2px solid var(--color-danger); color: #8E2424; }
+
+  .progress-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .q-pill {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+  .q-pill.is-current { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+  .q-pill.is-cleared { background: var(--color-success-soft); border-color: var(--color-success); color: #116242; }
+
+  .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+
+  @media (max-width: 860px) {
+    .lab-grid { grid-template-columns: 1fr; }
+    .step-buttons-bar { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">✂️</div>
+      <div>
+        <h1 class="brand-title">図形へんしん面積ラボ</h1>
+        <p class="brand-sub">切って・回して・くっつけて「面積の公式のわけ」を発見しよう！（小4〜6 算数）</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="scoreBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800;">★ クリア 0 / 8</span>
+      <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 音 オン</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="モード切替">
+    <button type="button" id="tabExploreBtn" class="tab-btn is-active">✂️ さわって実験モード</button>
+    <button type="button" id="tabChallengeBtn" class="tab-btn">🏆 チャレンジ問題（8問）</button>
+  </nav>
+
+  <!-- さわって実験モード -->
+  <section id="panelExplore" class="card">
+    <div class="shape-selector-bar" id="shapeSelectorBar"></div>
+
+    <div class="lab-grid">
+      <div>
+        <div class="svg-board-wrap" id="svgBoardContainer"></div>
+        <div class="step-buttons-bar" id="stepButtonsBar"></div>
+        <div id="stepDescriptionBanner" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); border-radius:12px; padding:12px 16px; font-weight:700;"></div>
+      </div>
+
+      <div>
+        <div class="formula-card" id="formulaSummaryCard"></div>
+        <h3 style="margin:0 0 8px; font-size:19px;">📏 長さをかえて実験しよう（1マス＝1cm）</h3>
+        <div id="paramsControlContainer"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- チャレンジ問題モード -->
+  <section id="panelChallenge" class="card" style="display:none;">
+    <div class="progress-pills" id="questionPills"></div>
+    <div style="background:var(--color-primary-soft); border:2px solid #CFDDFC; border-radius:14px; padding:14px 16px;">
+      <div id="challengeCategoryBadge" style="font-size:15px; font-weight:800; color:var(--color-primary-dark); margin-bottom:4px;"></div>
+      <h2 id="challengePromptText" style="margin:0; font-size:22px;"></h2>
+    </div>
+    <div id="challengeChoicesBox" class="choice-grid"></div>
+    <div id="challengeFeedbackBox" class="feedback-box" style="display:none;"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" id="challengeHintBtn" class="btn-accent">💡 ヒント</button>
+      <button type="button" id="nextChallengeBtn" class="btn-success">つぎの問題 ▶</button>
+    </div>
+  </section>
+</div>
+
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 安全なストレージラッパーを作成する
+ * @param {Storage|null} storageBackend localStorage
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__area_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') storageBackend.removeItem('__area_probe__');
+      canUseBackend = true;
+    } catch (err) { canUseBackend = false; }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+/**
+ * 5種類の図形定義
+ */
+const SHAPE_DEFINITIONS = [
+  { key: 'parallelogram', label: '▱ 平行四辺形（小5）', defaultParams: { base: 6, height: 4, upperBase: 3 } },
+  { key: 'triangle', label: '△ 三角形（小5）', defaultParams: { base: 6, height: 4, upperBase: 3 } },
+  { key: 'trapezoid', label: '⏢ 台形（小5）', defaultParams: { base: 6, height: 4, upperBase: 3 } },
+  { key: 'rhombus', label: '◇ ひし形（小5）', defaultParams: { base: 6, height: 4, upperBase: 3 } },
+  { key: 'l_shape', label: '▛ L字がた（小4）', defaultParams: { base: 7, height: 5, upperBase: 3 } }
+];
+
+/**
+ * 指定された図形とパラメータから面積・公式・ステップ解説を計算する
+ * @param {string} shapeKey 図形キー
+ * @param {{ base: number, height: number, upperBase?: number }} params 寸法パラメータ
+ * @returns {{ area: number, formulaLabel: string, substitutionExpression: string, stepDescriptions: string[] }}
+ */
+function calculateShapeArea(shapeKey, params) {
+  const base = Number(params && params.base) || 6;
+  const height = Number(params && params.height) || 4;
+  const upperBase = Number(params && params.upperBase) || 3;
+
+  if (shapeKey === 'parallelogram') {
+    const area = base * height;
+    return {
+      area: area,
+      formulaLabel: '底辺 × 高さ',
+      substitutionExpression: base + ' × ' + height + ' ＝ ' + area + ' ㎠',
+      stepDescriptions: [
+        '① もとの平行四辺形です。底辺は ' + base + 'cm、高さは ' + height + 'cm です。',
+        '② 左のはみ出た直角三角形を、高さの線に沿ってハサミで切ります。',
+        '③ 切った三角形を 右がわへ スーッと動かして合体させます。',
+        '④ たて ' + height + 'cm・よこ ' + base + 'cm の長方形にへんしん！だから「底辺 × 高さ」でもとめられます。'
+      ]
+    };
+  }
+  if (shapeKey === 'triangle') {
+    const area = (base * height) / 2;
+    return {
+      area: area,
+      formulaLabel: '底辺 × 高さ ÷ 2',
+      substitutionExpression: base + ' × ' + height + ' ÷ 2 ＝ ' + area + ' ㎠',
+      stepDescriptions: [
+        '① もとの三角形です。底辺は ' + base + 'cm、高さは ' + height + 'cm です。',
+        '② まったく同じ三角形を もう1つ用意します。',
+        '③ もう1つの三角形を くるっとさかさまにして、横にぴったり合わせます。',
+        '④ 平行四辺形（' + base + '×' + height + '＝' + (base * height) + '㎠）のちょうど半分なので「÷ 2」をして ' + area + '㎠ になります！'
+      ]
+    };
+  }
+  if (shapeKey === 'trapezoid') {
+    const area = ((upperBase + base) * height) / 2;
+    return {
+      area: area,
+      formulaLabel: '（上底 ＋ 下底）× 高さ ÷ 2',
+      substitutionExpression: '（' + upperBase + ' ＋ ' + base + '）× ' + height + ' ÷ 2 ＝ ' + area + ' ㎠',
+      stepDescriptions: [
+        '① もとの台形です。上底 ' + upperBase + 'cm、下底 ' + base + 'cm、高さ ' + height + 'cm です。',
+        '② 同じ台形を もう1つ用意します。',
+        '③ さかさまにして横に合わせると、底辺が（上底＋下底＝' + (upperBase + base) + 'cm）の平行四辺形になります！',
+        '④ 平行四辺形（' + (upperBase + base) + '×' + height + '）の半分なので「（上底＋下底）×高さ÷2」＝ ' + area + '㎠ です！'
+      ]
+    };
+  }
+  if (shapeKey === 'rhombus') {
+    const area = (base * height) / 2;
+    return {
+      area: area,
+      formulaLabel: '対角線 × 対角線 ÷ 2',
+      substitutionExpression: base + ' × ' + height + ' ÷ 2 ＝ ' + area + ' ㎠',
+      stepDescriptions: [
+        '① もとのひし形です。よこの対角線は ' + base + 'cm、たての対角線は ' + height + 'cm です。',
+        '② まわりを ぴったりの長方形（よこ ' + base + 'cm × たて ' + height + 'cm）で囲みます。',
+        '③ 対角線で分かれた 内側の三角形と 外側の三角形は、それぞれ同じ大きさです。',
+        '④ 外の長方形（' + base + '×' + height + '＝' + (base * height) + '㎠）のちょうど半分なので ' + area + '㎠ です！'
+      ]
+    };
+  }
+  // L字がた（右上の 3cm × 2cm を切り取った形）
+  const cutW = 3;
+  const cutH = 2;
+  const area = (base * height) - (cutW * cutH);
+  return {
+    area: area,
+    formulaLabel: '大きな長方形 ー かけている部分（または2つに分ける）',
+    substitutionExpression: '(' + base + ' × ' + height + ') ー (' + cutW + ' × ' + cutH + ') ＝ ' + area + ' ㎠',
+    stepDescriptions: [
+      '① たて ' + height + 'cm・よこ ' + base + 'cm から、右上（3cm×2cm）を切り取ったL字がたです。',
+      '② 方法A（たてに分ける）：左の長方形と 右下の長方形の 2つに分けてたします。',
+      '③ 方法B（よこに分ける）：上の長方形と 下の長方形の 2つに分けてたします。',
+      '④ 方法C（全体からひく）：大きな長方形（' + (base * height) + '㎠）から 右上の 6㎠ をひいて ' + area + '㎠！どれも同じ答えになります。'
+    ]
+  };
+}
+
+/**
+ * 1cm方眼付きの図形変形SVG文字列を生成する
+ * @param {string} shapeKey 図形キー
+ * @param {Object} params 寸法パラメータ
+ * @param {number} stepIndex 変形ステップ（0〜3）
+ * @returns {string} SVG文字列
+ */
+function buildShapeTransformSvg(shapeKey, params, stepIndex) {
+  const cell = 34;
+  const svgW = 520;
+  const svgH = 310;
+  const base = Number(params && params.base) || 6;
+  const height = Number(params && params.height) || 4;
+  const upper = Number(params && params.upperBase) || 3;
+  const step = Math.max(0, Math.min(3, Number(stepIndex) || 0));
+
+  let gridLines = '';
+  for (let x = 0; x <= svgW; x += cell) {
+    gridLines += '<line x1="' + x + '" y1="0" x2="' + x + '" y2="' + svgH + '" stroke="#E5ECF8" stroke-width="1"/>';
+  }
+  for (let y = 0; y <= svgH; y += cell) {
+    gridLines += '<line x1="0" y1="' + y + '" x2="' + svgW + '" y2="' + y + '" stroke="#E5ECF8" stroke-width="1"/>';
+  }
+
+  const ox = 68;
+  const oy = 68;
+  const bPx = base * cell;
+  const hPx = height * cell;
+  const uPx = upper * cell;
+  const skew = 2 * cell;
+  let shapesSvg = '';
+
+  if (shapeKey === 'parallelogram') {
+    if (step === 0) {
+      const pts = (ox + skew) + ',' + oy + ' ' + (ox + skew + bPx) + ',' + oy + ' ' + (ox + bPx) + ',' + (oy + hPx) + ' ' + ox + ',' + (oy + hPx);
+      shapesSvg += '<polygon points="' + pts + '" fill="rgba(79,124,255,0.32)" stroke="#355EE0" stroke-width="3"/>';
+    } else if (step === 1) {
+      const trapPts = (ox + skew) + ',' + oy + ' ' + (ox + skew + bPx) + ',' + oy + ' ' + (ox + bPx) + ',' + (oy + hPx) + ' ' + (ox + skew) + ',' + (oy + hPx);
+      const triPts = (ox + skew) + ',' + oy + ' ' + (ox + skew) + ',' + (oy + hPx) + ' ' + ox + ',' + (oy + hPx);
+      shapesSvg += '<polygon points="' + trapPts + '" fill="rgba(79,124,255,0.32)" stroke="#355EE0" stroke-width="3"/>';
+      shapesSvg += '<polygon points="' + triPts + '" fill="rgba(255,181,71,0.55)" stroke="#D98614" stroke-width="3" stroke-dasharray="5 3"/>';
+    } else {
+      const shift = step === 2 ? bPx * 0.65 : bPx;
+      const trapPts = (ox + skew) + ',' + oy + ' ' + (ox + skew + bPx) + ',' + oy + ' ' + (ox + bPx) + ',' + (oy + hPx) + ' ' + (ox + skew) + ',' + (oy + hPx);
+      const triPts = (ox + skew + shift) + ',' + oy + ' ' + (ox + skew + shift) + ',' + (oy + hPx) + ' ' + (ox + shift) + ',' + (oy + hPx);
+      shapesSvg += '<polygon points="' + trapPts + '" fill="rgba(79,124,255,0.32)" stroke="#355EE0" stroke-width="3"/>';
+      shapesSvg += '<polygon points="' + triPts + '" fill="rgba(46,189,133,0.45)" stroke="#1E9466" stroke-width="3"/>';
+    }
+  } else if (shapeKey === 'triangle') {
+    const tri1 = (ox + cell) + ',' + oy + ' ' + (ox + bPx) + ',' + (oy + hPx) + ' ' + ox + ',' + (oy + hPx);
+    shapesSvg += '<polygon points="' + tri1 + '" fill="rgba(79,124,255,0.34)" stroke="#355EE0" stroke-width="3"/>';
+    if (step >= 1) {
+      const offset = step === 1 ? 60 : 0;
+      const tri2 = (ox + cell + offset) + ',' + oy + ' ' + (ox + cell + bPx + offset) + ',' + oy + ' ' + (ox + bPx + offset) + ',' + (oy + hPx);
+      shapesSvg += '<polygon points="' + tri2 + '" fill="rgba(255,181,71,0.45)" stroke="#D98614" stroke-width="3" stroke-dasharray="' + (step === 3 ? '0' : '5 3') + '"/>';
+    }
+  } else if (shapeKey === 'trapezoid') {
+    const trap1 = (ox + cell) + ',' + oy + ' ' + (ox + cell + uPx) + ',' + oy + ' ' + (ox + bPx) + ',' + (oy + hPx) + ' ' + ox + ',' + (oy + hPx);
+    shapesSvg += '<polygon points="' + trap1 + '" fill="rgba(79,124,255,0.34)" stroke="#355EE0" stroke-width="3"/>';
+    if (step >= 1) {
+      const gap = step === 1 ? 38 : 0;
+      const trap2 = (ox + cell + uPx + gap) + ',' + oy + ' ' + (ox + cell + uPx + bPx + gap) + ',' + oy + ' ' + (ox + bPx + uPx + gap) + ',' + (oy + hPx) + ' ' + (ox + bPx + gap) + ',' + (oy + hPx);
+      shapesSvg += '<polygon points="' + trap2 + '" fill="rgba(46,189,133,0.42)" stroke="#1E9466" stroke-width="3"/>';
+    }
+  } else if (shapeKey === 'rhombus') {
+    const cx = ox + bPx / 2;
+    const cy = oy + hPx / 2;
+    if (step >= 1) {
+      shapesSvg += '<rect x="' + ox + '" y="' + oy + '" width="' + bPx + '" height="' + hPx + '" fill="rgba(255,181,71,0.22)" stroke="#D98614" stroke-width="2.5" stroke-dasharray="6 4"/>';
+    }
+    const rhPts = cx + ',' + oy + ' ' + (ox + bPx) + ',' + cy + ' ' + cx + ',' + (oy + hPx) + ' ' + ox + ',' + cy;
+    shapesSvg += '<polygon points="' + rhPts + '" fill="rgba(79,124,255,0.36)" stroke="#355EE0" stroke-width="3"/>';
+    shapesSvg += '<line x1="' + ox + '" y1="' + cy + '" x2="' + (ox + bPx) + '" y2="' + cy + '" stroke="#FF6B6B" stroke-width="2" stroke-dasharray="4 3"/>';
+    shapesSvg += '<line x1="' + cx + '" y1="' + oy + '" x2="' + cx + '" y2="' + (oy + hPx) + '" stroke="#FF6B6B" stroke-width="2" stroke-dasharray="4 3"/>';
+  } else {
+    const cutW = 3 * cell;
+    const cutH = 2 * cell;
+    const lPts = ox + ',' + oy + ' ' + (ox + bPx - cutW) + ',' + oy + ' ' + (ox + bPx - cutW) + ',' + (oy + cutH) + ' ' +
+      (ox + bPx) + ',' + (oy + cutH) + ' ' + (ox + bPx) + ',' + (oy + hPx) + ' ' + ox + ',' + (oy + hPx);
+    shapesSvg += '<polygon points="' + lPts + '" fill="rgba(79,124,255,0.32)" stroke="#355EE0" stroke-width="3"/>';
+    if (step === 1) {
+      shapesSvg += '<line x1="' + (ox + bPx - cutW) + '" y1="' + (oy + cutH) + '" x2="' + (ox + bPx - cutW) + '" y2="' + (oy + hPx) + '" stroke="#FF6B6B" stroke-width="3" stroke-dasharray="5 4"/>';
+    } else if (step === 2) {
+      shapesSvg += '<line x1="' + ox + '" y1="' + (oy + cutH) + '" x2="' + (ox + bPx - cutW) + '" y2="' + (oy + cutH) + '" stroke="#2EBD85" stroke-width="3" stroke-dasharray="5 4"/>';
+    } else if (step === 3) {
+      shapesSvg += '<rect x="' + (ox + bPx - cutW) + '" y="' + oy + '" width="' + cutW + '" height="' + cutH + '" fill="rgba(255,107,107,0.28)" stroke="#D94848" stroke-width="2.5" stroke-dasharray="5 3"/>';
+    }
+  }
+
+  return '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" style="width:100%; max-width:' + svgW + 'px; height:auto;">' + gridLines + shapesSvg + '</svg>';
+}
+
+/**
+ * チャレンジ問題バンク（全8問）
+ */
+const AREA_CHALLENGES = [
+  {
+    id: 'area_q1',
+    category: '小4・L字がたの面積',
+    prompt: 'たて6cm・よこ8cmの長方形から、右上の「たて2cm・よこ3cm」を切り取ったL字がたの面積は？',
+    choices: ['48 ㎠', '42 ㎠', '36 ㎠', '54 ㎠'],
+    correctIndex: 1,
+    hint: '大きな長方形（6×8＝48㎠）から、切り取った部分（2×3＝6㎠）をひくと 48ー6＝42㎠！'
+  },
+  {
+    id: 'area_q2',
+    category: '小5・平行四辺形のへんしん',
+    prompt: '平行四辺形の端の直角三角形を切って反対側に動かすと、どんな形に変身する？',
+    choices: ['長方形', 'ひし形', '正三角形', '台形'],
+    correctIndex: 0,
+    hint: '直角の部分が外側にそろうので、たて（高さ）×よこ（底辺）の「長方形」になるよ！'
+  },
+  {
+    id: 'area_q3',
+    category: '小5・平行四辺形の面積',
+    prompt: '底辺が 9cm、高さが 5cm の 平行四辺形の面積は いくつ？',
+    choices: ['22.5 ㎠', '45 ㎠', '28 ㎠', '90 ㎠'],
+    correctIndex: 1,
+    hint: '平行四辺形の面積＝底辺 × 高さ なので 9 × 5 ＝ 45㎠ だよ！'
+  },
+  {
+    id: 'area_q4',
+    category: '小5・三角形の公式のわけ',
+    prompt: '三角形の面積の公式「底辺×高さ÷2」で、最後に「÷ 2」をするのは なぜ？',
+    choices: ['同じ三角形を2つ合わせた平行四辺形の 半分だから', '辺が3本あるから', '角がとがっているから'],
+    correctIndex: 0,
+    hint: '同じ三角形を2つ合わせると平行四辺形（底辺×高さ）になり、その半分だから「÷2」をするよ！'
+  },
+  {
+    id: 'area_q5',
+    category: '小5・三角形の面積',
+    prompt: '底辺が 8cm、高さが 7cm の 三角形の面積は いくつ？',
+    choices: ['56 ㎠', '28 ㎠', '15 ㎠', '30 ㎠'],
+    correctIndex: 1,
+    hint: '8 × 7 ÷ 2 ＝ 28㎠ だね！'
+  },
+  {
+    id: 'area_q6',
+    category: '小5・台形の面積',
+    prompt: '上底が 3cm、下底が 7cm、高さが 4cm の 台形の面積は いくつ？',
+    choices: ['40 ㎠', '20 ㎠', '21 ㎠', '14 ㎠'],
+    correctIndex: 1,
+    hint: '（上底3 ＋ 下底7）× 高さ4 ÷ 2 ＝ 10 × 4 ÷ 2 ＝ 20㎠ だよ！'
+  },
+  {
+    id: 'area_q7',
+    category: '小5・ひし形の面積',
+    prompt: '2本の対角線が 10cm と 6cm の ひし形の面積は いくつ？',
+    choices: ['60 ㎠', '30 ㎠', '16 ㎠', '40 ㎠'],
+    correctIndex: 1,
+    hint: '対角線 × 対角線 ÷ 2 ＝ 10 × 6 ÷ 2 ＝ 30㎠ だね！'
+  },
+  {
+    id: 'area_q8',
+    category: '小5〜6・高さが同じ三角形',
+    prompt: '底辺が 6cm、高さが 4cm の三角形があります。頂点を横にずらしても 底辺と高さが変わらなければ 面積はどうなる？',
+    choices: ['いつも 12 ㎠ で変わらない', 'ななめになるほど 大きくなる', 'ななめになるほど 小さくなる'],
+    correctIndex: 0,
+    hint: '底辺と高さが同じなら、形がななめになっても 面積は 6×4÷2＝12㎠ でいつも同じだよ！'
+  }
+];
+
+/**
+ * 面積チャレンジ問題の正誤を判定する
+ * @param {Object} question 問題オブジェクト
+ * @param {number} selectedIndex 選択インデックス
+ * @returns {{ isCorrect: boolean, message: string }}
+ */
+function evaluateAreaChallenge(question, selectedIndex) {
+  if (!question) return { isCorrect: false, message: '' };
+  const isCorrect = selectedIndex === question.correctIndex;
+  return {
+    isCorrect: isCorrect,
+    message: isCorrect
+      ? '〇 大せいかい！「' + question.choices[question.correctIndex] + '」で バッチリ！'
+      : '× おしい！ ヒント：' + question.hint
+  };
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initAreaApp() {
+  if (typeof document === 'undefined' || !document.getElementById('svgBoardContainer')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+  const STORAGE_KEY_CLEARED = 'shape_area_lab_cleared_v1';
+  const STORAGE_KEY_SOUND = 'shape_area_lab_sound_v1';
+
+  const state = {
+    shapeKey: 'parallelogram',
+    stepIndex: 0,
+    params: { base: 6, height: 4, upperBase: 3 },
+    soundEnabled: safeStorage.getItem(STORAGE_KEY_SOUND) !== 'false',
+    currentQuestionIndex: 0,
+    clearedIds: []
+  };
+
+  try {
+    const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY_CLEARED) || '[]');
+    if (Array.isArray(saved)) state.clearedIds = saved;
+  } catch (err) { state.clearedIds = []; }
+
+  let audioCtx = null;
+  function playTone(freq, duration) {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.1));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.1));
+    } catch (err) {}
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function renderExplore() {
+    // 図形選択ボタン
+    const bar = document.getElementById('shapeSelectorBar');
+    bar.innerHTML = '';
+    SHAPE_DEFINITIONS.forEach(function (def) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-soft' + (def.key === state.shapeKey ? ' is-active' : '');
+      btn.textContent = def.label;
+      btn.addEventListener('click', function () {
+        state.shapeKey = def.key;
+        state.stepIndex = 0;
+        state.params = Object.assign({}, def.defaultParams);
+        playTone(540, 0.06);
+        renderExplore();
+      });
+      bar.appendChild(btn);
+    });
+
+    const calc = calculateShapeArea(state.shapeKey, state.params);
+    document.getElementById('svgBoardContainer').innerHTML =
+      buildShapeTransformSvg(state.shapeKey, state.params, state.stepIndex);
+
+    // ステップボタン
+    const stepLabels = ['① もとの形', '② 切る・用意', '③ 動かす', '④ 公式はっけん！'];
+    const stepsBar = document.getElementById('stepButtonsBar');
+    stepsBar.innerHTML = '';
+    stepLabels.forEach(function (lbl, idx) {
+      const sBtn = document.createElement('button');
+      sBtn.type = 'button';
+      sBtn.className = 'step-btn' + (state.stepIndex === idx ? ' is-active' : '');
+      sBtn.textContent = lbl;
+      sBtn.addEventListener('click', function () {
+        state.stepIndex = idx;
+        playTone(500 + idx * 50, 0.07);
+        renderExplore();
+      });
+      stepsBar.appendChild(sBtn);
+    });
+
+    document.getElementById('stepDescriptionBanner').textContent = calc.stepDescriptions[state.stepIndex];
+
+    document.getElementById('formulaSummaryCard').innerHTML =
+      '<div style="font-size:15px; color:var(--color-text-muted); font-weight:700;">面積の公式と 計算</div>' +
+      '<div style="font-size:21px; font-weight:800; color:var(--color-primary-dark); margin:4px 0;">公式：' + calc.formulaLabel + '</div>' +
+      '<div style="font-size:24px; font-weight:800; color:#136B49;">式：' + calc.substitutionExpression + '</div>';
+
+    // 寸法スライダー
+    const paramBox = document.getElementById('paramsControlContainer');
+    const baseLabel = state.shapeKey === 'rhombus' ? 'よこの対角線' : (state.shapeKey === 'trapezoid' ? '下底（下の辺）' : '底辺（よこ）');
+    const heightLabel = state.shapeKey === 'rhombus' ? 'たての対角線' : '高さ（たて）';
+
+    let html =
+      '<div class="param-control">' +
+        '<div style="display:flex; justify-content:space-between; font-weight:700;">' +
+          '<span>' + baseLabel + '：' + state.params.base + ' cm</span>' +
+          '<div><button type="button" class="btn-outline" data-param="base:-1">ー1</button> <button type="button" class="btn-soft" data-param="base:1">＋1</button></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="param-control">' +
+        '<div style="display:flex; justify-content:space-between; font-weight:700;">' +
+          '<span>' + heightLabel + '：' + state.params.height + ' cm</span>' +
+          '<div><button type="button" class="btn-outline" data-param="height:-1">ー1</button> <button type="button" class="btn-soft" data-param="height:1">＋1</button></div>' +
+        '</div>' +
+      '</div>';
+
+    if (state.shapeKey === 'trapezoid') {
+      html +=
+        '<div class="param-control">' +
+          '<div style="display:flex; justify-content:space-between; font-weight:700;">' +
+            '<span>上底（上の辺）：' + state.params.upperBase + ' cm</span>' +
+            '<div><button type="button" class="btn-outline" data-param="upperBase:-1">ー1</button> <button type="button" class="btn-soft" data-param="upperBase:1">＋1</button></div>' +
+          '</div>' +
+        '</div>';
+    }
+
+    paramBox.innerHTML = html;
+    paramBox.querySelectorAll('[data-param]').forEach(function (pBtn) {
+      pBtn.addEventListener('click', function () {
+        const parts = pBtn.dataset.param.split(':');
+        const key = parts[0];
+        const delta = Number(parts[1]) || 0;
+        if (key === 'base') state.params.base = Math.max(4, Math.min(8, state.params.base + delta));
+        if (key === 'height') state.params.height = Math.max(3, Math.min(6, state.params.height + delta));
+        if (key === 'upperBase') state.params.upperBase = Math.max(2, Math.min(5, state.params.upperBase + delta));
+        playTone(540, 0.05);
+        renderExplore();
+      });
+    });
+
+    document.getElementById('scoreBadge').textContent =
+      '★ クリア ' + state.clearedIds.length + ' / ' + AREA_CHALLENGES.length;
+  }
+
+  function renderChallenge() {
+    const q = AREA_CHALLENGES[state.currentQuestionIndex];
+    const pillsEl = document.getElementById('questionPills');
+    pillsEl.innerHTML = '';
+    AREA_CHALLENGES.forEach(function (item, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = state.clearedIds.indexOf(item.id) !== -1;
+      btn.className = 'q-pill' + (idx === state.currentQuestionIndex ? ' is-current' : '') + (isCleared ? ' is-cleared' : '');
+      btn.textContent = (isCleared ? '★' : '') + '第' + (idx + 1) + '問';
+      btn.addEventListener('click', function () {
+        playTone(520, 0.06);
+        state.currentQuestionIndex = idx;
+        renderChallenge();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    document.getElementById('challengeCategoryBadge').textContent = q.category;
+    document.getElementById('challengePromptText').textContent = q.prompt;
+    document.getElementById('challengeFeedbackBox').style.display = 'none';
+
+    const choicesBox = document.getElementById('challengeChoicesBox');
+    choicesBox.innerHTML = '';
+    q.choices.forEach(function (choiceText, cIdx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = choiceText;
+      btn.addEventListener('click', function () {
+        const res = evaluateAreaChallenge(q, cIdx);
+        const fb = document.getElementById('challengeFeedbackBox');
+        fb.style.display = 'block';
+        fb.className = 'feedback-box ' + (res.isCorrect ? 'is-ok' : 'is-ng');
+        fb.textContent = res.message;
+        if (res.isCorrect) {
+          playTone(660, 0.12);
+          setTimeout(function () { playTone(880, 0.18); }, 110);
+          triggerConfetti();
+          if (state.clearedIds.indexOf(q.id) === -1) {
+            state.clearedIds.push(q.id);
+            safeStorage.setItem(STORAGE_KEY_CLEARED, JSON.stringify(state.clearedIds));
+          }
+          renderExplore();
+        } else {
+          playTone(330, 0.16);
+        }
+      });
+      choicesBox.appendChild(btn);
+    });
+  }
+
+  document.getElementById('tabExploreBtn').addEventListener('click', function () {
+    document.getElementById('tabExploreBtn').classList.add('is-active');
+    document.getElementById('tabChallengeBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'block';
+    document.getElementById('panelChallenge').style.display = 'none';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabChallengeBtn').addEventListener('click', function () {
+    document.getElementById('tabChallengeBtn').classList.add('is-active');
+    document.getElementById('tabExploreBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'none';
+    document.getElementById('panelChallenge').style.display = 'block';
+    playTone(520, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('challengeHintBtn').addEventListener('click', function () {
+    const q = AREA_CHALLENGES[state.currentQuestionIndex];
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box is-ok';
+    fb.textContent = '💡 ヒント：' + q.hint;
+    playTone(600, 0.06);
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', function () {
+    state.currentQuestionIndex = (state.currentQuestionIndex + 1) % AREA_CHALLENGES.length;
+    playTone(560, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function (e) {
+    state.soundEnabled = !state.soundEnabled;
+    safeStorage.setItem(STORAGE_KEY_SOUND, state.soundEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.soundEnabled ? '🔊 音 オン' : '🔇 音 オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  });
+
+  renderExplore();
+})();
+</script>
+</body>
+</html>

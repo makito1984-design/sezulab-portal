@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>展開図・立体くるくるラボ｜小4〜6 算数</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  button, input { font-family: inherit; font-size: 18px; }
+
+  button {
+    font-weight: 700;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.96); }
+
+  .app-shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #20A4F3, var(--color-primary));
+    color: #FFFFFF;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title { margin: 0; font-size: 27px; }
+  .brand-sub { margin: 2px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+  .btn-primary { background: var(--color-primary); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-primary-dark); }
+  .btn-accent { background: var(--color-accent); color: var(--color-text); box-shadow: 0 3px 0 var(--color-accent-dark); }
+  .btn-success { background: var(--color-success); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-success-dark); }
+  .btn-outline { background: var(--color-surface); border: 2px solid var(--color-border); }
+  .btn-soft { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 2px solid #CFDDFC; }
+  .btn-soft.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn { background: var(--color-surface); border: 2px solid var(--color-border); font-size: 19px; padding: 12px; }
+  .tab-btn.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .cube-workspace {
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 18px;
+    align-items: start;
+  }
+
+  .net-grid-5x5 {
+    display: grid;
+    grid-template-columns: repeat(5, 56px);
+    grid-template-rows: repeat(5, 56px);
+    gap: 6px;
+    justify-content: center;
+    margin: 10px auto;
+  }
+
+  .net-cell-btn {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    min-height: 56px;
+    padding: 0;
+    border-radius: 10px;
+    background: #EEF2FA;
+    border: 2px dashed #B5C4E3;
+    font-size: 20px;
+    font-weight: 800;
+  }
+
+  .net-cell-btn.is-selected {
+    border-style: solid;
+    border-width: 3px;
+    border-color: #2B2D42;
+    color: #2B2D42;
+  }
+
+  .canvas-3d-frame {
+    background: #FFFFFF;
+    border: 2px solid #96AEDF;
+    border-radius: 14px;
+    overflow: hidden;
+    text-align: center;
+  }
+
+  #cube3dCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 560 / 360;
+  }
+
+  .analysis-banner {
+    border-radius: 14px;
+    padding: 12px 16px;
+    margin-top: 12px;
+    font-weight: 700;
+  }
+
+  .analysis-banner.is-valid {
+    background: var(--color-success-soft);
+    border: 2px solid var(--color-success);
+    color: #115E3E;
+  }
+
+  .analysis-banner.is-invalid {
+    background: var(--color-danger-soft);
+    border: 2px solid var(--color-danger);
+    color: #8E2424;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .choice-btn {
+    background: var(--color-bg);
+    border: 2px solid var(--color-primary);
+    font-size: 20px;
+    padding: 14px;
+  }
+
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .feedback-box.is-ok { background: var(--color-success-soft); border: 2px solid var(--color-success); color: #115E3E; }
+  .feedback-box.is-ng { background: var(--color-danger-soft); border: 2px solid var(--color-danger); color: #8E2424; }
+
+  .progress-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .q-pill {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+  .q-pill.is-current { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+  .q-pill.is-cleared { background: var(--color-success-soft); border-color: var(--color-success); color: #116242; }
+
+  .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+
+  @media (max-width: 880px) {
+    .cube-workspace { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">🧊</div>
+      <div>
+        <h1 class="brand-title">展開図・立体くるくるラボ</h1>
+        <p class="brand-sub">展開図をパタンと組み立てて「向かい合う面」や「重なり」を発見しよう！（小4〜6 算数）</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="scoreBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800;">★ クリア 0 / 8</span>
+      <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 音 オン</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="モード切替">
+    <button type="button" id="tabExploreBtn" class="tab-btn is-active">🧊 さわって実験モード</button>
+    <button type="button" id="tabChallengeBtn" class="tab-btn">🏆 チャレンジ問題（8問）</button>
+  </nav>
+
+  <!-- さわって実験モード -->
+  <section id="panelExplore" class="card">
+    <div style="margin-bottom:12px;">
+      <strong style="display:block; margin-bottom:6px;">1. 定番の展開図をえらぶ（または下の5×5マスをタップしてじぶんで作る！）：</strong>
+      <div id="netPresetBar" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+
+    <div class="cube-workspace">
+      <!-- 左：5×5展開図エディタ -->
+      <div style="background:var(--color-bg); border:2px solid var(--color-border); border-radius:14px; padding:14px; text-align:center;">
+        <strong>🧩 5×5 展開図ボード（6マスえらぼう）</strong>
+        <div class="net-grid-5x5" id="netGrid5x5"></div>
+        <div style="font-size:15px; color:var(--color-text-muted);">
+          マスをタップすると オン／オフ できるよ（ア〜カの6面）
+        </div>
+        <div id="netAnalysisBanner" class="analysis-banner is-valid"></div>
+      </div>
+
+      <!-- 右：3D組み立てキャンバス -->
+      <div>
+        <div class="canvas-3d-frame">
+          <canvas id="cube3dCanvas" width="560" height="360" aria-label="3D展開図組み立てビュー"></canvas>
+        </div>
+
+        <div style="background:var(--color-bg); border:2px solid var(--color-border); border-radius:14px; padding:12px 16px; margin-top:12px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+            <label for="foldRangeInput" style="font-weight:800;">📦 パタンと組み立てスライダー：<span id="foldPercentLabel">75%</span></label>
+            <div style="display:flex; gap:6px;">
+              <button type="button" id="foldFlatBtn" class="btn-outline" style="min-height:40px; padding:4px 10px; font-size:15px;">ひらいた図 (0%)</button>
+              <button type="button" id="foldAnimBtn" class="btn-accent" style="min-height:40px; padding:4px 12px; font-size:15px;">▶ 自動でパタン！</button>
+              <button type="button" id="foldCubeBtn" class="btn-primary" style="min-height:40px; padding:4px 10px; font-size:15px;">立方体 (100%)</button>
+            </div>
+          </div>
+          <input type="range" id="foldRangeInput" min="0" max="100" step="1" value="75" style="width:100%; height:30px; cursor:pointer;">
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-top:8px;">
+            <span style="font-size:16px; font-weight:700;">🔄 見る向きをくるくる回す：</span>
+            <div style="display:flex; gap:6px;">
+              <button type="button" class="btn-outline" data-rot="yaw:-20">◀ 左へ回す</button>
+              <button type="button" class="btn-outline" data-rot="yaw:20">右へ回す ▶</button>
+              <button type="button" class="btn-outline" data-rot="pitch:12">▲ 上から</button>
+              <button type="button" class="btn-outline" data-rot="pitch:-12">▼ 横から</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- チャレンジ問題モード -->
+  <section id="panelChallenge" class="card" style="display:none;">
+    <div class="progress-pills" id="questionPills"></div>
+    <div style="background:var(--color-primary-soft); border:2px solid #CFDDFC; border-radius:14px; padding:14px 16px;">
+      <div id="challengeCategoryBadge" style="font-size:15px; font-weight:800; color:var(--color-primary-dark); margin-bottom:4px;"></div>
+      <h2 id="challengePromptText" style="margin:0; font-size:21px;"></h2>
+    </div>
+    <div id="challengeChoicesBox" class="choice-grid"></div>
+    <div id="challengeFeedbackBox" class="feedback-box" style="display:none;"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" id="challengeHintBtn" class="btn-accent">💡 ヒント</button>
+      <button type="button" id="nextChallengeBtn" class="btn-success">つぎの問題 ▶</button>
+    </div>
+  </section>
+</div>
+
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 安全なストレージラッパーを作成する
+ * @param {Storage|null} storageBackend localStorage
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__cube_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') storageBackend.removeItem('__cube_probe__');
+      canUseBackend = true;
+    } catch (err) { canUseBackend = false; }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+const FACE_LABELS = ['ア', 'イ', 'ウ', 'エ', 'オ', 'カ', 'キ', 'ク'];
+
+/**
+ * 代表的な展開図プリセット（正解5種＋重なるNG例1種）
+ */
+const NET_PRESETS = [
+  {
+    id: 'cross_141',
+    name: '① 十字型（1-4-1型｜OK）',
+    coords: [[0, 2], [1, 1], [1, 2], [1, 3], [1, 4], [2, 2]]
+  },
+  {
+    id: 't_shape_141',
+    name: '② T字型（1-4-1型｜OK）',
+    coords: [[0, 1], [1, 1], [1, 2], [1, 3], [1, 4], [2, 3]]
+  },
+  {
+    id: 'stairs_231',
+    name: '③ 2-3-1型（OK）',
+    coords: [[0, 1], [0, 2], [1, 2], [1, 3], [1, 4], [2, 4]]
+  },
+  {
+    id: 'stairs_222',
+    name: '④ かいだん型（2-2-2型｜OK）',
+    coords: [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 4]]
+  },
+  {
+    id: 'stairs_33',
+    name: '⑤ 3-3型（OK）',
+    coords: [[0, 0], [0, 1], [0, 2], [1, 2], [1, 3], [1, 4]]
+  },
+  {
+    id: 'invalid_u',
+    name: '⑥ 重なるNG例（同じ側に2枚）',
+    coords: [[0, 1], [0, 3], [1, 1], [1, 2], [1, 3], [1, 4]]
+  }
+];
+
+/**
+ * 3Dベクトル回転ヘルパー（軸の周りに90度回転）
+ * @param {number[]} vec [x,y,z]
+ * @param {number[]} axis 単位回転軸 [ax,ay,az]
+ * @param {number} sign +1 または -1 (90度回転の向き)
+ * @returns {number[]} 回転後の整数ベクトル
+ */
+function rotateVec90(vec, axis, sign) {
+  const dot = vec[0] * axis[0] + vec[1] * axis[1] + vec[2] * axis[2];
+  const cross = [
+    axis[1] * vec[2] - axis[2] * vec[1],
+    axis[2] * vec[0] - axis[0] * vec[2],
+    axis[0] * vec[1] - axis[1] * vec[0]
+  ];
+  return [
+    Math.round(axis[0] * dot + sign * cross[0]),
+    Math.round(axis[1] * dot + sign * cross[1]),
+    Math.round(axis[2] * dot + sign * cross[2])
+  ];
+}
+
+/**
+ * 5×5グリッド上の展開図マス配列を3D折り畳み解析し、立方体になるか・向かい合う面・重なる面を判定する
+ * @param {Array<{ r: number, c: number, label?: string }>} cells マス配列
+ * @returns {Object} 解析結果
+ */
+function analyzeCubeNet(cells) {
+  if (!Array.isArray(cells) || cells.length === 0) {
+    return {
+      cellCount: 0,
+      isConnected: false,
+      isValidCube: false,
+      oppositePairs: [],
+      overlappingLabels: null,
+      reasonText: 'マスを6こ えらんでね。'
+    };
+  }
+
+  const labeledCells = cells.map(function (cell, idx) {
+    return {
+      r: Number(cell.r),
+      c: Number(cell.c),
+      label: cell.label || FACE_LABELS[idx] || String(idx + 1)
+    };
+  });
+
+  const cellMap = new Map();
+  labeledCells.forEach(function (c, idx) {
+    cellMap.set(c.r + ',' + c.c, idx);
+  });
+
+  // BFSで連結性と各面の3D法線ベクトルを計算
+  const visited = new Array(labeledCells.length).fill(false);
+  const frames = new Array(labeledCells.length).fill(null);
+  const queue = [0];
+  visited[0] = true;
+  frames[0] = {
+    right: [1, 0, 0],
+    down: [0, 1, 0],
+    normal: [0, 0, -1],
+    parentIndex: -1,
+    dirFromParent: null
+  };
+
+  const dirs = [
+    { dr: 0, dc: 1, name: 'E' },
+    { dr: 0, dc: -1, name: 'W' },
+    { dr: 1, dc: 0, name: 'S' },
+    { dr: -1, dc: 0, name: 'N' }
+  ];
+
+  while (queue.length > 0) {
+    const currIdx = queue.shift();
+    const currCell = labeledCells[currIdx];
+    const currFrame = frames[currIdx];
+
+    dirs.forEach(function (d) {
+      const key = (currCell.r + d.dr) + ',' + (currCell.c + d.dc);
+      if (!cellMap.has(key)) return;
+      const nextIdx = cellMap.get(key);
+      if (visited[nextIdx]) return;
+      visited[nextIdx] = true;
+
+      let nextFrame = null;
+      if (d.name === 'E') {
+        nextFrame = {
+          right: rotateVec90(currFrame.right, currFrame.down, -1),
+          down: currFrame.down.slice(),
+          normal: rotateVec90(currFrame.normal, currFrame.down, -1)
+        };
+      } else if (d.name === 'W') {
+        nextFrame = {
+          right: rotateVec90(currFrame.right, currFrame.down, 1),
+          down: currFrame.down.slice(),
+          normal: rotateVec90(currFrame.normal, currFrame.down, 1)
+        };
+      } else if (d.name === 'S') {
+        nextFrame = {
+          right: currFrame.right.slice(),
+          down: rotateVec90(currFrame.down, currFrame.right, 1),
+          normal: rotateVec90(currFrame.normal, currFrame.right, 1)
+        };
+      } else {
+        nextFrame = {
+          right: currFrame.right.slice(),
+          down: rotateVec90(currFrame.down, currFrame.right, -1),
+          normal: rotateVec90(currFrame.normal, currFrame.right, -1)
+        };
+      }
+      nextFrame.parentIndex = currIdx;
+      nextFrame.dirFromParent = d.name;
+      frames[nextIdx] = nextFrame;
+      queue.push(nextIdx);
+    });
+  }
+
+  const visitedCount = visited.filter(Boolean).length;
+  const isConnected = visitedCount === labeledCells.length;
+
+  if (labeledCells.length !== 6) {
+    return {
+      cellCount: labeledCells.length,
+      isConnected: isConnected,
+      isValidCube: false,
+      oppositePairs: [],
+      overlappingLabels: null,
+      reasonText: 'いま ' + labeledCells.length + 'マスです。立方体には ちょうど6マス 必要だよ！'
+    };
+  }
+
+  if (!isConnected) {
+    return {
+      cellCount: 6,
+      isConnected: false,
+      isValidCube: false,
+      oppositePairs: [],
+      overlappingLabels: null,
+      reasonText: '× マスが はなれています。辺と辺がつながるように6マスならべよう！'
+    };
+  }
+
+  // 法線の重複チェックと向かい合う面ペアの特定
+  const normalToLabel = new Map();
+  let overlappingLabels = null;
+  labeledCells.forEach(function (cell, idx) {
+    const nKey = frames[idx].normal.join(',');
+    if (normalToLabel.has(nKey) && !overlappingLabels) {
+      overlappingLabels = [normalToLabel.get(nKey), cell.label];
+    } else {
+      normalToLabel.set(nKey, cell.label);
+    }
+  });
+
+  if (overlappingLabels) {
+    return {
+      cellCount: 6,
+      isConnected: true,
+      isValidCube: false,
+      oppositePairs: [],
+      overlappingLabels: overlappingLabels,
+      reasonText: '× 組み立てると「' + overlappingLabels[0] + '」と「' + overlappingLabels[1] + '」の面が 同じ場所に重なってしまいます！'
+    };
+  }
+
+  const oppositePairs = [];
+  const pairedSet = new Set();
+  for (let i = 0; i < labeledCells.length; i += 1) {
+    if (pairedSet.has(i)) continue;
+    const ni = frames[i].normal;
+    for (let j = i + 1; j < labeledCells.length; j += 1) {
+      const nj = frames[j].normal;
+      if (ni[0] === -nj[0] && ni[1] === -nj[1] && ni[2] === -nj[2]) {
+        oppositePairs.push([labeledCells[i].label, labeledCells[j].label]);
+        pairedSet.add(i);
+        pairedSet.add(j);
+        break;
+      }
+    }
+  }
+
+  const pairsText = oppositePairs.map(function (p) { return '「' + p[0] + 'と' + p[1] + '」'; }).join('・');
+  return {
+    cellCount: 6,
+    isConnected: true,
+    isValidCube: true,
+    oppositePairs: oppositePairs,
+    overlappingLabels: null,
+    reasonText: '〇 正しい立方体の展開図です！ 向かい合う面は ' + pairsText + ' です。'
+  };
+}
+
+/**
+ * 任意の軸まわり任意角度で3D点を回転する（ロドリゲスの回転公式）
+ */
+function rotatePointAroundAxis(pt, origin, axis, angleRad) {
+  const px = pt[0] - origin[0];
+  const py = pt[1] - origin[1];
+  const pz = pt[2] - origin[2];
+  const cosA = Math.cos(angleRad);
+  const sinA = Math.sin(angleRad);
+  const dot = px * axis[0] + py * axis[1] + pz * axis[2];
+  const cx = axis[1] * pz - axis[2] * py;
+  const cy = axis[2] * px - axis[0] * pz;
+  const cz = axis[0] * py - axis[1] * px;
+  return [
+    origin[0] + px * cosA + cx * sinA + axis[0] * dot * (1 - cosA),
+    origin[1] + py * cosA + cy * sinA + axis[1] * dot * (1 - cosA),
+    origin[2] + pz * cosA + cz * sinA + axis[2] * dot * (1 - cosA)
+  ];
+}
+
+/**
+ * 展開図の3D折り畳み状態をCanvas 2Dコンテキストに描画する
+ * @param {CanvasRenderingContext2D} ctx 2Dコンテキスト
+ * @param {number} width 幅
+ * @param {number} height 高さ
+ * @param {Array} cells マス配列
+ * @param {number} foldRatio 折り畳み率（0.0〜1.0）
+ * @param {number} yawDeg 水平回転角（度）
+ * @param {number} pitchDeg 俯角（度）
+ */
+function render3dFoldedNet(ctx, width, height, cells, foldRatio, yawDeg, pitchDeg) {
+  if (!ctx) return;
+  ctx.save();
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, width, height);
+
+  if (!Array.isArray(cells) || cells.length === 0) {
+    ctx.restore();
+    return;
+  }
+
+  const labeled = cells.map(function (c, i) {
+    return { r: Number(c.r), c: Number(c.c), label: c.label || FACE_LABELS[i] || String(i + 1) };
+  });
+
+  // 初期平面上の各正方形の4頂点とツリー親子関係を構築
+  const cellMap = new Map();
+  labeled.forEach(function (c, i) { cellMap.set(c.r + ',' + c.c, i); });
+
+  const rootR = labeled[0].r;
+  const rootC = labeled[0].c;
+  const polygons = labeled.map(function (c) {
+    const x0 = c.c - rootC - 0.5;
+    const y0 = c.r - rootR - 0.5;
+    return {
+      label: c.label,
+      center: [x0 + 0.5, y0 + 0.5, 0],
+      corners: [
+        [x0, y0, 0],
+        [x0 + 1, y0, 0],
+        [x0 + 1, y0 + 1, 0],
+        [x0, y0 + 1, 0]
+      ]
+    };
+  });
+
+  const visited = new Array(labeled.length).fill(false);
+  const treeEdges = [];
+  const subtreeMap = new Array(labeled.length).fill(0).map(function () { return []; });
+  const queue = [0];
+  visited[0] = true;
+  const dirs = [
+    { dr: 0, dc: 1, name: 'E' },
+    { dr: 0, dc: -1, name: 'W' },
+    { dr: 1, dc: 0, name: 'S' },
+    { dr: -1, dc: 0, name: 'N' }
+  ];
+
+  while (queue.length > 0) {
+    const u = queue.shift();
+    dirs.forEach(function (d) {
+      const k = (labeled[u].r + d.dr) + ',' + (labeled[u].c + d.dc);
+      if (!cellMap.has(k)) return;
+      const v = cellMap.get(k);
+      if (visited[v]) return;
+      visited[v] = true;
+      treeEdges.push({ parent: u, child: v, dir: d.name });
+      queue.push(v);
+    });
+  }
+
+  function getDescendants(rootIdx) {
+    const desc = [rootIdx];
+    treeEdges.forEach(function (edge) {
+      if (edge.parent === rootIdx) {
+        desc.push.apply(desc, getDescendants(edge.child));
+      }
+    });
+    return desc;
+  }
+
+  treeEdges.forEach(function (edge) {
+    subtreeMap[edge.child] = getDescendants(edge.child);
+  });
+
+  // 根から順にヒンジ軸まわりに foldRatio * 90度 折り曲げる
+  const foldAngle = Math.max(0, Math.min(1, Number(foldRatio) || 0)) * (Math.PI / 2);
+  treeEdges.forEach(function (edge) {
+    const pPoly = polygons[edge.parent];
+    let hA = null;
+    let hB = null;
+    if (edge.dir === 'E') { hA = pPoly.corners[1]; hB = pPoly.corners[2]; }
+    if (edge.dir === 'W') { hA = pPoly.corners[3]; hB = pPoly.corners[0]; }
+    if (edge.dir === 'S') { hA = pPoly.corners[2]; hB = pPoly.corners[3]; }
+    if (edge.dir === 'N') { hA = pPoly.corners[0]; hB = pPoly.corners[1]; }
+
+    const dx = hB[0] - hA[0];
+    const dy = hB[1] - hA[1];
+    const dz = hB[2] - hA[2];
+    const len = Math.hypot(dx, dy, dz) || 1;
+    const axis = [dx / len, dy / len, dz / len];
+
+    subtreeMap[edge.child].forEach(function (nodeIdx) {
+      polygons[nodeIdx].center = rotatePointAroundAxis(polygons[nodeIdx].center, hA, axis, -foldAngle);
+      polygons[nodeIdx].corners = polygons[nodeIdx].corners.map(function (pt) {
+        return rotatePointAroundAxis(pt, hA, axis, -foldAngle);
+      });
+    });
+  });
+
+  // カメラ回転＋投影（Painter's Algorithmで奥から描画）
+  const yawRad = ((Number(yawDeg) || 35) * Math.PI) / 180;
+  const pitchRad = ((Number(pitchDeg) || 28) * Math.PI) / 180;
+  const scale = 58;
+
+  function projectPoint(pt) {
+    // Yaw (Z軸回転)
+    const x1 = pt[0] * Math.cos(yawRad) - pt[1] * Math.sin(yawRad);
+    const y1 = pt[0] * Math.sin(yawRad) + pt[1] * Math.cos(yawRad);
+    const z1 = pt[2];
+    // Pitch (X軸傾き)
+    const y2 = y1 * Math.cos(pitchRad) - z1 * Math.sin(pitchRad);
+    const z2 = y1 * Math.sin(pitchRad) + z1 * Math.cos(pitchRad);
+    return {
+      sx: width / 2 + x1 * scale,
+      sy: height / 2 + y2 * scale,
+      depth: z2
+    };
+  }
+
+  // 向かい合う面ごとに同じパステル色を割り当て
+  const analysis = analyzeCubeNet(labeled);
+  const faceColorMap = {};
+  const pairPalette = ['#93B4FF', '#8CE0B8', '#FFD285'];
+  if (analysis.isValidCube) {
+    analysis.oppositePairs.forEach(function (pair, pIdx) {
+      faceColorMap[pair[0]] = pairPalette[pIdx % pairPalette.length];
+      faceColorMap[pair[1]] = pairPalette[pIdx % pairPalette.length];
+    });
+  }
+
+  const projectedFaces = polygons.map(function (poly, idx) {
+    const pCenter = projectPoint(poly.center);
+    const pCorners = poly.corners.map(projectPoint);
+    return {
+      label: poly.label,
+      color: faceColorMap[poly.label] || ['#93B4FF', '#FFD285', '#8CE0B8', '#FFA8A8', '#D3B5FF', '#9AE5E6'][idx % 6],
+      depth: pCenter.depth,
+      center: pCenter,
+      corners: pCorners
+    };
+  });
+
+  projectedFaces.sort(function (a, b) { return a.depth - b.depth; });
+
+  projectedFaces.forEach(function (pf) {
+    ctx.beginPath();
+    ctx.moveTo(pf.corners[0].sx, pf.corners[0].sy);
+    for (let i = 1; i < pf.corners.length; i += 1) {
+      ctx.lineTo(pf.corners[i].sx, pf.corners[i].sy);
+    }
+    if (typeof ctx.closePath === 'function') ctx.closePath();
+    ctx.fillStyle = pf.color;
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = '#2B2D42';
+    ctx.stroke();
+
+    if (typeof ctx.fillText === 'function') {
+      ctx.fillStyle = '#2B2D42';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(pf.label, pf.center.sx, pf.center.sy);
+    }
+  });
+
+  ctx.restore();
+}
+
+/**
+ * チャレンジ問題バンク（全8問）
+ */
+const CUBE_NET_CHALLENGES = [
+  {
+    id: 'cube_q1',
+    category: '小4・立方体の面の数',
+    prompt: '立方体（サイコロの形）の展開図は、正方形が 何まい つながってできている？',
+    choices: ['4まい', '6まい', '8まい', '12まい'],
+    correctIndex: 1,
+    hint: '上・下・前・うしろ・左・右で、ぜんぶで「6まい」の正方形があるよ！'
+  },
+  {
+    id: 'cube_q2',
+    category: '小4・向かい合う面（十字型）',
+    prompt: '十字型の展開図で、真ん中に横に4まい「イ・ウ・エ・オ」が並んでいます。「イ」と向かい合う面はどれ？',
+    choices: ['となりの「ウ」', '1つとばした「エ」', '3つ先の「オ」'],
+    correctIndex: 1,
+    hint: '直線に並んだ面は「1つとばした面」が必ず向かい合う面になるよ！（イとエ、ウとオ）'
+  },
+  {
+    id: 'cube_q3',
+    category: '小4・重なってしまう展開図',
+    prompt: '横に4まい並んだ正方形の「上側だけに2まい」正方形がついている図は、組み立てるとどうなる？',
+    choices: ['正しい立方体になる', '上側の2まいが重なってしまい、下側があいてしまう', '三角柱になる'],
+    correctIndex: 1,
+    hint: '同じ側に2まいあるとフタが2重に重なり、反対側の底がなくなってしまいます！'
+  },
+  {
+    id: 'cube_q4',
+    category: '小4・サイコロの目のきまり',
+    prompt: 'サイコロの向かい合う面の目の数をたすと、いつも「7」になります。「1」の面の裏（向かい合う面）はいくつ？',
+    choices: ['2', '5', '6', '4'],
+    correctIndex: 2,
+    hint: '7 ー 1 ＝ 6 なので、「1」の裏は「6」だよ！（2の裏は5、3の裏は4）'
+  },
+  {
+    id: 'cube_q5',
+    category: '小4〜5・立方体の頂点と辺の数',
+    prompt: '展開図をパタンと組み立てて1つの立方体にすると、「頂点（かど）」と「辺」は いくつになる？',
+    choices: ['頂点 6こ・辺 8本', '頂点 8こ・辺 12本', '頂点 12こ・辺 8本'],
+    correctIndex: 1,
+    hint: '上の面に頂点が4こ、下の面に4こで「頂点は8こ」。辺は上4本＋下4本＋たて4本＝「12本」だよ！'
+  },
+  {
+    id: 'cube_q6',
+    category: '小4〜5・かいだん型（2-2-2型）',
+    prompt: '2まいずつ段々にずれた「かいだん型（2-2-2型）」の展開図は、組み立てると立方体になる？',
+    choices: ['正しい立方体になる', '面が重なってしまい立方体にならない'],
+    correctIndex: 0,
+    hint: '実験モードの「④ かいだん型」をパタンと折りたたんでみてね。きれいな立方体になるよ！'
+  },
+  {
+    id: 'cube_q7',
+    category: '小5〜6・立方体の展開図の種類',
+    prompt: '立方体の展開図は、回転や裏返しで同じになるものを1種類と数えると、全部で何種類ある？',
+    choices: ['4種類', '6種類', '11種類', '24種類'],
+    correctIndex: 2,
+    hint: '1-4-1型が6種類、2-3-1型が3種類、2-2-2型が1種類、3-3型が1種類の、合計「11種類」あるよ！'
+  },
+  {
+    id: 'cube_q8',
+    category: '小5〜6・直方体の向かい合う面',
+    prompt: '直方体の展開図には、長方形が6まいあります。向かい合う面の形と大きさはどうなっている？',
+    choices: ['3組の向かい合う面が それぞれ同じ形・同じ大きさ（合同）', '6まい全部ちがう大きさ', 'となりの面だけが同じ大きさ'],
+    correctIndex: 0,
+    hint: '直方体は「上と下」「前とうしろ」「左と右」の3組（2まいずつ）が全く同じ形・大きさになるよ！'
+  }
+];
+
+/**
+ * 展開図チャレンジの正誤を判定する
+ * @param {Object} question 問題オブジェクト
+ * @param {number} selectedIndex 選択インデックス
+ * @returns {{ isCorrect: boolean, message: string }}
+ */
+function evaluateCubeNetChallenge(question, selectedIndex) {
+  if (!question) return { isCorrect: false, message: '' };
+  const isCorrect = selectedIndex === question.correctIndex;
+  return {
+    isCorrect: isCorrect,
+    message: isCorrect
+      ? '〇 大せいかい！「' + question.choices[question.correctIndex] + '」で バッチリ！'
+      : '× おしい！ ヒント：' + question.hint
+  };
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initCubeNetApp() {
+  if (typeof document === 'undefined' || !document.getElementById('cube3dCanvas')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+  const STORAGE_KEY_CLEARED = 'cube_net_lab_cleared_v1';
+  const STORAGE_KEY_SOUND = 'cube_net_lab_sound_v1';
+
+  const state = {
+    presetId: NET_PRESETS[0].id,
+    coords: NET_PRESETS[0].coords.map(function (rc) { return [rc[0], rc[1]]; }),
+    foldPercent: 75,
+    yawDeg: 35,
+    pitchDeg: 28,
+    animTimer: null,
+    soundEnabled: safeStorage.getItem(STORAGE_KEY_SOUND) !== 'false',
+    currentQuestionIndex: 0,
+    clearedIds: []
+  };
+
+  try {
+    const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY_CLEARED) || '[]');
+    if (Array.isArray(saved)) state.clearedIds = saved;
+  } catch (err) { state.clearedIds = []; }
+
+  let audioCtx = null;
+  function playTone(freq, duration) {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.1));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.1));
+    } catch (err) {}
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function getLabeledCells() {
+    return state.coords.map(function (rc, idx) {
+      return { r: rc[0], c: rc[1], label: FACE_LABELS[idx] || String(idx + 1) };
+    });
+  }
+
+  function renderExplore() {
+    // プリセットバー
+    const presetBar = document.getElementById('netPresetBar');
+    presetBar.innerHTML = '';
+    NET_PRESETS.forEach(function (preset) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-soft' + (preset.id === state.presetId ? ' is-active' : '');
+      btn.textContent = preset.name;
+      btn.addEventListener('click', function () {
+        state.presetId = preset.id;
+        state.coords = preset.coords.map(function (rc) { return [rc[0], rc[1]]; });
+        playTone(540, 0.06);
+        renderExplore();
+      });
+      presetBar.appendChild(btn);
+    });
+
+    const cells = getLabeledCells();
+    const analysis = analyzeCubeNet(cells);
+
+    // 向かい合う面の色マップ
+    const colorMap = {};
+    const pairPalette = ['#93B4FF', '#8CE0B8', '#FFD285'];
+    if (analysis.isValidCube) {
+      analysis.oppositePairs.forEach(function (pair, pIdx) {
+        colorMap[pair[0]] = pairPalette[pIdx % pairPalette.length];
+        colorMap[pair[1]] = pairPalette[pIdx % pairPalette.length];
+      });
+    }
+
+    // 5×5グリッド
+    const gridEl = document.getElementById('netGrid5x5');
+    gridEl.innerHTML = '';
+    for (let r = 0; r < 5; r += 1) {
+      for (let c = 0; c < 5; c += 1) {
+        const foundIdx = cells.findIndex(function (item) { return item.r === r && item.c === c; });
+        const cellBtn = document.createElement('button');
+        cellBtn.type = 'button';
+        cellBtn.className = 'net-cell-btn' + (foundIdx !== -1 ? ' is-selected' : '');
+        if (foundIdx !== -1) {
+          const lbl = cells[foundIdx].label;
+          cellBtn.textContent = lbl;
+          cellBtn.style.backgroundColor = colorMap[lbl] || '#DCE7FF';
+        }
+        cellBtn.addEventListener('click', function () {
+          state.presetId = 'custom';
+          if (foundIdx !== -1) {
+            if (state.coords.length > 1) {
+              state.coords.splice(foundIdx, 1);
+            }
+          } else if (state.coords.length < 6) {
+            state.coords.push([r, c]);
+          }
+          playTone(520, 0.05);
+          renderExplore();
+        });
+        gridEl.appendChild(cellBtn);
+      }
+    }
+
+    const banner = document.getElementById('netAnalysisBanner');
+    banner.className = 'analysis-banner ' + (analysis.isValidCube ? 'is-valid' : 'is-invalid');
+    banner.textContent = analysis.reasonText;
+
+    document.getElementById('foldPercentLabel').textContent = state.foldPercent + '%';
+    document.getElementById('foldRangeInput').value = String(state.foldPercent);
+
+    const canvas = document.getElementById('cube3dCanvas');
+    const ctx = canvas.getContext('2d');
+    render3dFoldedNet(ctx, 560, 360, cells, state.foldPercent / 100, state.yawDeg, state.pitchDeg);
+
+    document.getElementById('scoreBadge').textContent =
+      '★ クリア ' + state.clearedIds.length + ' / ' + CUBE_NET_CHALLENGES.length;
+  }
+
+  function renderChallenge() {
+    const q = CUBE_NET_CHALLENGES[state.currentQuestionIndex];
+    const pillsEl = document.getElementById('questionPills');
+    pillsEl.innerHTML = '';
+    CUBE_NET_CHALLENGES.forEach(function (item, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = state.clearedIds.indexOf(item.id) !== -1;
+      btn.className = 'q-pill' + (idx === state.currentQuestionIndex ? ' is-current' : '') + (isCleared ? ' is-cleared' : '');
+      btn.textContent = (isCleared ? '★' : '') + '第' + (idx + 1) + '問';
+      btn.addEventListener('click', function () {
+        playTone(520, 0.06);
+        state.currentQuestionIndex = idx;
+        renderChallenge();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    document.getElementById('challengeCategoryBadge').textContent = q.category;
+    document.getElementById('challengePromptText').textContent = q.prompt;
+    document.getElementById('challengeFeedbackBox').style.display = 'none';
+
+    const choicesBox = document.getElementById('challengeChoicesBox');
+    choicesBox.innerHTML = '';
+    q.choices.forEach(function (choiceText, cIdx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = choiceText;
+      btn.addEventListener('click', function () {
+        const res = evaluateCubeNetChallenge(q, cIdx);
+        const fb = document.getElementById('challengeFeedbackBox');
+        fb.style.display = 'block';
+        fb.className = 'feedback-box ' + (res.isCorrect ? 'is-ok' : 'is-ng');
+        fb.textContent = res.message;
+        if (res.isCorrect) {
+          playTone(660, 0.12);
+          setTimeout(function () { playTone(880, 0.18); }, 110);
+          triggerConfetti();
+          if (state.clearedIds.indexOf(q.id) === -1) {
+            state.clearedIds.push(q.id);
+            safeStorage.setItem(STORAGE_KEY_CLEARED, JSON.stringify(state.clearedIds));
+          }
+          renderExplore();
+        } else {
+          playTone(330, 0.16);
+        }
+      });
+      choicesBox.appendChild(btn);
+    });
+  }
+
+  document.getElementById('foldRangeInput').addEventListener('input', function (e) {
+    state.foldPercent = Number(e.target.value) || 0;
+    renderExplore();
+  });
+
+  document.getElementById('foldFlatBtn').addEventListener('click', function () {
+    state.foldPercent = 0;
+    playTone(480, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('foldCubeBtn').addEventListener('click', function () {
+    state.foldPercent = 100;
+    playTone(680, 0.08);
+    renderExplore();
+  });
+
+  document.getElementById('foldAnimBtn').addEventListener('click', function () {
+    if (state.animTimer) {
+      clearInterval(state.animTimer);
+      state.animTimer = null;
+    }
+    state.foldPercent = 0;
+    renderExplore();
+    state.animTimer = setInterval(function () {
+      state.foldPercent = Math.min(100, state.foldPercent + 5);
+      renderExplore();
+      if (state.foldPercent >= 100) {
+        clearInterval(state.animTimer);
+        state.animTimer = null;
+        playTone(740, 0.12);
+      }
+    }, 45);
+  });
+
+  document.querySelectorAll('[data-rot]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const parts = btn.dataset.rot.split(':');
+      const axis = parts[0];
+      const delta = Number(parts[1]) || 0;
+      if (axis === 'yaw') state.yawDeg = (state.yawDeg + delta) % 360;
+      if (axis === 'pitch') state.pitchDeg = Math.max(5, Math.min(80, state.pitchDeg + delta));
+      playTone(520, 0.05);
+      renderExplore();
+    });
+  });
+
+  document.getElementById('tabExploreBtn').addEventListener('click', function () {
+    document.getElementById('tabExploreBtn').classList.add('is-active');
+    document.getElementById('tabChallengeBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'block';
+    document.getElementById('panelChallenge').style.display = 'none';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabChallengeBtn').addEventListener('click', function () {
+    document.getElementById('tabChallengeBtn').classList.add('is-active');
+    document.getElementById('tabExploreBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'none';
+    document.getElementById('panelChallenge').style.display = 'block';
+    playTone(520, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('challengeHintBtn').addEventListener('click', function () {
+    const q = CUBE_NET_CHALLENGES[state.currentQuestionIndex];
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box is-ok';
+    fb.textContent = '💡 ヒント：' + q.hint;
+    playTone(600, 0.06);
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', function () {
+    state.currentQuestionIndex = (state.currentQuestionIndex + 1) % CUBE_NET_CHALLENGES.length;
+    playTone(560, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function (e) {
+    state.soundEnabled = !state.soundEnabled;
+    safeStorage.setItem(STORAGE_KEY_SOUND, state.soundEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.soundEnabled ? '🔊 音 オン' : '🔇 音 オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  });
+
+  renderExplore();
+})();
+</script>
+</body>
+</html>

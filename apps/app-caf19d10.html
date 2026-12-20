@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>文章題 テープ図＆線分図メーカー｜小2〜6 算数</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  button, input { font-family: inherit; font-size: 18px; }
+
+  button {
+    font-weight: 700;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.96); }
+
+  .app-shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #6B5BFF, var(--color-primary));
+    color: #FFFFFF;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title { margin: 0; font-size: 27px; }
+  .brand-sub { margin: 2px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+  .btn-primary { background: var(--color-primary); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-primary-dark); }
+  .btn-accent { background: var(--color-accent); color: var(--color-text); box-shadow: 0 3px 0 var(--color-accent-dark); }
+  .btn-success { background: var(--color-success); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-success-dark); }
+  .btn-outline { background: var(--color-surface); border: 2px solid var(--color-border); }
+  .btn-soft { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 2px solid #CFDDFC; }
+  .btn-soft.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn { background: var(--color-surface); border: 2px solid var(--color-border); font-size: 19px; padding: 12px; }
+  .tab-btn.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .pattern-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .diagram-stage {
+    background: #FFFFFF;
+    border: 2px solid #96AEDF;
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    text-align: center;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 14px;
+  }
+
+  .control-panel {
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+
+  .equation-banner {
+    background: linear-gradient(135deg, #EEF3FF, #E9F9F2);
+    border: 2px solid var(--color-primary);
+    border-radius: 14px;
+    padding: 14px 18px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+    margin: 14px 0;
+  }
+
+  .choice-btn {
+    background: var(--color-bg);
+    border: 2px solid var(--color-primary);
+    font-size: 19px;
+    padding: 14px;
+  }
+
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .feedback-box.is-ok { background: var(--color-success-soft); border: 2px solid var(--color-success); color: #115E3E; }
+  .feedback-box.is-ng { background: var(--color-danger-soft); border: 2px solid var(--color-danger); color: #8E2424; }
+
+  .progress-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .q-pill {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+  .q-pill.is-current { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+  .q-pill.is-cleared { background: var(--color-success-soft); border-color: var(--color-success); color: #116242; }
+
+  .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+
+  @media (max-width: 820px) {
+    .controls-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">📏</div>
+      <div>
+        <h1 class="brand-title">文章題 テープ図＆線分図メーカー</h1>
+        <p class="brand-sub">問題文を「テープ図・線分図」に変えて、何算になるか一発で見ぬこう！（小2〜6 算数）</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="scoreBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800;">★ クリア 0 / 8</span>
+      <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 音 オン</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="モード切替">
+    <button type="button" id="tabExploreBtn" class="tab-btn is-active">📏 さわって実験モード</button>
+    <button type="button" id="tabChallengeBtn" class="tab-btn">🏆 チャレンジ問題（8問）</button>
+  </nav>
+
+  <!-- さわって実験モード -->
+  <section id="panelExplore" class="card">
+    <div style="font-weight:700; margin-bottom:6px;">1. 文章題の「図の型（パターン）」をえらぼう：</div>
+    <div class="pattern-bar" id="patternSelectorBar"></div>
+
+    <div class="diagram-stage" id="diagramSvgStage"></div>
+
+    <div class="controls-grid">
+      <div class="control-panel">
+        <strong style="display:block; margin-bottom:8px;">2. 「？（もとめる数）」はどこ？</strong>
+        <div id="unknownTargetButtons" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+      </div>
+
+      <div class="control-panel">
+        <strong style="display:block; margin-bottom:8px;">3. 数をかえて実験しよう</strong>
+        <div id="valueControlsBox"></div>
+      </div>
+    </div>
+
+    <div class="equation-banner" id="equationSummaryBanner"></div>
+  </section>
+
+  <!-- チャレンジ問題モード -->
+  <section id="panelChallenge" class="card" style="display:none;">
+    <div class="progress-pills" id="questionPills"></div>
+    <div style="background:var(--color-primary-soft); border:2px solid #CFDDFC; border-radius:14px; padding:14px 16px;">
+      <div id="challengeCategoryBadge" style="font-size:15px; font-weight:800; color:var(--color-primary-dark); margin-bottom:4px;"></div>
+      <h2 id="challengePromptText" style="margin:0; font-size:21px;"></h2>
+    </div>
+    <div class="diagram-stage" id="challengeDiagramStage" style="margin-top:12px;"></div>
+    <div id="challengeChoicesBox" class="choice-grid"></div>
+    <div id="challengeFeedbackBox" class="feedback-box" style="display:none;"></div>
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" id="challengeHintBtn" class="btn-accent">💡 ヒント</button>
+      <button type="button" id="nextChallengeBtn" class="btn-success">つぎの問題 ▶</button>
+    </div>
+  </section>
+</div>
+
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 安全なストレージラッパーを作成する
+ * @param {Storage|null} storageBackend localStorage
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__wp_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') storageBackend.removeItem('__wp_probe__');
+      canUseBackend = true;
+    } catch (err) { canUseBackend = false; }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+/**
+ * 4つの文章題図形パターン定義
+ */
+const DIAGRAM_PATTERNS = [
+  {
+    key: 'part_whole',
+    label: '① あわせて・のこり（テープ図｜小2〜3）',
+    unit: 'こ',
+    defaultValues: { partA: 15, partB: 8 },
+    unknownOptions: [
+      { key: 'total', label: 'ぜんぶの数（全体）が「？」' },
+      { key: 'partA', label: 'はじめの数（左の部分）が「？」' },
+      { key: 'partB', label: 'のこり・ふえた数（右の部分）が「？」' }
+    ]
+  },
+  {
+    key: 'difference',
+    label: '② ちがい・多い少ない（2本のテープ図｜小2〜3）',
+    unit: 'まい',
+    defaultValues: { smaller: 12, diff: 7 },
+    unknownOptions: [
+      { key: 'diff', label: '2つのちがいが「？」' },
+      { key: 'larger', label: '多いほうの数が「？」' },
+      { key: 'smaller', label: '少ないほうの数が「？」' }
+    ]
+  },
+  {
+    key: 'equal_groups',
+    label: '③ 1つ分×いくつ分（かけ算・わり算図｜小3〜4）',
+    unit: 'こ',
+    defaultValues: { unitAmount: 6, groupCount: 4 },
+    unknownOptions: [
+      { key: 'total', label: 'ぜんぶの数が「？」' },
+      { key: 'unitAmount', label: '1はこ分の数が「？」' },
+      { key: 'groupCount', label: '何はこ分（いくつ分）が「？」' }
+    ]
+  },
+  {
+    key: 'multiplier',
+    label: '④ 何倍でしょう（倍と割合の線分図｜小4〜6）',
+    unit: 'cm',
+    defaultValues: { baseAmount: 15, factor: 3 },
+    unknownOptions: [
+      { key: 'compareAmount', label: 'くらべる量が「？」' },
+      { key: 'factor', label: '何倍かが「？」' },
+      { key: 'baseAmount', label: 'もとにする量（1倍）が「？」' }
+    ]
+  }
+];
+
+/**
+ * 図のパターン・数値・未知数の場所から演算・式・答えを導く
+ * @param {string} patternKey パターンキー
+ * @param {Object} values 数値オブジェクト
+ * @param {string} unknownKey 未知数のキー
+ * @returns {{ operationSymbol: string, operationName: string, expressionText: string, answerValue: number, explanationText: string }}
+ */
+function solveDiagramModel(patternKey, values, unknownKey) {
+  if (patternKey === 'part_whole') {
+    const a = Number(values && values.partA) || 15;
+    const b = Number(values && values.partB) || 8;
+    const total = a + b;
+    if (unknownKey === 'partA') {
+      return {
+        operationSymbol: '-',
+        operationName: 'ひき算',
+        expressionText: total + ' ー ' + b + ' ＝ ' + a,
+        answerValue: a,
+        explanationText: '全体（' + total + '）から かたほうの部分（' + b + '）をとるので「ひき算」になります！'
+      };
+    }
+    if (unknownKey === 'partB') {
+      return {
+        operationSymbol: '-',
+        operationName: 'ひき算',
+        expressionText: total + ' ー ' + a + ' ＝ ' + b,
+        answerValue: b,
+        explanationText: '全体（' + total + '）から はじめの部分（' + a + '）をひいて のこりをもとめます！'
+      };
+    }
+    return {
+      operationSymbol: '+',
+      operationName: 'たし算',
+      expressionText: a + ' ＋ ' + b + ' ＝ ' + total,
+      answerValue: total,
+      explanationText: '2つの部分（' + a + ' と ' + b + '）をあわせて全体をもとめるので「たし算」になります！'
+    };
+  }
+
+  if (patternKey === 'difference') {
+    const sm = Number(values && values.smaller) || 12;
+    const df = Number(values && values.diff) || 7;
+    const lg = sm + df;
+    if (unknownKey === 'larger') {
+      return {
+        operationSymbol: '+',
+        operationName: 'たし算',
+        expressionText: sm + ' ＋ ' + df + ' ＝ ' + lg,
+        answerValue: lg,
+        explanationText: '少ないほう（' + sm + '）より ' + df + ' 多いので、たし算でもとめます！'
+      };
+    }
+    if (unknownKey === 'smaller') {
+      return {
+        operationSymbol: '-',
+        operationName: 'ひき算',
+        expressionText: lg + ' ー ' + df + ' ＝ ' + sm,
+        answerValue: sm,
+        explanationText: '多いほう（' + lg + '）から はみ出たちがい（' + df + '）をひきます！'
+      };
+    }
+    return {
+      operationSymbol: '-',
+      operationName: 'ひき算',
+      expressionText: lg + ' ー ' + sm + ' ＝ ' + df,
+      answerValue: df,
+      explanationText: '2本のテープの「ちがい（はみ出た部分）」をもとめるので「ひき算」です！'
+    };
+  }
+
+  if (patternKey === 'equal_groups') {
+    const unit = Number(values && values.unitAmount) || 6;
+    const count = Number(values && values.groupCount) || 4;
+    const total = unit * count;
+    if (unknownKey === 'unitAmount') {
+      return {
+        operationSymbol: '÷',
+        operationName: 'わり算',
+        expressionText: total + ' ÷ ' + count + ' ＝ ' + unit,
+        answerValue: unit,
+        explanationText: '全体（' + total + '）を ' + count + 'つに 同じ数ずつ分けるので「わり算」です！'
+      };
+    }
+    if (unknownKey === 'groupCount') {
+      return {
+        operationSymbol: '÷',
+        operationName: 'わり算',
+        expressionText: total + ' ÷ ' + unit + ' ＝ ' + count,
+        answerValue: count,
+        explanationText: '全体（' + total + '）の中に 1つ分（' + unit + '）が いくつあるか調べるので「わり算」です！'
+      };
+    }
+    return {
+      operationSymbol: '×',
+      operationName: 'かけ算',
+      expressionText: unit + ' × ' + count + ' ＝ ' + total,
+      answerValue: total,
+      explanationText: '1つ分の数（' + unit + '）が ' + count + 'つ分あるので「かけ算」になります！'
+    };
+  }
+
+  // multiplier
+  const base = Number(values && values.baseAmount) || 15;
+  const factor = Number(values && values.factor) || 3;
+  const comp = base * factor;
+  if (unknownKey === 'factor') {
+    return {
+      operationSymbol: '÷',
+      operationName: 'わり算',
+      expressionText: comp + ' ÷ ' + base + ' ＝ ' + factor,
+      answerValue: factor,
+      explanationText: 'くらべる量（' + comp + '）が もとにする量（' + base + '）の何倍かは「くらべる量 ÷ もとにする量」です！'
+    };
+  }
+  if (unknownKey === 'baseAmount') {
+    return {
+      operationSymbol: '÷',
+      operationName: 'わり算',
+      expressionText: comp + ' ÷ ' + factor + ' ＝ ' + base,
+      answerValue: base,
+      explanationText: '1倍分（もとにする量）をもとめるので、' + factor + '倍の量を ' + factor + ' でわります！'
+    };
+  }
+  return {
+    operationSymbol: '×',
+    operationName: 'かけ算',
+    expressionText: base + ' × ' + factor + ' ＝ ' + comp,
+    answerValue: comp,
+    explanationText: 'もとにする量（' + base + '）の ' + factor + '倍なので「かけ算」でもとめます！'
+  };
+}
+
+/**
+ * テープ図・線分図のSVG文字列を生成する
+ * @param {string} patternKey パターンキー
+ * @param {Object} values 数値オブジェクト
+ * @param {string} unknownKey 未知数の場所
+ * @param {string} unitLabel 単位
+ * @returns {string} SVG文字列
+ */
+function buildDiagramSvg(patternKey, values, unknownKey, unitLabel) {
+  const unit = unitLabel || '';
+  const svgW = 680;
+  const svgH = 210;
+  let inner = '';
+
+  if (patternKey === 'part_whole') {
+    const a = Number(values && values.partA) || 15;
+    const b = Number(values && values.partB) || 8;
+    const total = a + b;
+    const fullW = 520;
+    const wA = Math.max(90, Math.min(fullW - 90, Math.round((a / total) * fullW)));
+    const wB = fullW - wA;
+    const ox = 80;
+
+    const labelTotal = unknownKey === 'total' ? 'ぜんぶ ？' + unit : 'ぜんぶ ' + total + unit;
+    const labelA = unknownKey === 'partA' ? '？' + unit : a + unit;
+    const labelB = unknownKey === 'partB' ? '？' + unit : b + unit;
+
+    inner +=
+      '<path d="M ' + ox + ' 55 L ' + ox + ' 40 L ' + (ox + fullW) + ' 40 L ' + (ox + fullW) + ' 55" fill="none" stroke="#2B2D42" stroke-width="2.5"/>' +
+      '<text x="' + (ox + fullW / 2) + '" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="' + (unknownKey === 'total' ? '#D94848' : '#2B2D42') + '">' + labelTotal + '</text>' +
+      '<rect x="' + ox + '" y="65" width="' + wA + '" height="64" fill="' + (unknownKey === 'partA' ? '#FFF0F0' : '#DCE7FF') + '" stroke="#2B2D42" stroke-width="3"/>' +
+      '<text x="' + (ox + wA / 2) + '" y="104" text-anchor="middle" font-size="22" font-weight="800" fill="' + (unknownKey === 'partA' ? '#D94848' : '#21409A') + '">' + labelA + '</text>' +
+      '<rect x="' + (ox + wA) + '" y="65" width="' + wB + '" height="64" fill="' + (unknownKey === 'partB' ? '#FFF0F0' : '#DDF7EC') + '" stroke="#2B2D42" stroke-width="3"/>' +
+      '<text x="' + (ox + wA + wB / 2) + '" y="104" text-anchor="middle" font-size="22" font-weight="800" fill="' + (unknownKey === 'partB' ? '#D94848' : '#136B49') + '">' + labelB + '</text>';
+  } else if (patternKey === 'difference') {
+    const sm = Number(values && values.smaller) || 12;
+    const df = Number(values && values.diff) || 7;
+    const lg = sm + df;
+    const ox = 100;
+    const fullW = 480;
+    const smW = Math.max(120, Math.min(fullW - 100, Math.round((sm / lg) * fullW)));
+    const dfW = fullW - smW;
+
+    const labelLg = unknownKey === 'larger' ? '多いほう ？' + unit : '多いほう ' + lg + unit;
+    const labelSm = unknownKey === 'smaller' ? '少ないほう ？' + unit : '少ないほう ' + sm + unit;
+    const labelDf = unknownKey === 'diff' ? 'ちがい ？' + unit : 'ちがい ' + df + unit;
+
+    inner +=
+      '<rect x="' + ox + '" y="34" width="' + fullW + '" height="50" fill="' + (unknownKey === 'larger' ? '#FFF0F0' : '#DCE7FF') + '" stroke="#2B2D42" stroke-width="3"/>' +
+      '<text x="' + (ox + fullW / 2) + '" y="66" text-anchor="middle" font-size="20" font-weight="800" fill="' + (unknownKey === 'larger' ? '#D94848' : '#21409A') + '">' + labelLg + '</text>' +
+      '<rect x="' + ox + '" y="104" width="' + smW + '" height="50" fill="' + (unknownKey === 'smaller' ? '#FFF0F0' : '#DDF7EC') + '" stroke="#2B2D42" stroke-width="3"/>' +
+      '<text x="' + (ox + smW / 2) + '" y="136" text-anchor="middle" font-size="20" font-weight="800" fill="' + (unknownKey === 'smaller' ? '#D94848' : '#136B49') + '">' + labelSm + '</text>' +
+      '<rect x="' + (ox + smW) + '" y="104" width="' + dfW + '" height="50" fill="#FFF6E5" stroke="#D98614" stroke-width="2.5" stroke-dasharray="6 4"/>' +
+      '<text x="' + (ox + smW + dfW / 2) + '" y="136" text-anchor="middle" font-size="19" font-weight="800" fill="#B76E00">' + labelDf + '</text>';
+  } else if (patternKey === 'equal_groups') {
+    const unitAmt = Number(values && values.unitAmount) || 6;
+    const count = Math.max(2, Math.min(8, Number(values && values.groupCount) || 4));
+    const total = unitAmt * count;
+    const ox = 80;
+    const fullW = 520;
+    const boxW = fullW / count;
+
+    const labelTotal = unknownKey === 'total' ? 'ぜんぶ ？' + unit : 'ぜんぶ ' + total + unit;
+    const labelCount = unknownKey === 'groupCount' ? '？つ分（何はこ？）' : count + 'つ分';
+
+    inner +=
+      '<path d="M ' + ox + ' 52 L ' + ox + ' 38 L ' + (ox + fullW) + ' 38 L ' + (ox + fullW) + ' 52" fill="none" stroke="#2B2D42" stroke-width="2.5"/>' +
+      '<text x="' + (ox + fullW / 2) + '" y="28" text-anchor="middle" font-size="20" font-weight="800" fill="' + (unknownKey === 'total' ? '#D94848' : '#2B2D42') + '">' + labelTotal + '</text>';
+
+    for (let i = 0; i < count; i += 1) {
+      const bx = ox + i * boxW;
+      const cellText = (i === 0 && unknownKey === 'unitAmount') ? '1つ分 ？' : unitAmt + unit;
+      inner +=
+        '<rect x="' + bx.toFixed(1) + '" y="62" width="' + boxW.toFixed(1) + '" height="58" fill="' + (i === 0 ? '#FFF6E5' : '#DCE7FF') + '" stroke="#2B2D42" stroke-width="2.5"/>' +
+        '<text x="' + (bx + boxW / 2).toFixed(1) + '" y="98" text-anchor="middle" font-size="18" font-weight="800">' + cellText + '</text>';
+    }
+    inner += '<text x="' + (ox + fullW / 2) + '" y="152" text-anchor="middle" font-size="19" font-weight="800" fill="#21409A">数直線：0 から ' + labelCount + '</text>';
+  } else {
+    const base = Number(values && values.baseAmount) || 15;
+    const factor = Math.max(2, Math.min(6, Number(values && values.factor) || 3));
+    const comp = base * factor;
+    const ox = 110;
+    const fullW = 480;
+    const unitW = fullW / factor;
+
+    const labelBase = unknownKey === 'baseAmount' ? 'もと（1倍） ？' + unit : 'もと（1倍） ' + base + unit;
+    const labelComp = unknownKey === 'compareAmount' ? 'くらべる量 ？' + unit : 'くらべる量 ' + comp + unit;
+    const labelFactor = unknownKey === 'factor' ? '？倍' : factor + '倍';
+
+    inner +=
+      '<line x1="' + ox + '" y1="65" x2="' + (ox + unitW) + '" y2="65" stroke="#355EE0" stroke-width="8" stroke-linecap="round"/>' +
+      '<text x="' + (ox + unitW / 2) + '" y="44" text-anchor="middle" font-size="18" font-weight="800" fill="#21409A">' + labelBase + '</text>' +
+      '<line x1="' + ox + '" y1="135" x2="' + (ox + fullW) + '" y2="135" stroke="#1E9466" stroke-width="8" stroke-linecap="round"/>' +
+      '<text x="' + (ox + fullW / 2) + '" y="115" text-anchor="middle" font-size="19" font-weight="800" fill="#136B49">' + labelComp + '（' + labelFactor + '）</text>';
+
+    for (let i = 0; i <= factor; i += 1) {
+      const tx = ox + i * unitW;
+      inner += '<line x1="' + tx.toFixed(1) + '" y1="123" x2="' + tx.toFixed(1) + '" y2="147" stroke="#2B2D42" stroke-width="2.5"/>';
+      inner += '<text x="' + tx.toFixed(1) + '" y="168" text-anchor="middle" font-size="15" font-weight="700">' + i + '倍</text>';
+    }
+  }
+
+  return '<svg viewBox="0 0 ' + svgW + ' ' + svgH + '" style="width:100%; max-width:' + svgW + 'px; height:auto;">' + inner + '</svg>';
+}
+
+/**
+ * チャレンジ問題バンク（全8問）
+ */
+const WORD_PROBLEM_CHALLENGES = [
+  {
+    id: 'wp_q1',
+    category: '小2・あわせていくつ（部分と全体）',
+    prompt: '赤い花が 14本、白い花が 9本 あります。あわせて 何本 ありますか？',
+    patternKey: 'part_whole',
+    values: { partA: 14, partB: 9 },
+    unknownKey: 'total',
+    unit: '本',
+    choices: ['たし算：14 ＋ 9 ＝ 23本', 'ひき算：14 ー 9 ＝ 5本', 'かけ算：14 × 9 ＝ 126本'],
+    correctIndex: 0,
+    hint: '2つの部分を「あわせる」ので たし算（14＋9＝23本）になるよ！'
+  },
+  {
+    id: 'wp_q2',
+    category: '小2・逆思考（「あげたのにたし算？」に注意！）',
+    prompt: '折り紙が 何まいか ありました。友だちに 8まい あげたら、のこりは 15まい になりました。はじめに 何まい ありましたか？',
+    patternKey: 'part_whole',
+    values: { partA: 15, partB: 8 },
+    unknownKey: 'total',
+    unit: 'まい',
+    choices: ['ひき算：15 ー 8 ＝ 7まい', 'たし算：15 ＋ 8 ＝ 23まい', 'かけ算：15 × 8 ＝ 120まい'],
+    correctIndex: 1,
+    hint: '「はじめに あった全体」は、「のこり15まい」と「あげた8まい」を合わせた数だから たし算だよ！'
+  },
+  {
+    id: 'wp_q3',
+    category: '小2〜3・ちがいはいくつ',
+    prompt: '兄は どんぐりを 24こ、弟は 16こ ひろいました。兄は 弟より 何こ 多く ひろいましたか？',
+    patternKey: 'difference',
+    values: { smaller: 16, diff: 8 },
+    unknownKey: 'diff',
+    unit: 'こ',
+    choices: ['たし算：24 ＋ 16 ＝ 40こ', 'ひき算：24 ー 16 ＝ 8こ', 'わり算：24 ÷ 16'],
+    correctIndex: 1,
+    hint: '2本のテープの「ちがい」をもとめるので、多いほう ー 少ないほう（24ー16＝8こ）だよ！'
+  },
+  {
+    id: 'wp_q4',
+    category: '小2〜3・比較の逆思考',
+    prompt: '赤いリボンは 18cm です。青いリボンは 赤いリボンより 7cm 長いそうです。青いリボンは 何cm ですか？',
+    patternKey: 'difference',
+    values: { smaller: 18, diff: 7 },
+    unknownKey: 'larger',
+    unit: 'cm',
+    choices: ['たし算：18 ＋ 7 ＝ 25cm', 'ひき算：18 ー 7 ＝ 11cm', 'かけ算：18 × 7'],
+    correctIndex: 0,
+    hint: '青いリボンのほうが 7cm 長い（大きいほうをもとめる）ので 18 ＋ 7 ＝ 25cm だね！'
+  },
+  {
+    id: 'wp_q5',
+    category: '小3・1つ分×いくつ分',
+    prompt: '1はこに ケーキが 6こずつ 入っています。4はこでは ぜんぶで 何こ ありますか？',
+    patternKey: 'equal_groups',
+    values: { unitAmount: 6, groupCount: 4 },
+    unknownKey: 'total',
+    unit: 'こ',
+    choices: ['たし算：6 ＋ 4 ＝ 10こ', 'かけ算：6 × 4 ＝ 24こ', 'わり算：6 ÷ 4'],
+    correctIndex: 1,
+    hint: '「1つ分の数（6こ）× いくつ分（4はこ）」なので 6 × 4 ＝ 24こ だよ！'
+  },
+  {
+    id: 'wp_q6',
+    category: '小3・1つ分をもとめるわり算',
+    prompt: '24この アメを 4人で 同じ数ずつ 分けます。1人分は 何こ になりますか？',
+    patternKey: 'equal_groups',
+    values: { unitAmount: 6, groupCount: 4 },
+    unknownKey: 'unitAmount',
+    unit: 'こ',
+    choices: ['わり算：24 ÷ 4 ＝ 6こ', 'ひき算：24 ー 4 ＝ 20こ', 'かけ算：24 × 4 ＝ 96こ'],
+    correctIndex: 0,
+    hint: 'ぜんぶの24こを 4等分して「1人分」をもとめるので 24 ÷ 4 ＝ 6こ だね！'
+  },
+  {
+    id: 'wp_q7',
+    category: '小4・何倍でしょう',
+    prompt: 'ペットボトルのお茶が 60cm、コップのお茶が 15cm 入っています。ペットボトルは コップの 何倍 ですか？',
+    patternKey: 'multiplier',
+    values: { baseAmount: 15, factor: 4 },
+    unknownKey: 'factor',
+    unit: 'cm',
+    choices: ['ひき算：60 ー 15 ＝ 45倍', 'わり算：60 ÷ 15 ＝ 4倍', 'かけ算：60 × 15 ＝ 900倍'],
+    correctIndex: 1,
+    hint: 'コップ（15cm）をもと（1倍）にすると、60の中に15が何こ入るかなので 60 ÷ 15 ＝ 4倍！'
+  },
+  {
+    id: 'wp_q8',
+    category: '小4〜5・もとにする量（1倍）をもとめる',
+    prompt: '大人のゾウの体重は 4,500kg で、これは 子どものゾウの 5倍 です。子どものゾウ（1倍）は 何kg ですか？',
+    patternKey: 'multiplier',
+    values: { baseAmount: 900, factor: 5 },
+    unknownKey: 'baseAmount',
+    unit: 'kg',
+    choices: ['かけ算：4500 × 5 ＝ 22500kg', 'わり算：4500 ÷ 5 ＝ 900kg', 'ひき算：4500 ー 5 ＝ 4495kg'],
+    correctIndex: 1,
+    hint: '5倍した数が 4,500kg なので、もとの1倍分をもとめるには 4500 ÷ 5 ＝ 900kg だよ！'
+  }
+];
+
+/**
+ * 文章題チャレンジの正誤を判定する
+ * @param {Object} question 問題オブジェクト
+ * @param {number} selectedIndex 選択インデックス
+ * @returns {{ isCorrect: boolean, message: string }}
+ */
+function evaluateWordProblemChallenge(question, selectedIndex) {
+  if (!question) return { isCorrect: false, message: '' };
+  const isCorrect = selectedIndex === question.correctIndex;
+  return {
+    isCorrect: isCorrect,
+    message: isCorrect
+      ? '〇 大せいかい！「' + question.choices[question.correctIndex] + '」で バッチリ！'
+      : '× おしい！ ヒント：' + question.hint
+  };
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initWordProblemApp() {
+  if (typeof document === 'undefined' || !document.getElementById('diagramSvgStage')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+  const STORAGE_KEY_CLEARED = 'word_problem_diagram_cleared_v1';
+  const STORAGE_KEY_SOUND = 'word_problem_diagram_sound_v1';
+
+  const state = {
+    patternKey: 'part_whole',
+    values: { partA: 15, partB: 8, smaller: 12, diff: 7, unitAmount: 6, groupCount: 4, baseAmount: 15, factor: 3 },
+    unknownKey: 'total',
+    soundEnabled: safeStorage.getItem(STORAGE_KEY_SOUND) !== 'false',
+    currentQuestionIndex: 0,
+    clearedIds: []
+  };
+
+  try {
+    const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY_CLEARED) || '[]');
+    if (Array.isArray(saved)) state.clearedIds = saved;
+  } catch (err) { state.clearedIds = []; }
+
+  let audioCtx = null;
+  function playTone(freq, duration) {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.1));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.1));
+    } catch (err) {}
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function getActivePatternDef() {
+    return DIAGRAM_PATTERNS.find(function (p) { return p.key === state.patternKey; }) || DIAGRAM_PATTERNS[0];
+  }
+
+  function renderExplore() {
+    const pDef = getActivePatternDef();
+
+    // パターンボタン
+    const bar = document.getElementById('patternSelectorBar');
+    bar.innerHTML = '';
+    DIAGRAM_PATTERNS.forEach(function (item) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-soft' + (item.key === state.patternKey ? ' is-active' : '');
+      btn.textContent = item.label;
+      btn.addEventListener('click', function () {
+        state.patternKey = item.key;
+        state.unknownKey = item.unknownOptions[0].key;
+        playTone(540, 0.06);
+        renderExplore();
+      });
+      bar.appendChild(btn);
+    });
+
+    // SVG描画
+    document.getElementById('diagramSvgStage').innerHTML =
+      buildDiagramSvg(state.patternKey, state.values, state.unknownKey, pDef.unit);
+
+    // 未知数切替ボタン
+    const unkBox = document.getElementById('unknownTargetButtons');
+    unkBox.innerHTML = '';
+    pDef.unknownOptions.forEach(function (opt) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-soft' + (opt.key === state.unknownKey ? ' is-active' : '');
+      btn.textContent = opt.label;
+      btn.addEventListener('click', function () {
+        state.unknownKey = opt.key;
+        playTone(580, 0.06);
+        renderExplore();
+      });
+      unkBox.appendChild(btn);
+    });
+
+    // 数値変更コントロール
+    const valBox = document.getElementById('valueControlsBox');
+    let fields = [];
+    if (state.patternKey === 'part_whole') {
+      fields = [{ key: 'partA', label: '左の部分', min: 2, max: 50 }, { key: 'partB', label: '右の部分', min: 2, max: 50 }];
+    } else if (state.patternKey === 'difference') {
+      fields = [{ key: 'smaller', label: '少ないほう', min: 3, max: 50 }, { key: 'diff', label: 'ちがい', min: 1, max: 30 }];
+    } else if (state.patternKey === 'equal_groups') {
+      fields = [{ key: 'unitAmount', label: '1つ分の数', min: 2, max: 15 }, { key: 'groupCount', label: 'いくつ分', min: 2, max: 8 }];
+    } else {
+      fields = [{ key: 'baseAmount', label: 'もと（1倍）', min: 2, max: 30 }, { key: 'factor', label: '何倍', min: 2, max: 6 }];
+    }
+
+    valBox.innerHTML = fields.map(function (f) {
+      return (
+        '<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; font-weight:700;">' +
+          '<span>' + f.label + '：' + state.values[f.key] + '</span>' +
+          '<div>' +
+            '<button type="button" class="btn-outline" data-val="' + f.key + ':-1:' + f.min + ':' + f.max + '">ー1</button> ' +
+            '<button type="button" class="btn-soft" data-val="' + f.key + ':1:' + f.min + ':' + f.max + '">＋1</button>' +
+          '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    valBox.querySelectorAll('[data-val]').forEach(function (vBtn) {
+      vBtn.addEventListener('click', function () {
+        const parts = vBtn.dataset.val.split(':');
+        const k = parts[0];
+        const delta = Number(parts[1]);
+        const minV = Number(parts[2]);
+        const maxV = Number(parts[3]);
+        state.values[k] = Math.max(minV, Math.min(maxV, state.values[k] + delta));
+        playTone(520, 0.05);
+        renderExplore();
+      });
+    });
+
+    const solved = solveDiagramModel(state.patternKey, state.values, state.unknownKey);
+    document.getElementById('equationSummaryBanner').innerHTML =
+      '<div>' +
+        '<div style="font-size:15px; font-weight:700; color:var(--color-text-muted);">つかう計算と 式</div>' +
+        '<div style="font-size:24px; font-weight:800; color:var(--color-primary-dark);">【' + solved.operationName + '】 ' + solved.expressionText + '（答え：' + solved.answerValue + pDef.unit + '）</div>' +
+        '<div style="font-size:17px; margin-top:4px; font-weight:700;">💡 ' + solved.explanationText + '</div>' +
+      '</div>';
+
+    document.getElementById('scoreBadge').textContent =
+      '★ クリア ' + state.clearedIds.length + ' / ' + WORD_PROBLEM_CHALLENGES.length;
+  }
+
+  function renderChallenge() {
+    const q = WORD_PROBLEM_CHALLENGES[state.currentQuestionIndex];
+    const pillsEl = document.getElementById('questionPills');
+    pillsEl.innerHTML = '';
+    WORD_PROBLEM_CHALLENGES.forEach(function (item, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = state.clearedIds.indexOf(item.id) !== -1;
+      btn.className = 'q-pill' + (idx === state.currentQuestionIndex ? ' is-current' : '') + (isCleared ? ' is-cleared' : '');
+      btn.textContent = (isCleared ? '★' : '') + '第' + (idx + 1) + '問';
+      btn.addEventListener('click', function () {
+        playTone(520, 0.06);
+        state.currentQuestionIndex = idx;
+        renderChallenge();
+      });
+      pillsEl.appendChild(btn);
+    });
+
+    document.getElementById('challengeCategoryBadge').textContent = q.category;
+    document.getElementById('challengePromptText').textContent = q.prompt;
+    document.getElementById('challengeDiagramStage').innerHTML =
+      buildDiagramSvg(q.patternKey, q.values, q.unknownKey, q.unit);
+    document.getElementById('challengeFeedbackBox').style.display = 'none';
+
+    const choicesBox = document.getElementById('challengeChoicesBox');
+    choicesBox.innerHTML = '';
+    q.choices.forEach(function (choiceText, cIdx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'choice-btn';
+      btn.textContent = choiceText;
+      btn.addEventListener('click', function () {
+        const res = evaluateWordProblemChallenge(q, cIdx);
+        const fb = document.getElementById('challengeFeedbackBox');
+        fb.style.display = 'block';
+        fb.className = 'feedback-box ' + (res.isCorrect ? 'is-ok' : 'is-ng');
+        fb.textContent = res.message;
+        if (res.isCorrect) {
+          playTone(660, 0.12);
+          setTimeout(function () { playTone(880, 0.18); }, 110);
+          triggerConfetti();
+          if (state.clearedIds.indexOf(q.id) === -1) {
+            state.clearedIds.push(q.id);
+            safeStorage.setItem(STORAGE_KEY_CLEARED, JSON.stringify(state.clearedIds));
+          }
+          renderExplore();
+        } else {
+          playTone(330, 0.16);
+        }
+      });
+      choicesBox.appendChild(btn);
+    });
+  }
+
+  document.getElementById('tabExploreBtn').addEventListener('click', function () {
+    document.getElementById('tabExploreBtn').classList.add('is-active');
+    document.getElementById('tabChallengeBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'block';
+    document.getElementById('panelChallenge').style.display = 'none';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabChallengeBtn').addEventListener('click', function () {
+    document.getElementById('tabChallengeBtn').classList.add('is-active');
+    document.getElementById('tabExploreBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'none';
+    document.getElementById('panelChallenge').style.display = 'block';
+    playTone(520, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('challengeHintBtn').addEventListener('click', function () {
+    const q = WORD_PROBLEM_CHALLENGES[state.currentQuestionIndex];
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box is-ok';
+    fb.textContent = '💡 ヒント：' + q.hint;
+    playTone(600, 0.06);
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', function () {
+    state.currentQuestionIndex = (state.currentQuestionIndex + 1) % WORD_PROBLEM_CHALLENGES.length;
+    playTone(560, 0.06);
+    renderChallenge();
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function (e) {
+    state.soundEnabled = !state.soundEnabled;
+    safeStorage.setItem(STORAGE_KEY_SOUND, state.soundEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.soundEnabled ? '🔊 音 オン' : '🔇 音 オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  });
+
+  renderExplore();
+})();
+</script>
+</body>
+</html>

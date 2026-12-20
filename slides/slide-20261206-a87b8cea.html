@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生成AI時代の新しいプレゼン形式「HTMLスライド」の7つの利点ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（テーマカラー切替デモ対応）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    /* テーマカラー一括変更デモ用クラス */
+    body.theme-green {
+      --color-primary: #2EBD85;
+      --color-primary-dark: #146E4B;
+      --color-primary-soft: #E9F9F2;
+      --color-bg: #F4FBF8;
+      --color-border: #C9ECDD;
+    }
+
+    body.theme-purple {
+      --color-primary: #7C5CFC;
+      --color-primary-dark: #4C2EC9;
+      --color-primary-soft: #F3EFFF;
+      --color-bg: #F8F6FF;
+      --color-border: #DDD4FF;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    ruby rt {
+      font-size: 0.58em;
+      font-weight: 700;
+      color: var(--color-text-sub);
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #24365C 0%, #141C2F 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+      transition: background 0.25s ease;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(79, 124, 255, 0.1) 0%, rgba(79, 124, 255, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.orange {
+      background: var(--color-accent-soft);
+      color: #A85B00;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27.5px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・表・バナー・デモボタン）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 14.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #B45D00;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #146E4B;
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #4C2EC9;
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, var(--color-primary-soft) 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 15.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange {
+      background: linear-gradient(90deg, #FFF5E6 0%, #FFFDF8 100%);
+      border-color: var(--color-accent);
+      color: #7A4000;
+    }
+
+    .key-banner.green {
+      background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%);
+      border-color: var(--color-success);
+      color: #146E4B;
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge {
+      background: var(--color-accent);
+    }
+
+    .key-banner.green .banner-badge {
+      background: var(--color-success);
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-light);
+      color: #1E293B;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15.5px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: var(--color-primary-soft);
+      border: 1px dashed var(--color-primary);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--color-primary-dark);
+    }
+
+    .example-box.orange {
+      background: #FFF9F0;
+      border-color: #F6C376;
+      color: #8A4600;
+    }
+
+    .example-box.green {
+      background: #F2FBF7;
+      border-color: #8CE0BD;
+      color: #0F5E3E;
+    }
+
+    .example-box.purple {
+      background: #F8F5FF;
+      border-color: #C3B2FF;
+      color: #4326B8;
+    }
+
+    /* 比較テーブル */
+    .compare-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      background: #FFFFFF;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 14.5px;
+    }
+
+    .compare-table th {
+      padding: 11px 15px;
+      text-align: left;
+      font-weight: 800;
+      border-bottom: 2px solid var(--color-border);
+    }
+
+    .compare-table td {
+      padding: 10px 15px;
+      border-bottom: 1px solid var(--color-border);
+      line-height: 1.45;
+      vertical-align: middle;
+    }
+
+    .compare-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    /* スライド内インタラクティブ体験ボタン */
+    .demo-btn {
+      appearance: none;
+      border: 1.5px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-family: var(--font-base);
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.15s ease;
+    }
+
+    .demo-btn:hover {
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      transform: translateY(-1px);
+    }
+
+    .demo-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 表紙スタイル */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, var(--color-primary-soft) 55%, #FFF5E5 100%);
+      padding: 36px 50px 24px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.14fr 1.06fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 40px;
+      line-height: 1.25;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-subtitle {
+      margin: 0 0 18px 0;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14px;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.88);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-primary);
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.94);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFFBF2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-primary);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：生成AI時代の「HTMLスライド」7つの利点ガイド"
+        data-notes="このスライド自体が『HTMLスライド』でできています！PowerPointやGoogleスライドと比べて、なぜ今HTMLスライドが注目されているのか、7つの大きな利点と上手な使い分け方を実演付きでご紹介します。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">💻✨ このスライド自体が「HTMLスライド」で動いています！</div>
+            <h1 class="cover-title">
+              PowerPointだけじゃない！<br>
+              生成AI時代のプレゼン形式<br>
+              <span style="color: var(--color-primary);">「HTMLスライド」</span>7つの利点
+            </h1>
+            <p class="cover-subtitle">
+              専用ソフト不要・AIで一瞬で作成・スライドの中でクイズも動く！<br>
+              学校現場やビジネスで役立つ特徴と、上手な使い分け方を解説。
+            </p>
+            <div class="cover-meta">
+              <div>⚡ <strong>圧倒的な制作スピード</strong>：生成AIと相性抜群！作成も一括修正も数秒で完了</div>
+              <div>🌐 <strong>どこでも確実に動く</strong>：ブラウザさえあればオフラインでもどの端末でも開ける</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📌 本スライドで紹介する「7つの利点」マップ
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13.5px;">
+              <div style="background: var(--color-primary-soft); border-radius: 10px; padding: 9px 12px;">
+                <strong style="color: var(--color-primary-dark);">① 生成AIと相性抜群</strong>
+                <div style="font-size: 12px; color: #52607A;">一発生成＆一括修正が爆速</div>
+              </div>
+              <div style="background: #E9F9F2; border-radius: 10px; padding: 9px 12px;">
+                <strong style="color: #146E4B;">② 専用ソフト不要</strong>
+                <div style="font-size: 12px; color: #52607A;">全端末＆オフラインで動く</div>
+              </div>
+              <div style="background: #FFF5E6; border-radius: 10px; padding: 9px 12px;">
+                <strong style="color: #9A4E00;">③ 崩れにくい統一感</strong>
+                <div style="font-size: 12px; color: #52607A;">CSSで色・余白を自動調整</div>
+              </div>
+              <div style="background: #F3EFFF; border-radius: 10px; padding: 9px 12px;">
+                <strong style="color: #4C2EC9;">④ 触って動かせる！</strong>
+                <div style="font-size: 12px; color: #52607A;">クイズ・ボタン・タイマー内蔵</div>
+              </div>
+              <div style="background: #EEF3FF; border-radius: 10px; padding: 9px 12px;">
+                <strong style="color: #1E3A8A;">⑤ 子どもへの配慮◎</strong>
+                <div style="font-size: 12px; color: #52607A;">ふりがな＆高精細SVG図解</div>
+              </div>
+              <div style="background: #FFF5F5; border-radius: 10px; padding: 9px 12px;">
+                <strong style="color: #B71C1C;">⑥⑦ 自在カスタム＆超軽量</strong>
+                <div style="font-size: 12px; color: #52607A;">メモ・PDF出力内蔵で数十KB</div>
+              </div>
+            </div>
+            <div style="background: var(--color-primary-dark); color: #FFFFFF; border-radius: 10px; padding: 9px 12px; font-size: 13px; font-weight: 700; text-align: center;">
+              🎮 スライド4では「実際に触って色が変わるデモ＆クイズ」も体験できます！
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ HTMLスライドの利点ガイド</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：そもそも「HTMLスライド」とは？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="01：そもそも「HTMLスライド」とは？"
+        data-notes="そもそもHTMLスライドとは何かというと、Webページと同じ技術（HTML・CSS・JavaScript）をたった1つのファイルにまとめて、プレゼン資料として動かせるようにしたものです。ファイルサイズは数十KBと超軽量で、ダブルクリックするとChromeやSafariなどのブラウザでそのまま全画面スライドとして開きます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ そもそも「HTMLスライド」とは？</span>
+          <h2 class="slide-title">ブラウザだけで動く「1ファイル完結」の新しいプレゼン資料</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            Webサイトと同じ仕組み（<strong>HTML・CSS・JavaScript</strong>）を1つのファイルにギュッとまとめた、<strong>「軽くて・崩れず・動かせる」</strong>スライド形式です。
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-primary); text-align: center;">
+              <div style="font-size: 38px;">📄</div>
+              <h3 class="card-title" style="justify-content: center;">HTML（中身・構造）</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; text-align: left;">
+                見出し・文章・表・ふりがな（ルビ）などの情報を書く設計図。<strong>テキストデータなのでAIが読み書きするのも一瞬！</strong>
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-accent); text-align: center;">
+              <div style="font-size: 38px;">🎨</div>
+              <h3 class="card-title" style="justify-content: center; color: #9A4E00;">CSS（見た目・印刷）</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; text-align: left;">
+                配色・フォント・カード枠・16:9比率・PDF印刷レイアウトを一括管理。<strong>全ページのデザイン統一が完璧に保たれます。</strong>
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-success); text-align: center;">
+              <div style="font-size: 38px;">⚙️</div>
+              <h3 class="card-title" style="justify-content: center; color: #146E4B;">JavaScript（動き・体験）</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; text-align: left;">
+                スライドめくり・発表者メモ・一覧ジャンプ・さらに<strong>〇×クイズやタイマーなどのアプリ機能</strong>をスライド内に組み込めます！
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ポイント</span>
+            <span>これら3つが<strong>たった1つの `.html` ファイルに入っている</strong>ため、誰かに渡しても「ダブルクリックするだけ」でそのまま動きます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ そもそも「HTMLスライド」とは？</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：利点 ①〜③（つくる・ひらく・くずれない）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="02：HTMLスライドの利点①〜③（つくる・ひらく・くずれない）"
+        data-notes="ここからは7つの利点を詳しく見ていきます。最初の3つは、制作から発表までのストレスを激減させる利点です。特に『①生成AIとの相性』は圧倒的で、中身がテキストだからこそAIが一瞬で高品質なデザインを作り、全体の色変更や学年向け書き換えも数秒で完了します。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">02 ｜ HTMLスライドの利点 ①〜③</span>
+          <h2 class="slide-title">①AIで爆速作成 ②専用ソフト不要 ③レイアウトが崩れない</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <!-- 利点1 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">利点 ① ｜ 圧倒的な制作＆修正スピード</div>
+              <h3 class="card-title">🤖 生成AIとの相性が抜群！</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                中身がテキスト（コード）なので、<strong>AntigravityやGeminiなどの生成AIが構成・配色・レイアウト・図解まで一発で高精度に作成</strong>できます。
+              </p>
+              <div class="example-box">
+                ⚡ <strong>一括修正が数秒</strong>：「全体のテーマ色を緑にして」「小学生向けに書き換えて」と頼むだけで全ページを一気に更新！
+              </div>
+            </div>
+
+            <!-- 利点2 -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">利点 ② ｜ どの端末・環境でもすぐ開ける</div>
+              <h3 class="card-title" style="color: #146E4B;">🌐 専用ソフト不要＆オフライン対応</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                PowerPointやKeynoteが入っていないPCでも、<strong>ブラウザ（Chrome・Safari・Edge）さえあればダブルクリック一発</strong>で開けます。
+              </p>
+              <div class="example-box green">
+                🏫 <strong>学校現場に最強</strong>：Windows・Mac・Chromebook・iPadすべて対応。ネットがない体育館や教室でもオフライン動作！
+              </div>
+            </div>
+
+            <!-- 利点3 -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #D97706;">利点 ③ ｜ 見た目の一貫性と安心感</div>
+              <h3 class="card-title" style="color: #9A4E00;">📐 デザイン統一＆画面ズレ防止</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                CSSで文字サイズ・余白・配色を共通管理するため、ページが増えてもプロのような統一感をキープ。画面サイズに合わせた<strong>自動スケーリング</strong>も可能です。
+              </p>
+              <div class="example-box orange">
+                ✅ 「別PCで開いたら文字がはみ出して崩れた！」という発表当日のあるある事故を防げます。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ここが革命的</span>
+            <span>これまで数時間かけてマウスで図形を揃えていた資料づくりが、<strong>「AIに構成を伝えてHTMLスライド化」で数分に短縮</strong>されます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ HTMLスライドの利点 ①〜③（つくる・ひらく・くずれない）</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：利点 ④〜⑤（うごく・やさしい）＋ 実際に触れる実演デモ！
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="03：HTMLスライドの利点④〜⑤（触れる実演デモ付き！）"
+        data-notes="4つ目と5つ目の利点は、HTMLスライドならではの『動き』と『やさしさ』です。今このスライドの中にあるボタンを実際に押してみてください！テーマカラーが一瞬で全ページ切り替わったり、スライドの中でクイズの正解判定ができたりします。こうしたアプリ並みの動きをそのまま入れられるのが最大の強みです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">03 ｜ HTMLスライドの利点 ④〜⑤（★この場で触って体験できるデモ付き！）</span>
+          <h2 class="slide-title">④「触って動かせる」体験型スライド ⑤ふりがな＆高精細図解</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：利点4 ＋ インタラクティブ実演ボックス -->
+            <div class="card" style="border: 2px solid var(--color-purple); background: linear-gradient(180deg, #FAF8FF 0%, #FFFFFF 35%);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-purple);">利点 ④ ｜ JavaScript でアプリ並みの体験を内蔵</div>
+              <h3 class="card-title" style="color: #4C2EC9;">🎮 見るだけでなく「触って動かせる」</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.48;">
+                スライドの中に<strong>クイズ・答え表示・動く時計・タイマー・グラフ操作</strong>をそのまま埋め込めます。今すぐ下のボタンで体感してみてください！
+              </p>
+
+              <!-- 実演デモ1：テーマカラー一括変更 -->
+              <div style="background: #FFFFFF; border: 1.5px solid #D8CEFF; border-radius: 12px; padding: 10px 12px;">
+                <div style="font-size: 12.5px; font-weight: 800; color: #4C2EC9; margin-bottom: 6px;">🎨 実演①：押すと全スライドの色が一瞬で変わる！（CSS変数の力）</div>
+                <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="demo-btn" id="themeBlueBtn" style="border-color: #4F7CFF; color: #1E3A8A;">💙 ブルー（標準）</button>
+                  <button type="button" class="demo-btn" id="themeGreenBtn" style="border-color: #2EBD85; color: #146E4B;">💚 グリーンに変更</button>
+                  <button type="button" class="demo-btn" id="themePurpleBtn" style="border-color: #7C5CFC; color: #4C2EC9;">💜 パープルに変更</button>
+                </div>
+              </div>
+
+              <!-- 実演デモ2：ミニクイズ -->
+              <div style="background: #FFFFFF; border: 1.5px solid #D8CEFF; border-radius: 12px; padding: 10px 12px;">
+                <div style="font-size: 12.5px; font-weight: 800; color: #4C2EC9; margin-bottom: 6px;">❓ 実演②：スライド内ミニクイズ（HTMLスライドはオフラインで動く？）</div>
+                <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  <button type="button" class="demo-btn" id="quizYesBtn">⭕ 動く！</button>
+                  <button type="button" class="demo-btn" id="quizNoBtn">❌ 動かない</button>
+                  <span id="quizResult" style="font-size: 13px; font-weight: 800; color: #146E4B;"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 右：利点5 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">利点 ⑤ ｜ 小・中学生や初心者にもやさしいユニバーサルデザイン</div>
+              <h3 class="card-title">👀 ふりがな（ルビ）＆ ボヤけない高精細図解</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-blue">あ</span>
+                  <div>
+                    <strong>標準機能で美しいふりがな（ルビ）</strong><br>
+                    HTMLの <code>&lt;ruby&gt;</code> タグを使えば、たとえば「<ruby>情報<rt>じょうほう</rt></ruby>モラル」「<ruby>自主学習<rt>じしゅがくしゅう</rt></ruby>」のように、未習の漢字にもズレずに自動でふりがなを振れます。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">📐</span>
+                  <div>
+                    <strong>拡大しても一切ボヤけないSVG図解</strong><br>
+                    数式や図形をベクター画像（SVG）で描けるため、教室の大きなテレビや体育館のスクリーンに映しても線がくっきり鮮明です。
+                  </div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">♿</span>
+                  <div>
+                    <strong>UDフォント指定＆高いコントラスト</strong><br>
+                    読みやすいユニバーサルデザイン（UD）フォントや十分な文字サイズを全スライドへ確実に適用できます。
+                  </div>
+                </li>
+              </ul>
+              <div class="example-box">
+                🌟 授業・研修・保護者説明会など、「全員にとっての見やすさ」を高い水準で保てます！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ HTMLスライドの利点 ④〜⑤（触れる実演デモ付き）</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：利点 ⑥〜⑦（カスタム自在・超軽量）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="04：HTMLスライドの利点⑥〜⑦（自在カスタム＆超軽量）"
+        data-notes="6つ目と7つ目の利点は『機能のカスタマイズ性』と『圧倒的な軽さ』です。今画面の下に出ているコントロールバーを見てください。一覧ジャンプや発表者メモ、16:9そのままのPDF印刷ボタンまで、全部この1つのファイルの中に組み込まれています。それでいてファイル容量はたった数十KBと非常に軽いのです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">04 ｜ HTMLスライドの利点 ⑥〜⑦</span>
+          <h2 class="slide-title">⑥発表者メモ・一覧・PDF出力まで自在に内蔵 ⑦超軽量＆共有がラク</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 利点6 -->
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">利点 ⑥ ｜ ほしい機能を全部1ファイルに搭載できる</div>
+              <h3 class="card-title" style="color: #146E4B;">🛠️ 自分仕様のプレゼン機能フル装備</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                「発表のときこんなボタンがあったら便利なのに」という機能を、最初からスライドの中に組み込んでおけます。
+              </p>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-green">📝</span>
+                  <div><strong>発表者メモ（`N`キー）</strong>：話す台本を画面下にサッと開閉表示。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-green">☰</span>
+                  <div><strong>スライド一覧ジャンプ（`G`キー）</strong>：質疑応答で見たいページへ一瞬で移動。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-green">👆</span>
+                  <div><strong>タッチスワイプ＆全画面（`F`キー）</strong>：iPadや電子黒板での指操作も快適。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-green">🖨️</span>
+                  <div><strong>16:9 PDF保存ボタン</strong>：印刷用CSSで1スライド1ページのきれいなPDFに即変換！</div>
+                </li>
+              </ul>
+            </div>
+
+            <!-- 利点7 -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">利点 ⑦ ｜ 驚きの軽さ＆Web公開・バージョン管理の強さ</div>
+              <h3 class="card-title">🪶 ファイルが超軽量（数十KB）で共有がラク</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                PowerPointファイルが数MB〜数十MBになりがちなのに対し、HTMLスライドは<strong>10枚作ってもわずか数十KB〜100KB程度</strong>（約1/100の軽さ）です。
+              </p>
+              <div style="background: #F4F7FF; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;">
+                <div style="font-size: 13.5px; font-weight: 800; color: #1E3A8A;">📦 軽さ・テキストベースならではのメリット</div>
+                <div style="font-size: 13.5px; line-height: 1.5; color: var(--color-text);">
+                  ● <strong>メールやGoogle Classroomでの配布が一瞬</strong>で、端末の容量を圧迫しない<br>
+                  ● サーバーに置けば<strong>そのままURLでWeb公開</strong>できる（アプリ不要で閲覧可能）<br>
+                  ● テキストなので「どこを書き換えたか」の<strong>履歴管理・検索</strong>も簡単！
+                </div>
+              </div>
+              <div class="example-box">
+                💡 過去のHTMLスライドをAIに読み込ませて「同じデザインで別単元のスライドを作って」と横展開するのも得意です！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ HTMLスライドの利点 ⑥〜⑦（自在カスタム＆超軽量）</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：徹底比較！HTMLスライド vs PowerPoint / Googleスライド
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="05：徹底比較！HTMLスライド vs PowerPoint / Googleスライド"
+        data-notes="ここで、普段よく使うPowerPointやGoogleスライドと6つの項目で並べて比べてみましょう。AIでの作成スピード・専用ソフト不要・動く仕組みの組み込み・軽さではHTMLスライドが圧倒的に有利です。一方で、マウスでの直感的なドラッグ微調整や複数人同時編集は既存ツールに軍配が上がります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill orange">05 ｜ 従来ツールとの比較</span>
+          <h2 class="slide-title">⚖️ ひと目でわかる！HTMLスライド vs PowerPoint / Googleスライド</h2>
+        </header>
+
+        <div class="slide-body">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 24%; background: #F1F5F9; color: #334155;">くらべる項目</th>
+                <th style="width: 38%; background: var(--color-primary-soft); color: var(--color-primary-dark);">🌐 HTMLスライド</th>
+                <th style="width: 38%; background: #FFF5E6; color: #9A4E00;">📊 PowerPoint / Googleスライド</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>① 生成AIでの作成・一括修正</strong></td>
+                <td><strong style="color: #146E4B;">◎ 圧倒的に得意</strong>（構成〜デザインまで一発生成）</td>
+                <td>△ 手直しやレイアウト調整が必要になりやすい</td>
+              </tr>
+              <tr>
+                <td><strong>② 開くための専用ソフト</strong></td>
+                <td><strong style="color: #146E4B;">◎ 不要</strong>（ブラウザだけで全端末＆オフライン動作）</td>
+                <td>△ 専用アプリやアカウントが必要</td>
+              </tr>
+              <tr>
+                <td><strong>③ クイズ・動く仕組みの組込</strong></td>
+                <td><strong style="color: #146E4B;">◎ 自由自在</strong>（クイズ・ボタン・タイマー等もOK）</td>
+                <td>△ 画面切替や簡単なアニメーションに限られる</td>
+              </tr>
+              <tr>
+                <td><strong>④ ファイル容量の軽さ</strong></td>
+                <td><strong style="color: #146E4B;">◎ 超軽量</strong>（数十KB〜・共有やWeb公開が爆速）</td>
+                <td>△ 重くなりやすい（数MB〜数十MB）</td>
+              </tr>
+              <tr>
+                <td><strong>⑤ マウスでの直接微調整</strong></td>
+                <td>△ 苦手（コード編集、またはAIに言葉で指示）</td>
+                <td><strong style="color: #9A4E00;">◎ 得意</strong>（図形や文字をドラッグで直感調整）</td>
+              </tr>
+              <tr>
+                <td><strong>⑥ 複数人での同時編集</strong></td>
+                <td>△ 不向き（基本は1人＋AIで制作）</td>
+                <td><strong style="color: #9A4E00;">◎ 得意</strong>（Googleスライド等は共同作業に最適）</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">結論</span>
+            <span>「どちらかが絶対」ではなく、<strong>お互いの得意分野を知って使い分ける</strong>のが一番かしこい活用法です！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ HTMLスライド vs PowerPoint / Googleスライド比較</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：知っておきたい弱点と「上手な使い分けのコツ」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="06：弱点のカバー方法と「上手な使い分けのコツ」"
+        data-notes="HTMLスライドの唯一の弱点である『マウスで直接ドラッグして直せない点』も、生成AIとPDF出力を組み合わせればほとんど困りません。微調整したいときは自分でコードを触らずAIに日本語で頼み、同僚や保護者へ配布したいときは右下のPDF保存ボタンからPDFにして渡せば完璧です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ 弱点のカバー方法 ＆ おすすめの使い分け</span>
+          <h2 class="slide-title">💡 弱点もこれで解決！HTMLスライドを最大限に活かすコツ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：弱点をカバーする2つのワザ -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">🛡️ 弱点をゼロにする「2つのカバー術」</div>
+              <h3 class="card-title">コードを自分で書けなくても困らない！</h3>
+              <div style="background: #F4F7FF; border-left: 5px solid var(--color-primary); border-radius: 10px; padding: 11px 14px; font-size: 14px; line-height: 1.5;">
+                <strong style="color: #1E3A8A;">① ちょっと直したいときは「AIに日本語で頼む」</strong><br>
+                自分でHTMLを編集する必要はありません。「3枚目の見出しをもう少し大きくして」「例え話をもう1つ追加して」とチャットで頼むだけで数秒で直ります。
+              </div>
+              <div style="background: #F2FBF7; border-left: 5px solid var(--color-success); border-radius: 10px; padding: 11px 14px; font-size: 14px; line-height: 1.5; margin-top: 4px;">
+                <strong style="color: #146E4B;">② 配布・紙印刷したいときは「🖨 PDF保存」を使う</strong><br>
+                相手がHTMLに不慣れな場合や紙で配りたい場合は、スライド内蔵の「PDF保存」ボタンから16:9のPDFファイルに書き出して渡せば誰でも安心して読めます！
+              </div>
+            </div>
+
+            <!-- 右：場面別のおすすめ使い分け -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #D97706;">🧭 場面別・おすすめの使い分け基準</div>
+              <h3 class="card-title" style="color: #9A4E00;">こんなときは HTMLスライド が大正解！</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-green">◎</span>
+                  <div><strong>HTMLスライド向き</strong>：授業用スライド、職員研修・保護者説明資料、クイズ付き教材、AIと高速で作って発表・PDF配布する資料。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-orange">◎</span>
+                  <div><strong>Googleスライド向き</strong>：学年団やプロジェクトメンバー<strong>複数人で同時に書き込む</strong>共同編集資料。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">◎</span>
+                  <div><strong>PowerPoint向き</strong>：外部から「必ず `.pptx` 形式で提出してください」とファイル形式が指定されている場合。</div>
+                </li>
+              </ul>
+              <div class="example-box orange">
+                🚀 <strong>これからの最強フロー</strong>：AIでHTMLスライドを高速制作 ➡ 画面投影やタッチ体験 ➡ 必要に応じてPDF保存して配布！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ 弱点のカバー方法 ＆ おすすめの使い分け</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：まとめ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="07：まとめ｜AI × HTMLスライドで資料づくりが変わる"
+        data-notes="最後のまとめです。HTMLスライドは『AIで爆速制作・修正できる』『どの端末でも崩れずオフラインで動く』『触って動かせる体験を入れられる』という3大強みを持っています。資料のレイアウト調整に悩む時間を減らし、本当に大切な『何を伝えるか』に時間を使っていきましょう！"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">07 ｜ まとめ</span>
+          <h2 class="slide-title">まとめ：AI × HTMLスライドで「つくる時間」を減らし「伝える質」を高めよう</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">POINT 1 ｜ AIと最強タッグ</div>
+              <h3 class="card-title">作成も一括修正も「言葉だけ」で数秒</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                テキストベースだからこそ、生成AIが構成からデザイン・ふりがな・図解まで一気通貫で仕上げられます。
+              </p>
+              <div class="example-box">
+                ⚡ マウスで枠を揃え直す作業から解放！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-success);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">POINT 2 ｜ どこでも確実に動く</div>
+              <h3 class="card-title" style="color: #146E4B;">専用ソフト不要・超軽量・オフラインOK</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                ブラウザさえあればどの端末でも崩れず表示。数十KBの軽さで配布も簡単、ボタン1つでPDF化も可能です。
+              </p>
+              <div class="example-box green">
+                🏫 教室・体育館・研修会場どこでも安心！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-purple);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-purple);">POINT 3 ｜ 体験できるプレゼン</div>
+              <h3 class="card-title" style="color: #4C2EC9;">クイズやボタンで聞き手を巻き込む</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                「一方的に見せるスライド」から、クイズ・色変え・シミュレーションで<strong>「みんなで触って学ぶスライド」</strong>へ進化します。
+              </p>
+              <div class="example-box purple">
+                🎮 授業や発表がもっと楽しく印象的に！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 18px; padding: 13px 24px;">
+            <span>✨ 「こんなテーマでHTMLスライドを作って！」とAIに伝えるだけで、今日からすぐ始められます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ（教育AIカンパニー HTMLスライド活用ガイド）</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      /* スライド4の実演デモ用ボタン */
+      const themeBlueBtn = document.getElementById("themeBlueBtn");
+      const themeGreenBtn = document.getElementById("themeGreenBtn");
+      const themePurpleBtn = document.getElementById("themePurpleBtn");
+      const quizYesBtn = document.getElementById("quizYesBtn");
+      const quizNoBtn = document.getElementById("quizNoBtn");
+      const quizResult = document.getElementById("quizResult");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          if (idx === currentIndex) {
+            slide.classList.add("active");
+          } else {
+            slide.classList.remove("active");
+          }
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          if (idx === currentIndex) {
+            item.classList.add("current");
+          } else {
+            item.classList.remove("current");
+          }
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* 実演デモ：テーマカラー一括切替 */
+      if (themeBlueBtn && themeGreenBtn && themePurpleBtn) {
+        themeBlueBtn.addEventListener("click", function () {
+          document.body.classList.remove("theme-green", "theme-purple");
+        });
+        themeGreenBtn.addEventListener("click", function () {
+          document.body.classList.remove("theme-purple");
+          document.body.classList.add("theme-green");
+        });
+        themePurpleBtn.addEventListener("click", function () {
+          document.body.classList.remove("theme-green");
+          document.body.classList.add("theme-purple");
+        });
+      }
+
+      /* 実演デモ：ミニクイズ */
+      if (quizYesBtn && quizNoBtn && quizResult) {
+        quizYesBtn.addEventListener("click", function () {
+          quizResult.style.color = "#146E4B";
+          quizResult.textContent = "🎉 大正解！1ファイル完結なのでネットがなくても動きます！";
+        });
+        quizNoBtn.addEventListener("click", function () {
+          quizResult.style.color = "#B71C1C";
+          quizResult.textContent = "💡 実はオフラインでもバッチリ動きます！（CSS・JS内蔵のため）";
+        });
+      }
+
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        updateStageScale();
+      });
+
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

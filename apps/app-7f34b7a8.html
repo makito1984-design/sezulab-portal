@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🧩 計算ブロック・ナンプレ（四則演算パズル）</title>
+  <style>
+    /* ==========================================================================
+       基本デザインシステム（design_system.md 準拠・小学生向けUDパズル設計）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #345EE0;
+      --color-primary-light: #EAF0FF;
+      --color-accent: #FFB547;
+      --color-accent-dark: #D48A1C;
+      --color-success: #2EBD85;
+      --color-success-dark: #1F9164;
+      --color-danger: #EF4444;
+      --color-danger-light: #FEE2E2;
+      --color-bg: #F4F7FF;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-muted: #5B6478;
+      --color-border: #D6E0F5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 4px 16px rgba(30, 41, 59, 0.08);
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      user-select: none;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+    }
+    button:active { transform: scale(0.95); }
+
+    .btn-primary {
+      min-height: 46px;
+      padding: 8px 14px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      box-shadow: 0 3px 0 var(--color-primary-dark);
+    }
+    .btn-accent {
+      min-height: 46px;
+      padding: 8px 14px;
+      background: var(--color-accent);
+      color: #1E293B;
+      font-size: 14.5px;
+      box-shadow: 0 3px 0 var(--color-accent-dark);
+    }
+    .btn-success {
+      min-height: 46px;
+      padding: 8px 14px;
+      background: var(--color-success);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      box-shadow: 0 3px 0 var(--color-success-dark);
+    }
+    .btn-ghost {
+      min-height: 42px;
+      padding: 6px 12px;
+      background: #F4F7FF;
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+      font-size: 13.5px;
+    }
+    .btn-ghost.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary-dark);
+    }
+
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF4FF 100%);
+    }
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--color-primary-light);
+      border: 2px solid #BFD0FF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: clamp(18px, 2.6vw, 23px);
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    /* ステータスバー */
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+    }
+    .stat-pill {
+      background: #F8FAFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+
+    /* メインゲームエリア */
+    .play-grid {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 14px;
+      align-items: start;
+    }
+
+    /* パズル盤面 */
+    .board-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .hint-box {
+      width: 100%;
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 800;
+      color: #92400E;
+      display: none;
+    }
+    .hint-box.visible { display: block; }
+
+    .puzzle-board {
+      display: grid;
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1 / 1;
+      border: 3.5px solid #1E293B;
+      border-radius: 8px;
+      background: #FFFFFF;
+      overflow: hidden;
+      user-select: none;
+    }
+    .puzzle-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      transition: background-color 0.12s ease;
+    }
+    .puzzle-cell.selected {
+      background: #DBEAFE !important;
+      box-shadow: inset 0 0 0 3px var(--color-primary);
+      z-index: 3;
+    }
+    .puzzle-cell.hint-highlight {
+      background: #FEF3C7 !important;
+      box-shadow: inset 0 0 0 3px #F59E0B;
+    }
+    .puzzle-cell.conflict {
+      background: var(--color-danger-light) !important;
+    }
+    .puzzle-cell.cage-solved {
+      background: #ECFDF5;
+    }
+
+    /* 太線ケージ境界 */
+    .puzzle-cell.cage-top { border-top: 3px solid #1E293B; }
+    .puzzle-cell.cage-bottom { border-bottom: 3px solid #1E293B; }
+    .puzzle-cell.cage-left { border-left: 3px solid #1E293B; }
+    .puzzle-cell.cage-right { border-right: 3px solid #1E293B; }
+
+    .cage-clue {
+      position: absolute;
+      top: 3px;
+      left: 5px;
+      font-size: clamp(11px, 1.9vw, 15px);
+      font-weight: 900;
+      color: #1E293B;
+      line-height: 1;
+      pointer-events: none;
+    }
+    .cell-value {
+      font-size: clamp(24px, 4.5vw, 38px);
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      line-height: 1;
+      margin-top: 8px;
+    }
+    .puzzle-cell.conflict .cell-value {
+      color: var(--color-danger);
+    }
+
+    /* ペンシルメモ（候補数字） */
+    .memo-grid {
+      position: absolute;
+      inset: 18px 4px 3px 4px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      justify-items: center;
+      pointer-events: none;
+    }
+    .memo-num {
+      font-size: clamp(10px, 1.5vw, 13px);
+      font-weight: 800;
+      color: #64748B;
+      line-height: 1;
+    }
+
+    /* 右操作パネル（テンキー＆メモ切替） */
+    .pad-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .numpad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .numpad-btn {
+      min-height: 58px;
+      font-size: 24px;
+      font-weight: 900;
+      background: #F4F7FF;
+      color: var(--color-primary-dark);
+      border: 2px solid #BFD0FF;
+      box-shadow: 0 3px 0 #BFD0FF;
+    }
+    .numpad-btn:hover { background: var(--color-primary-light); }
+    .numpad-btn.memo-mode-btn {
+      background: #FFFBEB;
+      color: #B45309;
+      border-color: #FCD34D;
+      box-shadow: 0 3px 0 #F59E0B;
+    }
+
+    /* クリアモーダル */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border: 3px solid var(--color-accent);
+      border-radius: 22px;
+      padding: 24px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+    }
+    .badge-title {
+      display: inline-block;
+      background: #FEF3C7;
+      color: #B45309;
+      border: 2px solid #F59E0B;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 14px;
+      font-weight: 900;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 1500;
+    }
+    .toast.visible { opacity: 1; }
+
+    @media (max-width: 820px) {
+      .play-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="card top-header">
+      <div class="brand-area">
+        <div class="brand-icon">🧩</div>
+        <div>
+          <h1 class="brand-title">計算ブロック・ナンプレ</h1>
+          <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+            タテ・ヨコ重複なし × 太枠ブロックの計算で答えをみちびく算数パズル！
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <button type="button" class="btn-ghost active" id="level4Btn" data-level="easy">🌱 4×4（＋）</button>
+        <button type="button" class="btn-ghost" id="level5Btn" data-level="medium">🌿 5×5（＋−）</button>
+        <button type="button" class="btn-ghost" id="level6Btn" data-level="hard">🌳 6×6（＋−×÷）</button>
+        <button type="button" class="btn-accent" id="dailyBtn">📅 今日の1問</button>
+      </div>
+    </header>
+
+    <div class="card stats-bar">
+      <div class="tool-group">
+        <span class="stat-pill" id="modeBadge">🌱 4×4 たし算のみ</span>
+        <span class="stat-pill" id="timerBadge">⏱️ 00:00</span>
+        <span class="stat-pill" id="mistakeBadge">ミス：0回</span>
+        <span class="stat-pill" id="streakBadge">🔥 連続クリア：0</span>
+      </div>
+      <div class="tool-group">
+        <label style="display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 800; cursor: pointer;">
+          <input type="checkbox" id="chkAutoCheck" checked> うっかり赤チェック
+        </label>
+        <button type="button" class="btn-ghost active" id="soundBtn" style="min-height: 36px; font-size: 12.5px;">🔊 音ON</button>
+      </div>
+    </div>
+
+    <div class="play-grid">
+      <!-- 盤面エリア -->
+      <section class="card board-card">
+        <div class="hint-box" id="hintBox"></div>
+        <div class="puzzle-board" id="puzzleBoard" role="grid" aria-label="計算ブロックナンプレ盤面"></div>
+        <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted); text-align: center;">
+          💡 ルール：タテ・ヨコに 1〜<span id="maxNumLabel">4</span> を1回ずつ入れ、太枠の計算（目標の数）を合わせよう！
+        </div>
+      </section>
+
+      <!-- 操作パネル -->
+      <aside class="pad-column">
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="btn-ghost active" id="inputModeValBtn">✏️ 数字を入れる</button>
+            <button type="button" class="btn-ghost" id="inputModeMemoBtn">📝 メモモード</button>
+          </div>
+
+          <div class="numpad-grid" id="numpadGrid"></div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button type="button" class="btn-ghost" id="eraseBtn">🧹 消す</button>
+            <button type="button" class="btn-accent" id="hintBtn">💡 論理ヒント</button>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+          <button type="button" class="btn-primary" id="newPuzzleBtn">🎲 新しい問題をつくる</button>
+          <button type="button" class="btn-ghost" id="clearBoardBtn">🔄 この問題をやり直す</button>
+          <div style="font-size: 12.5px; font-weight: 700; color: var(--color-text-muted); line-height: 1.5;">
+            ・キーボードの数字キー（1〜6）、矢印キー、BackSpaceでも操作できます。<br>
+            ・ひき算（−）とわり算（÷）は「大きい数 − 小さい数」「大きい数 ÷ 小さい数」です。
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- クリアお祝いモーダル -->
+  <div class="modal-backdrop" id="clearModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="font-size: 46px; line-height: 1;">🏆</div>
+      <h2 style="margin: 0; font-size: 24px; color: var(--color-primary-dark);">パーフェクト クリア！</h2>
+      <div><span class="badge-title" id="clearRankBadge">🌟 論理マスター</span></div>
+      <div style="font-size: 15px; font-weight: 800; color: var(--color-text-muted);" id="clearSummaryText"></div>
+      <div style="display: flex; gap: 8px; justify-content: center; margin-top: 6px;">
+        <button type="button" class="btn-success" id="modalNextPuzzleBtn">🎲 つぎの問題へ</button>
+        <button type="button" class="btn-ghost" id="modalCloseBtn">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 安全なストレージ・シード付き乱数・効果音
+         ======================================================================== */
+      const STORAGE_KEY = "calc_block_nanpre_v1";
+      const memoryStore = {};
+
+      function safeGetItem(key) {
+        try { return window.localStorage.getItem(key); } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      }
+      function safeSetItem(key, val) {
+        memoryStore[key] = String(val);
+        try { window.localStorage.setItem(key, String(val)); } catch (err) {}
+      }
+
+      // デイリーパズル用の決定論的疑似乱数（Mulberry32）
+      function createRng(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6D2B79F5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function getTodaySeed(levelKey) {
+        const d = new Date();
+        const base = d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
+        const offset = levelKey === "easy" ? 101 : (levelKey === "medium" ? 202 : 303);
+        return base * 17 + offset;
+      }
+
+      let audioCtx = null;
+      function playTone(freq, dur, vol, delay) {
+        if (!state.soundEnabled) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime + (delay || 0);
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(vol || 0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + dur);
+        } catch (err) {}
+      }
+
+      /* ========================================================================
+         2. 計算ブロック（ケンクン型）パズル生成・判定・論理ヒント純粋ロジック
+         ======================================================================== */
+      const LEVEL_CONFIGS = {
+        easy: { size: 4, ops: ["+"], label: "🌱 4×4 たし算のみ" },
+        medium: { size: 5, ops: ["+", "-"], label: "🌿 5×5 たし算・ひき算" },
+        hard: { size: 6, ops: ["+", "-", "×", "÷"], label: "🌳 6×6 四則混合" }
+      };
+
+      function shuffleWithRng(arr, rng) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(rng() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      /**
+       * N×N のランダムなラテン方陣（タテ・ヨコに1〜Nが重複なく並ぶ解）を生成する
+       */
+      function generateLatinSquare(n, rng) {
+        const grid = [];
+        for (let r = 0; r < n; r++) {
+          const row = [];
+          for (let c = 0; c < n; c++) {
+            row.push(((r + c) % n) + 1);
+          }
+          grid.push(row);
+        }
+        // 行シャッフル
+        const rowOrder = shuffleWithRng(Array.from({ length: n }, function (_, i) { return i; }), rng);
+        const rGrid = rowOrder.map(function (r) { return grid[r].slice(); });
+        // 列シャッフル
+        const colOrder = shuffleWithRng(Array.from({ length: n }, function (_, i) { return i; }), rng);
+        const cGrid = rGrid.map(function (row) {
+          return colOrder.map(function (c) { return row[c]; });
+        });
+        // 数字の置換シャッフル
+        const symOrder = shuffleWithRng(Array.from({ length: n }, function (_, i) { return i + 1; }), rng);
+        return cGrid.map(function (row) {
+          return row.map(function (v) { return symOrder[v - 1]; });
+        });
+      }
+
+      /**
+       * 盤面を隣接する1〜3マスのブロック（ケージ）に分割し、演算記号と目標値を付与する
+       */
+      function generateCalcBlockPuzzle(levelKey, seed) {
+        const cfg = LEVEL_CONFIGS[levelKey] || LEVEL_CONFIGS.easy;
+        const n = cfg.size;
+        const rng = createRng(seed || Math.floor(Math.random() * 1000000000));
+        const solution = generateLatinSquare(n, rng);
+
+        const visited = Array.from({ length: n }, function () { return Array(n).fill(false); });
+        const cages = [];
+        const cellToCage = Array.from({ length: n }, function () { return Array(n).fill(-1); });
+        const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (visited[r][c]) continue;
+            const cageId = cages.length;
+            const cells = [[r, c]];
+            visited[r][c] = true;
+            cellToCage[r][c] = cageId;
+
+            // ブロックサイズ決定（主に2マス、時々3マス、まれに1マスの手がかり）
+            const roll = rng();
+            let targetLen = 2;
+            if (roll < 0.14) targetLen = 1;
+            else if (roll > 0.72) targetLen = 3;
+
+            while (cells.length < targetLen) {
+              const base = cells[Math.floor(rng() * cells.length)];
+              const shuffledDirs = shuffleWithRng(dirs, rng);
+              let added = false;
+              for (let d = 0; d < shuffledDirs.length; d++) {
+                const nr = base[0] + shuffledDirs[d][0];
+                const nc = base[1] + shuffledDirs[d][1];
+                if (nr >= 0 && nr < n && nc >= 0 && nc < n && !visited[nr][nc]) {
+                  visited[nr][nc] = true;
+                  cellToCage[nr][nc] = cageId;
+                  cells.push([nr, nc]);
+                  added = true;
+                  break;
+                }
+              }
+              if (!added) break;
+            }
+
+            // ブロック内の数値から演算と目標数を決定
+            const vals = cells.map(function (pos) { return solution[pos[0]][pos[1]]; });
+            let op = "";
+            let target = vals[0];
+
+            if (cells.length === 1) {
+              op = "";
+              target = vals[0];
+            } else if (cells.length === 2) {
+              const big = Math.max(vals[0], vals[1]);
+              const small = Math.min(vals[0], vals[1]);
+              const candidates = [];
+              if (cfg.ops.indexOf("+") >= 0) candidates.push({ op: "+", target: big + small });
+              if (cfg.ops.indexOf("-") >= 0) candidates.push({ op: "-", target: big - small });
+              if (cfg.ops.indexOf("×") >= 0) candidates.push({ op: "×", target: big * small });
+              if (cfg.ops.indexOf("÷") >= 0 && big % small === 0) candidates.push({ op: "÷", target: big / small });
+              const pick = candidates[Math.floor(rng() * candidates.length)];
+              op = pick.op;
+              target = pick.target;
+            } else {
+              // 3マス以上は「＋」または「×」
+              const canMul = cfg.ops.indexOf("×") >= 0 && rng() < 0.4;
+              if (canMul) {
+                op = "×";
+                target = vals.reduce(function (a, b) { return a * b; }, 1);
+              } else {
+                op = "+";
+                target = vals.reduce(function (a, b) { return a + b; }, 0);
+              }
+            }
+
+            // 左上セル（表示用）を特定
+            cells.sort(function (a, b) { return a[0] !== b[0] ? a[0] - b[0] : a[1] - b[1]; });
+            cages.push({
+              id: cageId,
+              cells: cells,
+              clueCell: cells[0],
+              op: op,
+              target: target,
+              clueText: op ? (String(target) + op) : String(target)
+            });
+          }
+        }
+
+        return {
+          levelKey: levelKey,
+          size: n,
+          solution: solution,
+          cages: cages,
+          cellToCage: cellToCage
+        };
+      }
+
+      /**
+       * あるケージの現在の入力が目標計算を満たしているか判定する
+       * @returns {"incomplete"|"ok"|"error"}
+       */
+      function evaluateCageState(cage, board) {
+        const vals = [];
+        for (let i = 0; i < cage.cells.length; i++) {
+          const v = board[cage.cells[i][0]][cage.cells[i][1]];
+          if (!v) return "incomplete";
+          vals.push(v);
+        }
+        if (cage.cells.length === 1) {
+          return vals[0] === cage.target ? "ok" : "error";
+        }
+        if (cage.op === "+") {
+          const sum = vals.reduce(function (a, b) { return a + b; }, 0);
+          return sum === cage.target ? "ok" : "error";
+        }
+        if (cage.op === "×") {
+          const prod = vals.reduce(function (a, b) { return a * b; }, 1);
+          return prod === cage.target ? "ok" : "error";
+        }
+        if (cage.op === "-") {
+          return Math.abs(vals[0] - vals[1]) === cage.target ? "ok" : "error";
+        }
+        if (cage.op === "÷") {
+          const big = Math.max(vals[0], vals[1]);
+          const small = Math.min(vals[0], vals[1]);
+          return (small > 0 && big % small === 0 && big / small === cage.target) ? "ok" : "error";
+        }
+        return "error";
+      }
+
+      /**
+       * 盤面全体の重複・計算エラー・クリア判定を返す
+       */
+      function inspectBoard(puzzle, board) {
+        const n = puzzle.size;
+        const conflicts = Array.from({ length: n }, function () { return Array(n).fill(false); });
+        let filledCount = 0;
+        let hasError = false;
+
+        // 行・列の重複チェック
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const v = board[r][c];
+            if (!v) continue;
+            filledCount++;
+            for (let k = 0; k < n; k++) {
+              if (k !== c && board[r][k] === v) { conflicts[r][c] = true; hasError = true; }
+              if (k !== r && board[k][c] === v) { conflicts[r][c] = true; hasError = true; }
+            }
+          }
+        }
+
+        // 各ケージの計算チェック
+        const solvedCages = new Set();
+        puzzle.cages.forEach(function (cage) {
+          const st = evaluateCageState(cage, board);
+          if (st === "ok") {
+            solvedCages.add(cage.id);
+          } else if (st === "error") {
+            hasError = true;
+            cage.cells.forEach(function (pos) { conflicts[pos[0]][pos[1]] = true; });
+          }
+        });
+
+        const isSolved = filledCount === n * n && !hasError;
+        return { conflicts: conflicts, solvedCages: solvedCages, isSolved: isSolved, hasError: hasError };
+      }
+
+      /**
+       * 答えを直接教えず、次に注目すべきブロックや列を教える論理ヒントを生成する
+       */
+      function findLogicalHint(puzzle, board) {
+        const n = puzzle.size;
+        // 1. 1マスブロックでまだ空のもの
+        for (let i = 0; i < puzzle.cages.length; i++) {
+          const cage = puzzle.cages[i];
+          if (cage.cells.length === 1) {
+            const pos = cage.cells[0];
+            if (board[pos[0]][pos[1]] !== puzzle.solution[pos[0]][pos[1]]) {
+              return {
+                cells: [pos],
+                message: "💡 1マスだけのブロック「" + cage.clueText + "」に注目！そのまま数字が決まるよ。"
+              };
+            }
+          }
+        }
+        // 2. あと1マスだけ空いている行・列
+        for (let r = 0; r < n; r++) {
+          const empties = [];
+          for (let c = 0; c < n; c++) if (!board[r][c]) empties.push([r, c]);
+          if (empties.length === 1) {
+            return {
+              cells: empties,
+              message: "💡 上から" + (r + 1) + "行目に注目！残りはあと1マスだけだから、使っていない数字が入るよ。"
+            };
+          }
+        }
+        for (let c = 0; c < n; c++) {
+          const empties = [];
+          for (let r = 0; r < n; r++) if (!board[r][c]) empties.push([r, c]);
+          if (empties.length === 1) {
+            return {
+              cells: empties,
+              message: "💡 左から" + (c + 1) + "列目に注目！残りはあと1マスだけだから、使っていない数字が入るよ。"
+            };
+          }
+        }
+        // 3. 残り1マスだけ空いているブロック
+        for (let i = 0; i < puzzle.cages.length; i++) {
+          const cage = puzzle.cages[i];
+          const empties = cage.cells.filter(function (pos) { return !board[pos[0]][pos[1]]; });
+          if (empties.length === 1) {
+            return {
+              cells: cage.cells,
+              message: "💡 「" + cage.clueText + "」のブロックに注目！他のマスが埋まっているから逆算で求められるよ。"
+            };
+          }
+        }
+        // 4. まだ未完成の最小サイズブロックを案内
+        const unfinished = puzzle.cages.filter(function (cage) {
+          return cage.cells.some(function (pos) { return !board[pos[0]][pos[1]]; });
+        }).sort(function (a, b) { return a.cells.length - b.cells.length; });
+        if (unfinished.length > 0) {
+          const targetCage = unfinished[0];
+          return {
+            cells: targetCage.cells,
+            message: "💡 「" + targetCage.clueText + "」のブロックに注目！どんな数の組み合わせが作れるかメモしてみよう。"
+          };
+        }
+        return {
+          cells: [],
+          message: "💡 赤くなっているマスを見直してみよう！タテ・ヨコの重複や計算をチェック！"
+        };
+      }
+
+      /* ========================================================================
+         3. アプリ状態・タイマー・描画
+         ======================================================================== */
+      let state = {
+        levelKey: "easy",
+        isDaily: false,
+        puzzle: null,
+        board: [],
+        memos: [],
+        selected: [0, 0],
+        memoMode: false,
+        autoCheck: true,
+        soundEnabled: true,
+        mistakes: 0,
+        elapsedSec: 0,
+        streak: 0,
+        solved: false,
+        hintCells: []
+      };
+
+      function loadProgress() {
+        try {
+          const raw = safeGetItem(STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p.streak === "number") state.streak = p.streak;
+          }
+        } catch (err) {}
+      }
+      function saveProgress() {
+        try { safeSetItem(STORAGE_KEY, JSON.stringify({ streak: state.streak })); } catch (err) {}
+      }
+      loadProgress();
+
+      const el = {
+        level4Btn: document.getElementById("level4Btn"),
+        level5Btn: document.getElementById("level5Btn"),
+        level6Btn: document.getElementById("level6Btn"),
+        dailyBtn: document.getElementById("dailyBtn"),
+        modeBadge: document.getElementById("modeBadge"),
+        timerBadge: document.getElementById("timerBadge"),
+        mistakeBadge: document.getElementById("mistakeBadge"),
+        streakBadge: document.getElementById("streakBadge"),
+        chkAutoCheck: document.getElementById("chkAutoCheck"),
+        soundBtn: document.getElementById("soundBtn"),
+        hintBox: document.getElementById("hintBox"),
+        puzzleBoard: document.getElementById("puzzleBoard"),
+        maxNumLabel: document.getElementById("maxNumLabel"),
+        inputModeValBtn: document.getElementById("inputModeValBtn"),
+        inputModeMemoBtn: document.getElementById("inputModeMemoBtn"),
+        numpadGrid: document.getElementById("numpadGrid"),
+        eraseBtn: document.getElementById("eraseBtn"),
+        hintBtn: document.getElementById("hintBtn"),
+        newPuzzleBtn: document.getElementById("newPuzzleBtn"),
+        clearBoardBtn: document.getElementById("clearBoardBtn"),
+        clearModal: document.getElementById("clearModal"),
+        clearRankBadge: document.getElementById("clearRankBadge"),
+        clearSummaryText: document.getElementById("clearSummaryText"),
+        modalNextPuzzleBtn: document.getElementById("modalNextPuzzleBtn"),
+        modalCloseBtn: document.getElementById("modalCloseBtn"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastBox.textContent = msg;
+        el.toastBox.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { el.toastBox.classList.remove("visible"); }, 2200);
+      }
+
+      function formatTime(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, "0");
+        const s = String(sec % 60).padStart(2, "0");
+        return m + ":" + s;
+      }
+
+      let clockHandle = null;
+      function startClock() {
+        clearInterval(clockHandle);
+        clockHandle = setInterval(function () {
+          if (!state.solved) {
+            state.elapsedSec++;
+            el.timerBadge.textContent = "⏱️ " + formatTime(state.elapsedSec);
+          }
+        }, 1000);
+      }
+
+      function startNewPuzzle(levelKey, isDaily) {
+        state.levelKey = levelKey || state.levelKey;
+        state.isDaily = Boolean(isDaily);
+        const seed = state.isDaily ? getTodaySeed(state.levelKey) : Math.floor(Math.random() * 1000000000);
+        state.puzzle = generateCalcBlockPuzzle(state.levelKey, seed);
+        const n = state.puzzle.size;
+        state.board = Array.from({ length: n }, function () { return Array(n).fill(0); });
+        state.memos = Array.from({ length: n }, function () {
+          return Array.from({ length: n }, function () { return []; });
+        });
+        state.selected = [0, 0];
+        state.mistakes = 0;
+        state.elapsedSec = 0;
+        state.solved = false;
+        state.hintCells = [];
+        el.hintBox.classList.remove("visible");
+        el.clearModal.classList.remove("open");
+        startClock();
+        renderAll();
+      }
+
+      function renderNumpad() {
+        const n = state.puzzle.size;
+        el.numpadGrid.innerHTML = "";
+        for (let num = 1; num <= n; num++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "numpad-btn" + (state.memoMode ? " memo-mode-btn" : "");
+          btn.textContent = String(num);
+          btn.setAttribute("data-num", String(num));
+          el.numpadGrid.appendChild(btn);
+        }
+      }
+
+      function renderAll() {
+        const p = state.puzzle;
+        const n = p.size;
+        const cfg = LEVEL_CONFIGS[state.levelKey];
+        const status = inspectBoard(p, state.board);
+
+        el.level4Btn.classList.toggle("active", state.levelKey === "easy");
+        el.level5Btn.classList.toggle("active", state.levelKey === "medium");
+        el.level6Btn.classList.toggle("active", state.levelKey === "hard");
+        el.modeBadge.textContent = (state.isDaily ? "📅 今日の1問 " : "") + cfg.label;
+        el.timerBadge.textContent = "⏱️ " + formatTime(state.elapsedSec);
+        el.mistakeBadge.textContent = "ミス：" + state.mistakes + "回";
+        el.streakBadge.textContent = "🔥 連続クリア：" + state.streak;
+        el.maxNumLabel.textContent = String(n);
+        el.inputModeValBtn.classList.toggle("active", !state.memoMode);
+        el.inputModeMemoBtn.classList.toggle("active", state.memoMode);
+        el.soundBtn.textContent = state.soundEnabled ? "🔊 音ON" : "🔇 音OFF";
+        el.soundBtn.classList.toggle("active", state.soundEnabled);
+
+        renderNumpad();
+
+        const hintSet = new Set(state.hintCells.map(function (pos) { return pos[0] + "," + pos[1]; }));
+        el.puzzleBoard.style.gridTemplateColumns = "repeat(" + n + ", 1fr)";
+        el.puzzleBoard.style.gridTemplateRows = "repeat(" + n + ", 1fr)";
+
+        let html = "";
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            const cageId = p.cellToCage[r][c];
+            const cage = p.cages[cageId];
+            const isTop = r === 0 || p.cellToCage[r - 1][c] !== cageId;
+            const isBottom = r === n - 1 || p.cellToCage[r + 1][c] !== cageId;
+            const isLeft = c === 0 || p.cellToCage[r][c - 1] !== cageId;
+            const isRight = c === n - 1 || p.cellToCage[r][c + 1] !== cageId;
+            const isClue = cage.clueCell[0] === r && cage.clueCell[1] === c;
+            const isSel = state.selected[0] === r && state.selected[1] === c;
+            const isHint = hintSet.has(r + "," + c);
+            const isConflict = state.autoCheck && status.conflicts[r][c];
+            const isCageSolved = state.autoCheck && status.solvedCages.has(cageId) && !isConflict;
+
+            const val = state.board[r][c];
+            const memoList = state.memos[r][c];
+
+            let cls = "puzzle-cell";
+            if (isTop) cls += " cage-top";
+            if (isBottom) cls += " cage-bottom";
+            if (isLeft) cls += " cage-left";
+            if (isRight) cls += " cage-right";
+            if (isSel) cls += " selected";
+            if (isHint) cls += " hint-highlight";
+            if (isConflict) cls += " conflict";
+            else if (isCageSolved) cls += " cage-solved";
+
+            let inner = "";
+            if (isClue) inner += '<span class="cage-clue">' + cage.clueText + '</span>';
+            if (val) {
+              inner += '<span class="cell-value">' + val + '</span>';
+            } else if (memoList.length > 0) {
+              inner += '<div class="memo-grid">' + memoList.map(function (m) {
+                return '<span class="memo-num">' + m + '</span>';
+              }).join("") + '</div>';
+            }
+
+            html += '<div class="' + cls + '" data-r="' + r + '" data-c="' + c + '">' + inner + '</div>';
+          }
+        }
+        el.puzzleBoard.innerHTML = html;
+
+        // クリア判定
+        if (status.isSolved && !state.solved) {
+          state.solved = true;
+          state.streak++;
+          saveProgress();
+          el.streakBadge.textContent = "🔥 連続クリア：" + state.streak;
+          playTone(523.25, 0.12, 0.15, 0);
+          playTone(659.25, 0.12, 0.15, 0.1);
+          playTone(783.99, 0.14, 0.15, 0.2);
+          playTone(1046.5, 0.35, 0.16, 0.32);
+
+          const rank = state.mistakes === 0 ? "🌟 ノーミス論理マスター！" : "✨ 計算パズルクリア！";
+          el.clearRankBadge.textContent = rank;
+          el.clearSummaryText.textContent = "タイム：" + formatTime(state.elapsedSec) + " ／ ミス：" + state.mistakes + "回 ／ 連続クリア：" + state.streak;
+          el.clearModal.classList.add("open");
+        }
+      }
+
+      function inputNumber(num) {
+        if (state.solved) return;
+        const r = state.selected[0];
+        const c = state.selected[1];
+        if (num > state.puzzle.size) return;
+        state.hintCells = [];
+        el.hintBox.classList.remove("visible");
+
+        if (state.memoMode) {
+          state.board[r][c] = 0;
+          const arr = state.memos[r][c];
+          const idx = arr.indexOf(num);
+          if (idx >= 0) arr.splice(idx, 1);
+          else { arr.push(num); arr.sort(function (a, b) { return a - b; }); }
+          playTone(520, 0.06, 0.09, 0);
+        } else {
+          state.board[r][c] = num;
+          state.memos[r][c] = [];
+          const check = inspectBoard(state.puzzle, state.board);
+          if (state.autoCheck && check.conflicts[r][c]) {
+            state.mistakes++;
+            playTone(220, 0.15, 0.12, 0);
+          } else {
+            playTone(660, 0.07, 0.1, 0);
+          }
+        }
+        renderAll();
+      }
+
+      function eraseCurrent() {
+        if (state.solved) return;
+        const r = state.selected[0];
+        const c = state.selected[1];
+        state.board[r][c] = 0;
+        state.memos[r][c] = [];
+        playTone(400, 0.06, 0.08, 0);
+        renderAll();
+      }
+
+      /* ========================================================================
+         4. イベント配線＆初期起動
+         ======================================================================== */
+      [el.level4Btn, el.level5Btn, el.level6Btn].forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          startNewPuzzle(btn.getAttribute("data-level"), false);
+          showToast(LEVEL_CONFIGS[state.levelKey].label + " に切り替えました");
+        });
+      });
+
+      el.dailyBtn.addEventListener("click", function () {
+        startNewPuzzle(state.levelKey, true);
+        showToast("📅 今日のデイリーパズルを出題しました！");
+      });
+
+      el.chkAutoCheck.addEventListener("change", function () {
+        state.autoCheck = el.chkAutoCheck.checked;
+        renderAll();
+      });
+
+      el.soundBtn.addEventListener("click", function () {
+        state.soundEnabled = !state.soundEnabled;
+        renderAll();
+      });
+
+      el.puzzleBoard.addEventListener("click", function (e) {
+        const cell = e.target.closest(".puzzle-cell");
+        if (!cell) return;
+        state.selected = [Number(cell.getAttribute("data-r")), Number(cell.getAttribute("data-c"))];
+        renderAll();
+      });
+
+      el.inputModeValBtn.addEventListener("click", function () { state.memoMode = false; renderAll(); });
+      el.inputModeMemoBtn.addEventListener("click", function () { state.memoMode = true; renderAll(); });
+
+      el.numpadGrid.addEventListener("click", function (e) {
+        const btn = e.target.closest("[data-num]");
+        if (!btn) return;
+        inputNumber(Number(btn.getAttribute("data-num")));
+      });
+
+      el.eraseBtn.addEventListener("click", eraseCurrent);
+
+      el.hintBtn.addEventListener("click", function () {
+        if (state.solved) return;
+        const hint = findLogicalHint(state.puzzle, state.board);
+        state.hintCells = hint.cells;
+        el.hintBox.textContent = hint.message;
+        el.hintBox.classList.add("visible");
+        playTone(740, 0.1, 0.11, 0);
+        renderAll();
+      });
+
+      el.newPuzzleBtn.addEventListener("click", function () {
+        startNewPuzzle(state.levelKey, false);
+        showToast("🎲 新しい問題を作成しました！");
+      });
+
+      el.clearBoardBtn.addEventListener("click", function () {
+        const n = state.puzzle.size;
+        state.board = Array.from({ length: n }, function () { return Array(n).fill(0); });
+        state.memos = Array.from({ length: n }, function () {
+          return Array.from({ length: n }, function () { return []; });
+        });
+        state.mistakes = 0;
+        state.elapsedSec = 0;
+        state.solved = false;
+        state.hintCells = [];
+        el.hintBox.classList.remove("visible");
+        renderAll();
+        showToast("🔄 この問題を最初からやり直します");
+      });
+
+      el.modalNextPuzzleBtn.addEventListener("click", function () {
+        startNewPuzzle(state.levelKey, false);
+      });
+      el.modalCloseBtn.addEventListener("click", function () {
+        el.clearModal.classList.remove("open");
+      });
+
+      document.addEventListener("keydown", function (e) {
+        if (el.clearModal.classList.contains("open")) return;
+        const n = state.puzzle.size;
+        if (e.key >= "1" && e.key <= String(n)) {
+          inputNumber(Number(e.key));
+        } else if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") {
+          eraseCurrent();
+        } else if (e.key === "ArrowUp") {
+          state.selected[0] = (state.selected[0] + n - 1) % n; renderAll();
+        } else if (e.key === "ArrowDown") {
+          state.selected[0] = (state.selected[0] + 1) % n; renderAll();
+        } else if (e.key === "ArrowLeft") {
+          state.selected[1] = (state.selected[1] + n - 1) % n; renderAll();
+        } else if (e.key === "ArrowRight") {
+          state.selected[1] = (state.selected[1] + 1) % n; renderAll();
+        } else if (e.key === "m" || e.key === "M") {
+          state.memoMode = !state.memoMode; renderAll();
+        }
+      });
+
+      startNewPuzzle("easy", false);
+    })();
+  </script>
+</body>
+</html>

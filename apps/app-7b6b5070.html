@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>百人一首 音声よみあげ＆スピードかるた道場｜五色百人一首・全100首対応</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-tatami: #DFEAD8;
+    --color-tatami-border: #8AA87B;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.08);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    --font-koten: "UD Digi Kyokasho N-R", "YuKyokasho", "Hiragino Mincho ProN", "BIZ UDPMincho", serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.55;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, input, select {
+    font-family: inherit;
+    font-size: 18px;
+    color: var(--color-text);
+  }
+
+  button {
+    font-weight: 700;
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    user-select: none;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.96); }
+  button:disabled { opacity: 0.5; cursor: not-allowed; }
+  button:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .app-shell {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 16px 40px;
+  }
+
+  .app-header {
+    background: linear-gradient(135deg, #FFFDF9 0%, #F4F7ED 100%);
+    border-radius: var(--radius-card);
+    border: 3px solid #B8C9A9;
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #D94848, #2EBD85);
+    color: #FFFFFF;
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(46, 189, 133, 0.25);
+  }
+  .brand-title { margin: 0; font-size: 26px; line-height: 1.25; }
+  .brand-sub { margin: 2px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+  .btn-primary { background: var(--color-primary); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-primary-dark); }
+  .btn-accent { background: var(--color-accent); color: var(--color-text); box-shadow: 0 3px 0 var(--color-accent-dark); }
+  .btn-success { background: var(--color-success); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-success-dark); }
+  .btn-danger { background: var(--color-danger); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-danger-dark); }
+  .btn-outline { background: var(--color-surface); border: 2px solid var(--color-border); }
+  .btn-soft { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 2px solid #CFDDFC; }
+  .btn-soft.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  /* 五色カラーチップ */
+  .goshiki-pill {
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-weight: 800;
+    border: 2px solid transparent;
+    font-size: 16px;
+  }
+  .color-blue   { background: #DCEBFF; color: #1646A2; border-color: #4F7CFF; }
+  .color-pink   { background: #FFE2EC; color: #A61C52; border-color: #F06595; }
+  .color-yellow { background: #FFF5CC; color: #855800; border-color: #FCC419; }
+  .color-green  { background: #DDF7E8; color: #12693F; border-color: #2EBD85; }
+  .color-orange { background: #FFE8D1; color: #9C4100; border-color: #FF922B; }
+
+  .main-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+  .tab-btn { background: var(--color-surface); border: 2px solid var(--color-border); font-size: 18px; padding: 10px 14px; }
+  .tab-btn.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+  }
+
+  /* 畳ステージ */
+  .tatami-arena {
+    background:
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.18) 0px, rgba(255,255,255,0.18) 3px, transparent 3px, transparent 6px),
+      var(--color-tatami);
+    border: 6px solid #4A6B49;
+    border-radius: 18px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+
+  .yomite-banner {
+    background: #FFFDF8;
+    border: 3px solid #C89D66;
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+  }
+
+  .kimariji-mark {
+    background: #FFE066;
+    color: #9C2B00;
+    padding: 1px 6px;
+    border-radius: 6px;
+    border-bottom: 3px solid #E64833;
+    font-weight: 900;
+  }
+
+  .torifuda-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+    gap: 12px;
+  }
+
+  .torifuda-card {
+    background: #FFFDF7;
+    border: 5px solid #2E8555;
+    border-radius: 14px;
+    padding: 14px 12px;
+    min-height: 148px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.12);
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    position: relative;
+  }
+
+  .torifuda-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.18);
+  }
+
+  .torifuda-card.is-correct-pick {
+    background: var(--color-success-soft);
+    border-color: var(--color-success);
+  }
+
+  .torifuda-card.is-wrong-pick {
+    background: var(--color-danger-soft);
+    border-color: var(--color-danger);
+  }
+
+  .torifuda-shimo-kana {
+    font-family: var(--font-koten);
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: #1A1C29;
+  }
+
+  /* おぼえ帳カード */
+  .zukan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+    gap: 12px;
+  }
+
+  .zukan-card {
+    background: #FFFFFF;
+    border: 2px solid var(--color-border);
+    border-radius: 14px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast-container {
+    position: fixed;
+    bottom: 18px;
+    right: 18px;
+    z-index: 1200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+  }
+
+  .toast-item {
+    background: var(--color-text);
+    color: #FFFFFF;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-weight: 700;
+    border-left: 6px solid var(--color-accent);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25);
+  }
+
+  .confetti-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1300;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+
+  #printSheetArea { display: none; }
+
+  @media (max-width: 860px) {
+    .main-tabs { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+    html, body {
+      background: #FFFFFF !important;
+      color: #000000 !important;
+      font-size: 10pt;
+    }
+    .app-shell, .toast-container, .confetti-layer {
+      display: none !important;
+    }
+    #printSheetArea {
+      display: block !important;
+      width: 100%;
+    }
+    .print-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+    .print-table th, .print-table td {
+      border: 1px solid #000000;
+      padding: 2mm 2.5mm;
+      text-align: left;
+      vertical-align: top;
+    }
+    .print-table th {
+      background: #EEEEEE;
+      font-weight: 800;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">🎴</div>
+      <div>
+        <h1 class="brand-title">百人一首 音声よみあげ＆スピードかるた道場</h1>
+        <p class="brand-sub">五色（青・ピンク・黄・緑・オレンジ各20首）＆決まり字ハイライトで全100首を楽しく攻略！</p>
+      </div>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+      <span id="danRankBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800;">🏆 段位：10級（累計 0枚）</span>
+      <button type="button" id="voiceToggleBtn" class="btn-outline" aria-pressed="true">🗣️ よみあげ音声：オン</button>
+    </div>
+  </header>
+
+  <nav class="main-tabs" aria-label="モード切替">
+    <button type="button" id="tabDojoBtn" class="tab-btn is-active">🎴 スピードかるた道場</button>
+    <button type="button" id="tabZukanBtn" class="tab-btn">📖 五色100首おぼえ帳＆印刷</button>
+    <button type="button" id="tabReaderBtn" class="tab-btn">🎙️ 学級大会用・自動よみあげ機</button>
+  </nav>
+
+  <!-- モード1：スピードかるた道場 -->
+  <section id="panelDojo">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;" id="dojoColorBar"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <button type="button" id="toggleKimarijiBtn" class="btn-accent">✨ 決まり字ハイライト：オン</button>
+          <select id="voiceRateSelect" style="padding:8px 12px; border:2px solid var(--color-border); border-radius:10px; font-weight:700;" aria-label="読み上げ速度">
+            <option value="0.85">🐢 よみあげ：ゆっくり</option>
+            <option value="1.0" selected>🎵 よみあげ：ふつう</option>
+            <option value="1.2">⚡ よみあげ：はやい</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tatami-arena">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <span style="background:#FFF; padding:4px 12px; border-radius:999px; font-weight:800;" id="dojoProgressText">第 1 / 10 首</span>
+            <span style="background:#FFF; padding:4px 12px; border-radius:999px; font-weight:800;" id="dojoReactionText">⏱️ 反応タイム：-- 秒</span>
+            <span style="background:#FFF; padding:4px 12px; border-radius:999px; font-weight:800;" id="dojoScoreText">〇 正解：0 / 0</span>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button type="button" id="repeatReadBtn" class="btn-outline" style="min-height:42px; padding:4px 12px; font-size:16px;">🔊 もう1回よむ</button>
+            <button type="button" id="restartDojoBtn" class="btn-primary" style="min-height:42px; padding:4px 12px; font-size:16px;">🔄 新しく10首はじめる</button>
+          </div>
+        </div>
+
+        <!-- 読み手バナー（上の句） -->
+        <div class="yomite-banner">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:4px;">
+            <span id="dojoPoemMeta" style="font-size:15px; font-weight:800; color:var(--color-text-muted);"></span>
+            <span id="dojoKimarijiBadge" style="font-size:15px; font-weight:800; color:#9C2B00; background:#FFE066; padding:2px 10px; border-radius:999px;"></span>
+          </div>
+          <div id="dojoKamiKanaLine" style="font-size:26px; font-weight:800; line-height:1.45; min-height:38px;"></div>
+          <div id="dojoKamiKanjiLine" style="font-size:17px; color:var(--color-text-muted); margin-top:2px;"></div>
+        </div>
+
+        <!-- 畳の上の取り札4枚 -->
+        <div class="torifuda-grid" id="dojoTorifudaGrid"></div>
+
+        <!-- 回答後の解説・次へバー -->
+        <div id="dojoFeedbackBanner" style="display:none; margin-top:12px; background:#FFFFFF; border:3px solid var(--color-primary); border-radius:14px; padding:12px 16px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- モード2：五色100首おぼえ帳＆A4暗記シート印刷 -->
+  <section id="panelZukan" style="display:none;">
+    <div class="card">
+      <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+        <div style="display:flex; flex-wrap:wrap; gap:6px;" id="zukanColorBar"></div>
+        <div style="display:flex; flex-wrap:wrap; gap:8px;">
+          <button type="button" id="toggleHideShimoBtn" class="btn-accent">🙈 下の句をかくして暗記：オフ</button>
+          <button type="button" id="printZukanSheetBtn" class="btn-success">🖨️ 表示中の歌をA4暗記シート印刷</button>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:14px;">
+        <input type="text" id="zukanSearchInput" placeholder="🔍 歌のことば・決まり字・歌人名でさがす（例：ちはや、紫式部）" style="flex:1; min-width:240px; padding:10px 14px; border:2px solid var(--color-border); border-radius:12px;">
+        <span id="zukanCountLabel" style="font-weight:800; font-size:16px;">表示：20 首</span>
+      </div>
+
+      <div class="zukan-grid" id="zukanCardsGrid"></div>
+    </div>
+  </section>
+
+  <!-- モード3：学級大会用・自動よみあげ機 -->
+  <section id="panelReader" style="display:none;">
+    <div class="card">
+      <h2 style="margin:0 0 8px; font-size:23px;">🎙️ 学級百人一首大会・自動よみあげ機（先生・読み手用）</h2>
+      <p style="margin:0 0 12px; font-size:16px; color:var(--color-text-muted);">
+        五色（20首）または全100首をランダム順で読み上げます。電子黒板に映すときは「下の句（答え）をかくす」にしておくと盛り上がります！
+      </p>
+
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:14px;" id="readerColorBar"></div>
+
+      <div class="tatami-arena" style="text-align:center;">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+          <strong id="readerProgressBadge" style="background:#FFF; padding:6px 14px; border-radius:999px; font-size:18px;">1 / 20 首目</strong>
+          <button type="button" id="readerToggleAnswerBtn" class="btn-soft">👀 下の句（取り札）を表示する</button>
+        </div>
+
+        <div class="yomite-banner" style="padding:22px;">
+          <div id="readerPoemHeader" style="font-size:17px; font-weight:800; color:var(--color-text-muted); margin-bottom:6px;"></div>
+          <div id="readerKamiLarge" style="font-size:32px; font-weight:800; line-height:1.45; margin-bottom:8px;"></div>
+          <div id="readerShimoLarge" style="font-size:28px; font-weight:800; color:var(--color-primary-dark); padding-top:8px; border-top:2px dashed var(--color-border);"></div>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+          <button type="button" id="readerSpeakKamiBtn" class="btn-primary">🔊 上の句をよむ</button>
+          <button type="button" id="readerSpeakShimoBtn" class="btn-accent">🔊 下の句をよむ</button>
+          <button type="button" id="readerPrevPoemBtn" class="btn-outline">◀ まえの歌</button>
+          <button type="button" id="readerNextPoemBtn" class="btn-success">つぎの歌へ ▶</button>
+          <button type="button" id="readerShuffleBtn" class="btn-outline">🎲 最初からシャッフル</button>
+        </div>
+      </div>
+
+      <h3 style="margin:14px 0 8px; font-size:19px;">📜 これまで読んだ札一覧（お手つき・確認用）</h3>
+      <div id="readerHistoryList" style="display:flex; flex-wrap:wrap; gap:8px;"></div>
+    </div>
+  </section>
+</div>
+
+<!-- A4暗記シート印刷専用エリア -->
+<div id="printSheetArea" aria-hidden="true"></div>
+
+<div class="toast-container" id="toastContainer" aria-live="polite"></div>
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 安全なストレージラッパーを作成する
+ * @param {Storage|null} storageBackend localStorage
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__hyakunin_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') storageBackend.removeItem('__hyakunin_probe__');
+      canUseBackend = true;
+    } catch (err) { canUseBackend = false; }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+/**
+ * HTML特殊文字をエスケープする
+ * @param {string} text 文字列
+ * @returns {string} エスケープ済み文字列
+ */
+function escapeHtml(text) {
+  if (text === null || text === undefined) return '';
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+/**
+ * 五色百人一首の色カテゴリ定義（各20首・合計100首）
+ */
+const GOSHIKI_COLORS = {
+  blue:   { key: 'blue',   label: '🟦 青札 (20首)',   shortLabel: '青札',   borderColor: '#4F7CFF', badgeClass: 'color-blue' },
+  pink:   { key: 'pink',   label: '🩷 ピンク札 (20首)', shortLabel: 'ピンク札', borderColor: '#F06595', badgeClass: 'color-pink' },
+  yellow: { key: 'yellow', label: '🟨 黄札 (20首)',   shortLabel: '黄札',   borderColor: '#FCC419', badgeClass: 'color-yellow' },
+  green:  { key: 'green',  label: '🟩 緑札 (20首)',   shortLabel: '緑札',   borderColor: '#2EBD85', badgeClass: 'color-green' },
+  orange: { key: 'orange', label: '🟧 オレンジ札 (20首)', shortLabel: 'オレンジ札', borderColor: '#FF922B', badgeClass: 'color-orange' }
+};
+
+/**
+ * 五色百人一首（TOSS公式準拠）の色割り当てテーブル（各色20首×5＝全100首）
+ */
+const COLOR_ASSIGNMENT_BY_NUMBER = {
+  blue:   [3, 5, 6, 12, 14, 24, 30, 31, 50, 57, 61, 62, 69, 70, 74, 75, 76, 82, 91, 100],
+  pink:   [1, 4, 13, 16, 22, 28, 34, 40, 48, 51, 58, 65, 66, 72, 73, 80, 83, 84, 86, 97],
+  yellow: [2, 7, 10, 18, 32, 33, 37, 39, 46, 47, 55, 60, 78, 79, 81, 85, 87, 89, 94, 96],
+  green:  [8, 9, 11, 15, 17, 20, 23, 26, 29, 35, 36, 38, 41, 42, 54, 59, 68, 71, 92, 93],
+  orange: [19, 21, 25, 27, 43, 44, 45, 49, 52, 53, 56, 63, 64, 67, 77, 88, 90, 95, 98, 99]
+};
+
+/**
+ * 小倉百人一首 全100首データ（番号順 1〜100）
+ * [番号, 決まり字, 上の句かな(スペース区切り), 下の句かな(スペース区切り), 上の句漢字, 下の句漢字, 歌人, 子ども向け現代語訳]
+ */
+const RAW_POEMS_100 = [
+  [1, "あきの", "あきのたの かりほのいおの とまをあらみ", "わがころもでは つゆにぬれつつ", "秋の田の かりほの庵の 苫をあらみ", "わが衣手は 露にぬれつつ", "天智天皇", "秋の田のそばの仮小屋は屋根の編み目があらいので、私の袖は夜露でぬれていくよ。"],
+  [2, "はるす", "はるすぎて なつきにけらし しろたえの", "ころもほすちょう あまのかぐやま", "春すぎて 夏来にけらし 白妙の", "衣ほすてふ 天の香具山", "持統天皇", "春が過ぎて夏が来たらしい。真っ白な衣が天の香具山に干してあるよ。"],
+  [3, "あし", "あしびきの やまどりのおの しだりおの", "ながながしよを ひとりかもねむ", "あしびきの 山鳥の尾の しだり尾の", "ながながし夜を ひとりかも寝む", "柿本人麻呂", "山鳥の長い尾のように、長い秋の夜をひとりで寝るのだろうか。"],
+  [4, "たご", "たごのうらに うちいでてみれば しろたえの", "ふじのたかねに ゆきはふりつつ", "田子の浦に うち出でてみれば 白妙の", "富士の高嶺に 雪は降りつつ", "山部赤人", "田子の浦に出て見上げると、真っ白な富士山の頂上に雪が降り続いているよ。"],
+  [5, "おく", "おくやまに もみじふみわけ なくしかの", "こえきくときぞ あきはかなしき", "奥山に 紅葉踏み分け 鳴く鹿の", "声きく時ぞ 秋は悲しき", "猿丸大夫", "奥山でもみじを踏み分けて鳴く鹿の声を聞くと、秋がいっそうせつなく感じられるよ。"],
+  [6, "かさ", "かささぎの わたせるはしに おくしもの", "しろきをみれば よぞふけにける", "かささぎの 渡せる橋に おく霜の", "白きをみれば 夜ぞ更けにける", "中納言家持", "宮中の階段に降りた霜の白さを見ると、夜がすっかり更けたのだなあ。"],
+  [7, "あまの", "あまのはら ふりさけみれば かすがなる", "みかさのやまに いでしつきかも", "天の原 ふりさけみれば 春日なる", "三笠の山に 出でし月かも", "阿倍仲麻呂", "広い大空を見上げると、故郷の奈良・三笠山に出ていたのと同じ月が輝いているよ。"],
+  [8, "わがい", "わがいおは みやこのたつみ しかぞすむ", "よをうじやまと ひとはいうなり", "わが庵は 都のたつみ しかぞすむ", "世をうぢ山と 人はいふなり", "喜撰法師", "私の家は都の南東にあり心穏やかに暮らしているのに、世間の人は宇治山（憂し）と呼ぶそうだ。"],
+  [9, "はなの", "はなのいろは うつりにけりな いたずらに", "わがみよにふる ながめせしまに", "花の色は うつりにけりな いたづらに", "わが身世にふる ながめせしまに", "小野小町", "桜の花の色はむなしく色あせてしまった、長雨が降り物思いにふけっている間に。"],
+  [10, "これ", "これやこの ゆくもかえるも わかれては", "しるもしらぬも おうさかのせき", "これやこの 行くも帰るも 別れては", "知るも知らぬも 逢坂の関", "蝉丸", "これがあの、都へ行く人も帰る人も、知人も見知らぬ人も出会い別れる逢坂の関なのだなあ。"],
+  [11, "わたのはらや", "わたのはら やそしまかけて こぎいでぬと", "ひとにはつげよ あまのつりぶね", "わたの原 八十島かけて 漕ぎ出でぬと", "人には告げよ 海人の釣舟", "参議篁", "広い海の数々の島へ向かって漕ぎ出したと、都の人に伝えておくれ、漁師の釣り舟よ。"],
+  [12, "あまつ", "あまつかぜ くものかよいじ ふきとじよ", "おとめのすがた しばしとどめむ", "天つ風 雲の通ひ路 吹きとぢよ", "をとめの姿 しばしとどめむ", "僧正遍昭", "空を吹く風よ、天女たちが帰る雲の通り道を吹き閉じて、美しい舞姿をもう少し見せておくれ。"],
+  [13, "つく", "つくばねの みねよりおつる みなのがわ", "こいぞつもりて ふちとなりぬる", "筑波嶺の 峰より落つる 男女川", "恋ぞつもりて 淵となりぬる", "陽成院", "筑波山の峰から流れる男女川が深い淵になるように、私の心も恋心が積もって深くなっているよ。"],
+  [14, "みち", "みちのくの しのぶもじずり たれゆえに", "みだれそめにし われならなくに", "陸奥の しのぶもぢずり 誰ゆゑに", "乱れそめにし 我ならなくに", "河原左大臣", "東北のしのぶもじずりの模様のように心が乱れているのは、あなた以外の誰のせいでもないのに。"],
+  [15, "きみがためは", "きみがため はるののにいでて わかなつむ", "わがころもでに ゆきはふりつつ", "君がため 春の野に出でて 若菜つむ", "わが衣手に 雪は降りつつ", "光孝天皇", "あなたのために春の野原に出て若菜を摘む私の袖に、雪がちらちらと降りかかっているよ。"],
+  [16, "たち", "たちわかれ いなばのやまの みねにおうる", "まつとしきかば いまかえりこむ", "立ち別れ いなばの山の 峰に生ふる", "まつとし聞かば 今帰り来む", "中納言行平", "お別れして因幡国へ行っても、峰の松のようにあなたが待っていると聞けばすぐ帰ってきますよ。"],
+  [17, "ちは", "ちはやぶる かみよもきかず たつたがわ", "からくれないに みずくくるとは", "ちはやぶる 神代も聞かず 竜田川", "からくれなゐに 水くくるとは", "在原業平朝臣", "不思議なことが多かった神様の時代にも聞いたことがない、竜田川が紅葉で真っ赤に染まるとは。"],
+  [18, "す", "すみのえの きしによるなみ よるさえや", "ゆめのかよいじ ひとめよくらむ", "住の江の 岸による波 よるさへや", "夢の通ひ路 人目よくらむ", "藤原敏行朝臣", "住吉の岸に寄せる波のように、夜でさえ夢の通り道であなたは人目を避けているのでしょうか。"],
+  [19, "なにわが", "なにわがた みじかきあしの ふしのまも", "あわでこのよを すごしてよとや", "難波潟 短き芦の ふしの間も", "逢はでこの世を 過ぐしてよとや", "伊勢", "難波潟の短い芦の節の間のようなほんの少しの時間さえ、会わずに一生を過ごせというのですか。"],
+  [20, "わび", "わびぬれば いまはたおなじ なにわなる", "みをつくしても あわむとぞおもう", "わびぬれば 今はた同じ 難波なる", "みをつくしても 逢はむとぞ思ふ", "元良親王", "これほど思い悩むならもう同じこと。難波の澪標のように、身をささげてでもお会いしたい。"],
+  [21, "いまこ", "いまこむと いいしばかりに ながつきの", "ありあけのつきを まちいでつるかな", "今来むと いひしばかりに 長月の", "有明の月を 待ち出でつるかな", "素性法師", "「すぐ行くよ」と言った言葉を信じて待つうちに、9月の夜明けの月が出るまで待ってしまったよ。"],
+  [22, "ふ", "ふくからに あきのくさきの しおるれば", "むべやまかぜを あらしというらむ", "吹くからに 秋の草木の しをるれば", "むべ山風を 嵐といふらむ", "文屋康秀", "吹くとすぐに秋の草木がしおれてしまうので、なるほど山風のことを「嵐（山＋風）」と呼ぶのだなあ。"],
+  [23, "つき", "つきみれば ちぢにものこそ かなしけれ", "わがみひとつの あきにはあらねど", "月みれば ちぢに物こそ 悲しけれ", "わが身ひとつの 秋にはあらねど", "大江千里", "秋の月を眺めていると、いろいろと物悲しくなるよ。私ひとりだけに秋が来たわけではないけれど。"],
+  [24, "この", "このたびは ぬさもとりあえず たむけやま", "もみじのにしき かみのまにまに", "このたびは 幣もとりあへず 手向山", "紅葉の錦 神のまにまに", "菅家", "今回の旅は急で供え物も用意できませんでした。手向山の美しい紅葉の錦を神様の御心のままにお受けください。"],
+  [25, "なにし", "なにしおわば おうさかやまの さねかずら", "ひとにしられで くるよしもがな", "名にし負はば 逢坂山の さねかづら", "人に知られで くるよしもがな", "三条右大臣", "「逢う」という名を持つ逢坂山のさねかずらのツルをたぐるように、人に知られずあなたに会いに行けたらいいのに。"],
+  [26, "おぐ", "おぐらやま みねのもみじば こころあらば", "いまひとたびの みゆきまたなむ", "小倉山 峰のもみぢ葉 心あらば", "今ひとたびの みゆき待たなむ", "貞信公", "小倉山の峰の紅葉よ、もし心があるなら、もう一度天皇がおいでになるまで散らずに待っていておくれ。"],
+  [27, "みかの", "みかのはら わきてながるる いずみがわ", "いつみきとてか こいしかるらむ", "みかの原 わきて流るる 泉川", "いつ見きとてか 恋しかるらむ", "中納言兼輔", "みかの原に湧き出て流れる泉川（いつ見たというのか）、いつ会ったわけでもないのにどうしてこんなに恋しいのだろう。"],
+  [28, "やまざ", "やまざとは ふゆぞさびしさ まさりける", "ひとめもくさも かれぬとおもえば", "山里は 冬ぞさびしさ まさりける", "人目も草も かれぬと思へば", "源宗于朝臣", "山の里は冬になるといっそう寂しさがつのるよ。訪れる人もなくなり、草も枯れてしまうと思うと。"],
+  [29, "こころあ", "こころあてに おらばやおらむ はつしもの", "おきまどわせる しらぎくのはな", "心あてに 折らばや折らむ 初霜の", "おきまどはせる 白菊の花", "凡河内躬恒", "あてずっぽうに折るなら折ってみようか、真っ白な初霜と見分けがつかなくなっている白菊の花を。"],
+  [30, "ありあ", "ありあけの つれなくみえし わかれより", "あかつきばかり うきものはなし", "有明の つれなく見えし 別れより", "暁ばかり 憂きものはなし", "壬生忠岑", "夜明けの月が冷たく見えたあのお別れ以来、夜明け前ほどつらく悲しい時間はないよ。"],
+  [31, "あさぼらけあ", "あさぼらけ ありあけのつきと みるまでに", "よしののさとに ふれるしらゆき", "朝ぼらけ 有明の月と 見るまでに", "吉野の里に 降れる白雪", "坂上是則", "ほのぼのと明ける朝、有明の月の光かと思うほど明るく、吉野の里に真っ白な雪が積もっているよ。"],
+  [32, "やまが", "やまがわに かぜのかけたる しがらみは", "ながれもあえぬ もみじなりけり", "山川に 風のかけたる しがらみは", "流れもあへぬ 紅葉なりけり", "春道列樹", "山の中の川に風がかけた柵（しがらみ）と見えたのは、流れきれずに積もった紅葉だったのだなあ。"],
+  [33, "ひさ", "ひさかたの ひかりのどけき はるのひに", "しずごころなく はなのちるらむ", "ひさかたの 光のどけき 春の日に", "しづ心なく 花の散るらむ", "紀友則", "日の光がこんなにも穏やかな春の日に、どうして桜の花は落ち着きなく散っていくのだろう。"],
+  [34, "たれ", "たれをかも しるひとにせむ たかさごの", "まつもむかしの ともならなくに", "誰をかも 知る人にせむ 高砂の", "松も昔の 友ならなくに", "藤原興風", "年をとって友人がいなくなり、誰を話し相手にしようか。高砂の長寿の松でさえ昔からの友ではないのに。"],
+  [35, "ひとは", "ひとはいさ こころもしらず ふるさとは", "はなぞむかしの かににほいける", "人はいさ 心も知らず ふるさとは", "花ぞ昔の 香ににほひける", "紀貫之", "人の心は変わってしまったかどうかわからないけれど、昔なじみの里の梅の花だけは昔と同じ良い香りで咲いているよ。"],
+  [36, "なつ", "なつのよは まだよいながら あけぬるを", "くものいずこに つきやどるらむ", "夏の夜は まだ宵ながら 明けぬるを", "雲のいづこに 月宿るらむ", "清原深養父", "夏の短い夜はまだ宵のうちだと思っていたのにもう明けてしまった。月は雲のどこに宿を借りて休んでいるのだろう。"],
+  [37, "しら", "しらつゆに かぜのふきしく あきののは", "つらぬきとめぬ たまぞちりける", "白露に 風の吹きしく 秋の野は", "つらぬきとめぬ 玉ぞ散りける", "文屋朝康", "草の上の白露に風が吹きつける秋の野原は、糸で通していない宝石の玉が一面に飛び散っているようだ。"],
+  [38, "わすら", "わすらるる みをばおもわず ちかいてし", "ひとのいのちの おしくもあるかな", "忘らるる 身をば思はず 誓ひてし", "人の命の 惜しくもあるかな", "右近", "忘れられてしまう私自身のことは構わないけれど、永遠の愛を神様に誓ったあの人が罰を受けないか命が心配です。"],
+  [39, "あさぢ", "あさぢうの おののしのはら しのぶれど", "あまりてなどか ひとのこいしき", "浅茅生の 小野の篠原 しのぶれど", "あまりてなどか 人の恋しき", "参議等", "チガヤが生える小野の篠原のように心に秘めて我慢しているけれど、抑えきれずにどうしてこんなにあの人が恋しいのだろう。"],
+  [40, "しの", "しのぶれど いろにいでにけり わがこいは", "ものやおもうと ひとのとうまで", "しのぶれど 色に出でにけり わが恋は", "物や思ふと 人の問ふまで", "平兼盛", "心の中に隠していたけれど、顔や態度に出てしまったようだ。「何か悩み事ですか」と人に聞かれるほどに。"],
+  [41, "こいす", "こいすちょう わがなはまだき たちにけり", "ひとしれずこそ おもいそめしか", "恋すてふ わが名はまだき 立ちにけり", "人知れずこそ 思ひそめしか", "壬生忠見", "恋をしているという私のうわさが早くも広まってしまった。誰にも知られないようにひそかに思い始めたばかりなのに。"],
+  [42, "ちぎりき", "ちぎりきな かたみにそでを しぼりつつ", "すえのまつやま なみこさじとは", "契りきな かたみに袖を しぼりつつ", "末の松山 波越さじとは", "清原元輔", "互いに涙で濡れた袖をしぼりながら約束しましたね、「末の松山を波が越えないように、決して心変わりはしない」と。"],
+  [43, "あい", "あいみての のちのこころに くらぶれば", "むかしはものを おもわざりけり", "逢ひ見ての のちの心に くらぶれば", "昔は物を 思はざりけり", "権中納言敦忠", "お会いした後の今のせつない恋心に比べれば、会う前の悩みなど何も思っていないのと同じだったなあ。"],
+  [44, "おうこ", "おうことの たえてしなくは なかなかに", "ひとをもみをも うらみざらまし", "逢ふことの 絶えてしなくは なかなかに", "人をも身をも 恨みざらまし", "中納言朝忠", "もし最初から一度も会うことがなかったなら、かえってあの人の冷たさも自分の不運も恨まずにいられただろうに。"],
+  [45, "あわれ", "あわれとも いうべきひとは おもほえで", "みのいたずらに なりぬべきかな", "あはれとも いふべき人は 思ほえで", "身のいたづらに なりぬべきかな", "謙徳公", "私を「かわいそうに」と同情してくれる人は誰も思いつかないまま、私はむなしく消えてしまいそうだ。"],
+  [46, "ゆら", "ゆらのとを わたるふなびと かじをたえ", "ゆくえもしらぬ こいのみちかな", "由良のとを 渡る舟人 かぢを絶え", "ゆくへも知らぬ 恋の道かな", "曽禰好忠", "由良の海峡を渡る船頭が舵（かじ）をなくして漂うように、これからどうなるか先も見えない私の恋の道だなあ。"],
+  [47, "やえ", "やえむぐら しげれるやどの さびしきに", "ひとこそみえね あきはきにけり", "八重葎 しげれる宿の さびしきに", "人こそ見えね 秋は来にけり", "恵慶法師", "雑草が幾重にも生い茂る荒れた寂しい家に、訪ねてくる人は誰もいないけれど、秋だけは忘れずにやって来たよ。"],
+  [48, "かぜを", "かぜをいたみ いわうつなみの おのれのみ", "くだけてものを おもうころかな", "風をいたみ 岩うつ波の おのれのみ", "くだけて物を 思ふころかな", "源重之", "風が激しいので岩にぶつかる波が砕け散るように、揺るがないあなたに対して私ひとりが心を砕いて悩むこのごろです。"],
+  [49, "みかき", "みかきもり えじのたくひの よるはもえ", "ひるはきえつつ ものをこそおもえ", "みかきもり 衛士のたく火の 夜は燃え", "昼は消えつつ 物をこそ思へ", "大中臣能宣朝臣", "宮中の門を守る衛士がたく篝火（かがりび）のように、夜は思いが燃え上がり、昼は消え入りそうになりながら悩んでいます。"],
+  [50, "きみがためお", "きみがため おしからざりし いのちさえ", "ながくもがなと おもいけるかな", "君がため 惜しからざりし 命さへ", "長くもがなと 思ひけるかな", "藤原義孝", "あなたに会うためなら惜しくないと思っていた命さえ、お会いできた今は少しでも長く生きたいと思うようになったよ。"],
+  [51, "かく", "かくとだに えやはいぶきの さしもぐさ", "さしもしらじな もゆるおもいを", "かくとだに えやはいぶきの さしも草", "さしも知らじな 燃ゆる思ひを", "藤原実方朝臣", "これほど恋い慕っていると言葉に出して言えるでしょうか。伊吹山のもぐさのように燃える私の思いをあなたは知らないでしょうね。"],
+  [52, "あけ", "あけぬれば くるるものとは しりながら", "なおうらめしき あさぼらけかな", "明けぬれば 暮るるものとは 知りながら", "なほうらめしき 朝ぼらけかな", "藤原道信朝臣", "夜が明ければまたすぐ日が暮れて夜が来るとわかっていても、やはり別れなければならない夜明けは恨めしいよ。"],
+  [53, "なげき", "なげきつつ ひとりぬるよの あくるまは", "いかにひさしき ものとかはしる", "嘆きつつ ひとり寝る夜の 明くる間は", "いかに久しき ものとかは知る", "右大将道綱母", "ため息をつきながらひとりで待つ夜が明けるまでの時間が、どれほど長く感じられるかご存じですか。"],
+  [54, "わすれ", "わすれじの ゆくすえまでは かたければ", "きょうをかぎりの いのちともがな", "忘れじの 行く末までは かたければ", "今日をかぎりの 命ともがな", "儀同三司母", "「いつまでも忘れない」という約束が将来まで続くのは難しいでしょうから、幸せな今日を限りに命が終わってしまえばいいのに。"],
+  [55, "たき", "たきのおとは たえてひさしく なりぬれど", "なこそながれて なおきこえけれ", "滝の音は 絶えて久しく なりぬれど", "名こそ流れて なほ聞こえけれ", "大納言公任", "大覚寺の滝の水音は枯れてずいぶん経つけれど、その素晴らしい評判だけは今も流れて語り継がれているよ。"],
+  [56, "あらざ", "あらざらむ このよのほかの おもいでに", "いまひとたびの おうこともがな", "あらざらむ この世のほかの 思ひ出に", "今ひとたびの 逢ふこともがな", "和泉式部", "もうすぐ死んでしまうだろう私のあの世への思い出に、もう一度だけあなたにお会いしたいものです。"],
+  [57, "め", "めぐりあいて みしやそれとも わかぬまに", "くもがくれにし よわのつきかな", "めぐり逢ひて 見しやそれとも わかぬ間に", "雲がくれにし 夜半の月かな", "紫式部", "久しぶりにめぐり会えたのに、幼なじみのあなたかどうかも確かめる間もなく、夜中の月が雲に隠れるように帰ってしまわれたのですね。"],
+  [58, "ありま", "ありまやま いなのささはら かぜふけば", "いでそよひとを わすれやはする", "有馬山 猪名の笹原 風吹けば", "いでそよ人を 忘れやはする", "大弐三位", "有馬山の近くの笹原に風が吹いてそよそよと鳴るように、そうよ、どうしてあなたのことを忘れたりするでしょうか。"],
+  [59, "やす", "やすらわで ねなましものを さよふけて", "かたぶくまでの つきをみしかな", "やすらはで 寝なましものを さ夜更けて", "かたぶくまでの 月を見しかな", "赤染衛門", "来ないとわかっていれば迷わず早く寝たものを、あなたを待って夜が更け、西へ傾くまでの月を見てしまいました。"],
+  [60, "おおえ", "おおえやま いくののみちの とおければ", "まだふみもみず あまのはしだて", "大江山 いく野の道の 遠ければ", "まだふみもみず 天の橋立", "小式部内侍", "大江山を越えて生野へ行く道があまりに遠いので、まだ天橋立の地を踏んだこともないし、母からの手紙（文）も見ていません。"],
+  [61, "いに", "いにしえの ならのみやこの やえざくら", "きょうここのえに にほいぬるかな", "いにしへの 奈良の都の 八重桜", "今日九重に にほひぬるかな", "伊勢大輔", "昔の奈良の都で咲いていた八重桜が、今日はここ京都の宮中（九重）で美しく咲き誇っていますよ。"],
+  [62, "よを", "よをこめて とりのそらねは はかるとも", "よにおうさかの せきはゆるさじ", "夜をこめて 鳥のそら音は はかるとも", "よに逢坂の 関は許さじ", "清少納言", "夜が明けないうちに鶏の鳴きまねをしてだまそうとしても、中国の函谷関と違って私の逢坂の関は決して通しませんよ。"],
+  [63, "いまは", "いまはただ おもいたえなむ とばかりを", "ひとづてならで いうよしもがな", "今はただ 思ひ絶えなむ とばかりを", "人づてならで いふよしもがな", "左京大夫道雅", "「今はもうきっぱりあきらめよう」という一言だけでも、人づてではなく直接あなたに伝える方法があればいいのに。"],
+  [64, "あさぼらけう", "あさぼらけ うじのかわぎり たえだえに", "あらわれわたる ぜぜのあじろぎ", "朝ぼらけ 宇治の川霧 たえだえに", "あらはれわたる 瀬々の網代木", "権中納言定頼", "夜がほのぼのと明けるころ、宇治川の川霧がとぎれとぎれに晴れて、浅瀬の網代木が少しずつ姿を現してきたよ。"],
+  [65, "うら", "うらみわび ほさぬそでだに あるものを", "こいにくちなむ なこそおしけれ", "恨みわび ほさぬ袖だに あるものを", "恋に朽ちなむ 名こそ惜しけれ", "相模", "つれない人を恨んで涙で袖が乾く暇もないのに、このうえ浮き名が立って評判まで落ちてしまうのが惜しいことです。"],
+  [66, "もろ", "もろともに あわれとおもえ やまざくら", "はなよりほかに しるひともなし", "もろともに あはれと思へ 山桜", "花よりほかに 知る人もなし", "前大僧正行尊", "山桜よ、お前も私を友と思って親しんでおくれ。この深い山奥では、花のお前以外に知り合いもいないのだから。"],
+  [67, "はるの", "はるのよの ゆめばかりなる たまくらに", "かいなくたたむ なこそおしけれ", "春の夜の 夢ばかりなる 手枕に", "かひなく立たむ 名こそ惜しけれ", "周防内侍", "春の夜の夢のようにほんの冗談で腕枕をお借りしただけで、つまらないうわさが立ってしまうのは困りますよ。"],
+  [68, "こころに", "こころにも あらでうきよに ながらえば", "こいしかるべき よわのつきかな", "心にも あらでうき世に ながらへば", "恋しかるべき 夜半の月かな", "三条院", "不本意ながらこのつらい世の中に生き延びたとしたら、きっと今夜の宮中の明るい夜中の月を恋しく思い出すことだろう。"],
+  [69, "あらし", "あらしふく みむろのやまの もみじばは", "たつたのかわの にしきなりけり", "嵐吹く 三室の山の もみぢ葉は", "竜田の川の 錦なりけり", "能因法師", "激しい山風が吹く三室山から散った紅葉の葉は、竜田川の水面を彩る美しい錦の織物だったのだなあ。"],
+  [70, "さ", "さびしさに やどをたちいでて ながむれば", "いずこもおなじ あきのゆうぐれ", "さびしさに 宿を立ち出でて ながむれば", "いづこも同じ 秋の夕暮れ", "良暹法師", "あまりに寂しいので家を出てあたりを眺めてみたけれど、どこを見ても同じように寂しい秋の夕暮れだなあ。"],
+  [71, "ゆう", "ゆうされば かどたのいなば おとずれて", "あしのまろやに あきかぜぞふく", "夕されば 門田の稲葉 おとづれて", "芦のまろやに 秋風ぞ吹く", "大納言経信", "夕方になると、家の前の田んぼの稲の葉をさらさらと揺らして、芦ぶきの山小屋に秋風が吹いてくるよ。"],
+  [72, "おと", "おとにきく たかしのはまの あだなみは", "かけじやそでの ぬれもこそすれ", "音に聞く 高師の浜の あだ波は", "かけじや袖の ぬれもこそすれ", "祐子内親王家紀伊", "うわさに名高い高師の浜のいたずらな波に気をつけるように、浮気なあなたの言葉は心にかけますまい、涙で袖が濡れるといけませんから。"],
+  [73, "たか", "たかさごの おのえのさくら さきにけり", "とやまのかすみ たたずもあらなむ", "高砂の 尾上の桜 咲きにけり", "外山の霞 立たずもあらなむ", "前中納言匡房", "遠くの高い山の頂上の桜が満開に咲いたよ。手前の里山に霞（かすみ）が立って桜を隠さないでほしいなあ。"],
+  [74, "うか", "うかりける ひとをはつせの やまおろしよ", "はげしかれとは いのらぬものを", "憂かりける 人を初瀬の 山おろしよ", "はげしかれとは 祈らぬものを", "源俊頼朝臣", "冷たいあの人が振り向くように初瀬の観音様に祈ったのに、山おろしの風のように「もっと冷たく激しくなれ」とは祈らなかったのに。"],
+  [75, "ちぎりお", "ちぎりおきし させもがつゆを いのちにて", "あわれことしの あきもいぬめり", "契りおきし させもが露を 命にて", "あはれ今年の 秋もいぬめり", "藤原基俊", "約束してくださった恵みの言葉を命の支えにして待っていましたが、ああ、今年の秋もむなしく過ぎていくようです。"],
+  [76, "わたのはらこ", "わたのはら こぎいでてみれば ひさかたの", "くもいにまごう おきつしらなみ", "わたの原 漕ぎ出でてみれば ひさかたの", "雲居にまがふ 沖つ白波", "法性寺入道前関白太政大臣", "広々とした大海原へ船で漕ぎ出して眺めると、遥か遠くの空の雲と見分けがつかないほど沖の白波が立っているよ。"],
+  [77, "せ", "せをはやみ いわにせかるる たきがわの", "われてもすえに あわむとぞおもう", "瀬をはやみ 岩にせかるる 滝川の", "われても末に 逢はむとぞ思ふ", "崇徳院", "川の流れが速く岩にぶつかって2つに分かれる急流が下流で再び1つになるように、今は別れてもいつか必ずまた会おう。"],
+  [78, "あわじ", "あわじしま かようちどりの なくこえに", "いくよねざめぬ すまのせきもり", "淡路島 通ふ千鳥の 鳴く声に", "幾夜寝覚めぬ 須磨の関守", "源兼昌", "淡路島から飛んでくる千鳥の物悲しい鳴き声に、須磨の関所の番人は何晩ふと目を覚ましたことだろう。"],
+  [79, "あきか", "あきかぜに たなびくくもの たえまより", "もれいずるつきの かげのさやけさ", "秋風に たなびく雲の 絶え間より", "もれ出づる月の 影のさやけさ", "左京大夫顕輔", "秋風に吹かれてたなびく雲の切れ間から、漏れ出てくる月の光はなんと澄みきって美しいのだろう。"],
+  [80, "ながか", "ながからむ こころもしらず くろかみの", "みだれてけさは ものをこそおもえ", "長からむ 心も知らず 黒髪の", "乱れて今朝は 物をこそ思へ", "待賢門院堀河", "あなたの愛情が長く続くかどうかもわからず、今朝はこの長い黒髪のように心が乱れて思い悩んでいます。"],
+  [81, "ほ", "ほととぎす なきつるかたを ながむれば", "ただありあけの つきぞのこれる", "ほととぎす 鳴きつる方を ながむれば", "ただ有明の 月ぞ残れる", "後徳大寺左大臣", "ホトトギスが鳴いた方角の空を急いで見上げてみると、鳥の姿はなく、ただ夜明けの白い月だけが残っていたよ。"],
+  [82, "おも", "おもいわび さてもいのちは あるものを", "うきにたえぬは なみだなりけり", "思ひわび さても命は あるものを", "憂きに堪へぬは 涙なりけり", "道因法師", "恋に苦しみ悩んでも命だけはどうにか続いているのに、つらさに耐えきれずこぼれ落ちてしまうのは涙なのだなあ。"],
+  [83, "よのなかよ", "よのなかよ みちこそなけれ おもいいる", "やまのおくにも しかぞなくなる", "世の中よ 道こそなけれ 思ひ入る", "山の奥にも 鹿ぞ鳴くなる", "皇太夫人宮大夫俊成", "この世の中には悲しみから逃れる道などないのだなあ。世を捨てて入った山の奥でも、鹿がせつない声で鳴いているよ。"],
+  [84, "ながら", "ながらえば またこのごろや しのばれむ", "うしとみしよぞ いまはこいしき", "ながらへば またこのごろや しのばれむ", "憂しと見し世ぞ 今は恋しき", "藤原清輔朝臣", "長く生きていれば、今のつらい日々もいつか懐かしく思い出されるのだろうか。昔つらいと思った頃が今は懐かしいように。"],
+  [85, "よも", "よもすがら ものおもうころは あけやらで", "ねやのひまさえ つれなかりけり", "夜もすがら 物思ふころは 明けやらで", "閨のひまさえ つれなかりけり", "俊恵法師", "一晩中物思いにふけっているこのごろは、夜がなかなか明けてくれず、雨戸のすき間さえ光を通さず冷たく感じられるよ。"],
+  [86, "なげけ", "なげけとて つきやはものを おもわする", "かこちがおなる わがなみだかな", "嘆けとて 月やは物を 思はする", "かこち顔なる わが涙かな", "西行法師", "「嘆き悲しめ」と言って月が私を悩ませているのだろうか、いやそうではないのに、月のせいにしてこぼれ落ちる私の涙だなあ。"],
+  [87, "む", "むらさめの つゆもまだひぬ まきのはに", "きりたちのぼる あきのゆうぐれ", "村雨の 露もまだひぬ まきの葉に", "霧立ちのぼる 秋の夕暮れ", "寂蓮法師", "通り雨の露もまだ乾いていない杉や桧（まき）の葉のあたりに、白い霧が立ちのぼっていく静かな秋の夕暮れだなあ。"],
+  [88, "なにわえ", "なにわえの あしのかりねの ひとよゆえ", "みをつくしてや こいわたるべき", "難波江の 芦のかりねの ひとよゆゑ", "みをつくしてや 恋ひわたるべき", "皇嘉門院別当", "難波の入り江の芦の短い一節（ひとよ）のようなたった一晩の出会いゆえに、一生身をささげて恋い続けなければならないのでしょうか。"],
+  [89, "たま", "たまのおよ たえなばたえね ながらえば", "しのぶることの よわりもぞする", "玉の緒よ 絶えなば絶えね ながらへば", "忍ぶることの 弱りもぞする", "式子内親王", "私の命（玉の緒）よ、絶えてしまうなら絶えてしまえ。このまま生き続けていたら、心に秘めて我慢する力が弱まって知られてしまうから。"],
+  [90, "みせ", "みせばやな おじまのあまの そでだにも", "ぬれにぞぬれし いろはかわらず", "見せばやな 雄島のあまの 袖だにも", "ぬれにぞぬれし 色はかはらず", "殷富門院大輔", "あの人に見せたいものだ。松島・雄島の漁師の袖でさえ波に濡れても色は変わらないのに、私の袖は血の涙で色が変わってしまったよ。"],
+  [91, "きり", "きりぎりす なくやしもよの さむしろに", "ころもかたしき ひとりかもねむ", "きりぎりす 鳴くや霜夜の さむしろに", "衣かた敷き ひとりかも寝む", "後京極摂政前太政大臣", "コオロギ（きりぎりす）が鳴く霜の降りる寒い夜に、冷たいむしろの上に自分の衣の片袖を敷いてひとりで寝るのだろうか。"],
+  [92, "わがそ", "わがそでは しおひにみえぬ おきのいしの", "ひとこそしらね かわくまもなし", "わが袖は 潮干に見えぬ 沖の石の", "人こそ知らね 乾く間もなし", "二条院讃岐", "私の袖は、引き潮のときでさえ水面に出ない沖の海底の石のように、誰も知らないけれど涙で乾く暇もありません。"],
+  [93, "よのなかは", "よのなかは つねにもがもな なぎさこぐ", "あまのおぶねの つなでかなしも", "世の中は 常にもがもな 渚こぐ", "あまの小舟の 綱手かなしも", "鎌倉右大臣", "この平和な世の中がいつまでも変わらず続いてほしいものだ。浜辺を漁師の小舟が綱を引いて進むのどかな風景を見るとしみじみいとおしい。"],
+  [94, "みよ", "みよしのの やまのあきかぜ さよふけて", "ふるさとさむく ころもうつなり", "み吉野の 山の秋風 さ夜更けて", "ふるさと寒く 衣うつなり", "参議雅経", "吉野の山の秋風が夜が更けていっそう冷たく吹き、昔の都があった里では寒々と布を打つ砧（きぬた）の音が響いているよ。"],
+  [95, "おおけ", "おおけなく うきよのたみに おおうかな", "わがたつそまに すみぞめのそで", "おほけなく うき世の民に おほふかな", "わが立つ杣に 墨染の袖", "前大僧正慈円", "身の程知らずにも、この世のすべての人々を包み込んで守りたいと祈っているよ、比叡山に住む私の黒い墨染めの法衣の袖で。"],
+  [96, "はなさ", "はなさそう あらしのにわの ゆきならで", "ふりゆくものは わがみなりけり", "花さそふ 嵐の庭の 雪ならで", "ふりゆくものは わが身なりけり", "入道前太政大臣", "桜の花を誘って散らす嵐の庭に雪のように舞う花びらではなく、本当に古びて老いていく（ふりゆく）のは私自身だったのだなあ。"],
+  [97, "こぬ", "こぬひとを まつほのうらの ゆうなぎに", "やくやもしおの みもこがれつつ", "来ぬ人を まつほの浦の 夕なぎに", "焼くや藻塩の 身もこがれつつ", "権中納言定家", "来ない人を松帆の浦の夕凪のときに、海藻を焼いて塩を作る火のように、私の身も恋しさに焦がれているよ。"],
+  [98, "かぜそ", "かぜそよぐ ならのおがわの ゆうぐれは", "みそぎぞなつの しるしなりける", "風そよぐ ならの小川の 夕暮れは", "みそぎぞ夏の しるしなりける", "従二位家隆", "風が楢（なら）の葉をそよがせる小川の涼しい夕暮れは、もう秋のようだけれど、夏越の祓（みそぎ）をしているのだけがまだ夏である証拠だなあ。"],
+  [99, "ひとも", "ひともおし ひともうらめし あじきなく", "よをおもうゆえに ものおもうみは", "人もをし 人も恨めし あぢきなく", "世を思ふゆゑに 物思ふ身は", "後鳥羽院", "人々がいとおしくもあり、また恨めしくもある。思うようにならない世の中を憂えてあれこれと悩む私の身にとっては。"],
+  [100, "ももし", "ももしきや ふるきのきばの しのぶにも", "なおあまりある むかしなりけり", "ももしきや 古き軒端の しのぶにも", "なほあまりある 昔なりけり", "順徳院", "宮中の古い軒先に生えるしのぶ草を見るにつけても、懐かしんでも懐かしみきれないほど、昔の栄えた時代が恋しく思われるよ。"]
+];
+
+const NUMBER_TO_COLOR = {};
+Object.keys(COLOR_ASSIGNMENT_BY_NUMBER).forEach(function (cKey) {
+  COLOR_ASSIGNMENT_BY_NUMBER[cKey].forEach(function (num) {
+    NUMBER_TO_COLOR[num] = cKey;
+  });
+});
+
+/**
+ * 全100首の構造化オブジェクト配列
+ */
+const POEMS_100 = RAW_POEMS_100.map(function (row) {
+  const num = row[0];
+  return {
+    number: num,
+    kimariji: row[1],
+    kamiKana: row[2],
+    shimoKana: row[3],
+    kamiKanji: row[4],
+    shimoKanji: row[5],
+    poet: row[6],
+    meaning: row[7],
+    colorKey: NUMBER_TO_COLOR[num] || 'blue'
+  };
+});
+
+/**
+ * 色フィルタ・一字決まり・苦手札・検索キーワードで百人一首を絞り込む
+ * @param {string} filterKey 'all' | 'blue' | 'pink' | 'yellow' | 'green' | 'orange' | 'ichiji' | 'weak'
+ * @param {number[]} weakNumbers 苦手登録された歌番号配列
+ * @param {string} [searchQuery=''] 検索キーワード
+ * @returns {Array} 絞り込み後の歌配列
+ */
+function filterPoems(filterKey, weakNumbers, searchQuery) {
+  const weakSet = new Set(Array.isArray(weakNumbers) ? weakNumbers : []);
+  const q = String(searchQuery || '').trim();
+
+  return POEMS_100.filter(function (p) {
+    if (filterKey === 'ichiji' && p.kimariji.length !== 1) return false;
+    if (filterKey === 'weak' && !weakSet.has(p.number)) return false;
+    if (GOSHIKI_COLORS[filterKey] && p.colorKey !== filterKey) return false;
+    if (q) {
+      const hay = p.number + ' ' + p.kimariji + ' ' + p.kamiKana + ' ' + p.shimoKana + ' ' + p.kamiKanji + ' ' + p.shimoKanji + ' ' + p.poet + ' ' + p.meaning;
+      if (hay.indexOf(q) === -1) return false;
+    }
+    return true;
+  });
+}
+
+/**
+ * 上の句かなテキストの先頭にある「決まり字」部分をハイライトしたHTMLを返す
+ * @param {string} kamiKana 上の句かな（スペース入り）
+ * @param {string} kimariji 決まり字（スペースなし）
+ * @param {boolean} highlightOn ハイライトするか
+ * @returns {string} HTML文字列
+ */
+function formatKamiWithKimariji(kamiKana, kimariji, highlightOn) {
+  const raw = String(kamiKana || '');
+  if (!highlightOn || !kimariji) {
+    return escapeHtml(raw);
+  }
+  let matchedChars = 0;
+  let splitIdx = 0;
+  while (splitIdx < raw.length && matchedChars < kimariji.length) {
+    if (raw.charAt(splitIdx) !== ' ') {
+      matchedChars += 1;
+    }
+    splitIdx += 1;
+  }
+  const headPart = raw.slice(0, splitIdx);
+  const tailPart = raw.slice(splitIdx);
+  return '<span class="kimariji-mark">' + escapeHtml(headPart) + '</span>' + escapeHtml(tailPart);
+}
+
+/**
+ * 正解の歌と候補プールから4枚の取り札選択肢を生成する（必ず正解1枚＋ダミー3枚）
+ * @param {Object} correctPoem 正解の歌
+ * @param {Array} pool 候補プール
+ * @param {Function} [randomFn=Math.random] 乱数関数
+ * @returns {Array} シャッフルされた4枚の歌オブジェクト
+ */
+function buildTorifudaChoices(correctPoem, pool, randomFn) {
+  const rng = typeof randomFn === 'function' ? randomFn : Math.random;
+  const sourcePool = (Array.isArray(pool) && pool.length >= 4) ? pool : POEMS_100;
+  const distractors = sourcePool.filter(function (p) {
+    return p.number !== correctPoem.number;
+  });
+
+  // シャッフルして先頭3枚を取る
+  const copy = distractors.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = copy[i];
+    copy[i] = copy[j];
+    copy[j] = tmp;
+  }
+
+  const choices = [correctPoem].concat(copy.slice(0, 3));
+  for (let i = choices.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    const tmp = choices[i];
+    choices[i] = choices[j];
+    choices[j] = tmp;
+  }
+  return choices;
+}
+
+/**
+ * 累計獲得枚数と平均反応タイムから百人一首段位を計算する
+ * @param {number} totalTaken 累計正解枚数
+ * @param {number} avgSec 平均反応秒数
+ * @returns {{ rankName: string, description: string }}
+ */
+function calculateKarutaDanRank(totalTaken, avgSec) {
+  const taken = Math.max(0, Number(totalTaken) || 0);
+  const sec = Number(avgSec) > 0 ? Number(avgSec) : 5.0;
+
+  if (taken >= 100 && sec <= 2.5) return { rankName: '名人・クイーン', description: '決まり字で瞬時に取れる最高峰！' };
+  if (taken >= 70) return { rankName: '五段（師範代）', description: '五色すべてを自在に取れる達人！' };
+  if (taken >= 45) return { rankName: '三段', description: '決まり字を聞いてすぐ反応できる実力派！' };
+  if (taken >= 20) return { rankName: '初段', description: '20首コースを制覇！黒帯かるた選手！' };
+  if (taken >= 10) return { rankName: '3級', description: 'お気に入りの色の札がどんどん取れるね！' };
+  if (taken >= 3)  return { rankName: '7級', description: 'いいスタート！10枚で3級に昇級だよ！' };
+  return { rankName: '10級（入門）', description: 'まずは好きな色の20首から挑戦しよう！' };
+}
+
+/**
+ * A4暗記一覧シート印刷用HTMLを生成する
+ * @param {Array} poems 印刷する歌配列
+ * @param {string} titleLabel シートタイトル
+ * @returns {string} 印刷用HTML文字列
+ */
+function buildStudySheetPrintHtml(poems, titleLabel) {
+  const list = Array.isArray(poems) ? poems : [];
+  const rowsHtml = list.map(function (p) {
+    const cInfo = GOSHIKI_COLORS[p.colorKey] || GOSHIKI_COLORS.blue;
+    return (
+      '<tr>' +
+        '<td style="text-align:center; font-weight:800;">' + p.number + '</td>' +
+        '<td style="text-align:center;">' + escapeHtml(cInfo.shortLabel) + '</td>' +
+        '<td style="font-weight:800; color:#000;">「' + escapeHtml(p.kimariji) + '」</td>' +
+        '<td><strong>' + escapeHtml(p.kamiKana) + '</strong><br><span style="font-size:8.5pt; color:#444;">' + escapeHtml(p.kamiKanji) + '</span></td>' +
+        '<td><strong>' + escapeHtml(p.shimoKana) + '</strong><br><span style="font-size:8.5pt; color:#444;">' + escapeHtml(p.shimoKanji) + '（' + escapeHtml(p.poet) + '）</span></td>' +
+      '</tr>'
+    );
+  }).join('');
+
+  return (
+    '<div>' +
+      '<div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2px solid #000; padding-bottom:2mm; margin-bottom:3mm;">' +
+        '<h1 style="margin:0; font-size:15pt;">🎴 百人一首 決まり字＆暗記シート（' + escapeHtml(titleLabel) + '｜' + list.length + '首）</h1>' +
+        '<div style="font-size:10pt;">年　　組　名前（　　　　　　　　　）</div>' +
+      '</div>' +
+      '<table class="print-table">' +
+        '<thead><tr><th style="width:10mm;">番</th><th style="width:16mm;">五色</th><th style="width:20mm;">決まり字</th><th>上の句（よみ札）</th><th>下の句（取り札）・歌人</th></tr></thead>' +
+        '<tbody>' + rowsHtml + '</tbody>' +
+      '</table>' +
+    '</div>'
+  );
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initHyakuninIsshuApp() {
+  if (typeof document === 'undefined' || !document.getElementById('dojoTorifudaGrid')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+
+  const STORAGE_KEYS = {
+    stats: 'hyakunin_isshu_dojo_stats_v1',
+    weak: 'hyakunin_isshu_dojo_weak_v1',
+    voice: 'hyakunin_isshu_dojo_voice_v1'
+  };
+
+  const state = {
+    activeTab: 'dojo',
+    voiceEnabled: safeStorage.getItem(STORAGE_KEYS.voice) !== 'false',
+    voiceRate: 1.0,
+    highlightKimariji: true,
+
+    // 道場状態
+    dojoFilter: 'blue',
+    dojoQueue: [],
+    dojoIndex: 0,
+    dojoCurrentChoices: [],
+    dojoAnswered: false,
+    dojoQuestionStartTimeMs: 0,
+    dojoLastReactionSec: null,
+    dojoCorrectCount: 0,
+    dojoAttemptCount: 0,
+
+    // おぼえ帳状態
+    zukanFilter: 'blue',
+    zukanSearch: '',
+    hideShimoMode: false,
+    revealedNumbers: {},
+
+    // 大会よみあげ機状態
+    readerFilter: 'blue',
+    readerDeck: [],
+    readerIndex: 0,
+    readerShowAnswer: false,
+
+    // 累計記録
+    totalTakenCount: 0,
+    bestReactionSec: 9.9,
+    weakNumbers: []
+  };
+
+  try {
+    const savedStats = JSON.parse(safeStorage.getItem(STORAGE_KEYS.stats) || 'null');
+    if (savedStats) {
+      state.totalTakenCount = Number(savedStats.totalTakenCount) || 0;
+      state.bestReactionSec = Number(savedStats.bestReactionSec) || 9.9;
+    }
+  } catch (err) {}
+
+  try {
+    const savedWeak = JSON.parse(safeStorage.getItem(STORAGE_KEYS.weak) || '[]');
+    if (Array.isArray(savedWeak)) state.weakNumbers = savedWeak;
+  } catch (err) {}
+
+  let audioCtx = null;
+  function playHyoshigiTone(freq, duration) {
+    if (!state.voiceEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.1));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.1));
+    } catch (err) {}
+  }
+
+  function speakJapaneseText(text) {
+    if (!state.voiceEnabled) return;
+    try {
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function') {
+        window.speechSynthesis.cancel();
+        const uttr = new window.SpeechSynthesisUtterance(text);
+        uttr.lang = 'ja-JP';
+        uttr.rate = state.voiceRate || 1.0;
+        window.speechSynthesis.speak(uttr);
+      }
+    } catch (err) {}
+  }
+
+  function showToast(msg) {
+    const box = document.getElementById('toastContainer');
+    if (!box) return;
+    const item = document.createElement('div');
+    item.className = 'toast-item';
+    item.textContent = msg;
+    box.appendChild(item);
+    setTimeout(function () {
+      if (item.parentNode) item.parentNode.removeChild(item);
+    }, 2400);
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#F06595', '#FCC419', '#2EBD85', '#FF922B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function updateHeaderDanBadge() {
+    const dan = calculateKarutaDanRank(state.totalTakenCount, state.bestReactionSec);
+    document.getElementById('danRankBadge').textContent =
+      '🏆 段位：' + dan.rankName + '（累計 ' + state.totalTakenCount + '枚）';
+  }
+
+  function buildFilterButtons(containerId, currentKey, onSelect) {
+    const bar = document.getElementById(containerId);
+    bar.innerHTML = '';
+    const options = [
+      { key: 'blue',   label: '🟦 青(20)' },
+      { key: 'pink',   label: '🩷 ピンク(20)' },
+      { key: 'yellow', label: '🟨 黄(20)' },
+      { key: 'green',  label: '🟩 緑(20)' },
+      { key: 'orange', label: '🟧 オレンジ(20)' },
+      { key: 'ichiji', label: '⚡ 一字決まり(7)' },
+      { key: 'weak',   label: '📌 にがて札(' + state.weakNumbers.length + ')' },
+      { key: 'all',    label: '👑 全100首' }
+    ];
+
+    options.forEach(function (opt) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-soft' + (opt.key === currentKey ? ' is-active' : '');
+      btn.style.minHeight = '42px';
+      btn.style.padding = '6px 12px';
+      btn.style.fontSize = '15px';
+      btn.textContent = opt.label;
+      btn.addEventListener('click', function () {
+        onSelect(opt.key);
+      });
+      bar.appendChild(btn);
+    });
+  }
+
+  // =========================================================
+  // モード1：スピードかるた道場
+  // =========================================================
+  function startDojoSession(filterKey) {
+    state.dojoFilter = filterKey;
+    let pool = filterPoems(filterKey, state.weakNumbers, '');
+    if (pool.length === 0) {
+      showToast('📌 にがて札がまだ登録されていないので、青札20首から出題します！');
+      state.dojoFilter = 'blue';
+      pool = filterPoems('blue', [], '');
+    }
+
+    const shuffled = pool.slice();
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = tmp;
+    }
+
+    state.dojoQueue = shuffled.slice(0, Math.min(10, shuffled.length));
+    state.dojoIndex = 0;
+    state.dojoCorrectCount = 0;
+    state.dojoAttemptCount = 0;
+    state.dojoLastReactionSec = null;
+    loadDojoQuestion();
+  }
+
+  function loadDojoQuestion() {
+    buildFilterButtons('dojoColorBar', state.dojoFilter, function (k) {
+      playHyoshigiTone(540, 0.06);
+      startDojoSession(k);
+    });
+
+    const currentPoem = state.dojoQueue[state.dojoIndex];
+    const poolForChoices = filterPoems(GOSHIKI_COLORS[state.dojoFilter] ? state.dojoFilter : 'all', state.weakNumbers, '');
+    state.dojoCurrentChoices = buildTorifudaChoices(currentPoem, poolForChoices);
+    state.dojoAnswered = false;
+    state.dojoQuestionStartTimeMs = Date.now();
+
+    renderDojoStage();
+    speakJapaneseText(currentPoem.kamiKana);
+  }
+
+  function renderDojoStage() {
+    const poem = state.dojoQueue[state.dojoIndex];
+    const cInfo = GOSHIKI_COLORS[poem.colorKey];
+
+    document.getElementById('dojoProgressText').textContent =
+      '第 ' + (state.dojoIndex + 1) + ' / ' + state.dojoQueue.length + ' 首';
+    document.getElementById('dojoReactionText').textContent =
+      '⏱️ 反応タイム：' + (state.dojoLastReactionSec !== null ? state.dojoLastReactionSec.toFixed(2) + ' 秒' : '-- 秒');
+    document.getElementById('dojoScoreText').textContent =
+      '〇 正解：' + state.dojoCorrectCount + ' / ' + state.dojoAttemptCount;
+
+    document.getElementById('dojoPoemMeta').textContent =
+      poem.number + '番 ｜ ' + cInfo.shortLabel + ' ｜ ' + poem.poet;
+    document.getElementById('dojoKimarijiBadge').textContent =
+      state.highlightKimariji ? '決まり字：「' + poem.kimariji + '」（' + poem.kimariji.length + '字決まり）' : '決まり字ヒント：オフ';
+
+    document.getElementById('dojoKamiKanaLine').innerHTML =
+      formatKamiWithKimariji(poem.kamiKana, poem.kimariji, state.highlightKimariji);
+    document.getElementById('dojoKamiKanjiLine').textContent = poem.kamiKanji;
+
+    const grid = document.getElementById('dojoTorifudaGrid');
+    grid.innerHTML = '';
+
+    state.dojoCurrentChoices.forEach(function (choicePoem) {
+      const card = document.createElement('button');
+      card.type = 'button';
+      const choiceColor = GOSHIKI_COLORS[choicePoem.colorKey];
+      card.className = 'torifuda-card';
+      card.style.borderColor = choiceColor.borderColor;
+      card.innerHTML =
+        '<div class="torifuda-shimo-kana">' + escapeHtml(choicePoem.shimoKana.replace(' ', '<br>')).replace('&lt;br&gt;', '<br>') + '</div>' +
+        '<div style="font-size:14px; color:var(--color-text-muted); margin-top:6px;">' + escapeHtml(choicePoem.shimoKanji) + '</div>';
+
+      card.addEventListener('click', function () {
+        handleTorifudaPick(choicePoem, card);
+      });
+      grid.appendChild(card);
+    });
+
+    document.getElementById('dojoFeedbackBanner').style.display = 'none';
+    updateHeaderDanBadge();
+  }
+
+  function handleTorifudaPick(pickedPoem, cardEl) {
+    if (state.dojoAnswered) return;
+    const correctPoem = state.dojoQueue[state.dojoIndex];
+    const isCorrect = pickedPoem.number === correctPoem.number;
+    state.dojoAttemptCount += 1;
+
+    const fb = document.getElementById('dojoFeedbackBanner');
+    fb.style.display = 'block';
+
+    if (isCorrect) {
+      state.dojoAnswered = true;
+      state.dojoCorrectCount += 1;
+      const elapsedSec = Math.max(0.2, (Date.now() - state.dojoQuestionStartTimeMs) / 1000);
+      state.dojoLastReactionSec = elapsedSec;
+      state.totalTakenCount += 1;
+      if (elapsedSec < state.bestReactionSec) {
+        state.bestReactionSec = elapsedSec;
+      }
+      safeStorage.setItem(STORAGE_KEYS.stats, JSON.stringify({
+        totalTakenCount: state.totalTakenCount,
+        bestReactionSec: state.bestReactionSec
+      }));
+
+      cardEl.classList.add('is-correct-pick');
+      playHyoshigiTone(740, 0.09);
+      setTimeout(function () { playHyoshigiTone(980, 0.14); }, 85);
+      speakJapaneseText(correctPoem.shimoKana);
+
+      fb.innerHTML =
+        '<div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px;">' +
+          '<div>' +
+            '<strong style="color:var(--color-success-dark); font-size:20px;">〇 お見事！（' + elapsedSec.toFixed(2) + '秒）</strong> ' +
+            '<span>「' + escapeHtml(correctPoem.shimoKanji) + '」</span>' +
+            '<div style="font-size:15px; color:var(--color-text-muted); margin-top:2px;">💡 意味：' + escapeHtml(correctPoem.meaning) + '</div>' +
+          '</div>' +
+          '<button type="button" id="nextDojoPoemBtn" class="btn-success">つぎの札へ ▶</button>' +
+        '</div>';
+
+      document.getElementById('nextDojoPoemBtn').addEventListener('click', function () {
+        if (state.dojoIndex + 1 < state.dojoQueue.length) {
+          state.dojoIndex += 1;
+          loadDojoQuestion();
+        } else {
+          triggerConfetti();
+          showToast('🎉 ' + state.dojoQueue.length + '首完走！ 正解 ' + state.dojoCorrectCount + '枚！');
+          startDojoSession(state.dojoFilter);
+        }
+      });
+    } else {
+      cardEl.classList.add('is-wrong-pick');
+      playHyoshigiTone(260, 0.16);
+      if (state.weakNumbers.indexOf(correctPoem.number) === -1) {
+        state.weakNumbers.push(correctPoem.number);
+        safeStorage.setItem(STORAGE_KEYS.weak, JSON.stringify(state.weakNumbers));
+      }
+      fb.innerHTML =
+        '<strong style="color:var(--color-danger-dark);">× お手つき！</strong> ' +
+        '<span>もういちど上の句「' + escapeHtml(correctPoem.kimariji) + '…」から始まる歌の下の句を探してみよう！（📌にがて札に自動メモしました）</span>';
+    }
+
+    document.getElementById('dojoReactionText').textContent =
+      '⏱️ 反応タイム：' + (state.dojoLastReactionSec !== null ? state.dojoLastReactionSec.toFixed(2) + ' 秒' : '-- 秒');
+    document.getElementById('dojoScoreText').textContent =
+      '〇 正解：' + state.dojoCorrectCount + ' / ' + state.dojoAttemptCount;
+    updateHeaderDanBadge();
+  }
+
+  // =========================================================
+  // モード2：五色100首おぼえ帳（図鑑）
+  // =========================================================
+  function renderZukan() {
+    buildFilterButtons('zukanColorBar', state.zukanFilter, function (k) {
+      playHyoshigiTone(540, 0.06);
+      state.zukanFilter = k;
+      renderZukan();
+    });
+
+    const filtered = filterPoems(state.zukanFilter, state.weakNumbers, state.zukanSearch);
+    document.getElementById('zukanCountLabel').textContent = '表示：' + filtered.length + ' 首';
+
+    const grid = document.getElementById('zukanCardsGrid');
+    grid.innerHTML = '';
+    const weakSet = new Set(state.weakNumbers);
+
+    filtered.forEach(function (p) {
+      const cInfo = GOSHIKI_COLORS[p.colorKey];
+      const isWeak = weakSet.has(p.number);
+      const isRevealed = Boolean(state.revealedNumbers[p.number]);
+      const shouldHideShimo = state.hideShimoMode && !isRevealed;
+
+      const card = document.createElement('article');
+      card.className = 'zukan-card';
+      card.style.borderLeft = '6px solid ' + cInfo.borderColor;
+
+      let shimoHtml = '';
+      if (shouldHideShimo) {
+        shimoHtml = '<button type="button" class="btn-accent" data-reveal-num="' + p.number + '" style="width:100%;">🙈 タップして下の句（取り札）を見る</button>';
+      } else {
+        shimoHtml =
+          '<div style="background:var(--color-bg); padding:8px 12px; border-radius:10px; border:1px solid var(--color-border);">' +
+            '<div style="font-size:19px; font-weight:800; color:var(--color-primary-dark);">下の句：' + escapeHtml(p.shimoKana) + '</div>' +
+            '<div style="font-size:15px; color:var(--color-text-muted);">' + escapeHtml(p.shimoKanji) + '</div>' +
+          '</div>';
+      }
+
+      card.innerHTML =
+        '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">' +
+          '<span><span class="goshiki-pill ' + cInfo.badgeClass + '" style="padding:2px 10px; font-size:13px;">' + p.number + '番・' + cInfo.shortLabel + '</span> <strong style="font-size:14px;">' + escapeHtml(p.poet) + '</strong></span>' +
+          '<div style="display:flex; gap:4px;">' +
+            '<button type="button" class="btn-outline" data-speak-num="' + p.number + '" style="min-height:36px; min-width:36px; padding:4px 8px; font-size:14px;">🔊</button>' +
+            '<button type="button" class="' + (isWeak ? 'btn-danger' : 'btn-outline') + '" data-weak-num="' + p.number + '" style="min-height:36px; padding:4px 8px; font-size:13px;">📌' + (isWeak ? 'にがて中' : 'にがて') + '</button>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:19px; font-weight:800;">上の句：' + formatKamiWithKimariji(p.kamiKana, p.kimariji, true) + '</div>' +
+        '<div style="font-size:14px; color:var(--color-text-muted);">' + escapeHtml(p.kamiKanji) + '（決まり字：' + escapeHtml(p.kimariji) + '）</div>' +
+        shimoHtml +
+        '<div style="font-size:14px; color:var(--color-text);">💡 現代語訳：' + escapeHtml(p.meaning) + '</div>';
+
+      card.querySelectorAll('[data-speak-num]').forEach(function (sBtn) {
+        sBtn.addEventListener('click', function () {
+          speakJapaneseText(p.kamiKana + ' ' + p.shimoKana);
+        });
+      });
+
+      card.querySelectorAll('[data-weak-num]').forEach(function (wBtn) {
+        wBtn.addEventListener('click', function () {
+          const idx = state.weakNumbers.indexOf(p.number);
+          if (idx === -1) {
+            state.weakNumbers.push(p.number);
+          } else {
+            state.weakNumbers.splice(idx, 1);
+          }
+          safeStorage.setItem(STORAGE_KEYS.weak, JSON.stringify(state.weakNumbers));
+          renderZukan();
+        });
+      });
+
+      card.querySelectorAll('[data-reveal-num]').forEach(function (rBtn) {
+        rBtn.addEventListener('click', function () {
+          state.revealedNumbers[p.number] = true;
+          renderZukan();
+        });
+      });
+
+      grid.appendChild(card);
+    });
+  }
+
+  // =========================================================
+  // モード3：学級大会用・自動よみあげ機
+  // =========================================================
+  function startReaderDeck(filterKey) {
+    state.readerFilter = filterKey;
+    let pool = filterPoems(filterKey, state.weakNumbers, '');
+    if (pool.length === 0) pool = filterPoems('blue', [], '');
+
+    const shuffled = pool.slice();
+    for (let i = shuffled.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = shuffled[i];
+      shuffled[i] = shuffled[j];
+      shuffled[j] = tmp;
+    }
+    state.readerDeck = shuffled;
+    state.readerIndex = 0;
+    state.readerShowAnswer = false;
+    renderReaderStage();
+  }
+
+  function renderReaderStage() {
+    buildFilterButtons('readerColorBar', state.readerFilter, function (k) {
+      playHyoshigiTone(540, 0.06);
+      startReaderDeck(k);
+    });
+
+    const poem = state.readerDeck[state.readerIndex];
+    const cInfo = GOSHIKI_COLORS[poem.colorKey];
+
+    document.getElementById('readerProgressBadge').textContent =
+      (state.readerIndex + 1) + ' / ' + state.readerDeck.length + ' 首目';
+    document.getElementById('readerPoemHeader').textContent =
+      poem.number + '番 ｜ ' + cInfo.shortLabel + ' ｜ ' + poem.poet + ' ｜ 決まり字：「' + poem.kimariji + '」';
+    document.getElementById('readerKamiLarge').innerHTML =
+      formatKamiWithKimariji(poem.kamiKana, poem.kimariji, true) +
+      '<div style="font-size:18px; color:var(--color-text-muted); margin-top:4px;">' + escapeHtml(poem.kamiKanji) + '</div>';
+
+    const shimoEl = document.getElementById('readerShimoLarge');
+    const toggleBtn = document.getElementById('readerToggleAnswerBtn');
+    if (state.readerShowAnswer) {
+      shimoEl.innerHTML =
+        escapeHtml(poem.shimoKana) +
+        '<div style="font-size:18px; color:var(--color-text-muted); margin-top:4px;">' + escapeHtml(poem.shimoKanji) + '</div>';
+      toggleBtn.textContent = '🙈 下の句（取り札）をかくす';
+    } else {
+      shimoEl.innerHTML = '<span style="color:var(--color-text-muted); font-size:21px;">（下の句は かくれています。「下の句を表示」または「下の句をよむ」で開きます）</span>';
+      toggleBtn.textContent = '👀 下の句（取り札）を表示する';
+    }
+
+    document.getElementById('readerPrevPoemBtn').disabled = state.readerIndex === 0;
+    document.getElementById('readerNextPoemBtn').disabled = state.readerIndex >= state.readerDeck.length - 1;
+
+    // 既読リスト
+    const histEl = document.getElementById('readerHistoryList');
+    histEl.innerHTML = '';
+    for (let i = 0; i <= state.readerIndex; i += 1) {
+      const hp = state.readerDeck[i];
+      const hc = GOSHIKI_COLORS[hp.colorKey];
+      const pill = document.createElement('span');
+      pill.className = 'goshiki-pill ' + hc.badgeClass;
+      pill.style.fontSize = '15px';
+      pill.textContent = (i + 1) + '首目：' + hp.number + '番「' + hp.kimariji + '…」（' + hp.shimoKana.split(' ')[0] + '）';
+      histEl.appendChild(pill);
+    }
+  }
+
+  // イベント登録
+  function switchTab(tabKey) {
+    state.activeTab = tabKey;
+    document.getElementById('tabDojoBtn').classList.toggle('is-active', tabKey === 'dojo');
+    document.getElementById('tabZukanBtn').classList.toggle('is-active', tabKey === 'zukan');
+    document.getElementById('tabReaderBtn').classList.toggle('is-active', tabKey === 'reader');
+    document.getElementById('panelDojo').style.display = tabKey === 'dojo' ? 'block' : 'none';
+    document.getElementById('panelZukan').style.display = tabKey === 'zukan' ? 'block' : 'none';
+    document.getElementById('panelReader').style.display = tabKey === 'reader' ? 'block' : 'none';
+
+    if (tabKey === 'zukan') renderZukan();
+    if (tabKey === 'reader') renderReaderStage();
+  }
+
+  document.getElementById('tabDojoBtn').addEventListener('click', function () { playHyoshigiTone(520, 0.05); switchTab('dojo'); });
+  document.getElementById('tabZukanBtn').addEventListener('click', function () { playHyoshigiTone(520, 0.05); switchTab('zukan'); });
+  document.getElementById('tabReaderBtn').addEventListener('click', function () { playHyoshigiTone(520, 0.05); switchTab('reader'); });
+
+  document.getElementById('toggleKimarijiBtn').addEventListener('click', function (e) {
+    state.highlightKimariji = !state.highlightKimariji;
+    e.currentTarget.textContent = '✨ 決まり字ハイライト：' + (state.highlightKimariji ? 'オン' : 'オフ');
+    playHyoshigiTone(560, 0.05);
+    renderDojoStage();
+  });
+
+  document.getElementById('voiceRateSelect').addEventListener('change', function (e) {
+    state.voiceRate = Number(e.target.value) || 1.0;
+  });
+
+  document.getElementById('repeatReadBtn').addEventListener('click', function () {
+    const poem = state.dojoQueue[state.dojoIndex];
+    if (poem) speakJapaneseText(poem.kamiKana);
+  });
+
+  document.getElementById('restartDojoBtn').addEventListener('click', function () {
+    playHyoshigiTone(600, 0.06);
+    startDojoSession(state.dojoFilter);
+  });
+
+  document.getElementById('toggleHideShimoBtn').addEventListener('click', function (e) {
+    state.hideShimoMode = !state.hideShimoMode;
+    state.revealedNumbers = {};
+    e.currentTarget.textContent = '🙈 下の句をかくして暗記：' + (state.hideShimoMode ? 'オン' : 'オフ');
+    playHyoshigiTone(560, 0.05);
+    renderZukan();
+  });
+
+  document.getElementById('zukanSearchInput').addEventListener('input', function (e) {
+    state.zukanSearch = e.target.value;
+    renderZukan();
+  });
+
+  document.getElementById('printZukanSheetBtn').addEventListener('click', function () {
+    const filtered = filterPoems(state.zukanFilter, state.weakNumbers, state.zukanSearch);
+    const titleLabel = GOSHIKI_COLORS[state.zukanFilter] ? GOSHIKI_COLORS[state.zukanFilter].shortLabel : '選択リスト';
+    document.getElementById('printSheetArea').innerHTML = buildStudySheetPrintHtml(filtered, titleLabel);
+    if (typeof window.print === 'function') {
+      window.print();
+    }
+  });
+
+  document.getElementById('readerToggleAnswerBtn').addEventListener('click', function () {
+    state.readerShowAnswer = !state.readerShowAnswer;
+    renderReaderStage();
+  });
+
+  document.getElementById('readerSpeakKamiBtn').addEventListener('click', function () {
+    const poem = state.readerDeck[state.readerIndex];
+    if (poem) speakJapaneseText(poem.kamiKana);
+  });
+
+  document.getElementById('readerSpeakShimoBtn').addEventListener('click', function () {
+    const poem = state.readerDeck[state.readerIndex];
+    if (poem) {
+      state.readerShowAnswer = true;
+      renderReaderStage();
+      speakJapaneseText(poem.shimoKana);
+    }
+  });
+
+  document.getElementById('readerPrevPoemBtn').addEventListener('click', function () {
+    if (state.readerIndex > 0) {
+      state.readerIndex -= 1;
+      state.readerShowAnswer = false;
+      renderReaderStage();
+    }
+  });
+
+  document.getElementById('readerNextPoemBtn').addEventListener('click', function () {
+    if (state.readerIndex < state.readerDeck.length - 1) {
+      state.readerIndex += 1;
+      state.readerShowAnswer = false;
+      renderReaderStage();
+      speakJapaneseText(state.readerDeck[state.readerIndex].kamiKana);
+    }
+  });
+
+  document.getElementById('readerShuffleBtn').addEventListener('click', function () {
+    playHyoshigiTone(600, 0.06);
+    startReaderDeck(state.readerFilter);
+    showToast('🎲 読み札をシャッフルしました！');
+  });
+
+  document.getElementById('voiceToggleBtn').addEventListener('click', function (e) {
+    state.voiceEnabled = !state.voiceEnabled;
+    safeStorage.setItem(STORAGE_KEYS.voice, state.voiceEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.voiceEnabled ? '🗣️ よみあげ音声：オン' : '🔇 よみあげ音声：オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.voiceEnabled ? 'true' : 'false');
+  });
+
+  startDojoSession('blue');
+  startReaderDeck('blue');
+})();
+</script>
+</body>
+</html>

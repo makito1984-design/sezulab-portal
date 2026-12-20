@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>ローマ字＆タイピングラボ｜小3〜4 国語</title>
+<style>
+  :root {
+    --color-primary: #4F7CFF;
+    --color-primary-dark: #355EE0;
+    --color-primary-soft: #EEF3FF;
+    --color-accent: #FFB547;
+    --color-accent-dark: #D98614;
+    --color-accent-soft: #FFF6E5;
+    --color-success: #2EBD85;
+    --color-success-dark: #1E9466;
+    --color-success-soft: #E9F9F2;
+    --color-danger: #FF6B6B;
+    --color-danger-dark: #D94848;
+    --color-danger-soft: #FFF0F0;
+    --color-bg: #F7F9FF;
+    --color-surface: #FFFFFF;
+    --color-text: #2B2D42;
+    --color-text-muted: #555B75;
+    --color-border: #D9E1F2;
+    --radius-card: 16px;
+    --radius-btn: 12px;
+    --shadow-card: 0 4px 16px rgba(43, 45, 66, 0.07);
+    --font-main: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-main);
+    font-size: 18px;
+    line-height: 1.55;
+  }
+
+  button, input { font-family: inherit; font-size: 18px; }
+
+  button {
+    font-weight: 700;
+    color: var(--color-text);
+    border: none;
+    border-radius: var(--radius-btn);
+    min-height: 48px;
+    min-width: 48px;
+    padding: 8px 14px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.12s ease, background-color 0.15s ease;
+  }
+
+  button:active:not(:disabled) { transform: scale(0.96); }
+
+  .app-shell {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 14px 16px 36px;
+  }
+
+  .app-header {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand-group { display: flex; align-items: center; gap: 12px; }
+  .brand-icon {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, var(--color-primary), #22B59B);
+    color: #FFFFFF;
+    font-size: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .brand-title { margin: 0; font-size: 27px; }
+  .brand-sub { margin: 2px 0 0; font-size: 15px; color: var(--color-text-muted); }
+
+  .btn-primary { background: var(--color-primary); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-primary-dark); }
+  .btn-accent { background: var(--color-accent); color: var(--color-text); box-shadow: 0 3px 0 var(--color-accent-dark); }
+  .btn-success { background: var(--color-success); color: #FFFFFF; box-shadow: 0 3px 0 var(--color-success-dark); }
+  .btn-outline { background: var(--color-surface); border: 2px solid var(--color-border); }
+  .btn-soft { background: var(--color-primary-soft); color: var(--color-primary-dark); border: 2px solid #CFDDFC; }
+  .btn-soft.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .mode-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn { background: var(--color-surface); border: 2px solid var(--color-border); font-size: 19px; padding: 12px; }
+  .tab-btn.is-active { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+
+  .card {
+    background: var(--color-surface);
+    border-radius: var(--radius-card);
+    border: 2px solid var(--color-border);
+    box-shadow: var(--shadow-card);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .inspector-banner {
+    background: linear-gradient(135deg, #EEF3FF, #FFF9EB);
+    border: 2px solid #C2D4FA;
+    border-radius: 16px;
+    padding: 14px 18px;
+    margin-bottom: 14px;
+    display: grid;
+    grid-template-columns: 1fr 1.2fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .romaji-table-wrap {
+    overflow-x: auto;
+    margin-bottom: 14px;
+  }
+
+  .romaji-matrix {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 560px;
+  }
+
+  .romaji-matrix th, .romaji-matrix td {
+    border: 2px solid var(--color-border);
+    padding: 6px;
+    text-align: center;
+  }
+
+  .romaji-matrix th {
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    font-size: 16px;
+  }
+
+  .cell-btn {
+    width: 100%;
+    min-height: 56px;
+    padding: 4px 6px;
+    border-radius: 10px;
+    background: #FFFFFF;
+    border: 2px solid transparent;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .cell-btn.has-diff {
+    background: var(--color-accent-soft);
+    border-color: var(--color-accent);
+  }
+
+  .cell-btn.is-selected {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 2px rgba(79, 124, 255, 0.3);
+  }
+
+  .special-rules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 10px;
+  }
+
+  .rule-card {
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 12px;
+    padding: 12px 14px;
+  }
+
+  /* タイピング画面 */
+  .typing-stage {
+    background: linear-gradient(135deg, #F0F5FF, #E9F9F2);
+    border: 3px solid var(--color-primary);
+    border-radius: 18px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .typing-input-display {
+    display: inline-block;
+    min-width: 280px;
+    padding: 10px 20px;
+    border-radius: 12px;
+    background: #FFFFFF;
+    border: 3px solid var(--color-primary-dark);
+    font-size: 32px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin: 10px 0;
+  }
+
+  .qwerty-board {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    align-items: center;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    border-radius: 16px;
+    padding: 14px;
+  }
+
+  .qwerty-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: center;
+  }
+
+  .key-btn {
+    min-width: 52px;
+    min-height: 52px;
+    background: #FFFFFF;
+    border: 2px solid #9AB0DF;
+    border-radius: 10px;
+    font-size: 20px;
+    font-weight: 800;
+    box-shadow: 0 3px 0 #9AB0DF;
+  }
+
+  .key-btn:hover {
+    background: var(--color-primary-soft);
+  }
+
+  .feedback-box {
+    padding: 14px 16px;
+    border-radius: 14px;
+    font-weight: 700;
+    margin-top: 12px;
+  }
+  .feedback-box.is-ok { background: var(--color-success-soft); border: 2px solid var(--color-success); color: #115E3E; }
+  .feedback-box.is-ng { background: var(--color-danger-soft); border: 2px solid var(--color-danger); color: #8E2424; }
+
+  .progress-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .q-pill {
+    min-height: 44px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--color-bg);
+    border: 2px solid var(--color-border);
+    font-size: 16px;
+  }
+  .q-pill.is-current { background: var(--color-primary); color: #FFFFFF; border-color: var(--color-primary-dark); }
+  .q-pill.is-cleared { background: var(--color-success-soft); border-color: var(--color-success); color: #116242; }
+
+  .confetti-layer { position: fixed; inset: 0; pointer-events: none; z-index: 1200; overflow: hidden; }
+  .confetti-piece {
+    position: absolute;
+    width: 12px;
+    height: 16px;
+    border-radius: 3px;
+    animation: confettiDrop 0.9s ease-out forwards;
+  }
+  @keyframes confettiDrop {
+    0% { opacity: 1; transform: translateY(-10px) rotate(0deg); }
+    100% { opacity: 0; transform: translateY(75vh) rotate(520deg); }
+  }
+
+  @media (max-width: 820px) {
+    .inspector-banner { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <header class="app-header">
+    <div class="brand-group">
+      <div class="brand-icon" aria-hidden="true">⌨️</div>
+      <div>
+        <h1 class="brand-title">ローマ字＆タイピングラボ</h1>
+        <p class="brand-sub">「子音＋母音」のしくみと、訓令式・ヘボン式のちがいをさわってマスター！（小3〜4 国語）</p>
+      </div>
+    </div>
+    <div style="display:flex; gap:10px; align-items:center;">
+      <span id="scoreBadge" style="background:var(--color-accent-soft); border:2px solid var(--color-accent); padding:6px 14px; border-radius:999px; font-weight:800;">★ クリア 0 / 10</span>
+      <button type="button" id="soundToggleBtn" class="btn-outline" aria-pressed="true">🔊 音 オン</button>
+    </div>
+  </header>
+
+  <nav class="mode-tabs" aria-label="モード切替">
+    <button type="button" id="tabExploreBtn" class="tab-btn is-active">🔤 さわってローマ字表（訓令式・ヘボン式）</button>
+    <button type="button" id="tabChallengeBtn" class="tab-btn">⌨️ タイピング＆チャレンジ（10問）</button>
+  </nav>
+
+  <!-- さわってローマ字表モード -->
+  <section id="panelExplore" class="card">
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:12px;">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <strong>表示モード：</strong>
+        <button type="button" class="btn-soft is-active" data-style-mode="both">両方ならべて比較</button>
+        <button type="button" class="btn-soft" data-style-mode="kunrei">📘 訓令式（国語の教科書）</button>
+        <button type="button" class="btn-soft" data-style-mode="hepburn">💻 ヘボン式（タイピング・看板）</button>
+      </div>
+      <span style="font-size:15px; background:var(--color-accent-soft); border:1px solid var(--color-accent); padding:4px 10px; border-radius:999px; font-weight:700;">
+        🟧 オレンジ色のマス＝訓令式とヘボン式でつづりが変わる音！
+      </span>
+    </div>
+
+    <div class="inspector-banner" id="cellInspectorBanner"></div>
+
+    <div class="romaji-table-wrap">
+      <table class="romaji-matrix" id="romajiMatrixTable" aria-label="ローマ字50音表"></table>
+    </div>
+
+    <h3 style="margin:14px 0 8px; font-size:19px;">💡 つまずきやすい 4つの特別ルール</h3>
+    <div class="special-rules-grid" id="specialRulesGrid"></div>
+  </section>
+
+  <!-- タイピング＆チャレンジモード -->
+  <section id="panelChallenge" class="card" style="display:none;">
+    <div class="progress-pills" id="questionPills"></div>
+
+    <div class="typing-stage">
+      <div id="challengeCategoryBadge" style="font-size:15px; font-weight:800; color:var(--color-primary-dark);"></div>
+      <div id="challengeKanaText" style="font-size:38px; font-weight:800; margin:4px 0;"></div>
+      <div id="challengeMeaningText" style="font-size:17px; color:var(--color-text-muted); margin-bottom:8px;"></div>
+
+      <div>
+        <div class="typing-input-display" id="typingCurrentBuffer">_</div>
+      </div>
+      <div id="typingPrefixStatus" style="font-size:16px; font-weight:700; min-height:24px;"></div>
+
+      <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:10px;">
+        <button type="button" id="backspaceKeyBtn" class="btn-outline">⌫ 1文字けす (Backspace)</button>
+        <button type="button" id="clearKeyBtn" class="btn-outline">🗑️ クリア</button>
+        <button type="button" id="checkTypingBtn" class="btn-primary">✅ こたえあわせ (Enter)</button>
+      </div>
+    </div>
+
+    <!-- 画面タッチQWERTYキーボード -->
+    <div class="qwerty-board" id="onScreenKeyboard" aria-label="画面ローマ字キーボード"></div>
+
+    <div id="challengeFeedbackBox" class="feedback-box" style="display:none;"></div>
+
+    <div style="display:flex; justify-content:space-between; gap:10px; margin-top:12px;">
+      <button type="button" id="challengeHintBtn" class="btn-accent">💡 ヒント（正解のつづり）</button>
+      <button type="button" id="nextChallengeBtn" class="btn-success">つぎの問題 ▶</button>
+    </div>
+  </section>
+</div>
+
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<script>
+/**
+ * 安全なストレージラッパーを作成する
+ * @param {Storage|null} storageBackend localStorage
+ * @returns {{ getItem: Function, setItem: Function, removeItem: Function, isFallback: boolean }}
+ */
+function createSafeStorage(storageBackend) {
+  const memoryMap = new Map();
+  let canUseBackend = false;
+  if (storageBackend && typeof storageBackend.getItem === 'function' && typeof storageBackend.setItem === 'function') {
+    try {
+      storageBackend.setItem('__romaji_probe__', '1');
+      if (typeof storageBackend.removeItem === 'function') storageBackend.removeItem('__romaji_probe__');
+      canUseBackend = true;
+    } catch (err) { canUseBackend = false; }
+  }
+  return {
+    isFallback: !canUseBackend,
+    getItem: function (key) {
+      if (canUseBackend) {
+        try { return storageBackend.getItem(key); } catch (err) { canUseBackend = false; }
+      }
+      return memoryMap.has(key) ? memoryMap.get(key) : null;
+    },
+    setItem: function (key, value) {
+      const str = String(value);
+      memoryMap.set(key, str);
+      if (canUseBackend) {
+        try { storageBackend.setItem(key, str); return true; } catch (err) { canUseBackend = false; }
+      }
+      return false;
+    },
+    removeItem: function (key) {
+      memoryMap.delete(key);
+      if (canUseBackend && typeof storageBackend.removeItem === 'function') {
+        try { storageBackend.removeItem(key); } catch (err) { canUseBackend = false; }
+      }
+    }
+  };
+}
+
+const VOWELS = ['a', 'i', 'u', 'e', 'o'];
+
+/**
+ * ローマ字マトリックス行定義（訓令式とヘボン式の両対応）
+ */
+const ROMAJI_TABLE_ROWS = [
+  { key: 'a', label: 'あ行（母音）', consonant: '', kana: ['あ', 'い', 'う', 'え', 'お'], kunrei: ['a', 'i', 'u', 'e', 'o'], hepburn: ['a', 'i', 'u', 'e', 'o'] },
+  { key: 'k', label: 'か行 (k)', consonant: 'k', kana: ['か', 'き', 'く', 'け', 'こ'], kunrei: ['ka', 'ki', 'ku', 'ke', 'ko'], hepburn: ['ka', 'ki', 'ku', 'ke', 'ko'] },
+  { key: 's', label: 'さ行 (s)', consonant: 's', kana: ['さ', 'し', 'す', 'せ', 'そ'], kunrei: ['sa', 'si', 'su', 'se', 'so'], hepburn: ['sa', 'shi', 'su', 'se', 'so'] },
+  { key: 't', label: 'た行 (t)', consonant: 't', kana: ['た', 'ち', 'つ', 'て', 'と'], kunrei: ['ta', 'ti', 'tu', 'te', 'to'], hepburn: ['ta', 'chi', 'tsu', 'te', 'to'] },
+  { key: 'n', label: 'な行 (n)', consonant: 'n', kana: ['な', 'に', 'ぬ', 'ね', 'の'], kunrei: ['na', 'ni', 'nu', 'ne', 'no'], hepburn: ['na', 'ni', 'nu', 'ne', 'no'] },
+  { key: 'h', label: 'は行 (h)', consonant: 'h', kana: ['は', 'ひ', 'ふ', 'へ', 'ほ'], kunrei: ['ha', 'hi', 'hu', 'he', 'ho'], hepburn: ['ha', 'hi', 'fu', 'he', 'ho'] },
+  { key: 'm', label: 'ま行 (m)', consonant: 'm', kana: ['ま', 'み', 'む', 'め', 'も'], kunrei: ['ma', 'mi', 'mu', 'me', 'mo'], hepburn: ['ma', 'mi', 'mu', 'me', 'mo'] },
+  { key: 'y', label: 'や行 (y)', consonant: 'y', kana: ['や', '', 'ゆ', '', 'よ'], kunrei: ['ya', '', 'yu', '', 'yo'], hepburn: ['ya', '', 'yu', '', 'yo'] },
+  { key: 'r', label: 'ら行 (r)', consonant: 'r', kana: ['ら', 'り', 'る', 'れ', 'ろ'], kunrei: ['ra', 'ri', 'ru', 're', 'ro'], hepburn: ['ra', 'ri', 'ru', 're', 'ro'] },
+  { key: 'w', label: 'わ行 (w)', consonant: 'w', kana: ['わ', '', '', '', 'を'], kunrei: ['wa', '', '', '', 'o'], hepburn: ['wa', '', '', '', 'o'] },
+  { key: 'g', label: 'が行 (g)', consonant: 'g', kana: ['が', 'ぎ', 'ぐ', 'げ', 'ご'], kunrei: ['ga', 'gi', 'gu', 'ge', 'go'], hepburn: ['ga', 'gi', 'gu', 'ge', 'go'] },
+  { key: 'z', label: 'ざ行 (z)', consonant: 'z', kana: ['ざ', 'じ', 'ず', 'ぜ', 'ぞ'], kunrei: ['za', 'zi', 'zu', 'ze', 'zo'], hepburn: ['za', 'ji', 'zu', 'ze', 'zo'] },
+  { key: 'd', label: 'だ行 (d)', consonant: 'd', kana: ['だ', 'ぢ', 'づ', 'で', 'ど'], kunrei: ['da', 'zi', 'zu', 'de', 'do'], hepburn: ['da', 'ji', 'zu', 'de', 'do'] },
+  { key: 'b', label: 'ば行 (b)', consonant: 'b', kana: ['ば', 'び', 'ぶ', 'べ', 'ぼ'], kunrei: ['ba', 'bi', 'bu', 'be', 'bo'], hepburn: ['ba', 'bi', 'bu', 'be', 'bo'] },
+  { key: 'p', label: 'ぱ行 (p)', consonant: 'p', kana: ['ぱ', 'ぴ', 'ぷ', 'ぺ', 'ぽ'], kunrei: ['pa', 'pi', 'pu', 'pe', 'po'], hepburn: ['pa', 'pi', 'pu', 'pe', 'po'] },
+  { key: 'sy', label: 'しゃ行', consonant: 'sy / sh', kana: ['しゃ', '', 'しゅ', '', 'しょ'], kunrei: ['sya', '', 'syu', '', 'syo'], hepburn: ['sha', '', 'shu', '', 'sho'] },
+  { key: 'ty', label: 'ちゃ行', consonant: 'ty / ch', kana: ['ちゃ', '', 'ちゅ', '', 'ちょ'], kunrei: ['tya', '', 'tyu', '', 'tyo'], hepburn: ['cha', '', 'chu', '', 'cho'] }
+];
+
+/**
+ * 特別ルール解説カード定義
+ */
+const SPECIAL_ROMAJI_RULES = [
+  { title: '① つまる音（小さい「っ」）', body: 'つぎに来る子音（k, t, p, s など）を2回重ねます。例：きって → kitte、がっこう → gakkou' },
+  { title: '② はねる音（「ん」）', body: 'ローマ字では「n」を1つ書きます（パソコン入力では nn と2回打つと確実に入ります）。例：しんぶん → sinbun / shinbun' },
+  { title: '③ 小さい「ゃ・ゅ・ょ」（拗音）', body: '子音に y をつけて ya / yu / yo にします。例：きょうしつ → kyousitu（ヘボン式では sha, cha, ja も使います）' },
+  { title: '④ 訓令式とヘボン式のちがい', body: '教科書で習う規則正しい表し方が「訓令式（si, ti, tu, hu, zi）」、駅名やパスポート・タイピングでよく使うのが「ヘボン式（shi, chi, tsu, fu, ji）」です。' }
+];
+
+/**
+ * 指定された行と母音インデックスのセル詳細情報を取得する
+ * @param {string} rowKey 行キー
+ * @param {number} vowelIndex 0〜4（a,i,u,e,o）
+ * @returns {Object|null} セル情報
+ */
+function getRomajiCellInfo(rowKey, vowelIndex) {
+  const row = ROMAJI_TABLE_ROWS.find(function (r) { return r.key === rowKey; });
+  if (!row || vowelIndex < 0 || vowelIndex >= 5) return null;
+  const kana = row.kana[vowelIndex];
+  if (!kana) return null;
+  const kunrei = row.kunrei[vowelIndex];
+  const hepburn = row.hepburn[vowelIndex];
+  const hasDiff = kunrei !== hepburn;
+  const vowel = VOWELS[vowelIndex];
+
+  return {
+    rowKey: rowKey,
+    vowelIndex: vowelIndex,
+    kana: kana,
+    kunrei: kunrei,
+    hepburn: hepburn,
+    hasDiff: hasDiff,
+    consonant: row.consonant,
+    vowel: vowel,
+    note: hasDiff
+      ? '訓令式では「' + kunrei + '」、ヘボン式では「' + hepburn + '」と書きます。どちらもパソコンで打てます！'
+      : '訓令式でもヘボン式でも同じ「' + kunrei + '」です（子音 ' + (row.consonant || 'なし') + ' ＋ 母音 ' + vowel + '）。'
+  };
+}
+
+/**
+ * タイピング＆チャレンジ問題バンク（全10問）
+ */
+const ROMAJI_TYPING_CHALLENGES = [
+  {
+    id: 'rm_q1',
+    category: '基本の3文字',
+    kana: 'さくら',
+    meaning: '春にさく 花（桜）',
+    kunrei: 'sakura',
+    hepburn: 'sakura',
+    accepted: ['sakura'],
+    hint: 'さ(sa) ＋ く(ku) ＋ ら(ra) ＝ sakura'
+  },
+  {
+    id: 'rm_q2',
+    category: '「つ」のローマ字（訓令式 tu ／ ヘボン式 tsu）',
+    kana: 'つくえ',
+    meaning: '教室で勉強するときに使う「机」',
+    kunrei: 'tukue',
+    hepburn: 'tsukue',
+    accepted: ['tukue', 'tsukue'],
+    hint: '訓令式なら tukue、ヘボン式なら tsukue です。どちらでも大正解！'
+  },
+  {
+    id: 'rm_q3',
+    category: '「ち」のローマ字（訓令式 ti ／ ヘボン式 chi）',
+    kana: 'ちず',
+    meaning: '道や場所を調べる「地図」',
+    kunrei: 'tizu',
+    hepburn: 'chizu',
+    accepted: ['tizu', 'chizu'],
+    hint: '訓令式なら tizu、ヘボン式なら chizu です！'
+  },
+  {
+    id: 'rm_q4',
+    category: '「し」と「ん」（si / shi）',
+    kana: 'しんぶん',
+    meaning: 'ニュースが書いてある「新聞」',
+    kunrei: 'sinbun',
+    hepburn: 'shinbun',
+    accepted: ['sinbun', 'shinbun', 'sinnbunn', 'shinnbunn', 'sinbunn', 'shinbunn'],
+    hint: '訓令式：sinbun ／ ヘボン式：shinbun（ん は n でも nn でもOK！）'
+  },
+  {
+    id: 'rm_q5',
+    category: '「ふ」と「じ」（hu/fu, zi/ji）',
+    kana: 'ふじさん',
+    meaning: '日本でいちばん高い山「富士山」',
+    kunrei: 'huzisan',
+    hepburn: 'fujisan',
+    accepted: ['huzisan', 'fujisan', 'hujisan', 'fuzisan', 'huzisann', 'fujisann'],
+    hint: '訓令式：huzisan ／ ヘボン式：fujisan'
+  },
+  {
+    id: 'rm_q6',
+    category: '小さい「っ」（子音を重ねる）',
+    kana: 'きって',
+    meaning: '手紙にはる「切手」',
+    kunrei: 'kitte',
+    hepburn: 'kitte',
+    accepted: ['kitte'],
+    hint: '小さい「っ」のうしろが「て(te)」なので、t を2回重ねて kitte にします！'
+  },
+  {
+    id: 'rm_q7',
+    category: '小さい「っ」と のばす音',
+    kana: 'がっこう',
+    meaning: 'みんなが通う「学校」',
+    kunrei: 'gakkou',
+    hepburn: 'gakkou',
+    accepted: ['gakkou', 'gakko'],
+    hint: 'が(ga) ＋ っ(k) ＋ こ(ko) ＋ う(u) ＝ gakkou'
+  },
+  {
+    id: 'rm_q8',
+    category: '小さい「ゃ」（tya / cha）',
+    kana: 'おちゃ',
+    meaning: 'あたたかい飲みもの「お茶」',
+    kunrei: 'otya',
+    hepburn: 'ocha',
+    accepted: ['otya', 'ocha', 'ocya'],
+    hint: '訓令式：otya ／ ヘボン式：ocha'
+  },
+  {
+    id: 'rm_q9',
+    category: '「しゃ」と「し」（sya/sha, si/shi）',
+    kana: 'しゃしん',
+    meaning: 'カメラでとる「写真」',
+    kunrei: 'syasin',
+    hepburn: 'shashin',
+    accepted: ['syasin', 'shashin', 'syashin', 'shasin', 'syasinn', 'shashinn'],
+    hint: '訓令式：syasin ／ ヘボン式：shashin'
+  },
+  {
+    id: 'rm_q10',
+    category: 'まとめチャレンジ！',
+    kana: 'きょうしつ',
+    meaning: 'みんなで授業を受ける「教室」',
+    kunrei: 'kyousitu',
+    hepburn: 'kyoushitsu',
+    accepted: ['kyousitu', 'kyoushitsu', 'kyousitsu', 'kyoushitu', 'kyositu', 'kyoshitsu'],
+    hint: '訓令式：kyousitu ／ ヘボン式：kyoushitsu'
+  }
+];
+
+/**
+ * ローマ字入力文字列を小文字英字に正規化する
+ * @param {string} input 入力文字列
+ * @returns {string} 正規化後の文字列
+ */
+function normalizeRomajiInput(input) {
+  return String(input || '').trim().toLowerCase().replace(/[^a-z\-]/g, '');
+}
+
+/**
+ * タイピング回答を採点し、訓令式・ヘボン式のどちらで入力されたかも判定する
+ * @param {Object} challenge 問題オブジェクト
+ * @param {string} userInput ユーザーの入力文字列
+ * @returns {{ isCorrect: boolean, isPrefixValid: boolean, matchedStyle: string|null, kunreiAnswer: string, hepburnAnswer: string, message: string }}
+ */
+function evaluateRomajiTyping(challenge, userInput) {
+  if (!challenge) {
+    return { isCorrect: false, isPrefixValid: false, matchedStyle: null, kunreiAnswer: '', hepburnAnswer: '', message: '' };
+  }
+  const clean = normalizeRomajiInput(userInput);
+  const accepted = Array.isArray(challenge.accepted) ? challenge.accepted : [challenge.kunrei, challenge.hepburn];
+  const isCorrect = accepted.indexOf(clean) !== -1;
+  const isPrefixValid = clean.length === 0 || accepted.some(function (ans) {
+    return ans.indexOf(clean) === 0;
+  });
+
+  let matchedStyle = null;
+  if (isCorrect) {
+    if (clean === challenge.kunrei && clean === challenge.hepburn) {
+      matchedStyle = 'common';
+    } else if (clean === challenge.kunrei) {
+      matchedStyle = 'kunrei';
+    } else if (clean === challenge.hepburn) {
+      matchedStyle = 'hepburn';
+    } else {
+      matchedStyle = 'accepted_variant';
+    }
+  }
+
+  let message = '';
+  if (isCorrect) {
+    if (challenge.kunrei === challenge.hepburn) {
+      message = '〇 大せいかい！「' + challenge.kunrei + '」で バッチリ！';
+    } else {
+      message = '〇 大せいかい！（訓令式：' + challenge.kunrei + ' ／ ヘボン式：' + challenge.hepburn + ' のどちらでもOK！）';
+    }
+  } else {
+    message = '× おしい！ 入力：「' + (clean || '未入力') + '」 → ヒント：' + challenge.hint;
+  }
+
+  return {
+    isCorrect: isCorrect,
+    isPrefixValid: isPrefixValid,
+    matchedStyle: matchedStyle,
+    kunreiAnswer: challenge.kunrei,
+    hepburnAnswer: challenge.hepburn,
+    message: message
+  };
+}
+
+/**
+ * ブラウザUIコントローラー
+ */
+(function initRomajiApp() {
+  if (typeof document === 'undefined' || !document.getElementById('romajiMatrixTable')) {
+    return;
+  }
+
+  let rawStorage = null;
+  try { rawStorage = window.localStorage; } catch (err) { rawStorage = null; }
+  const safeStorage = createSafeStorage(rawStorage);
+  const STORAGE_KEY_CLEARED = 'romaji_typing_lab_cleared_v1';
+  const STORAGE_KEY_SOUND = 'romaji_typing_lab_sound_v1';
+
+  const state = {
+    mode: 'explore',
+    styleMode: 'both',
+    selectedRowKey: 't',
+    selectedVowelIndex: 2, // 「つ (tu / tsu)」を初期選択
+    typingBuffer: '',
+    soundEnabled: safeStorage.getItem(STORAGE_KEY_SOUND) !== 'false',
+    currentQuestionIndex: 0,
+    clearedIds: []
+  };
+
+  try {
+    const saved = JSON.parse(safeStorage.getItem(STORAGE_KEY_CLEARED) || '[]');
+    if (Array.isArray(saved)) state.clearedIds = saved;
+  } catch (err) { state.clearedIds = []; }
+
+  let audioCtx = null;
+  function playTone(freq, duration) {
+    if (!state.soundEnabled) return;
+    try {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return;
+      if (!audioCtx) audioCtx = new Ctor();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + (duration || 0.08));
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + (duration || 0.08));
+    } catch (err) {}
+  }
+
+  function triggerConfetti() {
+    const layer = document.getElementById('confettiLayer');
+    const colors = ['#4F7CFF', '#FFB547', '#2EBD85', '#FF6B6B'];
+    for (let i = 0; i < 24; i += 1) {
+      const piece = document.createElement('div');
+      piece.className = 'confetti-piece';
+      piece.style.left = Math.floor(Math.random() * 96) + '%';
+      piece.style.top = (Math.random() * 15) + '%';
+      piece.style.background = colors[i % colors.length];
+      layer.appendChild(piece);
+      setTimeout(function () {
+        if (piece.parentNode) piece.parentNode.removeChild(piece);
+      }, 950);
+    }
+  }
+
+  function renderExplore() {
+    document.querySelectorAll('[data-style-mode]').forEach(function (btn) {
+      btn.classList.toggle('is-active', btn.dataset.styleMode === state.styleMode);
+    });
+
+    const info = getRomajiCellInfo(state.selectedRowKey, state.selectedVowelIndex) || getRomajiCellInfo('t', 2);
+    document.getElementById('cellInspectorBanner').innerHTML =
+      '<div style="display:flex; align-items:center; gap:14px;">' +
+        '<div style="width:74px; height:74px; border-radius:16px; background:#FFFFFF; border:3px solid var(--color-primary); display:flex; align-items:center; justify-content:center; font-size:38px; font-weight:800;">' + info.kana + '</div>' +
+        '<div>' +
+          '<div style="font-size:15px; font-weight:700; color:var(--color-text-muted);">子音（' + (info.consonant || 'なし') + '）＋ 母音（' + info.vowel + '）</div>' +
+          '<div style="font-size:24px; font-weight:800; color:var(--color-primary-dark);">📘 訓令式：' + info.kunrei + '　／　💻 ヘボン式：' + info.hepburn + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div style="font-size:17px; font-weight:700;">💡 ' + info.note + '</div>';
+
+    // 50音マトリックス表
+    const table = document.getElementById('romajiMatrixTable');
+    let html = '<thead><tr><th>行 ／ 母音</th><th>あ段 (a)</th><th>い段 (i)</th><th>う段 (u)</th><th>え段 (e)</th><th>お段 (o)</th></tr></thead><tbody>';
+
+    ROMAJI_TABLE_ROWS.forEach(function (row) {
+      html += '<tr><th>' + row.label + '</th>';
+      for (let vIdx = 0; vIdx < 5; vIdx += 1) {
+        const kana = row.kana[vIdx];
+        if (!kana) {
+          html += '<td></td>';
+        } else {
+          const kVal = row.kunrei[vIdx];
+          const hVal = row.hepburn[vIdx];
+          const hasDiff = kVal !== hVal;
+          const isSel = row.key === state.selectedRowKey && vIdx === state.selectedVowelIndex;
+          let romajiLabel = kVal;
+          if (state.styleMode === 'hepburn') {
+            romajiLabel = hVal;
+          } else if (state.styleMode === 'both' && hasDiff) {
+            romajiLabel = kVal + ' / ' + hVal;
+          }
+          html +=
+            '<td>' +
+              '<button type="button" class="cell-btn' + (hasDiff ? ' has-diff' : '') + (isSel ? ' is-selected' : '') + '" data-cell="' + row.key + ':' + vIdx + '">' +
+                '<span style="font-size:18px; font-weight:800;">' + kana + '</span>' +
+                '<span style="font-size:15px; color:var(--color-primary-dark); font-weight:800;">' + romajiLabel + '</span>' +
+              '</button>' +
+            '</td>';
+        }
+      }
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    table.innerHTML = html;
+
+    table.querySelectorAll('[data-cell]').forEach(function (cBtn) {
+      cBtn.addEventListener('click', function () {
+        const parts = cBtn.dataset.cell.split(':');
+        state.selectedRowKey = parts[0];
+        state.selectedVowelIndex = Number(parts[1]);
+        playTone(580, 0.06);
+        renderExplore();
+      });
+    });
+
+    const rulesGrid = document.getElementById('specialRulesGrid');
+    rulesGrid.innerHTML = SPECIAL_ROMAJI_RULES.map(function (rule) {
+      return (
+        '<div class="rule-card">' +
+          '<strong style="color:var(--color-primary-dark); display:block; margin-bottom:4px;">' + rule.title + '</strong>' +
+          '<div style="font-size:16px;">' + rule.body + '</div>' +
+        '</div>'
+      );
+    }).join('');
+
+    document.getElementById('scoreBadge').textContent =
+      '★ クリア ' + state.clearedIds.length + ' / ' + ROMAJI_TYPING_CHALLENGES.length;
+  }
+
+  function buildOnScreenKeyboard() {
+    const rows = [
+      ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
+      ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
+      ['z', 'x', 'c', 'v', 'b', 'n', 'm']
+    ];
+    const board = document.getElementById('onScreenKeyboard');
+    board.innerHTML = '';
+    rows.forEach(function (rKeys) {
+      const rowDiv = document.createElement('div');
+      rowDiv.className = 'qwerty-row';
+      rKeys.forEach(function (ch) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'key-btn';
+        btn.textContent = ch;
+        btn.addEventListener('click', function () {
+          appendTypingChar(ch);
+        });
+        rowDiv.appendChild(btn);
+      });
+      board.appendChild(rowDiv);
+    });
+  }
+
+  function updateTypingBufferUI() {
+    const q = ROMAJI_TYPING_CHALLENGES[state.currentQuestionIndex];
+    const bufEl = document.getElementById('typingCurrentBuffer');
+    bufEl.textContent = state.typingBuffer ? state.typingBuffer : '_';
+
+    const evalRes = evaluateRomajiTyping(q, state.typingBuffer);
+    const statusEl = document.getElementById('typingPrefixStatus');
+    if (!state.typingBuffer) {
+      statusEl.textContent = 'キーボード または 下のボタンで ローマ字を打ってみよう！';
+      statusEl.style.color = 'var(--color-text-muted)';
+    } else if (evalRes.isCorrect) {
+      statusEl.textContent = '✨ ぴったり完成！「こたえあわせ (Enter)」を押そう！';
+      statusEl.style.color = 'var(--color-success-dark)';
+    } else if (evalRes.isPrefixValid) {
+      statusEl.textContent = '👍 いい調子！そのままつづけよう';
+      statusEl.style.color = 'var(--color-primary-dark)';
+    } else {
+      statusEl.textContent = '🤔 あれ？ つづりをもう一度たしかめてみよう（1文字けす で戻せるよ）';
+      statusEl.style.color = 'var(--color-danger-dark)';
+    }
+  }
+
+  function appendTypingChar(ch) {
+    if (state.typingBuffer.length >= 18) return;
+    state.typingBuffer += ch;
+    playTone(540 + state.typingBuffer.length * 20, 0.05);
+    updateTypingBufferUI();
+  }
+
+  function submitTypingCheck() {
+    const q = ROMAJI_TYPING_CHALLENGES[state.currentQuestionIndex];
+    const res = evaluateRomajiTyping(q, state.typingBuffer);
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box ' + (res.isCorrect ? 'is-ok' : 'is-ng');
+    fb.textContent = res.message;
+
+    if (res.isCorrect) {
+      playTone(660, 0.12);
+      setTimeout(function () { playTone(880, 0.18); }, 110);
+      triggerConfetti();
+      if (state.clearedIds.indexOf(q.id) === -1) {
+        state.clearedIds.push(q.id);
+        safeStorage.setItem(STORAGE_KEY_CLEARED, JSON.stringify(state.clearedIds));
+      }
+      renderExplore();
+      renderChallengePills();
+    } else {
+      playTone(330, 0.15);
+    }
+  }
+
+  function renderChallengePills() {
+    const pillsEl = document.getElementById('questionPills');
+    pillsEl.innerHTML = '';
+    ROMAJI_TYPING_CHALLENGES.forEach(function (item, idx) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isCleared = state.clearedIds.indexOf(item.id) !== -1;
+      btn.className = 'q-pill' + (idx === state.currentQuestionIndex ? ' is-current' : '') + (isCleared ? ' is-cleared' : '');
+      btn.textContent = (isCleared ? '★' : '') + '第' + (idx + 1) + '問';
+      btn.addEventListener('click', function () {
+        playTone(520, 0.06);
+        loadChallengeQuestion(idx);
+      });
+      pillsEl.appendChild(btn);
+    });
+  }
+
+  function loadChallengeQuestion(idx) {
+    state.currentQuestionIndex = idx;
+    state.typingBuffer = '';
+    const q = ROMAJI_TYPING_CHALLENGES[idx];
+    renderChallengePills();
+    document.getElementById('challengeCategoryBadge').textContent = q.category;
+    document.getElementById('challengeKanaText').textContent = q.kana;
+    document.getElementById('challengeMeaningText').textContent = '意味：' + q.meaning;
+    document.getElementById('challengeFeedbackBox').style.display = 'none';
+    updateTypingBufferUI();
+  }
+
+  // 物理キーボード入力サポート
+  document.addEventListener('keydown', function (e) {
+    if (state.mode !== 'challenge') return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (/^[a-zA-Z]$/.test(e.key)) {
+      e.preventDefault();
+      appendTypingChar(e.key.toLowerCase());
+    } else if (e.key === 'Backspace') {
+      e.preventDefault();
+      state.typingBuffer = state.typingBuffer.slice(0, -1);
+      playTone(420, 0.05);
+      updateTypingBufferUI();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      submitTypingCheck();
+    }
+  });
+
+  document.querySelectorAll('[data-style-mode]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      state.styleMode = btn.dataset.styleMode;
+      playTone(540, 0.06);
+      renderExplore();
+    });
+  });
+
+  document.getElementById('backspaceKeyBtn').addEventListener('click', function () {
+    state.typingBuffer = state.typingBuffer.slice(0, -1);
+    playTone(420, 0.05);
+    updateTypingBufferUI();
+  });
+
+  document.getElementById('clearKeyBtn').addEventListener('click', function () {
+    state.typingBuffer = '';
+    playTone(400, 0.05);
+    updateTypingBufferUI();
+  });
+
+  document.getElementById('checkTypingBtn').addEventListener('click', submitTypingCheck);
+
+  document.getElementById('tabExploreBtn').addEventListener('click', function () {
+    state.mode = 'explore';
+    document.getElementById('tabExploreBtn').classList.add('is-active');
+    document.getElementById('tabChallengeBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'block';
+    document.getElementById('panelChallenge').style.display = 'none';
+    playTone(520, 0.06);
+    renderExplore();
+  });
+
+  document.getElementById('tabChallengeBtn').addEventListener('click', function () {
+    state.mode = 'challenge';
+    document.getElementById('tabChallengeBtn').classList.add('is-active');
+    document.getElementById('tabExploreBtn').classList.remove('is-active');
+    document.getElementById('panelExplore').style.display = 'none';
+    document.getElementById('panelChallenge').style.display = 'block';
+    playTone(520, 0.06);
+    loadChallengeQuestion(state.currentQuestionIndex);
+  });
+
+  document.getElementById('challengeHintBtn').addEventListener('click', function () {
+    const q = ROMAJI_TYPING_CHALLENGES[state.currentQuestionIndex];
+    const fb = document.getElementById('challengeFeedbackBox');
+    fb.style.display = 'block';
+    fb.className = 'feedback-box is-ok';
+    fb.textContent = '💡 ヒント：' + q.hint;
+    playTone(600, 0.06);
+  });
+
+  document.getElementById('nextChallengeBtn').addEventListener('click', function () {
+    const nextIdx = (state.currentQuestionIndex + 1) % ROMAJI_TYPING_CHALLENGES.length;
+    playTone(560, 0.06);
+    loadChallengeQuestion(nextIdx);
+  });
+
+  document.getElementById('soundToggleBtn').addEventListener('click', function (e) {
+    state.soundEnabled = !state.soundEnabled;
+    safeStorage.setItem(STORAGE_KEY_SOUND, state.soundEnabled ? 'true' : 'false');
+    e.currentTarget.textContent = state.soundEnabled ? '🔊 音 オン' : '🔇 音 オフ';
+    e.currentTarget.setAttribute('aria-pressed', state.soundEnabled ? 'true' : 'false');
+  });
+
+  buildOnScreenKeyboard();
+  renderExplore();
+})();
+</script>
+</body>
+</html>

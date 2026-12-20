@@ -1,0 +1,2322 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏆 わくわく トーナメントメーカー（体育・お楽しみ会用）</title>
+  <style id="dynamicPrintStyle">
+    @page {
+      size: A4 landscape;
+      margin: 6mm;
+    }
+  </style>
+  <style>
+    /* ==========================================================================
+       基本デザインシステム（design_system.md 準拠・小学生＆先生向けUD設計）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #345EE0;
+      --color-primary-light: #EAF0FF;
+      --color-accent: #FFB547;
+      --color-accent-dark: #D48A1C;
+      --color-accent-light: #FFF6E5;
+      --color-success: #2EBD85;
+      --color-success-dark: #1F9164;
+      --color-danger: #EF4444;
+      --color-danger-dark: #C81E1E;
+      --color-bg: #F4F7FF;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-muted: #5B6478;
+      --color-border: #D6E0F5;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-card: 0 4px 16px rgba(30, 41, 59, 0.08);
+      --font-sans: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-size: 16px;
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .app-shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 14px;
+    }
+
+    button {
+      font-family: var(--font-sans);
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-weight: 800;
+      border-radius: var(--radius-md);
+      user-select: none;
+      transition: transform 0.1s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      min-height: 46px;
+      padding: 8px 14px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      box-shadow: 0 3px 0 var(--color-primary-dark);
+    }
+    .btn-success {
+      min-height: 46px;
+      padding: 8px 14px;
+      background: var(--color-success);
+      color: #FFFFFF;
+      font-size: 14.5px;
+      box-shadow: 0 3px 0 var(--color-success-dark);
+    }
+    .btn-accent {
+      min-height: 46px;
+      padding: 8px 14px;
+      background: var(--color-accent);
+      color: #1E293B;
+      font-size: 14.5px;
+      box-shadow: 0 3px 0 var(--color-accent-dark);
+    }
+    .btn-danger {
+      min-height: 44px;
+      padding: 8px 14px;
+      background: var(--color-danger);
+      color: #FFFFFF;
+      font-size: 14px;
+      box-shadow: 0 3px 0 var(--color-danger-dark);
+    }
+    .btn-ghost {
+      min-height: 42px;
+      padding: 6px 12px;
+      background: #F4F7FF;
+      color: var(--color-text);
+      border: 2px solid var(--color-border);
+      font-size: 13.5px;
+    }
+    .btn-ghost.active {
+      background: var(--color-primary);
+      color: #FFFFFF;
+      border-color: var(--color-primary-dark);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--color-text);
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 10px;
+      padding: 7px 10px;
+      min-height: 40px;
+    }
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(79, 124, 255, 0.18);
+    }
+
+    /* ヘッダー */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF4FF 100%);
+    }
+    .brand-area {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--color-accent-light);
+      border: 2px solid #FCD38D;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+    .brand-title {
+      margin: 0;
+      font-size: clamp(19px, 2.5vw, 24px);
+      font-weight: 900;
+      color: var(--color-primary-dark);
+    }
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+
+    /* メイン2カラムレイアウト */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 370px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+    .setup-column {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .board-column {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .toggle-2col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    /* チーム入力リスト */
+    .team-editor-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .team-editor-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 8px;
+      background: #F8FAFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+    }
+    .team-editor-top {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .team-num-badge {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #FFFFFF;
+      flex-shrink: 0;
+    }
+    .team-name-input {
+      flex: 1;
+      min-height: 36px;
+      padding: 4px 8px;
+      font-size: 14px;
+    }
+    .team-msg-input {
+      width: 100%;
+      min-height: 34px;
+      padding: 4px 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: #FFFFFF;
+      border-style: dashed;
+    }
+
+    /* ==========================================================================
+       トーナメント表キャンバス（統一仮想座標 1200×720 で線とカードが完全一致）
+       ========================================================================== */
+    .board-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 10px 14px;
+    }
+    .bracket-sheet {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 2.5px solid #1E293B;
+      padding-bottom: 6px;
+    }
+    .sheet-title {
+      margin: 0;
+      font-size: clamp(18px, 2.2vw, 24px);
+      font-weight: 900;
+      color: #0F172A;
+    }
+    .sheet-meta {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--color-text-muted);
+      white-space: nowrap;
+    }
+
+    /* 優勝バナー */
+    .champion-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #FFF7D6 0%, #FFE49E 100%);
+      border: 2.5px solid #F59E0B;
+      border-radius: 14px;
+      padding: 8px 16px;
+      text-align: center;
+      animation: popIn 0.35s ease;
+    }
+    .champion-banner.visible {
+      display: flex;
+    }
+    .champion-name {
+      font-size: 20px;
+      font-weight: 900;
+      color: #B45309;
+    }
+    .champion-msg {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #78350F;
+      background: rgba(255, 255, 255, 0.78);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+
+    /* 仮想座標ステージ */
+    .bracket-stage-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+    .bracket-stage {
+      position: relative;
+      width: 100%;
+      min-width: 760px;
+      aspect-ratio: 1200 / 700;
+      background: #FFFFFF;
+    }
+    .bracket-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .bracket-cards-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* チームスロットカード（1回戦出場枠） */
+    .team-slot-node {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #FFFFFF;
+      border: 2px solid #94A3B8;
+      border-radius: 10px;
+      padding: 3px 6px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      overflow: hidden;
+      transition: transform 0.2s ease, opacity 0.25s ease, border-color 0.2s ease;
+    }
+    .team-slot-node.winner-path {
+      border-color: var(--color-danger);
+      background: #FFF5F5;
+    }
+    .team-slot-node.hidden-reveal {
+      opacity: 0.14;
+      background: #F1F5F9;
+      border-style: dashed;
+    }
+    .team-slot-node.just-revealed {
+      border-color: var(--color-accent-dark);
+      background: #FFFBEB;
+      box-shadow: 0 0 0 4px rgba(255, 181, 71, 0.45);
+      z-index: 10;
+    }
+    .slot-name-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      width: 100%;
+    }
+    .slot-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .slot-team-name {
+      font-weight: 900;
+      color: #0F172A;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.2;
+    }
+    .slot-team-msg {
+      font-weight: 700;
+      color: #475569;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+      line-height: 1.15;
+    }
+
+    /* 試合ノード（タップして勝敗・スコアを入力） */
+    .match-node-btn {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: #FFFFFF;
+      border: 2px solid #64748B;
+      border-radius: 10px;
+      padding: 2px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      z-index: 4;
+      color: #1E293B;
+      line-height: 1.15;
+    }
+    .match-node-btn.ready {
+      border-color: var(--color-primary);
+      background: #F0F5FF;
+      box-shadow: 0 0 0 2px rgba(79, 124, 255, 0.2);
+    }
+    .match-node-btn.decided {
+      border-color: var(--color-danger);
+      background: #FFF5F5;
+    }
+    .match-node-btn.final-match {
+      border-width: 2.5px;
+      border-color: #D97706;
+      background: #FFFBEB;
+    }
+    .match-node-btn.final-match.decided {
+      border-color: #DC2626;
+      background: linear-gradient(135deg, #FFF7D6 0%, #FFE4E6 100%);
+    }
+    .match-node-btn.third-match {
+      border-style: dashed;
+      border-color: #64748B;
+      background: #F8FAFC;
+    }
+    .match-node-btn.third-match.decided {
+      border-style: solid;
+      border-color: #0D9488;
+      background: #F0FDFA;
+    }
+    .match-label-small {
+      font-size: 9px;
+      font-weight: 800;
+      color: #64748B;
+      white-space: nowrap;
+    }
+    .match-winner-text {
+      font-weight: 900;
+      color: #DC2626;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .match-score-pill {
+      font-size: 9.5px;
+      font-weight: 900;
+      color: #334155;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 0 4px;
+      border-radius: 4px;
+    }
+
+    /* 抽選発表バー */
+    .reveal-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .reveal-bar.visible {
+      display: flex;
+    }
+    .reveal-spotlight {
+      font-size: 15px;
+      font-weight: 900;
+      color: #92400E;
+    }
+
+    /* モーダル（試合結果入力・一括入力） */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1200;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 560px;
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 20px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.28);
+      animation: popIn 0.2s ease;
+    }
+    .vs-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .vs-team-card {
+      border: 2.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 12px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #F8FAFF;
+      text-align: center;
+    }
+    .vs-team-card.selected-winner {
+      border-color: var(--color-danger);
+      background: #FFF5F5;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.18);
+    }
+    .vs-team-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #0F172A;
+      word-break: break-word;
+    }
+    .vs-team-message {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+      background: #FFFFFF;
+      border: 1.5px dashed #CBD5E1;
+      border-radius: 8px;
+      padding: 4px 8px;
+      width: 100%;
+    }
+    .score-input-box {
+      width: 72px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 900;
+    }
+
+    /* 紙ふぶき演出レイヤー */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1400;
+      overflow: hidden;
+    }
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 11px;
+      height: 16px;
+      border-radius: 3px;
+      animation: confettiFall 2.6s linear forwards;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1E293B;
+      color: #FFFFFF;
+      padding: 12px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14.5px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      z-index: 1500;
+    }
+    .toast.visible {
+      opacity: 1;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.94); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(105vh) rotate(720deg); opacity: 0.2; }
+    }
+
+    /* ==========================================================================
+       A4 印刷／PDF書き出し専用スタイル（1枚に美しく収まる）
+       ========================================================================== */
+    @media print {
+      html, body {
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .top-header, .setup-column, .board-toolbar, .reveal-bar, .modal-backdrop, .toast, .confetti-layer {
+        display: none !important;
+      }
+      .app-shell {
+        max-width: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      .main-grid {
+        display: block !important;
+      }
+      .bracket-sheet {
+        border: none !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+      .bracket-stage-scroll {
+        overflow: visible !important;
+      }
+      .bracket-stage {
+        min-width: 0 !important;
+        width: 100% !important;
+      }
+    }
+
+    @media (max-width: 1020px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ヘッダー -->
+    <header class="card top-header">
+      <div class="brand-area">
+        <div class="brand-icon">🏆</div>
+        <div>
+          <h1 class="brand-title">わくわく トーナメントメーカー</h1>
+          <div style="font-size: 13px; font-weight: 800; color: var(--color-text-muted);">
+            体育のドッジボール・サッカー大会やお楽しみ会に！チーム数と名前・メッセージから自動作成
+          </div>
+        </div>
+      </div>
+
+      <div class="tool-group">
+        <button type="button" class="btn-ghost active" id="soundToggleBtn">🔊 効果音 ON</button>
+        <button type="button" class="btn-primary" id="printLandscapeBtn">🖨️ A4よこ印刷 / PDF</button>
+        <button type="button" class="btn-ghost" id="printPortraitBtn">🖨️ A4たて印刷</button>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- ===================================================================
+           左カラム：大会設定＆チーム・メッセージ入力パネル
+           =================================================================== -->
+      <aside class="setup-column">
+        <!-- ① 大会名＆チーム数 -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 10px;">
+          <div>
+            <div class="section-title">1️⃣ 大会タイトル</div>
+            <input type="text" id="tournamentTitleInput" class="form-input" style="width: 100%;" placeholder="例：4年1組 ドッジボール大会">
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div>
+              <div class="section-title">2️⃣ チーム数（3〜16）</div>
+              <select id="teamCountSelect" class="form-select" style="width: 100%;">
+                <option value="3">3チーム</option>
+                <option value="4">4チーム</option>
+                <option value="5">5チーム</option>
+                <option value="6">6チーム</option>
+                <option value="7">7チーム</option>
+                <option value="8" selected>8チーム</option>
+                <option value="9">9チーム</option>
+                <option value="10">10チーム</option>
+                <option value="11">11チーム</option>
+                <option value="12">12チーム</option>
+                <option value="13">13チーム</option>
+                <option value="14">14チーム</option>
+                <option value="15">15チーム</option>
+                <option value="16">16チーム</option>
+              </select>
+            </div>
+            <div>
+              <div class="section-title">表示レイアウト</div>
+              <select id="layoutModeSelect" class="form-select" style="width: 100%;">
+                <option value="split" selected>山型（左右→中央決勝）</option>
+                <option value="horizontal">横型（左→右へ勝ち上がり）</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; font-size: 13px; font-weight: 800;">
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="checkbox" id="chkThirdPlace" checked> 🥉 3位決定戦あり
+            </label>
+            <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
+              <input type="checkbox" id="chkShowMessages" checked> 💬 表にメッセージ表示
+            </label>
+          </div>
+        </div>
+
+        <!-- ② チーム名＆メッセージ入力 -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="section-title">
+            <span>3️⃣ チーム名 ＆ 意気込みメッセージ</span>
+            <button type="button" class="btn-ghost" id="openBulkInputBtn" style="min-height: 32px; padding: 3px 8px; font-size: 12px;">📋 一括入力</button>
+          </div>
+
+          <div class="tool-group" style="gap: 5px;">
+            <button type="button" class="btn-ghost" id="presetHanBtn" style="min-height: 32px; padding: 3px 8px; font-size: 12px;">1班〜N班</button>
+            <button type="button" class="btn-ghost" id="presetTeamBtn" style="min-height: 32px; padding: 3px 8px; font-size: 12px;">チームA〜</button>
+            <button type="button" class="btn-ghost" id="presetAnimalBtn" style="min-height: 32px; padding: 3px 8px; font-size: 12px;">どうぶつ名</button>
+          </div>
+
+          <div class="team-editor-list" id="teamEditorList"></div>
+        </div>
+
+        <!-- ③ トーナメント作成＆抽選ボタン -->
+        <div class="card" style="display: flex; flex-direction: column; gap: 8px;">
+          <div class="section-title">4️⃣ トーナメント表をつくる</div>
+          <button type="button" class="btn-accent" id="generateRandomBtn" style="min-height: 52px; font-size: 16px;">
+            🎲 くじびき抽選で自動作成！
+          </button>
+          <div class="toggle-2col">
+            <button type="button" class="btn-primary" id="generateOrderBtn" style="min-height: 44px; font-size: 13.5px;">
+              📋 入力順で作成
+            </button>
+            <button type="button" class="btn-success" id="startRevealModeBtn" style="min-height: 44px; font-size: 13.5px;">
+              🎉 ドキドキ発表
+            </button>
+          </div>
+          <button type="button" class="btn-ghost" id="resetResultsBtn" style="min-height: 40px; font-size: 13px; color: var(--color-danger-dark);">
+            🔄 試合結果だけリセット（組み合わせ維持）
+          </button>
+        </div>
+      </aside>
+
+      <!-- ===================================================================
+           右カラム：トーナメント表プレビュー＆試合進行ボード
+           =================================================================== -->
+      <main class="board-column">
+        <div class="card board-toolbar">
+          <div style="font-size: 13.5px; font-weight: 800; color: var(--color-text-muted);" id="boardHintLabel">
+            💡 試合カードをタップすると、勝ったチームの選択とスコア入力ができます
+          </div>
+          <div class="tool-group">
+            <span style="font-size: 13px; font-weight: 900; color: var(--color-primary-dark);" id="progressBadge">進行：0 / 7 試合</span>
+          </div>
+        </div>
+
+        <!-- ドキドキ抽選発表コントロールバー -->
+        <div class="reveal-bar" id="revealBar">
+          <div class="reveal-spotlight" id="revealSpotlightText">🎉 ドキドキ発表モード！ボタンを押して1チームずつ発表しよう！</div>
+          <div class="tool-group">
+            <button type="button" class="btn-accent" id="revealNextBtn" style="min-height: 42px;">🥁 つぎのチームを発表！</button>
+            <button type="button" class="btn-ghost" id="revealAllBtn" style="min-height: 42px;">すべて表示</button>
+          </div>
+        </div>
+
+        <!-- 印刷対象シート -->
+        <section class="bracket-sheet" id="bracketSheet">
+          <div class="sheet-header">
+            <h2 class="sheet-title" id="sheetTitleDisplay">4年1組 ドッジボール大会</h2>
+            <div class="sheet-meta" id="sheetMetaDisplay">全8チーム・トーナメント表</div>
+          </div>
+
+          <div class="champion-banner" id="championBanner">
+            <span style="font-size: 28px;">🏆</span>
+            <div>
+              <div class="champion-name" id="championNameDisplay">優勝：〇〇チーム！</div>
+              <div class="champion-msg" id="championMsgDisplay" style="display: none;"></div>
+            </div>
+            <span style="font-size: 28px;">🎉</span>
+          </div>
+
+          <div class="bracket-stage-scroll">
+            <div class="bracket-stage" id="bracketStage">
+              <svg class="bracket-svg" id="bracketSvg" viewBox="0 0 1200 700" preserveAspectRatio="none"></svg>
+              <div class="bracket-cards-layer" id="bracketCardsLayer"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- 試合結果入力モーダル（意気込みメッセージ付き対決画面） -->
+  <div class="modal-backdrop" id="matchModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0; font-size: 19px; color: var(--color-primary-dark);" id="matchModalTitle">⚔️ 第1試合のけっか入力</h2>
+        <button type="button" class="btn-ghost" id="matchModalCloseBtn" style="min-height: 36px;">✖</button>
+      </div>
+
+      <div class="vs-grid">
+        <!-- チームA -->
+        <div class="vs-team-card" id="modalTeamACard">
+          <div class="vs-team-title" id="modalTeamAName">チームA</div>
+          <div class="vs-team-message" id="modalTeamAMsg"></div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 12.5px; font-weight: 800; color: var(--color-text-muted);">得点</span>
+            <input type="text" inputmode="numeric" id="modalScoreAInput" class="form-input score-input-box" placeholder="-">
+          </div>
+          <button type="button" class="btn-primary" id="pickWinnerABtn" style="width: 100%;">🏆 こちらが勝ち！</button>
+        </div>
+
+        <div style="display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; color: #94A3B8;">VS</div>
+
+        <!-- チームB -->
+        <div class="vs-team-card" id="modalTeamBCard">
+          <div class="vs-team-title" id="modalTeamBName">チームB</div>
+          <div class="vs-team-message" id="modalTeamBMsg"></div>
+          <div style="display: flex; align-items: center; gap: 6px;">
+            <span style="font-size: 12.5px; font-weight: 800; color: var(--color-text-muted);">得点</span>
+            <input type="text" inputmode="numeric" id="modalScoreBInput" class="form-input score-input-box" placeholder="-">
+          </div>
+          <button type="button" class="btn-primary" id="pickWinnerBBtn" style="width: 100%;">🏆 こちらが勝ち！</button>
+        </div>
+      </div>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; border-top: 1.5px dashed var(--color-border); padding-top: 10px;">
+        <button type="button" class="btn-ghost" id="clearMatchWinnerBtn" style="color: var(--color-danger-dark);">🔄 この試合を未決に戻す</button>
+        <button type="button" class="btn-success" id="saveMatchScoreOnlyBtn">💾 スコアを保存して閉じる</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 一括入力モーダル -->
+  <div class="modal-backdrop" id="bulkModal" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <h2 style="margin: 0; font-size: 18px; color: var(--color-primary-dark);">📋 チーム名・メッセージを一括入力</h2>
+        <button type="button" class="btn-ghost" id="bulkModalCloseBtn" style="min-height: 36px;">✖</button>
+      </div>
+      <div style="font-size: 13px; font-weight: 700; color: var(--color-text-muted);">
+        1行に1チームを入力してください。カンマ（,）または読点（、）の後ろにメッセージも書けます。<br>
+        例：<code>1班, ぜったい優勝するぞ！</code>
+      </div>
+      <textarea id="bulkTextarea" class="form-textarea" rows="9" style="width: 100%; font-size: 14px;" placeholder="1班, ぜったい優勝するぞ！&#10;2班, チームワークで勝つ！&#10;3班, さいごまであきらめない！"></textarea>
+      <div style="display: flex; justify-content: flex-end; gap: 8px;">
+        <button type="button" class="btn-ghost" id="bulkCancelBtn">キャンセル</button>
+        <button type="button" class="btn-success" id="bulkApplyBtn">✅ この内容で反映する</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="confetti-layer" id="confettiLayer"></div>
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         1. 安全なストレージ・効果音・共通ユーティリティ
+         ======================================================================== */
+      const STORAGE_KEY = "wakuwaku_tournament_maker_v1";
+      const memoryStore = {};
+
+      function safeGetItem(key) {
+        try {
+          return window.localStorage.getItem(key);
+        } catch (err) {
+          return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : null;
+        }
+      }
+
+      function safeSetItem(key, val) {
+        memoryStore[key] = String(val);
+        try {
+          window.localStorage.setItem(key, String(val));
+        } catch (err) {}
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = tmp;
+        }
+        return copy;
+      }
+
+      // チームカラーパレット（最大16色・高視認性）
+      const TEAM_COLORS = [
+        "#EF4444", "#3B82F6", "#10B981", "#F59E0B",
+        "#8B5CF6", "#EC4899", "#06B6D4", "#84CC16",
+        "#F97316", "#6366F1", "#14B8A6", "#E11D48",
+        "#0284C7", "#65A30D", "#D97706", "#9333EA"
+      ];
+
+      const ANIMAL_PRESETS = [
+        { name: "ライオンチーム", message: "百獣の王のように勝つぞ！" },
+        { name: "チーターチーム", message: "スピード勝負でトップをめざす！" },
+        { name: "パンダチーム", message: "みんなで楽しくがんばろう！" },
+        { name: "ペンギンチーム", message: "チームワークはだれにも負けない！" },
+        { name: "イルカチーム", message: "ナイスパスをつないで優勝だ！" },
+        { name: "ドラゴンチーム", message: "全力パワーでつき進め！" },
+        { name: "うさぎチーム", message: "ぴょんと軽やかにかわすぞ！" },
+        { name: "くまチーム", message: "どっしり守って逆転だ！" },
+        { name: "ワシチーム", message: "ねらったゴールはのがさない！" },
+        { name: "コアラチーム", message: "笑顔いっぱい最後までファイト！" },
+        { name: "トラチーム", message: "気合じゅうぶん！絶対勝つ！" },
+        { name: "キリンチーム", message: "広いしやでチャンスを作るぞ！" },
+        { name: "フクロウチーム", message: "作戦ばっちりで勝利をつかむ！" },
+        { name: "ゾウチーム", message: "大きな声で応援しあおう！" },
+        { name: "カワウソチーム", message: "すばやい動きで点を入れるぞ！" },
+        { name: "フェニックス", message: "あきらめない心で優勝だ！" }
+      ];
+
+      // Web Audio API 効果音（オフライン動作・外部音源不要）
+      let audioCtx = null;
+      function playTone(freq, duration, type, volume, delaySec) {
+        if (!state.soundEnabled) return;
+        try {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          if (!audioCtx) audioCtx = new AudioContextClass();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          const now = audioCtx.currentTime + (delaySec || 0);
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = type || "triangle";
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(volume || 0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (err) {}
+      }
+
+      function playClickSfx() {
+        playTone(660, 0.08, "triangle", 0.12, 0);
+      }
+
+      function playRevealSfx() {
+        playTone(523.25, 0.09, "triangle", 0.14, 0);
+        playTone(659.25, 0.12, "triangle", 0.14, 0.07);
+      }
+
+      function playWinSfx() {
+        playTone(523.25, 0.1, "triangle", 0.14, 0);
+        playTone(659.25, 0.1, "triangle", 0.14, 0.08);
+        playTone(783.99, 0.18, "triangle", 0.16, 0.16);
+      }
+
+      function playChampionFanfare() {
+        const notes = [
+          { f: 523.25, d: 0.12, t: 0 },
+          { f: 659.25, d: 0.12, t: 0.11 },
+          { f: 783.99, d: 0.12, t: 0.22 },
+          { f: 1046.5, d: 0.35, t: 0.33 },
+          { f: 783.99, d: 0.12, t: 0.56 },
+          { f: 1046.5, d: 0.5, t: 0.68 }
+        ];
+        notes.forEach(function (n) {
+          playTone(n.f, n.d, "triangle", 0.16, n.t);
+        });
+      }
+
+      /* ========================================================================
+         2. トーナメント生成・シード公平配置・勝ち上がり純粋ロジック（単体検証対象）
+         ======================================================================== */
+
+      /**
+       * チーム数(3〜16)から必要な2のべき乗枠数(4/8/16)を返す
+       */
+      function getBracketSize(teamCount) {
+        const n = Math.max(3, Math.min(16, Number(teamCount) || 4));
+        if (n <= 4) return 4;
+        if (n <= 8) return 8;
+        return 16;
+      }
+
+      /**
+       * シード（不戦勝）を左右の山に公平分散させるための1回戦試合インデックス順を返す
+       */
+      function getFairMatchOrder(firstRoundMatchCount) {
+        if (firstRoundMatchCount === 2) return [0, 1];
+        if (firstRoundMatchCount === 4) return [0, 3, 2, 1];
+        if (firstRoundMatchCount === 8) return [0, 7, 4, 3, 2, 5, 6, 1];
+        const arr = [];
+        for (let i = 0; i < firstRoundMatchCount; i++) arr.push(i);
+        return arr;
+      }
+
+      /**
+       * チーム配列からトーナメントデータ構造を生成する
+       * @param {Array<{id:string, name:string, message:string, color:string}>} teams
+       * @param {boolean} randomize ランダム抽選するか
+       */
+      function buildTournamentData(teams, randomize) {
+        const validTeams = (teams || []).slice(0, 16);
+        const count = Math.max(3, validTeams.length);
+        const bracketSize = getBracketSize(count);
+        const totalRounds = Math.round(Math.log2(bracketSize));
+        const firstMatchCount = bracketSize / 2;
+        const byeCount = bracketSize - count;
+
+        const orderedTeams = randomize ? shuffleArray(validTeams) : validTeams.slice();
+
+        // 1回戦の各試合にシード(片側BYE)を公平分散して割り当てる
+        const fairOrder = getFairMatchOrder(firstMatchCount);
+        const byeMatchSet = new Set(fairOrder.slice(0, byeCount));
+
+        const rounds = [];
+        // 全ラウンドの空試合オブジェクトを作成
+        for (let r = 0; r < totalRounds; r++) {
+          const matchCnt = bracketSize / Math.pow(2, r + 1);
+          const roundMatches = [];
+          for (let i = 0; i < matchCnt; i++) {
+            roundMatches.push({
+              id: "r" + r + "_m" + i,
+              round: r,
+              index: i,
+              teamAId: null,
+              teamBId: null,
+              scoreA: "",
+              scoreB: "",
+              winnerId: null,
+              isBye: false
+            });
+          }
+          rounds.push(roundMatches);
+        }
+
+        // 1回戦スロットへのチーム配置
+        const slots = new Array(bracketSize).fill(null);
+        let cursor = 0;
+        for (let m = 0; m < firstMatchCount; m++) {
+          const matchObj = rounds[0][m];
+          if (byeMatchSet.has(m)) {
+            const team = orderedTeams[cursor++];
+            matchObj.teamAId = team ? team.id : null;
+            matchObj.teamBId = null;
+            matchObj.isBye = true;
+            matchObj.winnerId = matchObj.teamAId;
+            slots[m * 2] = matchObj.teamAId;
+            slots[m * 2 + 1] = null;
+          } else {
+            const tA = orderedTeams[cursor++];
+            const tB = orderedTeams[cursor++];
+            matchObj.teamAId = tA ? tA.id : null;
+            matchObj.teamBId = tB ? tB.id : null;
+            matchObj.isBye = false;
+            slots[m * 2] = matchObj.teamAId;
+            slots[m * 2 + 1] = matchObj.teamBId;
+          }
+        }
+
+        // 1回戦シード勝者を2回戦へ自動反映
+        for (let m = 0; m < firstMatchCount; m++) {
+          const matchObj = rounds[0][m];
+          if (matchObj.isBye && matchObj.winnerId && totalRounds > 1) {
+            const nextIdx = Math.floor(m / 2);
+            const nextMatch = rounds[1][nextIdx];
+            if (m % 2 === 0) {
+              nextMatch.teamAId = matchObj.winnerId;
+            } else {
+              nextMatch.teamBId = matchObj.winnerId;
+            }
+          }
+        }
+
+        return {
+          bracketSize: bracketSize,
+          totalRounds: totalRounds,
+          slots: slots,
+          rounds: rounds,
+          thirdPlaceMatch: {
+            id: "third_place",
+            round: -1,
+            index: 0,
+            teamAId: null,
+            teamBId: null,
+            scoreA: "",
+            scoreB: "",
+            winnerId: null,
+            isBye: false
+          }
+        };
+      }
+
+      /**
+       * 指定試合の勝者・スコアを更新し、次ラウンド＆3位決定戦へ安全に伝播させる
+       */
+      function applyMatchResult(tournament, roundIdx, matchIdx, winnerId, scoreA, scoreB) {
+        if (!tournament) return;
+
+        // 3位決定戦の場合
+        if (roundIdx === -1) {
+          const tm = tournament.thirdPlaceMatch;
+          tm.scoreA = scoreA !== undefined ? String(scoreA) : tm.scoreA;
+          tm.scoreB = scoreB !== undefined ? String(scoreB) : tm.scoreB;
+          tm.winnerId = winnerId || null;
+          return;
+        }
+
+        const match = tournament.rounds[roundIdx] && tournament.rounds[roundIdx][matchIdx];
+        if (!match || match.isBye) return;
+
+        const prevWinner = match.winnerId;
+        match.scoreA = scoreA !== undefined ? String(scoreA) : match.scoreA;
+        match.scoreB = scoreB !== undefined ? String(scoreB) : match.scoreB;
+        match.winnerId = winnerId || null;
+
+        // 勝者が変わった場合、後続ラウンドの旧勝者をカスケードクリアしてから新勝者を反映
+        if (prevWinner !== match.winnerId) {
+          propagateWinnerForward(tournament, roundIdx, matchIdx, match.winnerId);
+        }
+        syncThirdPlaceMatch(tournament);
+      }
+
+      function propagateWinnerForward(tournament, roundIdx, matchIdx, newWinnerId) {
+        if (roundIdx + 1 >= tournament.totalRounds) return;
+        const nextRound = roundIdx + 1;
+        const nextMatchIdx = Math.floor(matchIdx / 2);
+        const nextMatch = tournament.rounds[nextRound][nextMatchIdx];
+        const isTopSlot = matchIdx % 2 === 0;
+
+        if (isTopSlot) {
+          nextMatch.teamAId = newWinnerId || null;
+        } else {
+          nextMatch.teamBId = newWinnerId || null;
+        }
+
+        // 次試合の既存結果が不整合になるためリセットし、さらに先へ伝播
+        if (nextMatch.winnerId && nextMatch.winnerId !== nextMatch.teamAId && nextMatch.winnerId !== nextMatch.teamBId) {
+          nextMatch.winnerId = null;
+          nextMatch.scoreA = "";
+          nextMatch.scoreB = "";
+          propagateWinnerForward(tournament, nextRound, nextMatchIdx, null);
+        } else if (!nextMatch.teamAId || !nextMatch.teamBId) {
+          if (nextMatch.winnerId) {
+            nextMatch.winnerId = null;
+            nextMatch.scoreA = "";
+            nextMatch.scoreB = "";
+            propagateWinnerForward(tournament, nextRound, nextMatchIdx, null);
+          }
+        }
+      }
+
+      /**
+       * 準決勝（決勝の1つ前のラウンド）の敗者を3位決定戦へ自動同期する
+       */
+      function syncThirdPlaceMatch(tournament) {
+        if (!tournament || tournament.totalRounds < 2) return;
+        const semiRoundIdx = tournament.totalRounds - 2;
+        const semi0 = tournament.rounds[semiRoundIdx][0];
+        const semi1 = tournament.rounds[semiRoundIdx][1];
+        const tm = tournament.thirdPlaceMatch;
+
+        function getLoserId(m) {
+          if (!m || !m.winnerId || !m.teamAId || !m.teamBId) return null;
+          return m.winnerId === m.teamAId ? m.teamBId : m.teamAId;
+        }
+
+        const newA = getLoserId(semi0);
+        const newB = getLoserId(semi1);
+        if (tm.teamAId !== newA || tm.teamBId !== newB) {
+          tm.teamAId = newA;
+          tm.teamBId = newB;
+          if (tm.winnerId && tm.winnerId !== newA && tm.winnerId !== newB) {
+            tm.winnerId = null;
+            tm.scoreA = "";
+            tm.scoreB = "";
+          }
+        }
+      }
+
+      /**
+       * 組み合わせを維持したまま、試合結果とスコアだけをリセットする
+       */
+      function resetTournamentResults(tournament) {
+        if (!tournament) return;
+        for (let r = 0; r < tournament.totalRounds; r++) {
+          tournament.rounds[r].forEach(function (m) {
+            if (r === 0 && m.isBye) {
+              m.winnerId = m.teamAId;
+              m.scoreA = "";
+              m.scoreB = "";
+            } else {
+              m.winnerId = null;
+              m.scoreA = "";
+              m.scoreB = "";
+              if (r > 0) {
+                m.teamAId = null;
+                m.teamBId = null;
+              }
+            }
+          });
+        }
+        // 1回戦シード勝者を2回戦へ再セット
+        if (tournament.totalRounds > 1) {
+          tournament.rounds[0].forEach(function (m, idx) {
+            if (m.isBye && m.winnerId) {
+              const nextM = tournament.rounds[1][Math.floor(idx / 2)];
+              if (idx % 2 === 0) nextM.teamAId = m.winnerId;
+              else nextM.teamBId = m.winnerId;
+            }
+          });
+        }
+        const tm = tournament.thirdPlaceMatch;
+        tm.teamAId = null;
+        tm.teamBId = null;
+        tm.scoreA = "";
+        tm.scoreB = "";
+        tm.winnerId = null;
+      }
+
+      /**
+       * 改行テキスト（「チーム名, メッセージ」形式対応）を解析する
+       */
+      function parseBulkTeamText(rawText) {
+        const lines = String(rawText || "").split(/\r?\n/);
+        const parsed = [];
+        lines.forEach(function (line) {
+          const clean = line.trim();
+          if (!clean) return;
+          const parts = clean.split(/[\t,、]+/);
+          const name = (parts[0] || "").trim();
+          const message = parts.slice(1).join("、").trim();
+          if (name) {
+            parsed.push({ name: name, message: message });
+          }
+        });
+        return parsed.slice(0, 16);
+      }
+
+      /* ========================================================================
+         3. アプリ状態管理＆永続化
+         ======================================================================== */
+      function createDefaultTeams(count, presetType) {
+        const n = Math.max(3, Math.min(16, Number(count) || 8));
+        const list = [];
+        for (let i = 0; i < n; i++) {
+          let name = (i + 1) + "班";
+          let message = "";
+          if (presetType === "alpha") {
+            name = "チーム" + String.fromCharCode(65 + i);
+            message = "力を合わせてがんばるぞ！";
+          } else if (presetType === "animal") {
+            const p = ANIMAL_PRESETS[i % ANIMAL_PRESETS.length];
+            name = p.name;
+            message = p.message;
+          } else {
+            const sampleMsgs = [
+              "ぜったい優勝するぞ！",
+              "みんなで力を合わせて勝つ！",
+              "さいごまであきらめない！",
+              "ナイスプレーでがんばろう！",
+              "えがおで楽しく戦うぞ！",
+              "チームワークは一番だ！",
+              "全力パワーでいくぞ！",
+              "おたがい応援しあおう！"
+            ];
+            message = sampleMsgs[i % sampleMsgs.length];
+          }
+          list.push({
+            id: "team_" + (i + 1),
+            name: name,
+            message: message,
+            color: TEAM_COLORS[i % TEAM_COLORS.length]
+          });
+        }
+        return list;
+      }
+
+      function createInitialState() {
+        const teams = createDefaultTeams(8, "han");
+        return {
+          title: "4年1組 ドッジボール大会",
+          teamCount: 8,
+          layoutMode: "split", // "split" | "horizontal"
+          showThirdPlace: true,
+          showMessages: true,
+          soundEnabled: true,
+          teams: teams,
+          tournament: buildTournamentData(teams, false),
+          revealActive: false,
+          revealOrder: [],
+          revealedCount: 0
+        };
+      }
+
+      let state = createInitialState();
+
+      function loadState() {
+        try {
+          const raw = safeGetItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.teams) && parsed.teams.length >= 3 && parsed.tournament) {
+              state = Object.assign(createInitialState(), parsed);
+              state.revealActive = false;
+            }
+          }
+        } catch (err) {}
+      }
+
+      function saveState() {
+        try {
+          const toSave = {
+            title: state.title,
+            teamCount: state.teamCount,
+            layoutMode: state.layoutMode,
+            showThirdPlace: state.showThirdPlace,
+            showMessages: state.showMessages,
+            soundEnabled: state.soundEnabled,
+            teams: state.teams,
+            tournament: state.tournament
+          };
+          safeSetItem(STORAGE_KEY, JSON.stringify(toSave));
+        } catch (err) {}
+      }
+
+      loadState();
+
+      function getTeamById(teamId) {
+        if (!teamId) return null;
+        return state.teams.find(function (t) { return t.id === teamId; }) || null;
+      }
+
+      /* ========================================================================
+         4. DOM参照＆演出ユーティリティ
+         ======================================================================== */
+      const el = {
+        dynamicPrintStyle: document.getElementById("dynamicPrintStyle"),
+        soundToggleBtn: document.getElementById("soundToggleBtn"),
+        printLandscapeBtn: document.getElementById("printLandscapeBtn"),
+        printPortraitBtn: document.getElementById("printPortraitBtn"),
+        tournamentTitleInput: document.getElementById("tournamentTitleInput"),
+        teamCountSelect: document.getElementById("teamCountSelect"),
+        layoutModeSelect: document.getElementById("layoutModeSelect"),
+        chkThirdPlace: document.getElementById("chkThirdPlace"),
+        chkShowMessages: document.getElementById("chkShowMessages"),
+        openBulkInputBtn: document.getElementById("openBulkInputBtn"),
+        presetHanBtn: document.getElementById("presetHanBtn"),
+        presetTeamBtn: document.getElementById("presetTeamBtn"),
+        presetAnimalBtn: document.getElementById("presetAnimalBtn"),
+        teamEditorList: document.getElementById("teamEditorList"),
+        generateRandomBtn: document.getElementById("generateRandomBtn"),
+        generateOrderBtn: document.getElementById("generateOrderBtn"),
+        startRevealModeBtn: document.getElementById("startRevealModeBtn"),
+        resetResultsBtn: document.getElementById("resetResultsBtn"),
+        boardHintLabel: document.getElementById("boardHintLabel"),
+        progressBadge: document.getElementById("progressBadge"),
+        revealBar: document.getElementById("revealBar"),
+        revealSpotlightText: document.getElementById("revealSpotlightText"),
+        revealNextBtn: document.getElementById("revealNextBtn"),
+        revealAllBtn: document.getElementById("revealAllBtn"),
+        sheetTitleDisplay: document.getElementById("sheetTitleDisplay"),
+        sheetMetaDisplay: document.getElementById("sheetMetaDisplay"),
+        championBanner: document.getElementById("championBanner"),
+        championNameDisplay: document.getElementById("championNameDisplay"),
+        championMsgDisplay: document.getElementById("championMsgDisplay"),
+        bracketStage: document.getElementById("bracketStage"),
+        bracketSvg: document.getElementById("bracketSvg"),
+        bracketCardsLayer: document.getElementById("bracketCardsLayer"),
+        matchModal: document.getElementById("matchModal"),
+        matchModalTitle: document.getElementById("matchModalTitle"),
+        matchModalCloseBtn: document.getElementById("matchModalCloseBtn"),
+        modalTeamACard: document.getElementById("modalTeamACard"),
+        modalTeamAName: document.getElementById("modalTeamAName"),
+        modalTeamAMsg: document.getElementById("modalTeamAMsg"),
+        modalScoreAInput: document.getElementById("modalScoreAInput"),
+        pickWinnerABtn: document.getElementById("pickWinnerABtn"),
+        modalTeamBCard: document.getElementById("modalTeamBCard"),
+        modalTeamBName: document.getElementById("modalTeamBName"),
+        modalTeamBMsg: document.getElementById("modalTeamBMsg"),
+        modalScoreBInput: document.getElementById("modalScoreBInput"),
+        pickWinnerBBtn: document.getElementById("pickWinnerBBtn"),
+        clearMatchWinnerBtn: document.getElementById("clearMatchWinnerBtn"),
+        saveMatchScoreOnlyBtn: document.getElementById("saveMatchScoreOnlyBtn"),
+        bulkModal: document.getElementById("bulkModal"),
+        bulkModalCloseBtn: document.getElementById("bulkModalCloseBtn"),
+        bulkTextarea: document.getElementById("bulkTextarea"),
+        bulkCancelBtn: document.getElementById("bulkCancelBtn"),
+        bulkApplyBtn: document.getElementById("bulkApplyBtn"),
+        confettiLayer: document.getElementById("confettiLayer"),
+        toastBox: document.getElementById("toastBox")
+      };
+
+      let toastTimer = null;
+      function showToast(msg) {
+        el.toastBox.textContent = msg;
+        el.toastBox.classList.add("visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.toastBox.classList.remove("visible");
+        }, 2400);
+      }
+
+      function launchConfetti() {
+        el.confettiLayer.innerHTML = "";
+        for (let i = 0; i < 48; i++) {
+          const piece = document.createElement("div");
+          piece.className = "confetti-piece";
+          piece.style.left = (Math.random() * 100) + "%";
+          piece.style.backgroundColor = TEAM_COLORS[i % TEAM_COLORS.length];
+          piece.style.animationDelay = (Math.random() * 0.6) + "s";
+          piece.style.animationDuration = (2.0 + Math.random() * 1.2) + "s";
+          el.confettiLayer.appendChild(piece);
+        }
+        setTimeout(function () {
+          el.confettiLayer.innerHTML = "";
+        }, 3600);
+      }
+
+      /* ========================================================================
+         5. トーナメント座標計算 ＆ SVG＋HTML描画（山型＆横型）
+         ======================================================================== */
+      const STAGE_W = 1200;
+      const STAGE_H = 700;
+
+      /**
+       * 仮想座標(1200×700)上で全チーム枠・試合ノード・コネクタ線の座標を算出する
+       */
+      function computeBracketGeometry(tournament, layoutMode, showThirdPlace) {
+        const size = tournament.bracketSize; // 4, 8, 16
+        const totalRounds = tournament.totalRounds; // 2, 3, 4
+        const nodes = [];
+        const matchNodes = [];
+        const lines = [];
+
+        if (layoutMode === "horizontal") {
+          // 横型（左→右）：左端にチーム枠、右へ各ラウンドの試合ノード
+          const slotW = size >= 16 ? 170 : 196;
+          const slotH = size >= 16 ? 38 : (size >= 8 ? 64 : 94);
+          const slotCenterX = 10 + slotW / 2;
+          const rightMargin = 80;
+          const usableW = STAGE_W - (slotCenterX + slotW / 2) - rightMargin;
+          const roundStepX = usableW / totalRounds;
+
+          // 各スロットのY座標
+          const topPad = 28;
+          const bottomPad = showThirdPlace ? 96 : 28;
+          const usableH = STAGE_H - topPad - bottomPad;
+          const slotPositions = [];
+
+          for (let s = 0; s < size; s++) {
+            const y = topPad + (usableH / size) * (s + 0.5);
+            slotPositions.push({ x: slotCenterX, y: y, rightX: slotCenterX + slotW / 2 });
+            if (tournament.slots[s]) {
+              nodes.push({
+                slotIndex: s,
+                teamId: tournament.slots[s],
+                x: slotCenterX,
+                y: y,
+                w: slotW,
+                h: slotH
+              });
+            }
+          }
+
+          // 各ラウンドの試合位置
+          const roundCoords = [];
+          for (let r = 0; r < totalRounds; r++) {
+            const matchCnt = tournament.rounds[r].length;
+            const cx = slotCenterX + slotW / 2 + roundStepX * (r + 0.65);
+            const mw = r === totalRounds - 1 ? 150 : (size >= 16 ? 118 : 134);
+            const mh = r === totalRounds - 1 ? 60 : (size >= 16 ? 40 : 48);
+            const coords = [];
+
+            for (let i = 0; i < matchCnt; i++) {
+              const m = tournament.rounds[r][i];
+              let yA, yB, xA, xB;
+              if (r === 0) {
+                yA = slotPositions[i * 2].y;
+                yB = slotPositions[i * 2 + 1].y;
+                xA = slotPositions[i * 2].rightX;
+                xB = slotPositions[i * 2 + 1].rightX;
+              } else {
+                const prevA = roundCoords[r - 1][i * 2];
+                const prevB = roundCoords[r - 1][i * 2 + 1];
+                yA = prevA.y;
+                yB = prevB.y;
+                xA = prevA.outX;
+                xB = prevB.outX;
+              }
+              const cy = (yA + yB) / 2;
+
+              // 1回戦シード（不戦勝）の場合は1回戦ノードを出さず、チーム枠から直接2回戦へ接続
+              if (r === 0 && m.isBye) {
+                coords.push({ x: slotCenterX, y: yA, outX: xA, isByePassthrough: true, teamId: m.winnerId });
+                continue;
+              }
+
+              const inX = cx - mw / 2;
+              const outX = cx + mw / 2;
+              const midX = (Math.max(xA, xB) + inX) / 2;
+
+              const winA = m.winnerId && m.winnerId === m.teamAId;
+              const winB = m.winnerId && m.winnerId === m.teamBId;
+              // 2回戦以降でシード通過してきたチームが勝った場合も赤線
+              lines.push({ x1: xA, y1: yA, x2: midX, y2: yA, active: Boolean(winA) });
+              lines.push({ x1: midX, y1: yA, x2: midX, y2: cy, active: Boolean(winA) });
+              lines.push({ x1: xB, y1: yB, x2: midX, y2: yB, active: Boolean(winB) });
+              lines.push({ x1: midX, y1: yB, x2: midX, y2: cy, active: Boolean(winB) });
+              lines.push({ x1: midX, y1: cy, x2: inX, y2: cy, active: Boolean(m.winnerId) });
+
+              coords.push({ x: cx, y: cy, outX: outX });
+              matchNodes.push({
+                match: m,
+                x: cx,
+                y: cy,
+                w: mw,
+                h: mh,
+                isFinal: r === totalRounds - 1,
+                isThird: false
+              });
+            }
+            roundCoords.push(coords);
+          }
+
+          if (showThirdPlace && totalRounds >= 2) {
+            matchNodes.push({
+              match: tournament.thirdPlaceMatch,
+              x: STAGE_W - 140,
+              y: STAGE_H - 44,
+              w: 220,
+              h: 56,
+              isFinal: false,
+              isThird: true
+            });
+          }
+
+          return { nodes: nodes, matchNodes: matchNodes, lines: lines };
+        }
+
+        /* --------------------------------------------------------------------
+           山型レイアウト（左右から中央の決勝へ勝ち上がる・体育大会定番スタイル）
+           -------------------------------------------------------------------- */
+        const halfSize = size / 2; // 左半分のスロット数（2, 4, 8）
+        const sideRounds = totalRounds - 1; // 片側のラウンド数（1, 2, 3）
+        const slotW = size >= 16 ? 154 : (size >= 8 ? 178 : 206);
+        const slotH = size >= 16 ? 68 : (size >= 8 ? 96 : 120);
+        const leftSlotX = 8 + slotW / 2;
+        const rightSlotX = STAGE_W - 8 - slotW / 2;
+        const centerX = STAGE_W / 2;
+        const finalW = 166;
+        const finalH = 74;
+
+        const topPad = 24;
+        const bottomPad = 24;
+        const usableH = STAGE_H - topPad - bottomPad;
+
+        // 左翼(side=0) と 右翼(side=1) を対称に配置
+        const sideFinalInputs = [null, null];
+
+        for (let side = 0; side < 2; side++) {
+          const isLeft = side === 0;
+          const slotCenterX = isLeft ? leftSlotX : rightSlotX;
+          const slotEdgeX = isLeft ? (slotCenterX + slotW / 2) : (slotCenterX - slotW / 2);
+          const finalEdgeX = isLeft ? (centerX - finalW / 2) : (centerX + finalW / 2);
+          const spanX = Math.abs(finalEdgeX - slotEdgeX);
+          const dir = isLeft ? 1 : -1;
+
+          const slotCoords = [];
+          for (let localS = 0; localS < halfSize; localS++) {
+            const globalS = side * halfSize + localS;
+            const y = topPad + (usableH / halfSize) * (localS + 0.5);
+            slotCoords.push({ x: slotCenterX, y: y, edgeX: slotEdgeX });
+            if (tournament.slots[globalS]) {
+              nodes.push({
+                slotIndex: globalS,
+                teamId: tournament.slots[globalS],
+                x: slotCenterX,
+                y: y,
+                w: slotW,
+                h: slotH
+              });
+            }
+          }
+
+          const sideRoundCoords = [];
+          for (let r = 0; r < sideRounds; r++) {
+            const localMatchCnt = halfSize / Math.pow(2, r + 1);
+            const roundOffset = side * localMatchCnt;
+            const stepRatio = (r + 0.55) / (sideRounds + 0.15);
+            const cx = slotEdgeX + dir * spanX * stepRatio;
+            const mw = size >= 16 ? 104 : (size >= 8 ? 124 : 138);
+            const mh = size >= 16 ? 44 : 52;
+            const coords = [];
+
+            for (let li = 0; li < localMatchCnt; li++) {
+              const globalMIdx = roundOffset + li;
+              const m = tournament.rounds[r][globalMIdx];
+              let yA, yB, xA, xB;
+              if (r === 0) {
+                yA = slotCoords[li * 2].y;
+                yB = slotCoords[li * 2 + 1].y;
+                xA = slotCoords[li * 2].edgeX;
+                xB = slotCoords[li * 2 + 1].edgeX;
+              } else {
+                const pA = sideRoundCoords[r - 1][li * 2];
+                const pB = sideRoundCoords[r - 1][li * 2 + 1];
+                yA = pA.y;
+                yB = pB.y;
+                xA = pA.outX;
+                xB = pB.outX;
+              }
+              const cy = (yA + yB) / 2;
+
+              if (r === 0 && m.isBye) {
+                coords.push({ x: slotCenterX, y: yA, outX: xA, isByePassthrough: true });
+                continue;
+              }
+
+              const inX = cx - dir * (mw / 2);
+              const outX = cx + dir * (mw / 2);
+              const baseEdge = isLeft ? Math.max(xA, xB) : Math.min(xA, xB);
+              const midX = (baseEdge + inX) / 2;
+
+              const winA = Boolean(m.winnerId && m.winnerId === m.teamAId);
+              const winB = Boolean(m.winnerId && m.winnerId === m.teamBId);
+
+              lines.push({ x1: xA, y1: yA, x2: midX, y2: yA, active: winA });
+              lines.push({ x1: midX, y1: yA, x2: midX, y2: cy, active: winA });
+              lines.push({ x1: xB, y1: yB, x2: midX, y2: yB, active: winB });
+              lines.push({ x1: midX, y1: yB, x2: midX, y2: cy, active: winB });
+              lines.push({ x1: midX, y1: cy, x2: inX, y2: cy, active: Boolean(m.winnerId) });
+
+              coords.push({ x: cx, y: cy, outX: outX });
+              matchNodes.push({
+                match: m,
+                x: cx,
+                y: cy,
+                w: mw,
+                h: mh,
+                isFinal: false,
+                isThird: false
+              });
+            }
+            sideRoundCoords.push(coords);
+          }
+
+          sideFinalInputs[side] = sideRoundCoords[sideRounds - 1][0];
+        }
+
+        // 中央の決勝戦ノード＆接続線
+        const finalMatch = tournament.rounds[totalRounds - 1][0];
+        const finalY = showThirdPlace ? STAGE_H * 0.42 : STAGE_H * 0.5;
+        const leftIn = sideFinalInputs[0];
+        const rightIn = sideFinalInputs[1];
+        const winLeft = Boolean(finalMatch.winnerId && finalMatch.winnerId === finalMatch.teamAId);
+        const winRight = Boolean(finalMatch.winnerId && finalMatch.winnerId === finalMatch.teamBId);
+
+        const leftFinalEdge = centerX - finalW / 2;
+        const rightFinalEdge = centerX + finalW / 2;
+        const leftMid = (leftIn.outX + leftFinalEdge) / 2;
+        const rightMid = (rightIn.outX + rightFinalEdge) / 2;
+
+        lines.push({ x1: leftIn.outX, y1: leftIn.y, x2: leftMid, y2: leftIn.y, active: winLeft });
+        lines.push({ x1: leftMid, y1: leftIn.y, x2: leftMid, y2: finalY, active: winLeft });
+        lines.push({ x1: leftMid, y1: finalY, x2: leftFinalEdge, y2: finalY, active: winLeft });
+
+        lines.push({ x1: rightIn.outX, y1: rightIn.y, x2: rightMid, y2: rightIn.y, active: winRight });
+        lines.push({ x1: rightMid, y1: rightIn.y, x2: rightMid, y2: finalY, active: winRight });
+        lines.push({ x1: rightMid, y1: finalY, x2: rightFinalEdge, y2: finalY, active: winRight });
+
+        matchNodes.push({
+          match: finalMatch,
+          x: centerX,
+          y: finalY,
+          w: finalW,
+          h: finalH,
+          isFinal: true,
+          isThird: false
+        });
+
+        // 3位決定戦（中央下部に配置）
+        if (showThirdPlace && totalRounds >= 2) {
+          matchNodes.push({
+            match: tournament.thirdPlaceMatch,
+            x: centerX,
+            y: STAGE_H * 0.78,
+            w: 176,
+            h: 64,
+            isFinal: false,
+            isThird: true
+          });
+        }
+
+        return { nodes: nodes, matchNodes: matchNodes, lines: lines };
+      }
+
+      /**
+       * ラウンド番号から見やすい日本語ラベルを返す
+       */
+      function getMatchLabel(match, totalRounds) {
+        if (match.round === -1) return "🥉 3位決定戦";
+        if (match.round === totalRounds - 1) return "🏆 決勝戦";
+        if (match.round === totalRounds - 2) return "準決勝 " + (match.index + 1);
+        return (match.round + 1) + "回戦-" + (match.index + 1);
+      }
+
+      /**
+       * あるチームが1勝以上している（赤線ハイライト対象）か判定する
+       */
+      function hasTeamWonAnyMatch(tournament, teamId) {
+        if (!teamId || !tournament) return false;
+        for (let r = 0; r < tournament.totalRounds; r++) {
+          for (let i = 0; i < tournament.rounds[r].length; i++) {
+            const m = tournament.rounds[r][i];
+            if (!m.isBye && m.winnerId === teamId) return true;
+          }
+        }
+        return false;
+      }
+
+      function renderBracketBoard() {
+        const t = state.tournament;
+        if (!t) return;
+
+        el.sheetTitleDisplay.textContent = state.title || "トーナメント表";
+        el.sheetMetaDisplay.textContent = "全" + state.teams.length + "チーム・" +
+          (state.layoutMode === "horizontal" ? "横型" : "山型") +
+          (state.showThirdPlace ? "（3位決定戦あり）" : "");
+
+        // 進行状況カウント
+        let totalPlayable = 0;
+        let finishedCount = 0;
+        for (let r = 0; r < t.totalRounds; r++) {
+          t.rounds[r].forEach(function (m) {
+            if (!m.isBye) {
+              totalPlayable++;
+              if (m.winnerId) finishedCount++;
+            }
+          });
+        }
+        if (state.showThirdPlace && t.totalRounds >= 2) {
+          totalPlayable++;
+          if (t.thirdPlaceMatch.winnerId) finishedCount++;
+        }
+        el.progressBadge.textContent = "進行：" + finishedCount + " / " + totalPlayable + " 試合";
+
+        // 優勝バナー更新
+        const finalMatch = t.rounds[t.totalRounds - 1][0];
+        const champTeam = finalMatch && finalMatch.winnerId ? getTeamById(finalMatch.winnerId) : null;
+        if (champTeam) {
+          el.championBanner.classList.add("visible");
+          el.championNameDisplay.textContent = "優勝：" + champTeam.name + "！";
+          if (champTeam.message) {
+            el.championMsgDisplay.textContent = "「" + champTeam.message + "」";
+            el.championMsgDisplay.style.display = "inline-block";
+          } else {
+            el.championMsgDisplay.style.display = "none";
+          }
+        } else {
+          el.championBanner.classList.remove("visible");
+        }
+
+        // ドキドキ発表バー制御
+        if (state.revealActive) {
+          el.revealBar.classList.add("visible");
+          const remain = state.revealOrder.length - state.revealedCount;
+          el.revealNextBtn.disabled = remain <= 0;
+          if (state.revealedCount === 0) {
+            el.revealSpotlightText.textContent = "🎉 ドキドキ発表モード！「つぎのチームを発表」を押してね（残り " + remain + "チーム）";
+          } else if (remain > 0) {
+            const lastSlot = state.revealOrder[state.revealedCount - 1];
+            const lastTeam = getTeamById(t.slots[lastSlot]);
+            el.revealSpotlightText.textContent = "✨ " + (lastTeam ? lastTeam.name : "") +
+              (lastTeam && lastTeam.message ? ("「" + lastTeam.message + "」") : "") +
+              " が決まりました！（残り " + remain + "チーム）";
+          } else {
+            el.revealSpotlightText.textContent = "🎊 全チームの組み合わせが発表されました！試合を始めよう！";
+          }
+        } else {
+          el.revealBar.classList.remove("visible");
+        }
+
+        // 座標計算
+        const geom = computeBracketGeometry(t, state.layoutMode, state.showThirdPlace);
+
+        // 背面SVG線の描画（未確定線を先に描き、赤色の勝ち上がり線を上から重ねる）
+        const inactiveLines = geom.lines.filter(function (ln) { return !ln.active; });
+        const activeLines = geom.lines.filter(function (ln) { return ln.active; });
+
+        let svgHtml = "";
+        inactiveLines.forEach(function (ln) {
+          svgHtml += '<line x1="' + ln.x1.toFixed(1) + '" y1="' + ln.y1.toFixed(1) +
+            '" x2="' + ln.x2.toFixed(1) + '" y2="' + ln.y2.toFixed(1) +
+            '" stroke="#94A3B8" stroke-width="2.6" stroke-linecap="round" />';
+        });
+        activeLines.forEach(function (ln) {
+          svgHtml += '<line x1="' + ln.x1.toFixed(1) + '" y1="' + ln.y1.toFixed(1) +
+            '" x2="' + ln.x2.toFixed(1) + '" y2="' + ln.y2.toFixed(1) +
+            '" stroke="#EF4444" stroke-width="4.5" stroke-linecap="round" />';
+        });
+        el.bracketSvg.innerHTML = svgHtml;
+
+        // 前面HTMLカードの描画
+        const revealedSet = new Set(state.revealActive ? state.revealOrder.slice(0, state.revealedCount) : []);
+        const latestSlot = state.revealActive && state.revealedCount > 0 ? state.revealOrder[state.revealedCount - 1] : -1;
+        const isDense = t.bracketSize >= 16;
+
+        let cardsHtml = "";
+
+        // 1. チーム枠ノード
+        geom.nodes.forEach(function (nd) {
+          const team = getTeamById(nd.teamId);
+          if (!team) return;
+          const isHidden = state.revealActive && !revealedSet.has(nd.slotIndex);
+          const isLatest = state.revealActive && nd.slotIndex === latestSlot;
+          const isWon = hasTeamWonAnyMatch(t, team.id);
+
+          const leftPct = (nd.x / STAGE_W) * 100;
+          const topPct = (nd.y / STAGE_H) * 100;
+          const widthPct = (nd.w / STAGE_W) * 100;
+          const heightPct = (nd.h / STAGE_H) * 100;
+
+          const nameFontPx = isDense ? 12 : (t.bracketSize >= 8 ? 14 : 16);
+          const msgFontPx = isDense ? 9.5 : 11;
+
+          cardsHtml +=
+            '<div class="team-slot-node' + (isWon ? ' winner-path' : '') + (isHidden ? ' hidden-reveal' : '') + (isLatest ? ' just-revealed' : '') + '"' +
+            ' style="left:' + leftPct.toFixed(2) + '%; top:' + topPct.toFixed(2) + '%; width:' + widthPct.toFixed(2) + '%; height:' + heightPct.toFixed(2) + '%;">' +
+              (isHidden
+                ? '<div class="slot-team-name" style="font-size:' + nameFontPx + 'px; color:#94A3B8;">？？？</div>'
+                : ('<div class="slot-name-row">' +
+                    '<span class="slot-dot" style="background:' + escapeHtml(team.color) + ';"></span>' +
+                    '<span class="slot-team-name" style="font-size:' + nameFontPx + 'px;">' + escapeHtml(team.name) + '</span>' +
+                  '</div>' +
+                  (state.showMessages && team.message
+                    ? '<div class="slot-team-msg" style="font-size:' + msgFontPx + 'px;" title="' + escapeHtml(team.message) + '">💬 ' + escapeHtml(team.message) + '</div>'
+                    : ''))
+              ) +
+            '</div>';
+        });
+
+        // 2. 試合ノード
+        geom.matchNodes.forEach(function (mn) {
+          const m = mn.match;
+          const tA = getTeamById(m.teamAId);
+          const tB = getTeamById(m.teamBId);
+          const winner = getTeamById(m.winnerId);
+          const isReady = Boolean(tA && tB && !winner && !state.revealActive);
+          const isDecided = Boolean(winner);
+          const label = getMatchLabel(m, t.totalRounds);
+
+          const leftPct = (mn.x / STAGE_W) * 100;
+          const topPct = (mn.y / STAGE_H) * 100;
+          const widthPct = (mn.w / STAGE_W) * 100;
+          const heightPct = (mn.h / STAGE_H) * 100;
+
+          const scoreTxt = (m.scoreA !== "" || m.scoreB !== "") ? ((m.scoreA || "0") + " − " + (m.scoreB || "0")) : "";
+          const winFontPx = mn.isFinal ? 14 : (isDense ? 11 : 12.5);
+
+          let innerText = "";
+          if (winner) {
+            innerText =
+              '<div class="match-label-small">' + escapeHtml(label) + '</div>' +
+              '<div class="match-winner-text" style="font-size:' + winFontPx + 'px;">' + (mn.isFinal ? '👑 ' : '') + escapeHtml(winner.name) + '</div>' +
+              (scoreTxt ? '<div class="match-score-pill">' + escapeHtml(scoreTxt) + '</div>' : '');
+          } else if (tA && tB && !state.revealActive) {
+            innerText =
+              '<div class="match-label-small">' + escapeHtml(label) + '</div>' +
+              '<div style="font-size:10.5px; font-weight:900; color:#345EE0;">▶ タップで結果</div>';
+          } else {
+            innerText =
+              '<div class="match-label-small">' + escapeHtml(label) + '</div>' +
+              '<div style="font-size:10px; font-weight:700; color:#94A3B8;">対戦まち</div>';
+          }
+
+          cardsHtml +=
+            '<button type="button" class="match-node-btn' +
+              (isReady ? ' ready' : '') +
+              (isDecided ? ' decided' : '') +
+              (mn.isFinal ? ' final-match' : '') +
+              (mn.isThird ? ' third-match' : '') +
+            '" data-round="' + m.round + '" data-match-index="' + m.index + '"' +
+            ' style="left:' + leftPct.toFixed(2) + '%; top:' + topPct.toFixed(2) + '%; width:' + widthPct.toFixed(2) + '%; height:' + heightPct.toFixed(2) + '%;">' +
+              innerText +
+            '</button>';
+        });
+
+        el.bracketCardsLayer.innerHTML = cardsHtml;
+      }
+
+      /* ========================================================================
+         6. 左パネル（チーム＆メッセージ入力欄）の描画と同期
+         ======================================================================== */
+      function renderTeamEditorList() {
+        el.teamEditorList.innerHTML = "";
+        state.teams.forEach(function (team, idx) {
+          const row = document.createElement("div");
+          row.className = "team-editor-row";
+          row.innerHTML =
+            '<div class="team-editor-top">' +
+              '<span class="team-num-badge" style="background:' + escapeHtml(team.color) + ';">' + (idx + 1) + '</span>' +
+              '<input type="text" class="form-input team-name-input" data-team-name="' + idx + '" value="' + escapeHtml(team.name) + '" placeholder="チーム名">' +
+            '</div>' +
+            '<input type="text" class="form-input team-msg-input" data-team-msg="' + idx + '" value="' + escapeHtml(team.message) + '" placeholder="💬 意気込み・応援メッセージ（任意）">';
+          el.teamEditorList.appendChild(row);
+        });
+      }
+
+      function renderControls() {
+        el.tournamentTitleInput.value = state.title;
+        el.teamCountSelect.value = String(state.teamCount);
+        el.layoutModeSelect.value = state.layoutMode;
+        el.chkThirdPlace.checked = Boolean(state.showThirdPlace);
+        el.chkShowMessages.checked = Boolean(state.showMessages);
+        el.soundToggleBtn.textContent = state.soundEnabled ? "🔊 効果音 ON" : "🔇 効果音 OFF";
+        el.soundToggleBtn.classList.toggle("active", state.soundEnabled);
+      }
+
+      /* ========================================================================
+         7. 試合結果入力モーダル制御
+         ======================================================================== */
+      let activeModalTarget = null; // { round, index }
+
+      function openMatchModal(roundIdx, matchIdx) {
+        if (state.revealActive) {
+          showToast("🎉 先にチーム発表を終わらせてね！");
+          return;
+        }
+        const match = roundIdx === -1
+          ? state.tournament.thirdPlaceMatch
+          : (state.tournament.rounds[roundIdx] && state.tournament.rounds[roundIdx][matchIdx]);
+        if (!match || match.isBye) return;
+
+        const tA = getTeamById(match.teamAId);
+        const tB = getTeamById(match.teamBId);
+        if (!tA || !tB) {
+          showToast("⏳ まだ対戦チームがそろっていません");
+          return;
+        }
+
+        activeModalTarget = { round: roundIdx, index: matchIdx };
+        el.matchModalTitle.textContent = "⚔️ " + getMatchLabel(match, state.tournament.totalRounds) + " のけっか";
+
+        el.modalTeamAName.textContent = tA.name;
+        el.modalTeamAMsg.textContent = tA.message ? ("💬 " + tA.message) : "（メッセージなし）";
+        el.modalScoreAInput.value = match.scoreA || "";
+        el.modalTeamACard.classList.toggle("selected-winner", match.winnerId === tA.id);
+
+        el.modalTeamBName.textContent = tB.name;
+        el.modalTeamBMsg.textContent = tB.message ? ("💬 " + tB.message) : "（メッセージなし）";
+        el.modalScoreBInput.value = match.scoreB || "";
+        el.modalTeamBCard.classList.toggle("selected-winner", match.winnerId === tB.id);
+
+        el.matchModal.classList.add("open");
+        playClickSfx();
+      }
+
+      function closeMatchModal() {
+        el.matchModal.classList.remove("open");
+        activeModalTarget = null;
+      }
+
+      function commitModalWinner(side) {
+        if (!activeModalTarget) return;
+        const match = activeModalTarget.round === -1
+          ? state.tournament.thirdPlaceMatch
+          : state.tournament.rounds[activeModalTarget.round][activeModalTarget.index];
+        const winnerId = side === "A" ? match.teamAId : (side === "B" ? match.teamBId : null);
+        const sA = el.modalScoreAInput.value.trim();
+        const sB = el.modalScoreBInput.value.trim();
+
+        applyMatchResult(state.tournament, activeModalTarget.round, activeModalTarget.index, winnerId, sA, sB);
+        saveState();
+        renderBracketBoard();
+
+        const isFinal = activeModalTarget.round === state.tournament.totalRounds - 1;
+        closeMatchModal();
+
+        if (winnerId && isFinal) {
+          const champ = getTeamById(winnerId);
+          playChampionFanfare();
+          launchConfetti();
+          showToast("🏆 優勝は「" + (champ ? champ.name : "") + "」に決定！！");
+        } else if (winnerId) {
+          const wTeam = getTeamById(winnerId);
+          playWinSfx();
+          showToast("✅ 「" + (wTeam ? wTeam.name : "") + "」が勝ち上がりました！");
+        } else {
+          showToast("🔄 この試合を未決に戻しました");
+        }
+      }
+
+      /* ========================================================================
+         8. イベント配線＆初期起動
+         ======================================================================== */
+      el.soundToggleBtn.addEventListener("click", function () {
+        state.soundEnabled = !state.soundEnabled;
+        saveState();
+        renderControls();
+        if (state.soundEnabled) playClickSfx();
+      });
+
+      el.printLandscapeBtn.addEventListener("click", function () {
+        el.dynamicPrintStyle.textContent = "@page { size: A4 landscape; margin: 6mm; }";
+        window.print();
+      });
+      el.printPortraitBtn.addEventListener("click", function () {
+        el.dynamicPrintStyle.textContent = "@page { size: A4 portrait; margin: 6mm; }";
+        window.print();
+      });
+
+      el.tournamentTitleInput.addEventListener("input", function () {
+        state.title = el.tournamentTitleInput.value;
+        saveState();
+        renderBracketBoard();
+      });
+
+      el.teamCountSelect.addEventListener("change", function () {
+        const nextCount = Number(el.teamCountSelect.value);
+        state.teamCount = nextCount;
+        // 既存のチーム名・メッセージを極力引き継ぐ
+        const current = state.teams.slice();
+        const defaults = createDefaultTeams(nextCount, "han");
+        const merged = [];
+        for (let i = 0; i < nextCount; i++) {
+          if (current[i]) {
+            merged.push(current[i]);
+          } else {
+            merged.push(defaults[i]);
+          }
+        }
+        state.teams = merged;
+        state.revealActive = false;
+        state.tournament = buildTournamentData(state.teams, false);
+        saveState();
+        renderTeamEditorList();
+        renderBracketBoard();
+        showToast("👥 チーム数を " + nextCount + "チーム に変更しました");
+      });
+
+      el.layoutModeSelect.addEventListener("change", function () {
+        state.layoutMode = el.layoutModeSelect.value;
+        saveState();
+        renderBracketBoard();
+      });
+
+      el.chkThirdPlace.addEventListener("change", function () {
+        state.showThirdPlace = el.chkThirdPlace.checked;
+        saveState();
+        renderBracketBoard();
+      });
+
+      el.chkShowMessages.addEventListener("change", function () {
+        state.showMessages = el.chkShowMessages.checked;
+        saveState();
+        renderBracketBoard();
+      });
+
+      // チーム名・メッセージのリアルタイム反映
+      el.teamEditorList.addEventListener("input", function (e) {
+        const nameAttr = e.target.getAttribute("data-team-name");
+        const msgAttr = e.target.getAttribute("data-team-msg");
+        if (nameAttr !== null) {
+          const idx = Number(nameAttr);
+          if (state.teams[idx]) {
+            state.teams[idx].name = e.target.value;
+            saveState();
+            renderBracketBoard();
+          }
+        } else if (msgAttr !== null) {
+          const idx = Number(msgAttr);
+          if (state.teams[idx]) {
+            state.teams[idx].message = e.target.value;
+            saveState();
+            renderBracketBoard();
+          }
+        }
+      });
+
+      // プリセット名セット
+      function applyTeamPreset(presetType, label) {
+        state.teams = createDefaultTeams(state.teamCount, presetType);
+        state.revealActive = false;
+        state.tournament = buildTournamentData(state.teams, false);
+        saveState();
+        renderTeamEditorList();
+        renderBracketBoard();
+        playClickSfx();
+        showToast("✨ 「" + label + "」をセットしました");
+      }
+      el.presetHanBtn.addEventListener("click", function () { applyTeamPreset("han", "1班〜N班"); });
+      el.presetTeamBtn.addEventListener("click", function () { applyTeamPreset("alpha", "チームA〜"); });
+      el.presetAnimalBtn.addEventListener("click", function () { applyTeamPreset("animal", "どうぶつ名"); });
+
+      // ランダム抽選 / 入力順作成 / ドキドキ発表モード
+      el.generateRandomBtn.addEventListener("click", function () {
+        state.revealActive = false;
+        state.tournament = buildTournamentData(state.teams, true);
+        saveState();
+        renderBracketBoard();
+        playWinSfx();
+        showToast("🎲 くじびき抽選でトーナメント表を作成しました！");
+      });
+
+      el.generateOrderBtn.addEventListener("click", function () {
+        state.revealActive = false;
+        state.tournament = buildTournamentData(state.teams, false);
+        saveState();
+        renderBracketBoard();
+        playClickSfx();
+        showToast("📋 入力順でトーナメント表を作成しました");
+      });
+
+      el.startRevealModeBtn.addEventListener("click", function () {
+        state.tournament = buildTournamentData(state.teams, true);
+        const occupiedSlots = [];
+        state.tournament.slots.forEach(function (tid, sIdx) {
+          if (tid) occupiedSlots.push(sIdx);
+        });
+        state.revealActive = true;
+        state.revealOrder = occupiedSlots;
+        state.revealedCount = 0;
+        saveState();
+        renderBracketBoard();
+        playClickSfx();
+        showToast("🎉 ドキドキ発表モード開始！1チームずつ発表しよう！");
+      });
+
+      el.revealNextBtn.addEventListener("click", function () {
+        if (!state.revealActive) return;
+        if (state.revealedCount < state.revealOrder.length) {
+          state.revealedCount++;
+          playRevealSfx();
+          if (state.revealedCount >= state.revealOrder.length) {
+            playWinSfx();
+          }
+          renderBracketBoard();
+        }
+      });
+
+      el.revealAllBtn.addEventListener("click", function () {
+        state.revealActive = false;
+        renderBracketBoard();
+        playClickSfx();
+      });
+
+      // 2段階タップ確認付き：試合結果だけリセット
+      let resetConfirmArmed = false;
+      let resetConfirmTimer = null;
+      el.resetResultsBtn.addEventListener("click", function () {
+        if (!resetConfirmArmed) {
+          resetConfirmArmed = true;
+          el.resetResultsBtn.textContent = "⚠️ もう一度押すと試合結果をリセットします";
+          clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(function () {
+            resetConfirmArmed = false;
+            el.resetResultsBtn.textContent = "🔄 試合結果だけリセット（組み合わせ維持）";
+          }, 3500);
+          return;
+        }
+        resetConfirmArmed = false;
+        clearTimeout(resetConfirmTimer);
+        el.resetResultsBtn.textContent = "🔄 試合結果だけリセット（組み合わせ維持）";
+        resetTournamentResults(state.tournament);
+        saveState();
+        renderBracketBoard();
+        playClickSfx();
+        showToast("🔄 試合結果をリセットしました");
+      });
+
+      // 試合ノードクリック
+      el.bracketCardsLayer.addEventListener("click", function (e) {
+        const btn = e.target.closest(".match-node-btn");
+        if (!btn) return;
+        const r = Number(btn.getAttribute("data-round"));
+        const idx = Number(btn.getAttribute("data-match-index"));
+        openMatchModal(r, idx);
+      });
+
+      // 試合結果モーダル操作
+      el.pickWinnerABtn.addEventListener("click", function () { commitModalWinner("A"); });
+      el.pickWinnerBBtn.addEventListener("click", function () { commitModalWinner("B"); });
+      el.clearMatchWinnerBtn.addEventListener("click", function () { commitModalWinner(null); });
+      el.saveMatchScoreOnlyBtn.addEventListener("click", function () {
+        if (!activeModalTarget) return;
+        const match = activeModalTarget.round === -1
+          ? state.tournament.thirdPlaceMatch
+          : state.tournament.rounds[activeModalTarget.round][activeModalTarget.index];
+        applyMatchResult(
+          state.tournament,
+          activeModalTarget.round,
+          activeModalTarget.index,
+          match.winnerId,
+          el.modalScoreAInput.value.trim(),
+          el.modalScoreBInput.value.trim()
+        );
+        saveState();
+        renderBracketBoard();
+        closeMatchModal();
+        showToast("💾 スコアを保存しました");
+      });
+      el.matchModalCloseBtn.addEventListener("click", closeMatchModal);
+
+      // 一括入力モーダル操作
+      el.openBulkInputBtn.addEventListener("click", function () {
+        el.bulkTextarea.value = state.teams.map(function (t) {
+          return t.message ? (t.name + ", " + t.message) : t.name;
+        }).join("\n");
+        el.bulkModal.classList.add("open");
+      });
+      function closeBulkModal() {
+        el.bulkModal.classList.remove("open");
+      }
+      el.bulkModalCloseBtn.addEventListener("click", closeBulkModal);
+      el.bulkCancelBtn.addEventListener("click", closeBulkModal);
+      el.bulkApplyBtn.addEventListener("click", function () {
+        const parsed = parseBulkTeamText(el.bulkTextarea.value);
+        if (parsed.length < 3) {
+          showToast("⚠️ 3チーム以上入力してください");
+          return;
+        }
+        state.teamCount = parsed.length;
+        state.teams = parsed.map(function (item, i) {
+          return {
+            id: "team_" + (i + 1),
+            name: item.name,
+            message: item.message,
+            color: TEAM_COLORS[i % TEAM_COLORS.length]
+          };
+        });
+        state.revealActive = false;
+        state.tournament = buildTournamentData(state.teams, false);
+        saveState();
+        renderControls();
+        renderTeamEditorList();
+        renderBracketBoard();
+        closeBulkModal();
+        playWinSfx();
+        showToast("✅ " + parsed.length + "チームを一括反映しました！");
+      });
+
+      // 初期起動
+      renderControls();
+      renderTeamEditorList();
+      renderBracketBoard();
+    })();
+  </script>
+</body>
+</html>

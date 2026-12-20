@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【児童生徒向け】みんなの学びを広げる相棒！生成AIとの「じょうずな学び方」ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（小・中学生向け・UD丸ゴシック＆明るい配色）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    ruby rt {
+      font-size: 0.58em;
+      font-weight: 700;
+      color: var(--color-text-sub);
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #263A66 0%, #151F35 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .section-pill.orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .section-pill.green { background: var(--color-success-soft); color: #146E4B; }
+    .section-pill.red { background: var(--color-danger-soft); color: #B71C1C; }
+    .section-pill.purple { background: var(--color-purple-soft); color: #4C2EC9; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.32;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; align-items: stretch; }
+    .grid-5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 11px; align-items: stretch; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.navy { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+    .banner-badge { padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+    .key-banner.navy .banner-badge { background: var(--color-accent-light); color: #1E293B; }
+
+    .example-box {
+      margin-top: auto;
+      background: #F8FAFF;
+      border: 1px dashed #B8CAFF;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.green { background: #F2FBF7; border-color: #8CE0BD; color: #0F5E3E; }
+    .example-box.orange { background: #FFF9F0; border-color: #F6C376; color: #8A4600; }
+    .example-box.red { background: #FFF5F5; border-color: #FEB2B2; color: #9B2C2C; }
+    .example-box.purple { background: #F8F5FF; border-color: #C3B2FF; color: #4326B8; }
+
+    /* 〇×クイズボタン */
+    .quiz-btn {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-family: var(--font-base);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .quiz-btn:hover { background: var(--color-primary-soft); border-color: var(--color-primary); }
+    .quiz-btn:active { transform: scale(0.95); }
+
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF3FF 52%, #FFF5E5 100%);
+      padding: 36px 50px 24px;
+    }
+
+    /* 操作UI */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1E293B; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.95);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E2E8F0; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF2; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：【児童生徒向け】生成AIとの「じょうずな学び方」ガイド" data-notes="みなさん、こんにちは！今日は『生成AIを使って勉強するとき、どんな使い方をすれば自分の力がぐんと伸びるのか？逆にどんな使い方はダメなのか？』を、楽しいアイデアやクイズといっしょに学びましょう！">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 7px 18px; border-radius: 999px; background: var(--color-primary-dark); color: #FFFFFF; font-size: 15px; font-weight: 800; margin-bottom: 16px;">
+              🎒 【小・中学生向け】生成AIとのじょうずなつきあい方
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 41px; line-height: 1.25; font-weight: 900; color: var(--color-primary-dark);">
+              学びを広げる相棒！<br>
+              <ruby>生成<rt>せいせい</rt></ruby>AIとの<br>
+              <span style="color: #D97706;">「じょうずな学び方」</span>
+            </h1>
+            <p style="margin: 0 0 18px; font-size: 19px; line-height: 1.55; font-weight: 700; color: var(--color-text);">
+              AIに全部まかせるのはもったいない！<br>
+              自分の力をぐんと伸ばすルールと楽しいアイデアを知ろう！
+            </p>
+            <div style="background: rgba(255,255,255,0.95); border: 1.5px solid var(--color-border); border-radius: 14px; padding: 13px 18px; font-size: 15px; font-weight: 700;">
+              🌟 <strong>今日の合言葉</strong>：AIは「答えマシン」じゃない！自分をレベルアップさせる<strong>「相談相手（コーチ）」</strong>として使おう！
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; border: 2px solid var(--color-border); border-radius: 22px; padding: 20px; box-shadow: 0 16px 36px rgba(30, 58, 138, 0.12); display: flex; flex-direction: column; gap: 10px;">
+            <div style="font-size: 16.5px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📌 今日いっしょに学ぶこと（全7枚）
+            </div>
+            <div style="background: #EEF3FF; border-radius: 12px; padding: 10px 14px; font-size: 14.5px;">
+              <strong style="color: #1E3A8A;">① どうしてAIに丸投げしちゃダメなの？</strong>
+            </div>
+            <div style="background: #FFEEEE; border-radius: 12px; padding: 10px 14px; font-size: 14.5px;">
+              <strong style="color: #B71C1C;">② やっていいこと⭕・ダメなこと❌</strong>
+            </div>
+            <div style="background: #E9F9F2; border-radius: 12px; padding: 10px 14px; font-size: 14.5px;">
+              <strong style="color: #146E4B;">③ 勉強が楽しくなる！AI活用アイデア5選</strong>
+            </div>
+            <div style="background: #FFF5E6; border-radius: 12px; padding: 10px 14px; font-size: 14.5px;">
+              <strong style="color: #9A4E00;">④ 守りたい順番 ＆ 参加型⭕❌クイズに挑戦！</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 小・中学生向け 生成AIとのじょうずな学び方</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：AIは「答えマシン」じゃない！ -->
+      <section class="slide" data-title="01：AIは「答えマシン」じゃない！自分を強くする「コーチ」" data-notes="みんなは『筋トレ』をロボットに代わりにやってもらったら、自分の筋肉はつくと思う？つかないよね！勉強もまったく同じ。AIに宿題を全部やらせても、自分の頭の筋肉はつかないんだ。AIは『答えを出させる機械』ではなく、『ヒントをくれるコーチ』として使うのが最強なんだよ！">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ 生成AIって、どんな存在？</span>
+          <h2 class="slide-title">生成AIは「答えマシン」じゃない！自分を強くする「コーチ」にしよう</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border: 2px solid var(--color-danger); background: linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 36%); text-align: center;">
+              <div style="font-size: 46px; line-height: 1;">🤖💦</div>
+              <h3 class="card-title" style="color: #B71C1C; justify-content: center;">❌ 「答えマシン」として使うと…</h3>
+              <p style="margin: 0; font-size: 15.5px; line-height: 1.6; text-align: left;">
+                宿題の答えや作文をAIに全部やらせて<strong>丸写し</strong>するのは、<strong>「筋トレをロボットに代わりにやってもらう」</strong>のと同じ！<br>
+                ロボットは強くなっても、<strong>きみ自身の考える力や書く力はちっとも強くならない</strong>んだ。
+              </p>
+              <div class="example-box red" style="text-align: left;">
+                ⚠️ しかもAIはときどき自信満々に<strong>「ウソ（まちがい）」</strong>をまぜてくるから、丸写しはとっても危険！
+              </div>
+            </div>
+
+            <div class="card" style="border: 2.5px solid var(--color-success); background: linear-gradient(180deg, #E9F9F2 0%, #FFFFFF 36%); text-align: center;">
+              <div style="font-size: 46px; line-height: 1;">🤝✨</div>
+              <h3 class="card-title" style="color: #146E4B; justify-content: center;">⭕ 「コーチ・相談相手」として使うと…</h3>
+              <p style="margin: 0; font-size: 15.5px; line-height: 1.6; text-align: left;">
+                自分で考えたあとに「別のアイデアある？」「ここわかりにくいかな？」と相談する<strong>「コーチ（<ruby>壁打<rt>かべう</rt></ruby>ち相手）」</strong>にすれば、きみのアイデアや考える力がどんどんレベルアップするよ！
+              </p>
+              <div class="example-box green" style="text-align: left;">
+                🌟 <strong>主役はいつでも「きみ自身」</strong>！AIをうまく使いこなせる人がこれからの時代のかっこいい学び手だよ！
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ AIは「答えマシン」じゃなく「コーチ」にしよう</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：やっていいこと⭕・ダメなこと❌ -->
+      <section class="slide" data-title="02：ルールを知ろう！やっていいこと⭕・ダメなこと❌" data-notes="文部科学省のルールでも、やってはいけないことと、よい使い方がはっきり決まっています。読書感想文やコンクール作品、テストでAIに書かせてそのまま出すのはルール違反です。また、使うときは必ずお家の人や先生のルール（年齢制限など）を守ろうね。">
+        <header class="slide-header">
+          <span class="section-pill red">02 ｜ みんなで守るルール</span>
+          <h2 class="slide-title">ここだけは知っておこう！やっていいこと⭕ と ダメなこと❌</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-danger);">
+              <h3 class="card-title" style="color: #B71C1C;">❌ やってはいけないこと（ルール違反）</h3>
+              <ul style="margin: 4px 0 0; padding-left: 22px; font-size: 15.5px; line-height: 1.75;">
+                <li><strong>丸写しで提出する</strong>：読書感想文、詩・俳句、コンクール作品、宿題をAIに書かせてそのまま出す。</li>
+                <li><strong>テストで使う</strong>：自分の実力をたしかめるテストでAIに答えを聞く。</li>
+                <li><strong>個人情報を入れる</strong>：自分や友だちの「本名・学校名・住所・顔写真」を入力する。</li>
+                <li><strong>ウソをつく</strong>：AIで作った絵や文を「全部自分で作った」とウソをつく。</li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-success);">
+              <h3 class="card-title" style="color: #146E4B;">⭕ 力がぐんと伸びるよい使い方</h3>
+              <ul style="margin: 4px 0 0; padding-left: 22px; font-size: 15.5px; line-height: 1.75;">
+                <li><strong>ヒントをもらう</strong>：「答えは言わずに、考え方だけ1つ教えて」と聞く。</li>
+                <li><strong>見直しの相談</strong>：自分が書いた文の誤字（ごじ）や、伝わりにくいところをアドバイスしてもらう。</li>
+                <li><strong>英語や発表の練習</strong>：英会話の相手や、発表への質問役になってもらう。</li>
+                <li><strong>正直に伝える</strong>：参考にしたときは「ここをAIに相談したよ」と正直に書く。</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">大事なこと</span>
+            <span>AIを使うときは、<strong>先生やお家の人のルール（年齢のきまり・使う場所）</strong>を必ず守って安全に使おう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ やっていいこと⭕ と ダメなこと❌</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：勉強が楽しくなる！生成AI活用アイデア5選 -->
+      <section class="slide" data-title="03：勉強がもっと楽しくなる！生成AI活用アイデア5選" data-notes="では、AIを『コーチ・相棒』として使うとどんな面白い勉強ができるのか、5つのアイデアを紹介します！どれも自分の頭をしっかり使いながら、学びがぐんと楽しくなるワザだよ。">
+        <header class="slide-header">
+          <span class="section-pill green">03 ｜ こんな使い方がすごい！アイデア5選</span>
+          <h2 class="slide-title">勉強がもっと楽しくなる！生成AI「5つのわくわく活用ワザ」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-5" style="flex: 1;">
+            <div class="card" style="padding: 13px; border-top: 5px solid var(--color-danger);">
+              <div style="font-size: 32px; text-align: center;">🕵️</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #B71C1C; text-align: center;">① AIのウソ探し<br>探偵ゲーム</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                地元の町や歴史をAIに聞いて、<strong>「どこが本当でどこがウソか」</strong>を教科書や図鑑で調べて赤ペン修正！
+              </p>
+              <div class="example-box red" style="font-size: 11.8px; padding: 6px 8px;">🔍 ファクトチェック力がUP！</div>
+            </div>
+
+            <div class="card" style="padding: 13px; border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 32px; text-align: center;">✍️</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #1E3A8A; text-align: center;">② 作文の<br>「質問コーチ」</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                自分が書いた意見文を見せて<strong>「書き直さずに、読み手が『なぜ？』と思う所を2つ質問して」</strong>と頼もう！
+              </p>
+              <div class="example-box" style="font-size: 11.8px; padding: 6px 8px;">📝 説得力ある文に進化！</div>
+            </div>
+
+            <div class="card" style="padding: 13px; border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 32px; text-align: center;">👥</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #9A4E00; text-align: center;">③ いろんな人に<br>変身インタビュー</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                総合の調べ学習で、AIに<strong>「商店街の店主」「観光客」「お年寄り」</strong>役になってもらい、アイデアに意見をもらおう！
+              </p>
+              <div class="example-box orange" style="font-size: 11.8px; padding: 6px 8px;">🌈 視野がぐんと広がる！</div>
+            </div>
+
+            <div class="card" style="padding: 13px; border-top: 5px solid var(--color-success);">
+              <div style="font-size: 32px; text-align: center;">🌍</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #146E4B; text-align: center;">④ いつでも話せる<br>英語トーク相手</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                「お店屋さん役をして、簡単な英語で1文ずつ話して」と頼めば、まちがえても恥ずかしくない英会話練習に！
+              </p>
+              <div class="example-box green" style="font-size: 11.8px; padding: 6px 8px;">🗣️ 英語で話す自信がつく！</div>
+            </div>
+
+            <div class="card" style="padding: 13px; border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 32px; text-align: center;">💡</div>
+              <h3 style="margin: 0; font-size: 15.5px; color: #4C2EC9; text-align: center;">⑤ ヒントだけ出す<br>やさしい先生</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;">
+                算数や理科で止まったら<strong>「答えは言わないで、最初に注目するヒントだけ1つ出して」</strong>と聞いて自力で解こう！
+              </p>
+              <div class="example-box purple" style="font-size: 11.8px; padding: 6px 8px;">💪 自力で解けた達成感！</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 勉強がもっと楽しくなる！生成AI活用アイデア5選</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：絶対に守る黄金の順番 -->
+      <section class="slide" data-title="04：かしこい人が必ず守る「黄金の3ステップ」" data-notes="AIを使うときに絶対に覚えておいてほしい順番があります。それは『①じぶんの頭で考える ➡ ②AIに相談・たしかめ ➡ ③じぶんの言葉で仕上げる』というサンドイッチの順番です！最初と最後が『じぶん』なら、AIを使うほどきみの頭はかしこくなるよ！">
+        <header class="slide-header">
+          <span class="section-pill orange">04 ｜ 頭がよくなる「使い方の順番」</span>
+          <h2 class="slide-title">最初と最後は「じぶん」！かしこい人の黄金サンドイッチ3ステップ</h2>
+        </header>
+        <div class="slide-body">
+          <div style="display: grid; grid-template-columns: 1fr 44px 1fr 44px 1fr; gap: 8px; align-items: stretch; flex: 1;">
+            <div class="card" style="border: 2.5px solid var(--color-primary); background: #EEF3FF; text-align: center; justify-content: space-between;">
+              <div style="background: var(--color-primary); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 999px; width: fit-content; margin: 0 auto;">STEP 1 ｜ まずは じぶん！</div>
+              <div style="font-size: 46px;">🧠✏️</div>
+              <h3 style="margin: 0; font-size: 20px; color: #1E3A8A;">じぶんの頭で考えて<br>メモを書く</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5; text-align: left;">
+                いきなりAIに聞かず、まずは1分でも<strong>「じぶんなりの考え・予想・感想」</strong>をノートに書き出そう！
+              </p>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: var(--color-primary);">➡</div>
+
+            <div class="card" style="border: 2.5px solid var(--color-accent); background: #FFF9F0; text-align: center; justify-content: space-between;">
+              <div style="background: var(--color-accent); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 999px; width: fit-content; margin: 0 auto;">STEP 2 ｜ 真ん中で AIと相談！</div>
+              <div style="font-size: 46px;">🤖💬</div>
+              <h3 style="margin: 0; font-size: 20px; color: #9A4E00;">ヒントをもらって<br>「ほんとかな？」確認</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5; text-align: left;">
+                別の視点やアドバイスをもらい、出てきた事実は<strong>教科書や本で「ほんとうか」確かめる（裏取り）</strong>！
+              </p>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: center; font-size: 32px; font-weight: 900; color: var(--color-success);">➡</div>
+
+            <div class="card" style="border: 2.5px solid var(--color-success); background: #E9F9F2; text-align: center; justify-content: space-between;">
+              <div style="background: var(--color-success); color: #FFFFFF; font-size: 13px; font-weight: 800; padding: 4px 12px; border-radius: 999px; width: fit-content; margin: 0 auto;">STEP 3 ｜ 最後も じぶん！</div>
+              <div style="font-size: 46px;">🌟📝</div>
+              <h3 style="margin: 0; font-size: 20px; color: #146E4B;">じぶんの言葉と体験で<br>仕上げる！</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.5; text-align: left;">
+                AIには絶対にない<strong>「きみの実体験・気持ち・考え」</strong>を入れて、じぶんの言葉でまとめよう！
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">おぼえ方</span>
+            <span><strong>「じぶん ➡ AI ➡ じぶん」</strong>のサンドイッチ！AIを挟んで使うと、きみの考えがもっとおいしく（深く）なるよ！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 黄金の3ステップ「じぶん ➡ AI ➡ じぶん」</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：参加型ワーク 〇×クイズ -->
+      <section class="slide" data-title="05：みんなで挑戦！生成AIルール ⭕❌クイズ（3問）" data-notes="さあ、ここで〇×クイズに挑戦しよう！画面のボタンを押すと正解と解説が出るよ。みんなで手を挙げたり予想したりしながらやってみよう！">
+        <header class="slide-header">
+          <span class="section-pill purple">05 ｜ 参加型クイズ（ボタンを押して答え合わせ！）</span>
+          <h2 class="slide-title">これって⭕？それとも❌？生成AIルールクイズに挑戦！</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- 問題1 -->
+          <div class="card" style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+              <div style="font-size: 15px; font-weight: 800;">
+                <span style="color: var(--color-primary);">第1問：</span>読書感想文の宿題をAIに全部書いてもらい、そのまま原稿用紙に写して出した。
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="quiz-btn" data-q="1" data-a="ok">⭕ いいよ</button>
+                <button type="button" class="quiz-btn" data-q="1" data-a="ng">❌ ダメ！</button>
+              </div>
+            </div>
+            <div id="qResult1" style="font-size: 13.5px; font-weight: 700; min-height: 20px; color: var(--color-text-sub);">👉 ボタンを押して答えをたしかめよう！</div>
+          </div>
+
+          <!-- 問題2 -->
+          <div class="card" style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+              <div style="font-size: 15px; font-weight: 800;">
+                <span style="color: var(--color-primary);">第2問：</span>自分が書いた意見文を見せて「書き直さずに、わかりにくい所だけ教えて」とアドバイスをもらった。
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="quiz-btn" data-q="2" data-a="ok">⭕ いいよ</button>
+                <button type="button" class="quiz-btn" data-q="2" data-a="ng">❌ ダメ！</button>
+              </div>
+            </div>
+            <div id="qResult2" style="font-size: 13.5px; font-weight: 700; min-height: 20px; color: var(--color-text-sub);">👉 ボタンを押して答えをたしかめよう！</div>
+          </div>
+
+          <!-- 問題3 -->
+          <div class="card" style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+              <div style="font-size: 15px; font-weight: 800;">
+                <span style="color: var(--color-primary);">第3問：</span>調べ学習でAIが出した歴史の年号を、教科書や図書館の本でもう一度「ほんとうか」確かめた。
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="quiz-btn" data-q="3" data-a="ok">⭕ いいよ</button>
+                <button type="button" class="quiz-btn" data-q="3" data-a="ng">❌ ダメ！</button>
+              </div>
+            </div>
+            <div id="qResult3" style="font-size: 13.5px; font-weight: 700; min-height: 20px; color: var(--color-text-sub);">👉 ボタンを押して答えをたしかめよう！</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 参加型 ⭕❌クイズ</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：まとめ -->
+      <section class="slide" data-title="06：まとめ｜生成AIを使うときの「あ・い・う」の約束" data-notes="最後のまとめです！AIを使うときは『あ・い・う』の3つの約束をいつも思い出してね。自分の頭で考えて、AIをじょうずに味方につければ、みんなの学びはもっともっと面白くなるよ！">
+        <header class="slide-header">
+          <span class="section-pill green">06 ｜ まとめ ＆ 3つの約束</span>
+          <h2 class="slide-title">まとめ：生成AIとかしこく学ぶための「あ・い・う」の約束</h2>
+        </header>
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-danger); text-align: center;">
+              <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--color-danger-soft); color: #B71C1C; font-size: 25px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">あ</div>
+              <h3 class="card-title" style="color: #B71C1C; justify-content: center;">あぶない情報（個人情報）は<br>絶対に入れない！</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52; text-align: left;">
+                自分や友だちの<strong>本名・学校名・住所・顔写真</strong>は入力しない。先生やお家の人のルールを守ろう。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-primary); text-align: center;">
+              <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 25px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">い</div>
+              <h3 class="card-title" style="justify-content: center;">一度は自分で<br>「ほんとかな？」と確かめる！</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52; text-align: left;">
+                AIはウソをまぜることがあるよ。大切なことは必ず<strong>教科書・図鑑・公式HPで裏取り</strong>をしよう！
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-success); text-align: center;">
+              <div style="width: 52px; height: 52px; border-radius: 50%; background: var(--color-success-soft); color: #146E4B; font-size: 25px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">う</div>
+              <h3 class="card-title" style="color: #146E4B; justify-content: center;">うつす（丸写し）のではなく<br>じぶんの言葉で仕上げる！</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52; text-align: left;">
+                「じぶん ➡ AI ➡ じぶん」の順番で！参考にしたときは正直に「ここを相談したよ」と伝えよう。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 18.5px; padding: 13px 24px;">
+            <span>🌟 主役はいつでも「きみ自身」！ルールを守って、AIを最高の学びの相棒にしよう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（小・中学生向け 生成AIとのじょうずな学び方）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ まえへ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">つぎへ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      /* スライド6：参加型〇×クイズ判定 */
+      const quizAnswers = {
+        "1": { correct: "ng", exp: "正解は【❌ ダメ！】丸写しは自分の考える力が伸びず、学校のルールでもNGだよ。感想を広げる質問をもらって自分で書こう！" },
+        "2": { correct: "ok", exp: "正解は【⭕ いいよ！】まず自分で書いて、AIを「見直しの相談コーチ」にするのは最高の使い方だよ！" },
+        "3": { correct: "ok", exp: "正解は【⭕ いいよ！】AIはウソをまぜることがあるから、教科書や本で確かめる（裏取り）のはバッチリ！" }
+      };
+
+      document.querySelectorAll(".quiz-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const q = btn.getAttribute("data-q");
+          const a = btn.getAttribute("data-a");
+          const resultEl = document.getElementById("qResult" + q);
+          const info = quizAnswers[q];
+          if (resultEl && info) {
+            const isCorrect = a === info.correct;
+            resultEl.style.color = isCorrect ? "#146E4B" : "#B71C1C";
+            resultEl.textContent = (isCorrect ? "🎉 大正解！ " : "💡 おしい！ ") + info.exp;
+          }
+        });
+      });
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { const open = notesDrawer.classList.toggle("open"); notesButton.classList.toggle("active-toggle", open); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (overviewModal.classList.contains("open")) { if (e.key === "Escape" || e.key === "g" || e.key === "G") overviewModal.classList.remove("open"); return; }
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); showSlide(currentIndex + 1); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); showSlide(currentIndex - 1); }
+        else if (e.key === "g" || e.key === "G") { e.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (e.key === "n" || e.key === "N") { e.preventDefault(); const open = notesDrawer.classList.toggle("open"); notesButton.classList.toggle("active-toggle", open); }
+        else if (e.key === "f" || e.key === "F") { e.preventDefault(); fullscreenButton.click(); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      document.addEventListener("touchend", function (e) {
+        if (e.changedTouches && e.changedTouches.length) {
+          const d = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(d) > 48) showSlide(currentIndex + (d < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

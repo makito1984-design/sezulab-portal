@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【小・中学生向け】じぶんと友だちを守ろう！生成AIと「個人情報」のひみつ</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（子ども向け・UD丸ゴシック＆明るい配色）
+       ========================================================================== */
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1A2238;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    ruby rt { font-size: 0.58em; font-weight: 700; color: var(--color-text-sub); }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #263A66 0%, #151F35 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 22px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .section-pill.orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .section-pill.green { background: var(--color-success-soft); color: #146E4B; }
+    .section-pill.red { background: var(--color-danger-soft); color: #B71C1C; }
+    .section-pill.purple { background: var(--color-purple-soft); color: #4C2EC9; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.32;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; align-items: stretch; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.red { background: linear-gradient(90deg, #FFEEEE 0%, #FFF9F0 100%); border-color: var(--color-danger); color: #B71C1C; }
+    .key-banner.navy { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+    .banner-badge { padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 13px; font-weight: 800; flex-shrink: 0; }
+    .key-banner.red .banner-badge { background: var(--color-danger); }
+    .key-banner.navy .banner-badge { background: var(--color-accent-light); color: #1E293B; }
+
+    .example-box {
+      margin-top: auto;
+      background: #F8FAFF;
+      border: 1px dashed #B8CAFF;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.green { background: #F2FBF7; border-color: #8CE0BD; color: #0F5E3E; }
+    .example-box.orange { background: #FFF9F0; border-color: #F6C376; color: #8A4600; }
+    .example-box.red { background: #FFF5F5; border-color: #FEB2B2; color: #9B2C2C; }
+
+    .quiz-btn {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-family: var(--font-base);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 8px 16px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .quiz-btn:hover { background: var(--color-primary-soft); border-color: var(--color-primary); }
+    .quiz-btn:active { transform: scale(0.95); }
+
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EEF3FF 52%, #FFEEEE 100%);
+      padding: 36px 50px 24px;
+    }
+
+    /* 操作UI */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1E293B; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.95);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E2E8F0; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF2; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：【子ども向け】じぶんと友だちを守ろう！生成AIと個人情報のひみつ" data-notes="みなさん、こんにちは！今日は『生成AIに送った文字や写真って、本当はどうなっているの？』というひみつを知って、じぶんと友だちの大切な個人情報（こじんじょうほう）を守るワザを学びましょう！">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 7px 18px; border-radius: 999px; background: var(--color-primary-dark); color: #FFFFFF; font-size: 15px; font-weight: 800; margin-bottom: 16px;">
+              🔒 【小・中学生向け】情報モラル授業スライド
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 40px; line-height: 1.25; font-weight: 900; color: var(--color-primary-dark);">
+              じぶんと友だちを守ろう！<br>
+              <ruby>生成<rt>せいせい</rt></ruby>AIと<br>
+              <span style="color: #EF5350;">「<ruby>個人情報<rt>こじんじょうほう</rt></ruby>」</span>のひみつ
+            </h1>
+            <p style="margin: 0 0 18px; font-size: 18.5px; line-height: 1.55; font-weight: 700; color: var(--color-text);">
+              AIに送った文字や写真はどうなるの？<br>
+              「文字」と「写真」のちがいを知って、安全に使いこなそう！
+            </p>
+            <div style="background: rgba(255,255,255,0.95); border: 1.5px solid var(--color-border); border-radius: 14px; padding: 13px 18px; font-size: 15px; font-weight: 700;">
+              💡 <strong><ruby>個人情報<rt>こじんじょうほう</rt></ruby>ってなに？</strong>：「だれのことか分かっちゃう大切なひみつ（顔・名前・学校名・住所など）」のことだよ！
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; border: 2px solid var(--color-border); border-radius: 22px; padding: 20px; box-shadow: 0 16px 36px rgba(30, 58, 138, 0.12); display: flex; flex-direction: column; gap: 10px;">
+            <div style="font-size: 16.5px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📌 今日わかる 4つのひみつ（全7枚）
+            </div>
+            <div style="background: #EEF3FF; border-radius: 12px; padding: 10px 14px; font-size: 14.5px;">
+              <strong style="color: #1E3A8A;">① AIに送った文字や写真はどこへ行くの？</strong>
+            </div>
+            <div style="background: #FFEEEE; border-radius: 12px; padding: 10px 14px; font-size: 14.5px;">
+              <strong style="color: #B71C1C;">② AIの「勉強」に使われると何が危ないの？</strong>
+            </div>
+            <div style="background: #FFF5E6; border-radius: 12px; padding: 10px 14px; font-size: 14.5px;">
+              <strong style="color: #9A4E00;">③「文字」と「写真」の危険のちがいって？</strong>
+            </div>
+            <div style="background: #E9F9F2; border-radius: 12px; padding: 10px 14px; font-size: 14.5px;">
+              <strong style="color: #146E4B;">④ じぶんを守る変身ワザ ＆ ⭕❌クイズ！</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 小・中学生向け「生成AIと個人情報のひみつ」</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：AIに送った文字や写真はどうなるの？ -->
+      <section class="slide" data-title="01：AIに送った文字や写真はどこへ行くの？" data-notes="みんなはAIに話しかけたことばや写真が、自分のタブレットの中だけにしまってあると思っていないかな？実はインターネットを通って遠くの会社のサーバーへ送られ、AIの勉強材料になったり、チェック担当の大人が見たりすることがあるんだよ！">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ AIの裏側のひみつ</span>
+          <h2 class="slide-title">AIに送った文字や写真は、自分のタブレットの中だけじゃない！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-primary); text-align: center;">
+              <div style="font-size: 40px;">🚀🌐</div>
+              <h3 class="card-title" style="justify-content: center;">① 遠くの会社のサーバーへ飛んでいく</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55; text-align: left;">
+                送った文字や写真は、インターネットを通って<strong>AIを作っている会社（海外など）の大きなコンピュータ</strong>に送られて保存されるよ。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-danger); text-align: center;">
+              <div style="font-size: 40px;">🧠📚</div>
+              <h3 class="card-title" style="color: #B71C1C; justify-content: center;">② AIの「勉強（学習）」に使われるかも</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55; text-align: left;">
+                設定によっては、きみが送った文章や写真を、<strong>AIがもっとかしこくなるための「勉強の材料」</strong>として覚えてしまうことがあるんだ。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-accent); text-align: center;">
+              <div style="font-size: 40px;">👀🧑‍💻</div>
+              <h3 class="card-title" style="color: #9A4E00; justify-content: center;">③ チェック担当の大人が見ることも！</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55; text-align: left;">
+                「AIが変な答えをしていないか」を確かめるために、<strong>会社の人間のスタッフが画面の文字や写真を目で見てチェックする</strong>ことがあるよ。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">覚えておこう</span>
+            <span>AIとのチャットは「だれにも見られない秘密の日記」じゃない！<strong>「知らない人に見られても大丈夫なことだけ」</strong>を書こう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ AIに送った文字や写真はどこへ行くの？</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：どうして「学習」に使われると危ないの？ -->
+      <section class="slide" data-title="02：個人情報がAIの「学習」に使われると、どうして危ないの？" data-notes="もしきみや友だちの大切な個人情報がAIの勉強（学習）に使われてしまうと、3つの怖いことが起きるかもしれないんだ。一番怖いのは『一度AIが覚えてしまうと、あとから消しゴムで消すみたいに消せない』ことだよ！">
+        <header class="slide-header">
+          <span class="section-pill red">02 ｜ どうして危ないの？</span>
+          <h2 class="slide-title">個人情報がAIの「勉強（学習）」に使われると起きる3つのピンチ！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-danger);">
+              <div style="font-size: 36px; text-align: center;">😱📱</div>
+              <h3 class="card-title" style="color: #B71C1C; justify-content: center;">ピンチ① ほかの人の画面に出ちゃうかも</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55;">
+                AIが覚えたきみの名前や秘密の相談が、<strong>まったく知らない別の人がAIを使ったときに、答えとして出てきてしまう</strong>危険があるよ。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 36px; text-align: center;">🧽❌</div>
+              <h3 class="card-title" style="color: #4C2EC9; justify-content: center;">ピンチ② あとから「消しゴム」で消せない！</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55;">
+                自分の画面の履歴を消しても、<strong>一度AIの頭の中にまざってしまった自分の情報だけを後から取り出すことは、ほとんどできない</strong>んだ。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 36px; text-align: center;">🤥⚡</div>
+              <h3 class="card-title" style="color: #9A4E00; justify-content: center;">ピンチ③ ウソの情報と混ざるかも</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55;">
+                AIはウソをまぜるのが得意だから、きみや友だちの名前と<strong>「やっていない悪いウワサ」がくっついて出てしまう</strong>こともあるよ。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner red">
+            <span class="banner-badge">大事！</span>
+            <span>一度送ってしまったら、あとから「やっぱり消して！」は通じない。<strong>「送る前に止める」</strong>のがいちばんの守り方だよ！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 学習に使われると起きる3つのピンチ</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：「文字」と「写真」の危険のちがい -->
+      <section class="slide" data-title="03：くらべてみよう！「文字」と「写真」の危険のちがい" data-notes="ここでとっても大切なことを知っておこう！文字も気をつけなきゃいけないけれど、実は『写真』は文字よりもっともっと危険が大きいんだ。どうしてかというと、住所やパスワードは変えられても、きみの『顔』は一生変えられないから。それに、写真には名札や学校の景色まで知らないうちに写っちゃうんだよ！">
+        <header class="slide-header">
+          <span class="section-pill orange">03 ｜ 「文字」と「写真」のちがい</span>
+          <h2 class="slide-title">どっちも注意！でも「文字」より「写真」はもっともっと危ない！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">📝 文字（ぶんしょう）の注意</h3>
+              <p style="margin: 0; font-size: 14.8px; line-height: 1.55;">
+                本名・学校名・住所・電話番号・友だちの秘密を書くと、それが外にもれてしまう危険があるよ。
+              </p>
+              <div class="example-box">
+                💡 <strong>文字のよいところ</strong>：「じぶんが打ったことだけ」が送られるから、名前を<strong>「Aさん」に変えれば守りやすい</strong>よ！
+              </div>
+            </div>
+
+            <div class="card" style="border: 2.5px solid var(--color-danger); background: linear-gradient(180deg, #FFF5F5 0%, #FFFFFF 38%);">
+              <h3 class="card-title" style="color: #B71C1C;">📸 写真（かお・けしき）は超きけん！</h3>
+              <ul style="margin: 0; padding-left: 20px; font-size: 14.5px; line-height: 1.65;">
+                <li><strong>「顔」は一生変えられない！</strong>：ニセ写真やニセ動画に悪用されると、ずっと困ってしまう。</li>
+                <li><strong>気づかないひみつまで全部写る！</strong>：名札・体操服の名前・黒板の当番表・家の表札・窓の外の景色から場所がバレちゃう！</li>
+                <li><strong>友だちも巻き込む！</strong>：集合写真を送ると、写っている全員のひみつを勝手に出すことになるよ。</li>
+              </ul>
+              <div class="example-box red">
+                🚫 <strong>約束</strong>：じぶんや友だちの<strong>顔写真・名札が写った写真は絶対にAIに送らない！</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 「文字」と「写真」の危険のちがい</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：じぶんを守る「変身ワザ（匿名化）」 -->
+      <section class="slide" data-title="04：じぶんを守る「変身（匿名化）ワザ」をマスターしよう！" data-notes="じゃあ、AIに相談したいときはどうすればいいのかな？文字なら『名前や学校名を別の呼び方に変身させるワザ（匿名化）』を使えば安全に相談できるよ！写真は『人や名前が写らないようにする』のが鉄則だよ。">
+        <header class="slide-header">
+          <span class="section-pill green">04 ｜ じぶんを守るテクニック</span>
+          <h2 class="slide-title">これなら安心！ひみつを隠す「変身ワザ」をマスターしよう</h2>
+        </header>
+        <div class="slide-body">
+          <div style="display: flex; flex-direction: column; gap: 12px; flex: 1; justify-content: center;">
+            <div class="card" style="padding: 13px 18px;">
+              <div style="font-size: 15px; font-weight: 800; color: var(--color-primary-dark);">💬 ワザ①：文字は「だれのことか分からない言葉」に変身！</div>
+              <div class="grid-2">
+                <div style="background: #FFF5F5; border-left: 5px solid var(--color-danger); border-radius: 10px; padding: 9px 14px; font-size: 14.5px;">
+                  <strong style="color: #B71C1C;">❌ ダメな書き方</strong><br>
+                  「〇〇小学校5年1組の田中花子です。友だちの佐藤さんと仲直りしたい！」
+                </div>
+                <div style="background: #E9F9F2; border-left: 5px solid var(--color-success); border-radius: 10px; padding: 9px 14px; font-size: 14.5px;">
+                  <strong style="color: #146E4B;">⭕ 安全な変身ワザ！</strong><br>
+                  「<strong>小学5年生</strong>です。<strong>友だちのAさん</strong>と仲直りする方法を教えて！」
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding: 13px 18px;">
+              <div style="font-size: 15px; font-weight: 800; color: var(--color-primary-dark);">🎨 ワザ②：アイコンや似顔絵は「写真」じゃなく「言葉」で作る！</div>
+              <div class="grid-2">
+                <div style="background: #FFF5F5; border-left: 5px solid var(--color-danger); border-radius: 10px; padding: 9px 14px; font-size: 14.5px;">
+                  <strong style="color: #B71C1C;">❌ ダメなやり方</strong><br>
+                  自分の顔写真をAIに送って「アニメ風のアイコンにして！」と頼む。
+                </div>
+                <div style="background: #E9F9F2; border-left: 5px solid var(--color-success); border-radius: 10px; padding: 9px 14px; font-size: 14.5px;">
+                  <strong style="color: #146E4B;">⭕ 安全な変身ワザ！</strong><br>
+                  写真は送らず、<strong>「メガネをかけて笑顔の元気な柴犬のイラストを描いて！」</strong>と言葉で頼む！
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding: 13px 18px;">
+              <div style="font-size: 15px; font-weight: 800; color: var(--color-primary-dark);">📓 ワザ③：ノートの写真を撮るときは「名前と背景」を隠す！</div>
+              <div class="grid-2">
+                <div style="background: #FFF5F5; border-left: 5px solid var(--color-danger); border-radius: 10px; padding: 9px 14px; font-size: 14.5px;">
+                  <strong style="color: #B71C1C;">❌ ダメな撮り方</strong><br>
+                  名前が書いてあるプリント全体や、自分の手・部屋が写ったままパシャッと撮る。
+                </div>
+                <div style="background: #E9F9F2; border-left: 5px solid var(--color-success); border-radius: 10px; padding: 9px 14px; font-size: 14.5px;">
+                  <strong style="color: #146E4B;">⭕ 安全な撮り方！</strong><br>
+                  <strong>名前が写らないように問題の部分だけ</strong>をアップで撮る（または文字で打ち込む）！
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ じぶんを守る「変身ワザ」</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：参加型ワーク 〇×クイズ -->
+      <section class="slide" data-title="05：みんなで挑戦！これ、AIに送って大丈夫？⭕❌クイズ" data-notes="それでは3問の〇×クイズに挑戦しよう！画面のボタンを押すと正解と解説が出るよ。どこが危ないか理由も考えながら答えてみよう！">
+        <header class="slide-header">
+          <span class="section-pill purple">05 ｜ 参加型クイズ（ボタンを押して答え合わせ！）</span>
+          <h2 class="slide-title">これ、AIに送って大丈夫？ ⭕❌チェッククイズに挑戦！</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="card" style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+              <div style="font-size: 15px; font-weight: 800;">
+                <span style="color: var(--color-primary);">第1問：</span>友だちと撮った集合写真をAIに送って、「みんなでアニメのキャラ風にして！」と頼んだ。
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="quiz-btn" data-q="1" data-a="ok">⭕ 大丈夫</button>
+                <button type="button" class="quiz-btn" data-q="1" data-a="ng">❌ ダメ！</button>
+              </div>
+            </div>
+            <div id="qResult1" style="font-size: 13.5px; font-weight: 700; min-height: 20px; color: var(--color-text-sub);">👉 ボタンを押して答えをたしかめよう！</div>
+          </div>
+
+          <div class="card" style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+              <div style="font-size: 15px; font-weight: 800;">
+                <span style="color: var(--color-primary);">第2問：</span>自分の本名や学校名は書かずに、「小学6年生です。修学旅行の楽しみ方を教えて！」とAIに聞いた。
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="quiz-btn" data-q="2" data-a="ok">⭕ 大丈夫</button>
+                <button type="button" class="quiz-btn" data-q="2" data-a="ng">❌ ダメ！</button>
+              </div>
+            </div>
+            <div id="qResult2" style="font-size: 13.5px; font-weight: 700; min-height: 20px; color: var(--color-text-sub);">👉 ボタンを押して答えをたしかめよう！</div>
+          </div>
+
+          <div class="card" style="padding: 12px 16px;">
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 14px;">
+              <div style="font-size: 15px; font-weight: 800;">
+                <span style="color: var(--color-primary);">第3問：</span>顔をスタンプで隠したけれど、胸の「名札」と後ろの「教室の掲示物」が写った写真をAIに送った。
+              </div>
+              <div style="display: flex; gap: 8px; flex-shrink: 0;">
+                <button type="button" class="quiz-btn" data-q="3" data-a="ok">⭕ 大丈夫</button>
+                <button type="button" class="quiz-btn" data-q="3" data-a="ng">❌ ダメ！</button>
+              </div>
+            </div>
+            <div id="qResult3" style="font-size: 13.5px; font-weight: 700; min-height: 20px; color: var(--color-text-sub);">👉 ボタンを押して答えをたしかめよう！</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 参加型 ⭕❌チェッククイズ</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：まとめ -->
+      <section class="slide" data-title="06：まとめ｜送る前の合言葉「か・な・ば」は絶対に入れない！" data-notes="最後のまとめです！AIに文字や写真を送る前に、必ず3文字の合言葉『か・な・ば（かお・なまえ・ばしょ）』が入っていないか確かめよう！これさえ守れば、じぶんと友だちをしっかり守りながら楽しくAIを使えるよ！">
+        <header class="slide-header">
+          <span class="section-pill green">06 ｜ まとめ ＆ 今日の合言葉</span>
+          <h2 class="slide-title">まとめ：AIに送る前の合言葉「か・な・ば」は絶対に入れない！</h2>
+        </header>
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-danger); text-align: center;">
+              <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--color-danger-soft); color: #B71C1C; font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">か</div>
+              <h3 class="card-title" style="color: #B71C1C; justify-content: center;">かお（顔写真）</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55; text-align: left;">
+                じぶんや友だちの顔は一生変えられない大切なひみつ！<strong>人物の写真はAIに送らないよ。</strong>
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-primary); text-align: center;">
+              <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">な</div>
+              <h3 class="card-title" style="justify-content: center;">なまえ（本名・学校名）</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55; text-align: left;">
+                自分や友だちの本名、学校名、名札は入れない！相談するときは<strong>「Aさん」に変身ワザ</strong>を使おう。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-success); text-align: center;">
+              <div style="width: 54px; height: 54px; border-radius: 50%; background: var(--color-success-soft); color: #146E4B; font-size: 26px; font-weight: 900; display: flex; align-items: center; justify-content: center; margin: 0 auto;">ば</div>
+              <h3 class="card-title" style="color: #146E4B; justify-content: center;">ばしょ（住所・背景）</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.55; text-align: left;">
+                家の住所や電話番号、写真のうしろに写る<strong>看板・表札・学校の掲示物</strong>にも気をつけよう！
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 18.5px; padding: 13px 24px;">
+            <span>🔒 合言葉「か・な・ば」を守って、じぶんと友だちを守りながらAIを楽しく使いこなそう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（小・中学生向け 生成AIと個人情報のひみつ）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ まえへ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">つぎへ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      /* スライド6：参加型〇×クイズ判定 */
+      const quizAnswers = {
+        "1": { correct: "ng", exp: "正解は【❌ ダメ！】顔は一生変えられない大切な個人情報だし、友だち全員の顔写真を勝手にAIに送るのはルール違反だよ！" },
+        "2": { correct: "ok", exp: "正解は【⭕ 大丈夫！】本名や学校名を入れずに学年だけなら、だれのことか特定されないから安全に質問できるよ！" },
+        "3": { correct: "ng", exp: "正解は【❌ ダメ！】顔を隠しても、名札や後ろの掲示物の文字をAIは読み取れるから、名前や学校がバレちゃう危険があるよ！" }
+      };
+
+      document.querySelectorAll(".quiz-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const q = btn.getAttribute("data-q");
+          const a = btn.getAttribute("data-a");
+          const resultEl = document.getElementById("qResult" + q);
+          const info = quizAnswers[q];
+          if (resultEl && info) {
+            const isCorrect = a === info.correct;
+            resultEl.style.color = isCorrect ? "#146E4B" : "#B71C1C";
+            resultEl.textContent = (isCorrect ? "🎉 大正解！ " : "💡 おしい！ ") + info.exp;
+          }
+        });
+      });
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { const open = notesDrawer.classList.toggle("open"); notesButton.classList.toggle("active-toggle", open); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (e) {
+        if (overviewModal.classList.contains("open")) { if (e.key === "Escape" || e.key === "g" || e.key === "G") overviewModal.classList.remove("open"); return; }
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") { e.preventDefault(); showSlide(currentIndex + 1); }
+        else if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); showSlide(currentIndex - 1); }
+        else if (e.key === "g" || e.key === "G") { e.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (e.key === "n" || e.key === "N") { e.preventDefault(); const open = notesDrawer.classList.toggle("open"); notesButton.classList.toggle("active-toggle", open); }
+        else if (e.key === "f" || e.key === "F") { e.preventDefault(); fullscreenButton.click(); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) touchStartX = e.changedTouches[0].screenX; }, { passive: true });
+      document.addEventListener("touchend", function (e) {
+        if (e.changedTouches && e.changedTouches.length) {
+          const d = e.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(d) > 48) showSlide(currentIndex + (d < 0 ? 1 : -1));
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
