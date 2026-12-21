@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>あべこべ仕分けファクトリー｜脳トレアプリ</title>
+<style>
+  :root {
+    --ink: #1e293b;
+    --muted: #64748b;
+    --accent: #4f46e5;
+    --red: #ef4444;
+    --blue: #2563eb;
+    --yellow: #eab308;
+    --green: #16a34a;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #e0e7ff 0%, #f8fafc 50%, #fef3c7 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+  .app {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 14px 32px rgba(30, 41, 59, 0.14);
+    padding: 18px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-self: flex-start;
+    overflow: hidden;
+  }
+  .app.fever {
+    box-shadow: 0 0 0 4px #f59e0b, 0 16px 36px rgba(245, 158, 11, 0.35);
+  }
+  canvas.confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.15rem, 3.8vw, 1.55rem);
+    color: #312e81;
+  }
+  header p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .icon-btn {
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .icon-btn:active { transform: scale(0.95); }
+
+  .screen { display: none; flex-direction: column; gap: 14px; }
+  .screen.active { display: flex; }
+
+  .stats-strip {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pill {
+    background: #eef2ff;
+    color: #3730a3;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .pill.gold { background: #fef3c7; color: #92400e; }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .mode-card {
+    border: 3px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 13px 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .mode-card.selected {
+    border-color: var(--accent);
+    background: #eef2ff;
+  }
+  .mode-card h3 { margin: 0 0 5px; font-size: 0.98rem; color: #1e1b4b; }
+  .mode-card p { margin: 0; font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+
+  .howto {
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    border-radius: 18px;
+    padding: 13px 16px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .primary-btn {
+    border: none;
+    border-radius: 18px;
+    padding: 16px 24px;
+    background: linear-gradient(135deg, #4f46e5, #6366f1);
+    color: #fff;
+    font-size: 1.2rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #3730a3;
+  }
+  .primary-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #3730a3; }
+  .sub-btn {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .stat {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 8px;
+    text-align: center;
+  }
+  .stat .label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+  .stat .val { font-size: 1.35rem; font-weight: 900; }
+  .stat.time-low { border-color: var(--red); background: #fef2f2; }
+  .stat.time-low .val { color: var(--red); }
+  .stat.fever-box { border-color: #f59e0b; background: #fffbeb; }
+  .stat.fever-box .val { color: #d97706; }
+
+  .time-bar-wrap {
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .time-bar {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, #4f46e5, #06b6d4);
+    transition: width 0.25s linear;
+  }
+  .time-bar.low { background: linear-gradient(90deg, #ef4444, #f97316); }
+
+  .rule-banner {
+    border-radius: 18px;
+    padding: 12px 16px;
+    text-align: center;
+    font-weight: 900;
+    font-size: clamp(1.05rem, 3.5vw, 1.3rem);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border: 3px solid transparent;
+  }
+  .rule-color { background: linear-gradient(90deg, #ede9fe, #dbeafe); color: #3730a3; border-color: #818cf8; }
+  .rule-word { background: linear-gradient(90deg, #fef3c7, #ffedd5); color: #9a3412; border-color: #fb923c; }
+  .rule-flash { animation: pop 0.5s ease; }
+  @keyframes pop { 0%{transform:scale(0.92);} 45%{transform:scale(1.06);} 100%{transform:scale(1);} }
+
+  .stage {
+    position: relative;
+    background: #0f172a;
+    border-radius: 22px;
+    padding: 24px 16px 34px;
+    min-height: 200px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .stage.fever-stage {
+    background: radial-gradient(circle at center, #451a03 0%, #0f172a 85%);
+  }
+  .fever-tag {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+    color: #fff;
+    font-weight: 900;
+    font-size: 0.78rem;
+    padding: 4px 10px;
+    border-radius: 999px;
+    display: none;
+  }
+  .fever-tag.show { display: inline-block; animation: pop 0.35s ease; }
+  .belt-stripes {
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 20px;
+    background: repeating-linear-gradient(-45deg, #334155 0 14px, #475569 14px 28px);
+    animation: beltMove 1.2s linear infinite;
+  }
+  @keyframes beltMove { from { background-position: 0 0; } to { background-position: 40px 0; } }
+
+  .card-box {
+    background: #fff;
+    border-radius: 22px;
+    padding: 20px 38px;
+    min-width: 220px;
+    text-align: center;
+    box-shadow: 0 12px 24px rgba(0,0,0,0.35);
+    border: 4px solid #e2e8f0;
+  }
+  .card-box.pop-in { animation: cardIn 0.2s ease-out; }
+  .card-box.shake { animation: shake 0.28s ease; border-color: var(--red); }
+  .card-box.ok { border-color: var(--green); }
+  @keyframes cardIn { from { transform: translateY(-16px) scale(0.9); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-10px);} 75%{transform:translateX(10px);} }
+  .word-text {
+    font-size: clamp(2.6rem, 10vw, 3.8rem);
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    line-height: 1.1;
+  }
+  .feedback-badge {
+    position: absolute;
+    top: 10px;
+    right: 12px;
+    font-size: 0.95rem;
+    font-weight: 900;
+    padding: 4px 12px;
+    border-radius: 999px;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .feedback-badge.show { opacity: 1; }
+  .feedback-badge.good { background: #dcfce7; color: #15803d; }
+  .feedback-badge.bad { background: #fee2e2; color: #b91c1c; }
+
+  .overlay-box {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.9);
+    color: #fef08a;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    z-index: 6;
+    text-align: center;
+    padding: 16px;
+  }
+  .overlay-box.show { display: flex; animation: pop 0.28s ease; }
+  .overlay-box .big { font-size: 2.2rem; font-weight: 900; }
+  .overlay-box .sub { font-size: 1.08rem; color: #fff; font-weight: 800; }
+
+  .choices {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .choice-btn {
+    border: none;
+    border-radius: 20px;
+    padding: 18px 12px;
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.22);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .choice-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.22); }
+  .choice-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-red { background: #ef4444; }
+  .btn-blue { background: #2563eb; }
+  .btn-yellow { background: #eab308; color: #1e293b; }
+  .btn-green { background: #16a34a; }
+  .key-hint { font-size: 0.72rem; opacity: 0.75; margin-left: 4px; }
+
+  .result-box {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+  }
+  .rank-badge {
+    display: inline-block;
+    width: 80px;
+    height: 80px;
+    line-height: 80px;
+    border-radius: 50%;
+    font-size: 2.4rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, #f59e0b, #fbbf24);
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(245, 158, 11, 0.35);
+    margin-bottom: 8px;
+  }
+  .row-actions { display: flex; gap: 10px; }
+  .row-actions > button { flex: 1; }
+  @media (max-width: 520px) {
+    .mode-grid { grid-template-columns: 1fr; }
+    .key-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div id="appBox" class="app">
+  <canvas id="confettiCanvas" class="confetti"></canvas>
+  <header>
+    <div>
+      <h1>🏭 あべこべ仕分けファクトリー</h1>
+      <p>ルール切り替えにだまされず、リズムよく仕分けよう！</p>
+    </div>
+    <button id="muteBtn" class="icon-btn" type="button">🔊 おと</button>
+  </header>
+
+  <section id="startScreen" class="screen active">
+    <div class="stats-strip">
+      <span id="bestBanner" class="pill">🏆 ハイスコア：0 てん</span>
+      <span id="playsBanner" class="pill gold">📅 プレイ回数：0かい</span>
+    </div>
+    <div class="mode-grid">
+      <button type="button" class="mode-card selected" data-mode="practice">
+        <h3>🌱 れんしゅう</h3>
+        <p>時間制限なし・12もん<br>まずは2いろで慣れよう</p>
+      </button>
+      <button type="button" class="mode-card" data-mode="easy">
+        <h3>🌟 かんたん</h3>
+        <p>60びょう・2いろ<br>スピード勝負！</p>
+      </button>
+      <button type="button" class="mode-card" data-mode="hard">
+        <h3>🔥 チャレンジ</h3>
+        <p>60びょう・4いろ<br>本格あべこべ脳トレ！</p>
+      </button>
+    </div>
+    <div class="howto">
+      <strong>あそびかた：</strong><br>
+      上のルールに合わせて正しいボタンをおそう！<br>
+      ・🎨 <strong>もじの いろ</strong>：文字のインクの「色」をえらぶ<br>
+      ・📖 <strong>ことばの いみ</strong>：書いてある「ことば」をえらぶ<br>
+      ・⚡ <strong>5コンボ以上でフィーバー！</strong> 得点が <strong>1.5ばい</strong> になるよ！
+    </div>
+    <button id="startBtn" type="button" class="primary-btn">スタート！</button>
+  </section>
+
+  <section id="playScreen" class="screen">
+    <div class="hud">
+      <div class="stat" id="timeBox">
+        <div class="label" id="timeLabel">のこり時間</div>
+        <div class="val" id="timeVal">60</div>
+      </div>
+      <div class="stat">
+        <div class="label">スコア</div>
+        <div class="val" id="scoreVal">0</div>
+      </div>
+      <div class="stat" id="comboBox">
+        <div class="label">コンボ</div>
+        <div class="val" id="comboVal">0</div>
+      </div>
+    </div>
+
+    <div class="time-bar-wrap"><div id="timeBar" class="time-bar"></div></div>
+
+    <div id="ruleBanner" class="rule-banner rule-color">🎨 「もじの いろ」を えらぼう！</div>
+
+    <div id="stageBox" class="stage">
+      <div id="feverTag" class="fever-tag">⚡ FEVER ×1.5</div>
+      <div id="feedbackBadge" class="feedback-badge">⭕ +100</div>
+      <div id="cardBox" class="card-box">
+        <div id="wordText" class="word-text">あか</div>
+      </div>
+      <div id="overlayBox" class="overlay-box">
+        <div id="overlayBig" class="big">3</div>
+        <div id="overlaySub" class="sub">じゅんびはいい？</div>
+      </div>
+      <div class="belt-stripes"></div>
+    </div>
+
+    <div id="choicesGrid" class="choices"></div>
+
+    <div style="text-align:right;">
+      <button id="quitBtn" type="button" class="icon-btn">🏠 もどる</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen">
+    <div class="result-box">
+      <div id="rankBadge" class="rank-badge">A</div>
+      <h2 id="resultMsg" style="margin:4px 0;">おつかれさま！</h2>
+      <div id="newRecordMsg" style="color:#d97706;font-weight:900;min-height:1.4em;"></div>
+      <div class="hud" style="margin-top:14px;">
+        <div class="stat">
+          <div class="label">スコア</div>
+          <div class="val" id="resScore">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">せいかい率</div>
+          <div class="val" id="resAcc">0%</div>
+        </div>
+        <div class="stat">
+          <div class="label">最大コンボ</div>
+          <div class="val" id="resCombo">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button id="retryBtn" type="button" class="primary-btn">もういちど！</button>
+      <button id="homeBtn" type="button" class="sub-btn">タイトルへ</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'bt_abekobe_stats_v2';
+  const ALL_COLORS = [
+    { id: 'red', label: 'あか', hex: '#ef4444', btnClass: 'btn-red', icon: '🔴', key: '1' },
+    { id: 'blue', label: 'あお', hex: '#2563eb', btnClass: 'btn-blue', icon: '🔵', key: '2' },
+    { id: 'yellow', label: 'きいろ', hex: '#ca8a04', btnClass: 'btn-yellow', icon: '🟡', key: '3' },
+    { id: 'green', label: 'みどり', hex: '#16a34a', btnClass: 'btn-green', icon: '🟢', key: '4' }
+  ];
+
+  let mode = 'practice';
+  let rule = 'color';
+  let score = 0, combo = 0, maxCombo = 0, correctCount = 0, totalCount = 0;
+  let timeLeft = 60;
+  const PRACTICE_TOTAL = 12;
+  let timerId = null, timeoutId = null, playing = false, locked = false, muted = false;
+  let cardsUntilSwitch = 4;
+  let currentCard = null;
+  let audioCtx = null;
+
+  const appBox = document.getElementById('appBox');
+  const startScreen = document.getElementById('startScreen');
+  const playScreen = document.getElementById('playScreen');
+  const resultScreen = document.getElementById('resultScreen');
+  const bestBanner = document.getElementById('bestBanner');
+  const playsBanner = document.getElementById('playsBanner');
+  const timeLabel = document.getElementById('timeLabel');
+  const timeVal = document.getElementById('timeVal');
+  const timeBox = document.getElementById('timeBox');
+  const timeBar = document.getElementById('timeBar');
+  const scoreVal = document.getElementById('scoreVal');
+  const comboVal = document.getElementById('comboVal');
+  const comboBox = document.getElementById('comboBox');
+  const ruleBanner = document.getElementById('ruleBanner');
+  const stageBox = document.getElementById('stageBox');
+  const feverTag = document.getElementById('feverTag');
+  const cardBox = document.getElementById('cardBox');
+  const wordText = document.getElementById('wordText');
+  const feedbackBadge = document.getElementById('feedbackBadge');
+  const overlayBox = document.getElementById('overlayBox');
+  const overlayBig = document.getElementById('overlayBig');
+  const overlaySub = document.getElementById('overlaySub');
+  const choicesGrid = document.getElementById('choicesGrid');
+  const muteBtn = document.getElementById('muteBtn');
+  const confettiCanvas = document.getElementById('confettiCanvas');
+
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { practice: 0, easy: 0, hard: 0, plays: 0 }; }
+    catch (e) { return { practice: 0, easy: 0, hard: 0, plays: 0 }; }
+  }
+  function saveStats(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function updateBanners() {
+    const s = loadStats();
+    const names = { practice: 'れんしゅう', easy: 'かんたん', hard: 'チャレンジ' };
+    bestBanner.textContent = `🏆 ${names[mode]} ハイスコア：${s[mode] || 0} てん`;
+    playsBanner.textContent = `📅 プレイ回数：${s.plays || 0}かい`;
+  }
+
+  function launchConfetti() {
+    const ctx = confettiCanvas.getContext('2d');
+    const w = confettiCanvas.width = appBox.clientWidth;
+    const h = confettiCanvas.height = appBox.clientHeight;
+    const parts = Array.from({ length: 55 }, () => ({
+      x: Math.random() * w,
+      y: -10 - Math.random() * 60,
+      vx: (Math.random() - 0.5) * 4,
+      vy: 2.5 + Math.random() * 3.5,
+      size: 6 + Math.random() * 6,
+      rot: Math.random() * 360,
+      vr: (Math.random() - 0.5) * 10,
+      color: ['#ef4444','#2563eb','#f59e0b','#16a34a','#a855f7'][Math.floor(Math.random()*5)]
+    }));
+    let frames = 0;
+    function step() {
+      ctx.clearRect(0, 0, w, h);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      frames++;
+      if (frames < 95) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, w, h);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function tone(freq, dur, type = 'triangle', vol = 0.14) {
+    if (muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+
+  function showScreen(el) {
+    [startScreen, playScreen, resultScreen].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+  function getActiveColors() {
+    return mode === 'hard' ? ALL_COLORS : ALL_COLORS.slice(0, 2);
+  }
+  function updateFeverUI() {
+    const isFever = combo >= 5;
+    appBox.classList.toggle('fever', isFever);
+    stageBox.classList.toggle('fever-stage', isFever);
+    feverTag.classList.toggle('show', isFever);
+    comboBox.classList.toggle('fever-box', isFever);
+  }
+
+  function renderChoices() {
+    choicesGrid.innerHTML = '';
+    getActiveColors().forEach(c => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `choice-btn ${c.btnClass}`;
+      btn.innerHTML = `<span>${c.icon}</span><span>${c.label}</span><span class="key-hint">[${c.key}]</span>`;
+      btn.addEventListener('click', () => handleAnswer(c.id));
+      choicesGrid.appendChild(btn);
+    });
+  }
+
+  function updateRuleBanner(flash = false) {
+    if (rule === 'color') {
+      ruleBanner.className = 'rule-banner rule-color';
+      ruleBanner.textContent = '🎨 「もじの いろ」を えらぼう！';
+    } else {
+      ruleBanner.className = 'rule-banner rule-word';
+      ruleBanner.textContent = '📖 「ことばの いみ」を えらぼう！';
+    }
+    if (flash) {
+      ruleBanner.classList.remove('rule-flash');
+      void ruleBanner.offsetWidth;
+      ruleBanner.classList.add('rule-flash');
+    }
+  }
+
+  function nextCard() {
+    const colors = getActiveColors();
+    const wordObj = colors[Math.floor(Math.random() * colors.length)];
+    const inkObj = Math.random() < 0.78
+      ? colors.filter(c => c.id !== wordObj.id)[Math.floor(Math.random() * (colors.length - 1))]
+      : wordObj;
+    currentCard = { wordId: wordObj.id, inkId: inkObj.id, wordLabel: wordObj.label, inkHex: inkObj.hex };
+    wordText.textContent = currentCard.wordLabel;
+    wordText.style.color = currentCard.inkHex;
+    cardBox.classList.remove('pop-in', 'shake', 'ok');
+    void cardBox.offsetWidth;
+    cardBox.classList.add('pop-in');
+  }
+
+  function triggerRuleSwitch() {
+    locked = true;
+    rule = rule === 'color' ? 'word' : 'color';
+    cardsUntilSwitch = 4 + Math.floor(Math.random() * 3);
+    overlayBig.textContent = '⚠️ ルールチェンジ！';
+    overlaySub.textContent = rule === 'color'
+      ? 'つぎは 🎨「もじの いろ」で えらぼう！'
+      : 'つぎは 📖「ことばの いみ」で えらぼう！';
+    overlayBox.classList.add('show');
+    updateRuleBanner(true);
+    tone(523, 0.09, 'square', 0.09);
+    setTimeout(() => tone(784, 0.14, 'square', 0.09), 90);
+    clearTimeout(timeoutId);
+    timeoutId = setTimeout(() => {
+      overlayBox.classList.remove('show');
+      locked = false;
+      nextCard();
+    }, 950);
+  }
+
+  function showFeedback(good, text) {
+    feedbackBadge.textContent = text;
+    feedbackBadge.className = `feedback-badge show ${good ? 'good' : 'bad'}`;
+    setTimeout(() => feedbackBadge.classList.remove('show'), 420);
+  }
+
+  function handleAnswer(chosenId) {
+    if (!playing || locked || !currentCard) return;
+    const expected = rule === 'color' ? currentCard.inkId : currentCard.wordId;
+    totalCount++;
+    if (chosenId === expected) {
+      correctCount++;
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      const basePts = 100 + Math.min(combo, 10) * 15;
+      const pts = combo >= 5 ? Math.round(basePts * 1.5) : basePts;
+      score += pts;
+      cardBox.classList.add('ok');
+      showFeedback(true, `⭕ +${pts}`);
+      tone(combo >= 5 ? 740 : 587, 0.07);
+      setTimeout(() => tone(combo >= 5 ? 987 : 880, 0.11), 50);
+    } else {
+      combo = 0;
+      score = Math.max(0, score - 30);
+      cardBox.classList.remove('shake');
+      void cardBox.offsetWidth;
+      cardBox.classList.add('shake');
+      showFeedback(false, '❌ ミス -30');
+      tone(190, 0.18, 'sawtooth', 0.11);
+    }
+    scoreVal.textContent = score;
+    comboVal.textContent = combo;
+    updateFeverUI();
+
+    if (mode === 'practice') {
+      const rem = PRACTICE_TOTAL - totalCount;
+      timeVal.textContent = `${rem}もん`;
+      timeBar.style.width = `${Math.round((rem / PRACTICE_TOTAL) * 100)}%`;
+      if (rem <= 0) {
+        finishGame();
+        return;
+      }
+    }
+
+    cardsUntilSwitch--;
+    if (cardsUntilSwitch <= 0) triggerRuleSwitch();
+    else nextCard();
+  }
+
+  function runCountdown(onDone) {
+    locked = true;
+    let n = 3;
+    overlayBig.textContent = n;
+    overlaySub.textContent = 'じゅんびは いいかな？';
+    overlayBox.classList.add('show');
+    tone(440, 0.08);
+    const cd = setInterval(() => {
+      n--;
+      if (n > 0) {
+        overlayBig.textContent = n;
+        tone(440, 0.08);
+      } else {
+        clearInterval(cd);
+        overlayBig.textContent = 'スタート！';
+        tone(880, 0.14);
+        timeoutId = setTimeout(() => {
+          overlayBox.classList.remove('show');
+          locked = false;
+          onDone();
+        }, 380);
+      }
+    }, 650);
+    timerId = cd;
+  }
+
+  function startGame() {
+    ensureAudio();
+    clearInterval(timerId);
+    clearTimeout(timeoutId);
+    score = 0; combo = 0; maxCombo = 0; correctCount = 0; totalCount = 0;
+    timeLeft = 60;
+    rule = 'color';
+    cardsUntilSwitch = 4;
+    playing = true;
+    locked = true;
+
+    scoreVal.textContent = '0';
+    comboVal.textContent = '0';
+    timeBox.classList.remove('time-low');
+    timeBar.classList.remove('low');
+    timeBar.style.width = '100%';
+    updateFeverUI();
+
+    if (mode === 'practice') {
+      timeLabel.textContent = 'のこり';
+      timeVal.textContent = `${PRACTICE_TOTAL}もん`;
+    } else {
+      timeLabel.textContent = 'のこり時間';
+      timeVal.textContent = '60';
+    }
+
+    renderChoices();
+    updateRuleBanner(false);
+    showScreen(playScreen);
+
+    runCountdown(() => {
+      nextCard();
+      if (mode !== 'practice') {
+        timerId = setInterval(() => {
+          timeLeft--;
+          timeVal.textContent = timeLeft;
+          timeBar.style.width = `${Math.max(0, (timeLeft / 60) * 100)}%`;
+          if (timeLeft <= 10) {
+            timeBox.classList.add('time-low');
+            timeBar.classList.add('low');
+          }
+          if (timeLeft <= 0) finishGame();
+        }, 1000);
+      }
+    });
+  }
+
+  function finishGame() {
+    playing = false;
+    locked = true;
+    clearInterval(timerId);
+    clearTimeout(timeoutId);
+    appBox.classList.remove('fever');
+    stageBox.classList.remove('fever-stage');
+    feverTag.classList.remove('show');
+
+    const acc = totalCount > 0 ? Math.round((correctCount / totalCount) * 100) : 0;
+    let rank = 'C', msg = 'ナイスチャレンジ！コツをつかんだね！';
+    const sTh = mode === 'practice' ? 1800 : 5000;
+    const aTh = mode === 'practice' ? 1200 : 3200;
+    const bTh = mode === 'practice' ? 700 : 1800;
+    if (score >= sTh) { rank = 'S'; msg = 'すごい！あべこべマスターだ！'; }
+    else if (score >= aTh) { rank = 'A'; msg = 'すばらしい切り替えスピード！'; }
+    else if (score >= bTh) { rank = 'B'; msg = 'いい調子！次はフィーバーをねらおう！'; }
+
+    document.getElementById('rankBadge').textContent = rank;
+    document.getElementById('resultMsg').textContent = msg;
+    document.getElementById('resScore').textContent = score;
+    document.getElementById('resAcc').textContent = `${acc}%`;
+    document.getElementById('resCombo').textContent = maxCombo;
+
+    const stats = loadStats();
+    stats.plays = (stats.plays || 0) + 1;
+    const isNew = score > (stats[mode] || 0);
+    if (isNew) stats[mode] = score;
+    saveStats(stats);
+
+    document.getElementById('newRecordMsg').textContent = isNew
+      ? '🎉 ハイスコア更新！'
+      : `ハイスコア：${stats[mode] || 0} てん`;
+
+    updateBanners();
+    showScreen(resultScreen);
+    if (isNew || rank === 'S' || rank === 'A') launchConfetti();
+  }
+
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      mode = card.dataset.mode;
+      updateBanners();
+    });
+  });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('retryBtn').addEventListener('click', startGame);
+  document.getElementById('homeBtn').addEventListener('click', () => showScreen(startScreen));
+  document.getElementById('quitBtn').addEventListener('click', () => {
+    playing = false;
+    clearInterval(timerId);
+    clearTimeout(timeoutId);
+    appBox.classList.remove('fever');
+    showScreen(startScreen);
+  });
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? '🔇 ミュート' : '🔊 おと';
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!playing || locked) return;
+    const colors = getActiveColors();
+    const map = { '1': 0, '2': 1, '3': 2, '4': 3 };
+    if (e.key in map && colors[map[e.key]]) handleAnswer(colors[map[e.key]].id);
+  });
+
+  updateBanners();
+})();
+</script>
+</body>
+</html>

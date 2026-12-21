@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【教員・保護者向け】どの子も「わかった！できた！」へ。「特別支援・合理的配慮（UD）× 生成AI」活用ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（教員・保護者向け・温かみのあるグリーン×ブルー基調）
+       ========================================================================== */
+    :root {
+      --color-green-dark: #115E41;
+      --color-green: #1F9D6D;
+      --color-green-soft: #E9F9F1;
+      --color-blue-dark: #1D4ED8;
+      --color-blue: #3B82F6;
+      --color-blue-soft: #EFF6FF;
+      --color-orange-dark: #B45309;
+      --color-orange: #F59E0B;
+      --color-orange-soft: #FFFBEB;
+      --color-danger: #DC2626;
+      --color-danger-soft: #FEF2F2;
+      --color-purple: #7C3AED;
+      --color-purple-soft: #F5F3FF;
+      --color-bg: #F4FAF7;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-sub: #475569;
+      --color-border: #CFE5DB;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #0F231C;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #163E30 0%, #0D1E26 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 26px 44px 20px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-green-soft);
+      color: var(--color-green-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .section-pill.blue { background: var(--color-blue-soft); color: var(--color-blue-dark); }
+    .section-pill.orange { background: var(--color-orange-soft); color: var(--color-orange-dark); }
+    .section-pill.red { background: var(--color-danger-soft); color: #991B1B; }
+    .section-pill.purple { background: var(--color-purple-soft); color: #5B21B6; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.26;
+      font-weight: 800;
+      color: var(--color-green-dark);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-green-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* カード・レイアウト */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 15px;
+      padding: 14px 17px;
+      box-shadow: 0 4px 14px rgba(17, 94, 65, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--color-green-dark);
+      line-height: 1.32;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 13.8px; line-height: 1.48; }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .b-green { background: var(--color-green-soft); color: var(--color-green-dark); }
+    .b-blue { background: var(--color-blue-soft); color: var(--color-blue-dark); }
+    .b-orange { background: var(--color-orange-soft); color: var(--color-orange-dark); }
+    .b-red { background: var(--color-danger-soft); color: #991B1B; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      background: linear-gradient(90deg, #E9F9F1 0%, #EFF6FF 100%);
+      border: 2px solid var(--color-green);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--color-green-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.deep {
+      background: linear-gradient(90deg, #115E41 0%, #1D4ED8 100%);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      padding: 4px 11px;
+      border-radius: 8px;
+      background: var(--color-green);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.deep .banner-badge { background: #FBBF24; color: #1E293B; }
+
+    .example-box {
+      margin-top: auto;
+      background: #F2FBF6;
+      border: 1px dashed #86EFAC;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 12.8px;
+      line-height: 1.46;
+      color: var(--color-green-dark);
+    }
+
+    .example-box.blue { background: #F0F7FF; border-color: #93C5FD; color: #1E3A8A; }
+    .example-box.orange { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }
+
+    /* 表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #115E41 0%, #197D64 52%, #2563EB 100%);
+      color: #FFFFFF;
+      padding: 36px 48px 22px;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .slide-cover .page-number {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    /* スライド3：リアルタイムUD文章変換デモ */
+    .ud-demo-box {
+      background: #FFFFFF;
+      border: 2px solid var(--color-blue);
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .ud-demo-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .demo-tab-group {
+      display: inline-flex;
+      gap: 6px;
+      background: #E2E8F0;
+      padding: 4px;
+      border-radius: 999px;
+    }
+
+    .demo-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--color-text-sub);
+      font-family: var(--font-base);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .demo-tab-btn.active {
+      background: var(--color-blue-dark);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.28);
+    }
+
+    .ud-preview-panel {
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 11px 16px;
+      min-height: 78px;
+      display: flex;
+      align-items: center;
+      font-size: 15px;
+      line-height: 1.75;
+      color: #0F172A;
+    }
+
+    .ud-preview-panel ruby rt {
+      font-size: 0.62em;
+      color: #1D4ED8;
+      font-weight: 700;
+    }
+
+    .ud-print-fallback { display: none; }
+
+    /* スライド4：見通しステップミニカード */
+    .step-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      background: #F0FDF4;
+      border: 1.5px solid #86EFAC;
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .mini-step {
+      background: #FFFFFF;
+      border: 1px solid #BBF7D0;
+      border-radius: 9px;
+      padding: 7px 9px;
+      text-align: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--color-green-dark);
+    }
+
+    .mini-step span {
+      display: block;
+      font-size: 11px;
+      color: #16A34A;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    /* スライド6：3段階教材インタラクティブフォーカス */
+    .tier-card {
+      transition: all 0.2s ease;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .tier-card.highlighted {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(17, 94, 65, 0.16);
+      border-width: 2.5px;
+    }
+
+    .tier-card.dimmed {
+      opacity: 0.55;
+    }
+
+    .prompt-reveal-bar {
+      background: #1E293B;
+      color: #F8FAFC;
+      border-left: 5px solid #34D399;
+      border-radius: 10px;
+      padding: 9px 15px;
+      font-size: 13px;
+      line-height: 1.5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* 操作UI（共通） */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(15, 35, 28, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-green); }
+    .ctrl-btn.active-toggle { background: var(--color-orange); color: #1E293B; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(15, 35, 28, 0.95);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #FBBF24; margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E2E8F0; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(11, 27, 22, 0.93);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-orange); background: #FFFBEB; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-green); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-green-dark); }
+
+    /* PDF印刷対応（16:9 1スライド1ページ） */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .no-print { display: none !important; }
+      .ud-preview-panel { display: none !important; }
+      .ud-print-fallback { display: grid !important; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 13px; line-height: 1.65; }
+      .tier-card.dimmed { opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：【教員・保護者向け】特別支援・合理的配慮（UD）× 生成AI活用ガイド" data-notes="本日はお集まりいただきありがとうございます。このガイドは、教員と保護者の皆さまに向けて『どの子も「わかった！できた！」と感じられる学び』をつくるための、特別支援・ユニバーサルデザイン（UD）と生成AIの優しい活用法をまとめたものです。特別な専門知識がなくても明日から試せる具体例と、絶対に守るべきプライバシーの約束を全8枚でお伝えします。">
+        <div style="display: grid; grid-template-columns: 1.16fr 1.04fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); font-size: 14px; font-weight: 800; margin-bottom: 16px;">
+              🌱 【教員・保護者向け】やさしい学びのユニバーサルデザイン
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 36px; line-height: 1.26; font-weight: 900;">
+              どの子も「わかった！できた！」へ。<br>
+              <span style="color: #FDE68A;">「特別支援・合理的配慮（UD）<br>× 生成AI」</span>活用ガイド
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 17px; line-height: 1.58; color: rgba(255,255,255,0.93); font-weight: 600;">
+              読み書きの困難・見通しの立ちにくさ・日本語の壁……。「1人ひとりに合わせた工夫」を先生の準備時間内で実現し、クラス全員が学びやすくなる新しい支援のかたち。
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.6;">
+              <div>🤝 <strong>対象</strong>：通常学級・特別支援学級の先生方、保護者の皆さま</div>
+              <div>🛡️ <strong>基本姿勢</strong>：診断名や個人名は入力しない ／ 目の前の子どもの笑顔が主役</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.24); display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-size: 15.5px; font-weight: 800; color: var(--color-green-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📌 本ガイドのラインナップ（全8枚）
+            </div>
+            <div style="background: #E9F9F1; border-radius: 9px; padding: 8px 12px; font-size: 13px;">
+              <strong style="color: #115E41;">01. なぜ生成AIは特別支援・UDの強力な味方なのか？</strong>
+            </div>
+            <div style="background: #EFF6FF; border-radius: 9px; padding: 8px 12px; font-size: 13px;">
+              <strong style="color: #1D4ED8;">02. 読み書きの困難（ディスレクシア等）への活用＆体験デモ</strong>
+            </div>
+            <div style="background: #FFFBEB; border-radius: 9px; padding: 8px 12px; font-size: 13px;">
+              <strong style="color: #B45309;">03. 発達特性（ADHD・ASD等）の見通し・集中を支える工夫</strong>
+            </div>
+            <div style="background: #F5F3FF; border-radius: 9px; padding: 8px 12px; font-size: 13px;">
+              <strong style="color: #5B21B6;">04. 外国にルーツのある子ども・日本語指導への活用</strong>
+            </div>
+            <div style="background: #E9F9F1; border-radius: 9px; padding: 8px 12px; font-size: 13px;">
+              <strong style="color: #115E41;">05. 先生プロデュース型「3段階カスタマイズ教材」実践例</strong>
+            </div>
+            <div style="background: #FEF2F2; border-radius: 9px; padding: 8px 12px; font-size: 13px;">
+              <strong style="color: #991B1B;">06〜07. 個人情報保護の鉄則 ＆ 子どもに寄り添うまとめ</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 教員・保護者向け「特別支援・合理的配慮（UD）× 生成AI」活用ガイド</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：なぜ生成AIは特別支援・UDの強力な味方なのか？ -->
+      <section class="slide" data-title="01：なぜ生成AIは特別支援・UDの強力な味方なのか？" data-notes="これまで学校現場では『この子にはふりがなと手順図があれば解けるのに…』『3通りのプリントを用意したいけれど準備時間が足りない』というジレンマがありました。生成AIは、先生が頭の中で描いている配慮のアイデアを数分で形にする『教材変換のアシスタント』になります。しかも1人の子のために作ったわかりやすい工夫は、クラス全員の学びやすさ＝ユニバーサルデザイン（UD）にもつながります。">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ 生成AI × ユニバーサルデザイン（UD）の可能性</span>
+          <h2 class="slide-title">特性に合わせた「個別最適化」を、先生の準備時間内で実現できる革命</h2>
+        </header>
+        <div class="slide-body">
+          <!-- Before/After ビジュアル比較 -->
+          <div class="card" style="padding: 13px 18px; background: linear-gradient(90deg, #FFFFFF 0%, #F2FBF6 100%);">
+            <div style="display: grid; grid-template-columns: 1fr 86px 1fr; align-items: center; gap: 12px;">
+              <div style="background: #FFFBEB; border: 1.5px solid #FCD34D; border-radius: 12px; padding: 11px 14px;">
+                <div style="font-size: 12px; font-weight: 800; color: #B45309; margin-bottom: 3px;">💦 これまでの学校・家庭の壁</div>
+                <div style="font-size: 15px; font-weight: 800; color: #78350F; margin-bottom: 3px;">「1人1人に合わせたいのに、時間が足りない…」</div>
+                <div style="font-size: 13px; color: #78350F; line-height: 1.45;">
+                  ふりがな付け・やさしい言葉への書き直し・手順表や別バージョンプリントの作成に何時間もかかり、継続が難しかった。
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; align-items: center;">
+                <svg width="68" height="40" viewBox="0 0 68 40" aria-hidden="true">
+                  <path d="M4 13 H42 V5 L64 20 L42 35 V27 H4 Z" fill="#1F9D6D" />
+                </svg>
+                <span style="font-size: 11px; font-weight: 800; color: var(--color-green-dark);">AIの支援</span>
+              </div>
+
+              <div style="background: #E9F9F1; border: 1.5px solid #6EE7B7; border-radius: 12px; padding: 11px 14px;">
+                <div style="font-size: 12px; font-weight: 800; color: #115E41; margin-bottom: 3px;">🌟 生成AIが拓くこれからの学び</div>
+                <div style="font-size: 15px; font-weight: 800; color: #064E3B; margin-bottom: 3px;">「数分で個別カスタマイズ」×「全員にやさしいUD」</div>
+                <div style="font-size: 13px; color: #064E3B; line-height: 1.45;">
+                  同じ学習目標のまま、<strong>文章の難しさ・ステップ数・視覚サポート</strong>を瞬時に変換。先生は子どもと関わる時間を増やせる！
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-green);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-green-dark);">強み ① ｜ 準備時間の短縮</div>
+              <h3 class="card-title">⏱️ 配慮教材のたたき台が3分で完成</h3>
+              <p style="margin: 0; font-size: 13.6px; line-height: 1.5;">
+                「漢字にふりがな」「1文を短く」「3段階に分解」といった手作業をAIが下支えし、<strong>毎日の授業で無理なく継続</strong>できる。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-blue);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-blue-dark);">強み ② ｜ 学びの入口を増やす</div>
+              <h3 class="card-title" style="color: var(--color-blue-dark);">🎨 文字・音声・図解へ自在に変換</h3>
+              <p style="margin: 0; font-size: 13.6px; line-height: 1.5;">
+                「目で見ると分かりやすい」「耳で聞くと頭に入る」など、子どもの<strong>得意な認知スタイル（強み）</strong>に合わせた教材を届けられる。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-orange);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-orange-dark);">強み ③ ｜ 特別な支援をみんなの安心へ</div>
+              <h3 class="card-title" style="color: var(--color-orange-dark);">🤝 合理的配慮からUDへの広がり</h3>
+              <p style="margin: 0; font-size: 13.6px; line-height: 1.5;">
+                スロープが車いすの人だけでなくベビーカーにも便利なように、<strong>特定の子のための工夫がクラス全体のわかりやすさ</strong>を底上げする。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">大切な考え方</span>
+            <span>「メガネをかける」のがズルではないのと同じで、<strong>AIやICTで「読み書き・段取りの壁」を取り除くことは、本来の考える力を発揮するための合理的配慮</strong>です。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ なぜ生成AIは特別支援・UDの強力な味方なのか？</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：読み書きの困難（ディスレクシア等）への活用アイデア＋体験デモ -->
+      <section class="slide" data-title="02：読み書きの困難（ディスレクシア等）への活用アイデア" data-notes="読み書きに困難のある子どもたちは、考える力や知識は十分にあるのに『文字の塊を目で追うこと』や『漢字を思い出しながら書くこと』でエネルギーを使い果たしてしまいがちです。下の体験デモのボタンを順番に押してみてください。同じ説明文でも『やさしい言い換え』『分かち書き＋ふりがな』『3行まとめ』にするだけで、ぐっと内容が頭に入りやすくなることが実感できます。">
+        <header class="slide-header">
+          <span class="section-pill blue">02 ｜ 読み書きの困難（ディスレクシア・LD等）を支える工夫</span>
+          <h2 class="slide-title">「読む・書く負担」を軽くし、本来の「考える力」を引き出す3つの活用</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-3">
+            <div class="card" style="border-top: 5px solid var(--color-blue);">
+              <h3 class="card-title" style="color: var(--color-blue-dark);">① やさしい言い換え・分かち書き・ふりがな</h3>
+              <p style="margin: 0; font-size: 13.3px; line-height: 1.48;">
+                長い文章や難しい熟語を<strong>「1文30字以内」「文節ごとのスペース（分かち書き）」「全漢字にふりがな」</strong>へ自動変換。目の疲れと読み飛ばしを大幅に減らせる。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-green);">
+              <h3 class="card-title">② 音声読み上げ・音声入力との連携</h3>
+              <p style="margin: 0; font-size: 13.3px; line-height: 1.48;">
+                端末の読み上げ機能で耳から理解し、<strong>子どもが話した音声入力のメモ</strong>をAIが句読点・段落だけ整えて清書補助することで、豊かな考えを止めずに表現できる。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-orange);">
+              <h3 class="card-title" style="color: var(--color-orange-dark);">③ 長い文章の「3行要約」＆ 図解化</h3>
+              <p style="margin: 0; font-size: 13.3px; line-height: 1.48;">
+                説明文や問題文を読む前に<strong>「大事なポイント3行」や「箇条書き・矢印フロー」</strong>を先に見せることで、全体の見通しを持って本文に安心して取り組める。
+              </p>
+            </div>
+          </div>
+
+          <!-- インタラクティブ体験デモ -->
+          <div class="ud-demo-box">
+            <div class="ud-demo-header">
+              <div style="font-size: 14px; font-weight: 800; color: var(--color-blue-dark);">
+                ✨ クリックで体感！読みやすい文章へのUD変換デモ（小4社会・ごみ処理の説明文）
+              </div>
+              <div class="demo-tab-group no-print" role="tablist" aria-label="文章変換デモ切替">
+                <button class="demo-tab-btn active" type="button" data-ud-mode="original">📄 原文</button>
+                <button class="demo-tab-btn" type="button" data-ud-mode="simple">🌱 やさしい言い換え</button>
+                <button class="demo-tab-btn" type="button" data-ud-mode="ruby">🔤 分かち書き＋ふりがな</button>
+                <button class="demo-tab-btn" type="button" data-ud-mode="summary">📌 3行まとめ</button>
+              </div>
+            </div>
+
+            <div class="ud-preview-panel" id="udPreviewPanel">
+              私たちが日々の生活の中で排出する可燃ごみは、各地域の清掃工場へ運搬され、高温で焼却処理される際に発生する熱エネルギーを活用して発電や温水プールの加温に役立てられています。
+            </div>
+
+            <!-- 印刷時のみ表示する比較ブロック -->
+            <div class="ud-print-fallback">
+              <div style="background: #FEF2F2; border: 1px solid #FECACA; border-radius: 8px; padding: 8px 11px;">
+                <strong>【原文】</strong>私たちが日々の生活の中で排出する可燃ごみは、各地域の清掃工場へ運搬され、高温で焼却処理される際に発生する熱エネルギーを活用して発電や温水プールの加温に役立てられています。
+              </div>
+              <div style="background: #E9F9F1; border: 1px solid #86EFAC; border-radius: 8px; padding: 8px 11px;">
+                <strong>【UD変換後（分かち書き＋ふりがな）】</strong>もえる ごみは、<ruby>清掃<rt>せいそう</rt></ruby><ruby>工場<rt>こうじょう</rt></ruby>で もやします。その ときの あつい <ruby>熱<rt>ねつ</rt></ruby>を つかって、<strong><ruby>電気<rt>でんき</rt></ruby>を つくったり プールを あたためたり</strong> しています。
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 読み書きの困難（ディスレクシア等）への活用アイデア</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：発達特性（ADHD・ASD等）の見通し・集中を支える活用アイデア -->
+      <section class="slide" data-title="03：発達特性（ADHD・ASD等）の見通し・集中を支える活用アイデア" data-notes="ADHDやASDなどの特性がある子どもは、『全部で何をするのか』『いつ終わるのか』『この場面ではどう振る舞えばよいのか』が見えにくいと、強い不安や集中の途切れが起きやすくなります。生成AIを使えば、指示を小さなステップに分解した『見通しカード』や、場面の約束を優しく伝える『ソーシャルストーリー』、さらにはその子の大好きな電車や恐竜を題材にした導入プリントまで、あっという間に準備できます。">
+        <header class="slide-header">
+          <span class="section-pill orange">03 ｜ 発達特性（ADHD・ASD等）の見通し・安心・集中を支える</span>
+          <h2 class="slide-title">「何から始めればいい？」の不安を安心に変える3つのサポート</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-green);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-green-dark);">支援 ① ｜ 実行機能・段取りサポート</div>
+              <h3 class="card-title">📋 「見通しカード」へのステップ分解</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                「理科の実験」「作文を書く」「朝の支度」など大きな課題を、<strong>1つ数分で終えられる小さな手順（チェックボックス付き）</strong>にAIで分解して提示する。
+              </p>
+              <div class="example-box">プロンプト例：「読書感想文を書き始める手順を、小3向けに4つの短いステップに分けて」</div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-blue);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-blue-dark);">支援 ② ｜ 見通しと社会性サポート</div>
+              <h3 class="card-title" style="color: var(--color-blue-dark);">🖼️ 視覚支援＆ソーシャルストーリー</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                避難訓練・校外学習・順番待ちなど不安になりやすい場面について、<strong>「何が起きるか・どうすると安心か」をやさしい物語やイラスト</strong>で事前に個別作成。
+              </p>
+              <div class="example-box blue">プロンプト例：「大きな音が苦手な低学年向けに、避難訓練の流れを安心感のある4コマ台本で」</div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-orange);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-orange-dark);">支援 ③ ｜ やる気スイッチ・集中維持</div>
+              <h3 class="card-title" style="color: var(--color-orange-dark);">🚂 興味・関心合わせた導入教材</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                電車・恐竜・ゲーム・スポーツなど<strong>子どもの大好きな題材</strong>に算数の文章題や漢字例文を書き換えることで、「やってみたい！」の最初の一歩を引き出す。
+              </p>
+              <div class="example-box orange">プロンプト例：「小2かけ算の文章題を、新幹線と駅員さんの登場する楽しい問題で3問作って」</div>
+            </div>
+          </div>
+
+          <!-- 見通しカードのミニ実物サンプル -->
+          <div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;">
+            <div style="font-size: 13px; font-weight: 800; color: var(--color-green-dark);">
+              👀 AIで作った「作文スタート見通しカード」のイメージ（できたら ✔ を入れて達成感！）
+            </div>
+            <div class="step-strip">
+              <div class="mini-step"><span>STEP 1（2分）</span>⬜ 書きたいことを<br>単語で3つメモする</div>
+              <div class="mini-step"><span>STEP 2（3分）</span>⬜ 一番うれしかった<br>場面を1つえらぶ</div>
+              <div class="mini-step"><span>STEP 3（5分）</span>⬜ 「いつ・だれと・何」<br>を3文だけ書く</div>
+              <div class="mini-step" style="background: #FEF3C7; border-color: #FCD34D; color: #92400E;"><span>GOAL! 🎉</span>⬜ 先生に見せて<br>花まるをもらう！</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 発達特性（ADHD・ASD等）の見通し・集中を支える活用アイデア</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：外国にルーツのある子ども・日本語指導への活用 -->
+      <section class="slide" data-title="04：外国にルーツのある子ども・日本語指導への活用" data-notes="外国にルーツのある子どもたちやその保護者にとって、学校特有の表現（『上履き』『引き渡し訓練』『参観日』など）は辞書を引いても意味がつかみにくい壁になります。生成AIを使うと、学校のおたよりを『やさしい日本語』に変換したり、多言語の対訳やイラスト付き語彙カードの原案を短時間で準備できます。翻訳結果はニュアンスのズレがないか、支援員さんや母語話者の確認を添えるとより安心です。">
+        <header class="slide-header">
+          <span class="section-pill purple">04 ｜ 言葉の壁を越えて安心を届ける（日本語指導・多文化共生）</span>
+          <h2 class="slide-title">外国にルーツのある子どもと保護者をつなぐ「3つのやさしい活用」</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-3">
+            <div class="card" style="border-top: 5px solid var(--color-green);">
+              <h3 class="card-title">🗣️ ① 「やさしい日本語」への変換</h3>
+              <p style="margin: 0; font-size: 13.4px; line-height: 1.48;">
+                尊敬語・謙譲語や難しい熟語（「雨天決行」「ご持参ください」）を、<strong>「あめ でも します」「もって きて ください」</strong>など明確な短文へ変換。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-blue);">
+              <h3 class="card-title" style="color: var(--color-blue-dark);">🌐 ② 多言語おたよりの翻訳補助</h3>
+              <p style="margin: 0; font-size: 13.4px; line-height: 1.48;">
+                行事の日時・持ち物・提出期限を箇条書きにし、<strong>英語・中国語・ポルトガル語・ベトナム語等</strong>の併記ドラフトを作成。保護者の不安を大幅に軽減。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <h3 class="card-title" style="color: #5B21B6;">🃏 ③ 生活場面の「語彙カード」作成</h3>
+              <p style="margin: 0; font-size: 13.4px; line-height: 1.48;">
+                給食当番・保健室・掃除道具など学校生活で毎日使う言葉を、<strong>「日本語（ひらがな）＋母語＋絵文字/イラスト案」</strong>のカード形式で一括作成。
+              </p>
+            </div>
+          </div>
+
+          <!-- やさしい日本語＋多言語変換の実例比較 -->
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="background: #FFFBF0; border-color: #FCD34D;">
+              <div style="font-size: 12.5px; font-weight: 800; color: #B45309;">📄 元の学校だより（保護者にとって難しい表現）</div>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.55; color: #78350F;">
+                「来週金曜日の校外学習は<strong>小雨決行</strong>となります。当日は<strong>お弁当・水筒・敷物・雨具</strong>をご持参の上、通常通り登校させてください。なお、<strong>荒天時は翌週へ延期</strong>いたします。」
+              </p>
+            </div>
+
+            <div class="card" style="background: #F0FDF4; border-color: #86EFAC;">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-green-dark);">✨ AIで変換した「やさしい日本語 ＋ 英語併記」例</div>
+              <div style="font-size: 13.4px; line-height: 1.52; color: #064E3B;">
+                <strong>📅 つぎの きんようび：えんそく (Field Trip)</strong><br>
+                ・すこし あめ でも いきます (Even in light rain)<br>
+                ・もちもの (Bring)：🍱 おべんとう / 🥤 すいとう / ☔ かっぱ<br>
+                ・つよい あめ の とき → つぎの しゅう に かえます (Postponed if heavy rain)
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner" style="padding: 9px 15px; font-size: 13.8px;">
+            <span class="banner-badge">安心のコツ</span>
+            <span>多言語翻訳は<strong>「やさしい日本語に直してから翻訳」</strong>すると誤訳が激減します。重要な連絡は可能であれば支援員さんや確認ツールで二重チェックを！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 外国にルーツのある子ども・日本語指導への活用</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：先生プロデュース型「3段階・個別カスタマイズ教材」の実践例 -->
+      <section class="slide" data-title="05：先生プロデュース型「3段階・個別カスタマイズ教材」実践例" data-notes="1つの学級には、サポートがあると安心して解ける子、標準レベルで着実に進める子、もっと応用に挑戦したい子が共に学んでいます。生成AIを先生の相棒にすると、同じ単元・同じ学習目標のまま『基礎サポート版』『標準版』『発展版』の3段階プリントを数分で作り分けられます。上のボタンを押してそれぞれの工夫を見比べてみてください。子ども自身が『今日はどれに挑戦しようかな』と選べる環境も自己決定の力を育てます。">
+        <header class="slide-header">
+          <span class="section-pill">05 ｜ 同じ単元・同じゴールを3つの入口で（小4算数「長方形の面積」の例）</span>
+          <h2 class="slide-title">先生プロデュース型「3段階・個別カスタマイズ教材」の実践例</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;" class="no-print">
+            <div class="demo-tab-group" role="tablist" aria-label="3段階教材フォーカス">
+              <button class="demo-tab-btn active" type="button" data-tier-focus="all">👀 3段階を並べて見る</button>
+              <button class="demo-tab-btn" type="button" data-tier-focus="basic">🌱 基礎サポート版</button>
+              <button class="demo-tab-btn" type="button" data-tier-focus="standard">📘 標準版</button>
+              <button class="demo-tab-btn" type="button" data-tier-focus="advanced">🚀 発展版</button>
+            </div>
+            <span style="font-size: 12.5px; color: var(--color-text-sub); font-weight: 700;">💡 同じ「たて×横」の学びを、子どもに合う足場かけで提供</span>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 基礎サポート版 -->
+            <div class="card tier-card" data-tier="basic" style="border-top: 6px solid var(--color-green); background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 35%);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--color-green-dark);">🌱 基礎サポート版</span>
+                <span style="background: var(--color-green-soft); color: var(--color-green-dark); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">視覚・ステップ支援</span>
+              </div>
+              <h3 class="card-title">1マスずつ数えて納得！</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">✓</span><div><strong>1cm方眼のマス目入り図</strong>と、ふりがな付きの短い問題文。</div></li>
+                <li><span class="bullet b-green">✓</span><div>「たて（　）cm × よこ（　）cm ＝（　）㎠」の<strong>穴埋めヒント枠</strong>つき。</div></li>
+                <li><span class="bullet b-green">✓</span><div>問題数を3問に絞り、余白を大きくして「できた！」を最速で届ける。</div></li>
+              </ul>
+            </div>
+
+            <!-- 標準版 -->
+            <div class="card tier-card" data-tier="standard" style="border-top: 6px solid var(--color-blue); background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 35%);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--color-blue-dark);">📘 標準版</span>
+                <span style="background: var(--color-blue-soft); color: var(--color-blue-dark); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">基本定着＋説明</span>
+              </div>
+              <h3 class="card-title" style="color: var(--color-blue-dark);">公式を使いこなそう！</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-blue">✓</span><div>長方形・正方形の面積を求める基本問題5問＋単位変換の確認。</div></li>
+                <li><span class="bullet b-blue">✓</span><div>L字型の図形を<strong>2つの長方形に分けて計算する</strong>チャレンジ1問。</div></li>
+                <li><span class="bullet b-blue">✓</span><div>「どう分けたか言葉で書こう」の1行説明欄つき。</div></li>
+              </ul>
+            </div>
+
+            <!-- 発展版 -->
+            <div class="card tier-card" data-tier="advanced" style="border-top: 6px solid var(--color-orange); background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 35%);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--color-orange-dark);">🚀 発展版</span>
+                <span style="background: var(--color-orange-soft); color: var(--color-orange-dark); font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px;">応用・探究設計</span>
+              </div>
+              <h3 class="card-title" style="color: var(--color-orange-dark);">面積デザイナーに挑戦！</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-orange">✓</span><div>「面積が24㎠になる花だんの形を、<strong>3パターン以上</strong>設計しよう」。</div></li>
+                <li><span class="bullet b-orange">✓</span><div>同じ面積でも「まわりの長さ（さくの長さ）」が一番短くなる形を検証！</div></li>
+                <li><span class="bullet b-orange">✓</span><div>早く終わった子も退屈せず、深い数学的思考へ伸ばせる。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="prompt-reveal-bar">
+            <div>
+              <strong style="color: #6EE7B7;">💬 先生のワン指示プロンプト例：</strong>
+              「小4算数『長方形の面積』の練習問題を、①ふりがな・穴埋め枠付き3問（基礎）、②基本＋L字型（標準）、③面積24㎠の自由設計（発展）の3段階で作成して」
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 先生プロデュース型「3段階・個別カスタマイズ教材」の実践例</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：絶対に守るべき「個人情報・プライバシーと人間中心の配慮」 -->
+      <section class="slide" data-title="06：絶対に守るべき「個人情報保護と人間中心の配慮」" data-notes="特別支援の領域で生成AIを使うとき、絶対に妥協してはならないのが『個人情報・プライバシー保護』です。本名や学校名はもちろん、医療機関の診断名や療育手帳の有無、個別の教育支援計画の本文などは、機微な個人情報（要配慮個人情報）にあたるため絶対に入力しません。代わりに『読みに時間がかかり、手順が多いと迷いやすい小3児童向け』のように『困りごとの特性だけ』に抽象化して入力します。">
+        <header class="slide-header">
+          <span class="section-pill red">06 ｜ 絶対に守るべき安全の約束（要配慮個人情報の保護 ＆ 人間中心）</span>
+          <h2 class="slide-title">診断名・本名は絶対NG！「特性の抽象化」と「人の目」を守る鉄則</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-2">
+            <!-- NG例 -->
+            <div class="card" style="border: 2px solid var(--color-danger); background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 36%);">
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: var(--color-danger); color: #FFFFFF; font-size: 13px; font-weight: 800; width: fit-content;">
+                ❌ 絶対に入力してはいけない情報（NG例）
+              </div>
+              <div style="background: #FEE2E2; border-radius: 9px; padding: 9px 12px; font-size: 13.5px; color: #7F1D1D; line-height: 1.5; margin-top: 4px;">
+                「〇〇小学校 3年1組の<strong>山田太郎くん（ADHD・読字障害の診断あり、通級指導教室利用）</strong>の連絡帳の工夫を考えて」
+              </div>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li><span class="bullet b-red">×</span><div>本名・イニシャル・学校名・クラス・顔写真・音声データ</div></li>
+                <li><span class="bullet b-red">×</span><div><strong>診断名・服薬状況・療育手帳・個別の指導計画の原文</strong></div></li>
+              </ul>
+            </div>
+
+            <!-- OK例 -->
+            <div class="card" style="border: 2px solid var(--color-green); background: linear-gradient(180deg, #E9F9F1 0%, #FFFFFF 36%);">
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: var(--color-green); color: #FFFFFF; font-size: 13px; font-weight: 800; width: fit-content;">
+                ⭕ 安全な入力方法：「特性のみ抽象化」（OK例）
+              </div>
+              <div style="background: #DCFCE7; border-radius: 9px; padding: 9px 12px; font-size: 13.5px; color: #14532D; line-height: 1.5; margin-top: 4px;">
+                「<strong>読みに時間がかかり、長い指示を覚えにくい小学3年生向け</strong>に、帰りの支度を3ステップの短いチェックリストにして」
+              </div>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li><span class="bullet b-green">○</span><div><strong>「学年レベル＋学習上の困りごと・強み」</strong>だけに抽象化する</div></li>
+                <li><span class="bullet b-green">○</span><div>自治体認可の教育用環境または「学習オフ設定」を必ず確認する</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 人間中心の3つの約束 -->
+          <div class="grid-3">
+            <div class="card" style="border-left: 5px solid var(--color-blue); padding: 11px 14px;">
+              <strong style="font-size: 14px; color: var(--color-blue-dark);">👁️ 必ず大人の目で点検</strong>
+              <span style="font-size: 13px; line-height: 1.45;">AIが作った文章・手順に、子どもの自尊心を傷つける表現や誤りがないか、先生・保護者が必ず確認して渡す。</span>
+            </div>
+            <div class="card" style="border-left: 5px solid var(--color-green); padding: 11px 14px;">
+              <strong style="font-size: 14px; color: var(--color-green-dark);">💛 正解は子どもの反応にある</strong>
+              <span style="font-size: 13px; line-height: 1.45;">AIは一般的な提案しかできない。本当に合うかどうかは、目の前の子どもの表情や「使いやすい！」の声で調整する。</span>
+            </div>
+            <div class="card" style="border-left: 5px solid var(--color-orange); padding: 11px 14px;">
+              <strong style="font-size: 14px; color: var(--color-orange-dark);">🌱 「できた自信」を育てる</strong>
+              <span style="font-size: 13px; line-height: 1.45;">支援のゴールはツール依存ではなく、小さな成功体験を積み重ねて子ども自身が学ぶ喜びを感じること。</span>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ 絶対に守るべき「個人情報・プライバシーと人間中心の配慮」</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 8：まとめ -->
+      <section class="slide" data-title="07：まとめ｜AIで準備の負担を減らし、目の前の子どもに寄り添う支援を増やそう" data-notes="最後のまとめです。生成AIは決して先生や保護者の愛情・眼差しに取って代わるものではありません。むしろ、教材の書き換えや手順表づくりといった『準備の負担』をAIに引き受けてもらうことで、大人が笑顔で子どもと向き合い、小さな『できた！』を一緒に喜ぶ時間を増やすための道具です。まずはプリント1枚のやさしい言い換えから、学校と家庭で手を取り合って始めてみましょう。ありがとうございました。">
+        <header class="slide-header">
+          <span class="section-pill">07 ｜ まとめ ＆ 学校と家庭でつくるやさしい一歩</span>
+          <h2 class="slide-title">AIで準備の負担を減らし、目の前の子どもに寄り添う温かい支援を増やそう</h2>
+        </header>
+        <div class="slide-body" style="gap: 15px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-green);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-green-dark);">STEP 1 ｜ 小さく1つから試す</div>
+              <h3 class="card-title">プリント1枚・手順表1枚をUD化</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                まずは普段のプリントに<strong>「ふりがな」「短い3ステップ」「3行まとめ」</strong>を添えるところからスタート。準備5分で子どもの表情が変わるのを体感しよう。
+              </p>
+              <div class="example-box">🌱 個人情報は入れず、特性だけを抽象化して作成！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-blue-dark);">STEP 2 ｜ 子どもの「声」を聴く</div>
+              <h3 class="card-title" style="color: var(--color-blue-dark);">「どれが一番やりやすい？」と相談</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                大人が一方的に決めるのではなく、<strong>「分かち書きと3行まとめ、どっちが読みやすい？」</strong>と本人と作戦会議をすることで、自分で学ぶ力を引き出す。
+              </p>
+              <div class="example-box blue">💬 自己選択の体験が、子どもの自己肯定感を育てる！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-orange);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-orange-dark);">STEP 3 ｜ 学校と家庭でバトンをつなぐ</div>
+              <h3 class="card-title" style="color: var(--color-orange-dark);">うまくいった工夫を笑顔で共有</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                「家では電車バージョンの問題で集中できた！」「学校では4ステップカードが安心だった！」と<strong>成功のコツを学校・家庭でシェア</strong>して支え合おう。
+              </p>
+              <div class="example-box orange">🤝 チームで支えるから、どの子も安心して挑戦できる！</div>
+            </div>
+          </div>
+
+          <div class="key-banner deep" style="justify-content: center; font-size: 17.5px; padding: 14px 24px;">
+            <span>🌈 テクノロジーは「冷たい機械」ではなく、子どもの「わかった！できた！」を届ける温かい架け橋に！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ（特別支援・合理的配慮（UD）× 生成AI活用ガイド）</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧モーダル -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         スライド基本制御・スケーリング・操作UI
+         ======================================================================== */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      // 画面サイズに合わせて16:9ステージを自動スケーリングする
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      // 指定スライドを表示しUI状態を更新する
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      // 一覧モーダルのカード一覧を生成する
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* ========================================================================
+         スライド3 インタラクティブ体験：文章のUD変換デモ
+         ======================================================================== */
+      const udPreviewPanel = document.getElementById("udPreviewPanel");
+      const udTabButtons = Array.from(document.querySelectorAll("[data-ud-mode]"));
+      const udSampleHtmlMap = {
+        original: '私たちが日々の生活の中で排出する可燃ごみは、各地域の清掃工場へ運搬され、高温で焼却処理される際に発生する熱エネルギーを活用して発電や温水プールの加温に役立てられています。',
+        simple: '毎日出る「もえるごみ」は、ごみ工場へ運ばれて高温で燃やされます。そのときに出る強い熱を使って、電気を作ったり、温水プールの水をあたためたりしています。',
+        ruby: '<span style="letter-spacing: 0.04em;">もえる　ごみは、　<ruby>清掃<rt>せいそう</rt></ruby><ruby>工場<rt>こうじょう</rt></ruby>へ　<ruby>運<rt>はこ</rt></ruby>んで　もやします。　そのときの　あつい　<ruby>熱<rt>ねつ</rt></ruby>で、　<strong><ruby>電気<rt>でんき</rt></ruby>を　つくったり　プールを　あたためたり</strong>　しています。</span>',
+        summary: '<div>① もえるごみは、<strong><ruby>清掃<rt>せいそう</rt></ruby><ruby>工場<rt>こうじょう</rt></ruby></strong>でもやす。<br>② もやしたときの<strong>あつい<ruby>熱<rt>ねつ</rt></ruby></strong>をむだにしない。<br>③ その熱で<strong><ruby>電気<rt>でんき</rt></ruby>づくり</strong>や<strong>プールのあたため</strong>に役立てている！</div>'
+      };
+
+      udTabButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          const modeKey = button.getAttribute("data-ud-mode");
+          udTabButtons.forEach(function (btn) { btn.classList.toggle("active", btn === button); });
+          udPreviewPanel.innerHTML = udSampleHtmlMap[modeKey] || udSampleHtmlMap.original;
+          button.blur();
+        });
+      });
+
+      /* ========================================================================
+         スライド6 インタラクティブ体験：3段階教材フォーカス切替
+         ======================================================================== */
+      const tierFocusButtons = Array.from(document.querySelectorAll("[data-tier-focus]"));
+      const tierCards = Array.from(document.querySelectorAll(".tier-card"));
+
+      function applyTierFocus(targetTier) {
+        tierFocusButtons.forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-tier-focus") === targetTier);
+        });
+        tierCards.forEach(function (card) {
+          const cardTier = card.getAttribute("data-tier");
+          if (targetTier === "all") {
+            card.classList.remove("highlighted", "dimmed");
+          } else {
+            card.classList.toggle("highlighted", cardTier === targetTier);
+            card.classList.toggle("dimmed", cardTier !== targetTier);
+          }
+        });
+      }
+
+      tierFocusButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          applyTierFocus(button.getAttribute("data-tier-focus"));
+          button.blur();
+        });
+      });
+
+      tierCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          const cardTier = card.getAttribute("data-tier");
+          const isAlreadyHighlighted = card.classList.contains("highlighted");
+          applyTierFocus(isAlreadyHighlighted ? "all" : cardTier);
+        });
+      });
+
+      /* ========================================================================
+         ナビゲーション・キーボード・タッチスワイプ操作
+         ======================================================================== */
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); prevButton.blur(); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); nextButton.blur(); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); overviewButton.blur(); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+        notesButton.blur();
+      });
+      fullscreenButton.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+        fullscreenButton.blur();
+      });
+      printButton.addEventListener("click", function () { window.print(); printButton.blur(); });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+        if (event.key === "Escape" && notesDrawer.classList.contains("open")) {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+          return;
+        }
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          overviewModal.classList.toggle("open");
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          const isOpen = notesDrawer.classList.toggle("open");
+          notesButton.classList.toggle("active-toggle", isOpen);
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          fullscreenButton.click();
+        }
+      });
+
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          const deltaX = event.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,2561 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>日本地図 47県庁所在地トレインすごろく</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=M+PLUS+Rounded+1c:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --font-main: 'M PLUS Rounded 1c', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font-main);
+      background: #0284c7;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    #appRoot {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+    }
+    #mapCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+    #mapCanvas.dragging {
+      cursor: grabbing;
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(8px);
+      border: 2px solid rgba(14, 165, 233, 0.28);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
+    }
+    .btn-push {
+      transition: transform 0.08s ease, box-shadow 0.08s ease;
+    }
+    .btn-push:active:not(:disabled) {
+      transform: translateY(2px);
+    }
+    .modal-backdrop {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(4px);
+    }
+    .pop-in {
+      animation: popIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .dice-mini {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #ffffff 0%, #f1f5f9 100%);
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 4px 0 #94a3b8;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+      padding: 6px;
+      gap: 2px;
+    }
+    .dice-mini.rolling {
+      animation: diceShake 0.11s infinite alternate ease-in-out;
+    }
+    @keyframes diceShake {
+      0% { transform: rotate(-12deg) scale(1.08); }
+      100% { transform: rotate(12deg) scale(0.95); }
+    }
+    .pip {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #1e293b;
+      margin: auto;
+      opacity: 0;
+    }
+    .pip.on { opacity: 1; }
+    .pip.red { background: #ef4444; width: 10px; height: 10px; }
+    #minimapCanvas {
+      width: 108px;
+      height: 108px;
+      display: block;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    @media (min-width: 640px) {
+      #minimapCanvas {
+        width: 136px;
+        height: 136px;
+      }
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body>
+  <div id="appRoot">
+    <!-- Full-Viewport Real Japan Map Canvas -->
+    <canvas id="mapCanvas" aria-label="本物の日本地図 鉄道すごろくマップ"></canvas>
+
+    <!-- Map Loading Indicator -->
+    <div id="mapLoadingBadge" class="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-30 glass-panel rounded-2xl px-5 py-3 font-extrabold text-sky-900 flex items-center gap-2.5">
+      <span class="text-2xl animate-bounce">🚄</span>
+      <span>日本地図を読み込み中…</span>
+    </div>
+
+    <!-- Top-Left HUD: Date, Destination, Learning Mode -->
+    <div class="fixed top-2.5 left-2.5 z-20 flex flex-col gap-1.5 max-w-[60vw] sm:max-w-xs pointer-events-none">
+      <div class="glass-panel rounded-2xl px-3 py-2 pointer-events-auto flex flex-col gap-1">
+        <div class="flex items-center justify-between gap-2">
+          <span id="dateBadge" class="text-xs sm:text-sm font-extrabold text-sky-900">🌸 1年目 4月</span>
+          <span id="modeBadge" class="text-[10px] sm:text-xs font-extrabold px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">1年ショート</span>
+        </div>
+        <div class="flex items-center justify-between gap-2 bg-amber-50 border border-amber-300 rounded-xl px-2.5 py-1">
+          <div class="min-w-0">
+            <div class="text-[10px] font-bold text-amber-700 leading-none">つぎの目的地</div>
+            <div id="destNameHud" class="text-xs sm:text-sm font-extrabold text-amber-950 truncate">🚩 札幌</div>
+          </div>
+          <span id="destDistHud" class="text-xs font-extrabold px-2 py-0.5 rounded-lg bg-amber-400 text-amber-950 shrink-0">あと--</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 pointer-events-auto">
+        <button id="prefToggleBtn" type="button" class="btn-push glass-panel px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-700 hover:bg-white">
+          🏷️ 県名表示: OFF
+        </button>
+        <button id="logToggleBtn" type="button" class="btn-push glass-panel px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold text-slate-700 hover:bg-white">
+          📜 ログ
+        </button>
+      </div>
+
+      <!-- Collapsible Event Log -->
+      <div id="logPanel" class="hidden glass-panel rounded-2xl p-2.5 pointer-events-auto max-h-44 overflow-y-auto">
+        <ul id="eventLog" class="flex flex-col gap-1 text-[11px] font-bold"></ul>
+      </div>
+    </div>
+
+    <!-- Top-Right HUD: Controls + Minimap -->
+    <div class="fixed top-2.5 right-2.5 z-20 flex flex-col items-end gap-1.5 pointer-events-none">
+      <div class="flex items-center gap-1 pointer-events-auto">
+        <button id="zoomInBtn" type="button" class="btn-push glass-panel w-9 h-9 rounded-xl font-extrabold text-base text-slate-700 hover:bg-white" title="拡大">＋</button>
+        <button id="zoomOutBtn" type="button" class="btn-push glass-panel w-9 h-9 rounded-xl font-extrabold text-base text-slate-700 hover:bg-white" title="縮小">－</button>
+        <button id="viewAllBtn" type="button" class="btn-push glass-panel px-2.5 h-9 rounded-xl font-extrabold text-xs text-sky-900 hover:bg-white" title="日本全体表示 / 電車に戻る">🗾 全体</button>
+        <button id="soundToggleBtn" type="button" class="btn-push glass-panel w-9 h-9 rounded-xl font-extrabold text-sm hover:bg-white" title="効果音オンオフ">🔊</button>
+        <button id="rulesBtn" type="button" class="btn-push glass-panel w-9 h-9 rounded-xl font-extrabold text-sm hover:bg-white" title="あそびかた">❓</button>
+        <button id="setupOpenBtn" type="button" class="btn-push glass-panel w-9 h-9 rounded-xl font-extrabold text-sm hover:bg-white" title="せってい">⚙️</button>
+      </div>
+      <div class="glass-panel p-1.5 rounded-2xl pointer-events-auto hidden sm:block">
+        <canvas id="minimapCanvas" title="クリックした場所へ移動"></canvas>
+      </div>
+    </div>
+
+    <!-- Center-Top Floating Banner (Reachable Station Picker / Dice Result) -->
+    <div id="moveBanner" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-20 glass-panel border-amber-400 rounded-2xl px-3.5 py-2 flex flex-col items-center gap-1.5 max-w-[92vw]">
+      <div id="moveBannerTitle" class="text-xs sm:text-sm font-extrabold text-amber-950 whitespace-nowrap">
+        ✨ 光っている駅をタップしよう！（あと 4 マス）
+      </div>
+      <div id="reachableChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar max-w-[84vw] pb-0.5"></div>
+    </div>
+
+    <!-- Station Tap Info Toast -->
+    <div id="stationToast" class="hidden fixed bottom-28 left-1/2 -translate-x-1/2 z-20 bg-slate-900/92 text-white text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-xl pointer-events-none whitespace-nowrap"></div>
+
+    <!-- Bottom Command & Status Dock -->
+    <footer class="fixed bottom-2.5 left-2.5 right-2.5 z-20 pointer-events-none flex justify-center">
+      <div class="glass-panel rounded-3xl px-3 py-2.5 w-full max-w-5xl pointer-events-auto flex flex-col md:flex-row items-stretch md:items-center justify-between gap-2.5">
+        <!-- Players Compact Strip -->
+        <div id="playersDock" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-1"></div>
+
+        <!-- Dice + Action Buttons -->
+        <div class="flex items-center justify-between md:justify-end gap-2 shrink-0">
+          <div id="diceStrip" class="flex items-center gap-1">
+            <div class="dice-mini" data-die="0">
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            </div>
+            <div class="dice-mini hidden" data-die="1">
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            </div>
+            <div class="dice-mini hidden" data-die="2">
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            </div>
+            <div class="dice-mini hidden" data-die="3">
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+              <div class="pip"></div><div class="pip"></div><div class="pip"></div>
+            </div>
+          </div>
+
+          <button id="rollBtn" type="button" class="btn-push px-4 sm:px-5 py-3 rounded-2xl bg-gradient-to-b from-orange-400 to-orange-500 hover:from-orange-500 hover:to-orange-600 disabled:from-slate-300 disabled:to-slate-400 text-white font-extrabold text-sm sm:text-base shadow-[0_4px_0_#c2410c] disabled:shadow-[0_3px_0_#94a3b8] whitespace-nowrap">
+            🎲 サイコロ
+          </button>
+          <button id="cardBtn" type="button" class="btn-push px-3 sm:px-3.5 py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 disabled:bg-slate-100 disabled:text-slate-400 text-amber-900 font-extrabold text-xs sm:text-sm border-2 border-amber-300 disabled:border-slate-200 whitespace-nowrap">
+            🃏 カード(1)
+          </button>
+          <button id="assetsBtn" type="button" class="btn-push px-3 py-3 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-extrabold text-xs sm:text-sm border-2 border-emerald-300 whitespace-nowrap">
+            🏢 物件
+          </button>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Setup Modal -->
+  <div id="setupModal" class="fixed inset-0 z-40 modal-backdrop flex items-center justify-center p-3 overflow-y-auto">
+    <div class="pop-in bg-white border-4 border-sky-300 rounded-3xl max-w-xl w-full p-5 sm:p-6 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-3xl">🗾</span>
+          <div>
+            <h1 class="text-lg sm:text-xl font-extrabold text-sky-900 leading-tight">日本地図 47県庁所在地トレインすごろく</h1>
+            <p class="text-[11px] font-bold text-slate-500">本物の日本地図＆実在する全47県庁所在地を旅しよう！</p>
+          </div>
+        </div>
+        <button id="closeSetupBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">もどる</button>
+      </div>
+
+      <!-- Resume Saved Game Button -->
+      <button id="resumeGameBtn" type="button" class="hidden btn-push w-full mb-3.5 py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-sm sm:text-base shadow-[0_4px_0_#0369a1]">
+        ▶️ 前回のつづきから遊ぶ
+      </button>
+
+      <!-- Mode -->
+      <div class="mb-3.5">
+        <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">1. あそぶモード</label>
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-mode="1y" class="mode-choice p-2 rounded-2xl border-2 border-sky-400 bg-sky-50 text-center">
+            <div class="font-extrabold text-sky-900 text-sm">1年ショート</div>
+            <div class="text-[11px] text-slate-500 font-bold">12ターン・決算1回</div>
+          </button>
+          <button type="button" data-mode="3y" class="mode-choice p-2 rounded-2xl border-2 border-slate-200 bg-white text-center">
+            <div class="font-extrabold text-sky-900 text-sm">3年じっくり</div>
+            <div class="text-[11px] text-slate-500 font-bold">36ターン・決算3回</div>
+          </button>
+          <button type="button" data-mode="goal3" class="mode-choice p-2 rounded-2xl border-2 border-slate-200 bg-white text-center">
+            <div class="font-extrabold text-amber-900 text-sm">目的地3回先取</div>
+            <div class="text-[11px] text-slate-500 font-bold">スピード勝負</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Player Count + Start City -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3.5">
+        <div>
+          <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">2. にんずう</label>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button type="button" data-count="2" class="count-choice py-2 rounded-xl border-2 border-sky-400 bg-sky-50 font-extrabold text-sky-900 text-sm">2人</button>
+            <button type="button" data-count="3" class="count-choice py-2 rounded-xl border-2 border-slate-200 bg-white font-extrabold text-slate-600 text-sm">3人</button>
+            <button type="button" data-count="4" class="count-choice py-2 rounded-xl border-2 border-slate-200 bg-white font-extrabold text-slate-600 text-sm">4人</button>
+          </div>
+        </div>
+        <div>
+          <label for="startCitySelect" class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">3. 出発する県庁所在地</label>
+          <select id="startCitySelect" class="w-full px-3 py-2 rounded-xl border-2 border-slate-200 bg-white font-extrabold text-sm text-slate-800 focus:outline-none focus:border-sky-400">
+            <option value="tokyo">東京（東京都）</option>
+            <option value="kobe">神戸（兵庫県）</option>
+            <option value="osaka">大阪（大阪府）</option>
+            <option value="sapporo">札幌（北海道）</option>
+            <option value="nagoya">名古屋（愛知県）</option>
+            <option value="fukuoka">福岡（福岡県）</option>
+            <option value="naha">那覇（沖縄県）</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Players Config -->
+      <div class="mb-3.5">
+        <label class="block text-xs sm:text-sm font-extrabold text-slate-700 mb-1.5">4. プレイヤー（コマはタップで変更）</label>
+        <div id="setupPlayersList" class="flex flex-col gap-1.5"></div>
+      </div>
+
+      <!-- Ojama Toggle -->
+      <div class="mb-4 flex items-center justify-between bg-slate-50 border border-slate-200 rounded-2xl px-3.5 py-2">
+        <div>
+          <div class="text-xs sm:text-sm font-extrabold text-slate-700">👻 おじゃまキャラ（ビンボーくん）</div>
+          <div class="text-[11px] text-slate-500 font-semibold">目的地から一番遠い人に憑依・すれ違いでなすりつけ</div>
+        </div>
+        <button id="ojamaToggle" type="button" role="switch" aria-checked="true" class="w-12 h-7 rounded-full bg-emerald-500 relative transition-colors shrink-0">
+          <span id="ojamaKnob" class="block w-5 h-5 rounded-full bg-white shadow absolute top-1 left-1 transition-transform" style="transform: translateX(20px);"></span>
+        </button>
+      </div>
+
+      <button id="startGameBtn" type="button" class="btn-push w-full py-3.5 rounded-2xl bg-gradient-to-b from-emerald-400 to-emerald-500 hover:from-emerald-500 hover:to-emerald-600 text-white font-extrabold text-lg shadow-[0_5px_0_#047857]">
+        出発しんこう！ 🚄
+      </button>
+    </div>
+  </div>
+
+  <!-- Card Modal -->
+  <div id="cardModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="pop-in bg-white border-4 border-amber-300 rounded-3xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-amber-900">🃏 カードをえらぼう</h3>
+        <button id="closeCardModalBtn" type="button" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">やめる</button>
+      </div>
+      <div id="cardListContainer" class="flex flex-col gap-2 max-h-[60vh] overflow-y-auto"></div>
+    </div>
+  </div>
+
+  <!-- Exact Number Picker Modal (for 指定進行カード) -->
+  <div id="exactModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="pop-in bg-white border-4 border-indigo-300 rounded-3xl max-w-sm w-full p-5 text-center shadow-2xl">
+      <h3 class="text-lg font-extrabold text-indigo-900 mb-2">🎯 すすむマス数をえらぼう</h3>
+      <p class="text-xs font-bold text-slate-500 mb-3">1〜6の好きな数だけ進めます</p>
+      <div id="exactNumberGrid" class="grid grid-cols-3 gap-2 mb-3"></div>
+      <button id="cancelExactBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">もどる</button>
+    </div>
+  </div>
+
+  <!-- Property Purchase Modal -->
+  <div id="propertyModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="pop-in bg-white border-4 border-emerald-300 rounded-3xl max-w-md w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between gap-2 mb-1">
+        <h3 id="propStationTitle" class="text-lg font-extrabold text-emerald-900">🏢 神戸（兵庫県）</h3>
+        <span id="propPlayerCash" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 shrink-0">所持金: 1億円</span>
+      </div>
+      <p id="propMonopolyHint" class="text-[11px] font-bold text-slate-500 mb-3">すべての物件を買うと独占ボーナスで収益2倍！</p>
+      <div id="propList" class="flex flex-col gap-2 mb-4"></div>
+      <button id="closePropBtn" type="button" class="btn-push w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-[0_4px_0_#047857]">
+        つぎへすすむ！
+      </button>
+    </div>
+  </div>
+
+  <!-- Assets Overview Modal -->
+  <div id="assetsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="pop-in bg-white border-4 border-emerald-300 rounded-3xl max-w-lg w-full p-5 shadow-2xl">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-lg font-extrabold text-emerald-900">🏢 全国 物件・総資産一覧</h3>
+        <button id="closeAssetsBtn" type="button" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">とじる</button>
+      </div>
+      <div id="assetsContent" class="flex flex-col gap-2.5 max-h-[62vh] overflow-y-auto pr-1"></div>
+    </div>
+  </div>
+
+  <!-- March Settlement Modal -->
+  <div id="settlementModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="pop-in bg-white border-4 border-amber-400 rounded-3xl max-w-md w-full p-5 sm:p-6 shadow-2xl">
+      <div class="text-center mb-3">
+        <div class="text-4xl mb-1">📊</div>
+        <h3 id="settlementTitle" class="text-xl font-extrabold text-amber-900">1年目 3月 決算！</h3>
+        <p class="text-xs font-bold text-slate-500">所有している物件の収益が入りました！</p>
+      </div>
+      <div id="settlementRows" class="flex flex-col gap-2 mb-4"></div>
+      <button id="closeSettlementBtn" type="button" class="btn-push w-full py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-extrabold text-base shadow-[0_4px_0_#b45309]">
+        つぎの年度へ！ 🌸
+      </button>
+    </div>
+  </div>
+
+  <!-- Event Popup Modal -->
+  <div id="eventModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="pop-in bg-white border-4 border-sky-300 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div id="eventEmoji" class="text-5xl mb-2">💰</div>
+      <h3 id="eventTitle" class="text-lg sm:text-xl font-extrabold text-slate-800 mb-1.5">プラス駅！</h3>
+      <p id="eventDesc" class="text-sm font-bold text-slate-600 mb-5 leading-relaxed"></p>
+      <button id="eventOkBtn" type="button" class="btn-push w-full py-3 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-extrabold text-base shadow-[0_4px_0_#0369a1]">
+        OK！
+      </button>
+    </div>
+  </div>
+
+  <!-- Rules Modal -->
+  <div id="rulesModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="pop-in bg-white border-4 border-sky-300 rounded-3xl max-w-md w-full p-5 shadow-2xl my-auto">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-lg font-extrabold text-sky-900">❓ あそびかた</h2>
+        <button id="closeRulesBtn" type="button" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 text-sm">とじる</button>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 font-semibold mb-3 leading-relaxed">
+        本物の日本地図に配置された<strong>全47県庁所在地</strong>をめぐり、目的地（🚩）への一番乗りとご当地物件の購入で<strong>総資産No.1</strong>をめざそう！
+      </p>
+      <div class="flex flex-col gap-1.5 text-xs font-bold">
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-emerald-50 border border-emerald-200">
+          <span class="w-4 h-4 rounded-full bg-emerald-500 shrink-0"></span><span><strong>県庁所在地（物件駅）：</strong> ご当地物件を購入。全部買うと独占で収益2倍！</span>
+        </div>
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-blue-50 border border-blue-200">
+          <span class="w-4 h-4 rounded-full bg-blue-500 shrink-0"></span><span><strong>プラス駅（青）：</strong> 資金ゲット（夏はボーナス増！）</span>
+        </div>
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-red-50 border border-red-200">
+          <span class="w-4 h-4 rounded-full bg-red-500 shrink-0"></span><span><strong>マイナス駅（赤）：</strong> 資金ダウン（冬は出費増！）</span>
+        </div>
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-amber-50 border border-amber-200">
+          <span class="w-4 h-4 rounded-full bg-amber-400 shrink-0"></span><span><strong>カード駅（黄）：</strong> 急行・特急・ぶっとび等のカードを獲得</span>
+        </div>
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-yellow-50 border border-yellow-300">
+          <span class="text-base leading-none">🚩</span><span><strong>目的地：</strong> ぴったり止まると<strong>＋1億円</strong>＆次の目的地へ！</span>
+        </div>
+        <div class="flex items-center gap-2 p-2 rounded-xl bg-purple-50 border border-purple-200">
+          <span class="text-base leading-none">👻</span><span><strong>おじゃまキャラ：</strong> 目的地到着時に一番遠い人に憑依。すれ違いでなすりつけ！</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Victory Modal -->
+  <div id="victoryModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
+    <div class="pop-in bg-white border-4 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl">
+      <div class="text-6xl mb-2">🏆</div>
+      <h2 id="winnerTitle" class="text-2xl font-extrabold text-amber-900 mb-1">プレイヤー1 のゆうしょう！</h2>
+      <p id="winnerSub" class="text-sm font-bold text-slate-500 mb-4"></p>
+      <div id="finalRanking" class="flex flex-col gap-2 mb-5 text-left"></div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <button id="playAgainBtn" type="button" class="btn-push py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-base shadow-[0_4px_0_#047857]">
+          もういちど遊ぶ
+        </button>
+        <button id="backToSetupBtn" type="button" class="btn-push py-3 rounded-2xl bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-base shadow-[0_4px_0_#d97706]">
+          せっていへ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // ---------- Constants ----------
+      const SAVE_KEY = 'jp47_train_sugoroku_save_v1';
+      const MAP_W = 2400;
+      const MAP_H = 2200;
+      const TOKENS = ['🚄', '🚂', '🚃', '🚗', '🚌', '✈️', '🐱', '🐶', '🐰', '🐼'];
+      const PLAYER_COLORS = [
+        { hex: '#ef4444', bg: '#fef2f2', border: '#fca5a5' },
+        { hex: '#2563eb', bg: '#eff6ff', border: '#93c5fd' },
+        { hex: '#059669', bg: '#ecfdf5', border: '#6ee7b7' },
+        { hex: '#9333ea', bg: '#faf5ff', border: '#d8b4fe' }
+      ];
+      const DICE_PATTERNS = {
+        1: [4], 2: [2, 6], 3: [2, 4, 6],
+        4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8]
+      };
+      // Money unit = 1000万円 (e.g. 10 = 1億円, 2 = 2,000万円)
+      function formatMoney(units) {
+        const sign = units < 0 ? '−' : '';
+        const abs = Math.abs(Math.round(units));
+        if (abs === 0) return '0円';
+        const oku = Math.floor(abs / 10);
+        const sen = abs % 10;
+        if (oku > 0 && sen > 0) return `${sign}${oku}億${sen}千万円`;
+        if (oku > 0) return `${sign}${oku}億円`;
+        return `${sign}${sen}千万円`;
+      }
+
+      const CARDS = {
+        express: { id: 'express', name: '急行カード', icon: '🚀', desc: 'サイコロを 2個 振る！' },
+        limited: { id: 'limited', name: '特急カード', icon: '🚄', desc: 'サイコロを 3個 振る！' },
+        shinkansen: { id: 'shinkansen', name: '新幹線カード', icon: '⚡', desc: 'サイコロを 4個 振る！' },
+        exact: { id: 'exact', name: '指定進行カード', icon: '🎯', desc: '1〜6の好きなマス数だけ進む！' },
+        jump: { id: 'jump', name: 'ぶっとびカード', icon: '🌀', desc: 'ランダムな県庁所在地へワープ！' },
+        nearDest: { id: 'nearDest', name: '目的地ちかくカード', icon: '🧭', desc: '目的地から近い駅へワープ！' },
+        bonus: { id: 'bonus', name: '臨時収入カード', icon: '💰', desc: 'その場で ＋5千万円 ゲット！' },
+        barrier: { id: 'barrier', name: 'バリアカード', icon: '🛡️', desc: 'おじゃまキャラのいたずらを1回防ぐ！' }
+      };
+      const CARD_POOL = ['express', 'express', 'limited', 'limited', 'shinkansen', 'exact', 'exact', 'jump', 'nearDest', 'bonus', 'barrier'];
+
+      // ---------- All 47 Real Prefectural Capitals (WGS84 from benricho.org) ----------
+      const CAPITALS = [
+        { key: 'sapporo',   pref: '北海道',   name: '札幌',     lat: 43.064310, lng: 141.346879, reg: 'hokkaido', props: [{ n: 'みそラーメン店', p: 2, r: 0.5 }, { n: '時計台ツアー', p: 4, r: 0.4 }, { n: 'ジンギスカン館', p: 8, r: 0.35 }] },
+        { key: 'aomori',    pref: '青森県',   name: '青森',     lat: 40.824589, lng: 140.740548, reg: 'tohoku',   props: [{ n: 'りんご農園', p: 2, r: 0.5 }, { n: 'ねぶた資料館', p: 5, r: 0.4 }] },
+        { key: 'morioka',   pref: '岩手県',   name: '盛岡',     lat: 39.703526, lng: 141.152696, reg: 'tohoku',   props: [{ n: 'わんこそば店', p: 2, r: 0.5 }, { n: '南部鉄器工房', p: 5, r: 0.4 }] },
+        { key: 'sendai',    pref: '宮城県',   name: '仙台',     lat: 38.268579, lng: 140.872072, reg: 'tohoku',   props: [{ n: 'ずんだ餅屋', p: 2, r: 0.5 }, { n: '牛タン焼き店', p: 5, r: 0.45 }, { n: '七夕まつり館', p: 7, r: 0.35 }] },
+        { key: 'akita',     pref: '秋田県',   name: '秋田',     lat: 39.718626, lng: 140.102381, reg: 'tohoku',   props: [{ n: 'きりたんぽ鍋屋', p: 2, r: 0.5 }, { n: 'あきたこまち田', p: 5, r: 0.4 }] },
+        { key: 'yamagata',  pref: '山形県',   name: '山形',     lat: 38.240434, lng: 140.363690, reg: 'tohoku',   props: [{ n: 'さくらんぼ園', p: 3, r: 0.5 }, { n: '蔵王温泉宿', p: 5, r: 0.4 }] },
+        { key: 'fukushima', pref: '福島県',   name: '福島',     lat: 37.750029, lng: 140.467771, reg: 'tohoku',   props: [{ n: 'もも果樹園', p: 2, r: 0.5 }, { n: '赤べこ民芸店', p: 4, r: 0.45 }] },
+        { key: 'mito',      pref: '茨城県',   name: '水戸',     lat: 36.341737, lng: 140.446824, reg: 'kanto',    props: [{ n: '水戸納豆工場', p: 2, r: 0.5 }, { n: '偕楽園茶屋', p: 5, r: 0.4 }] },
+        { key: 'utsunomiya',pref: '栃木県',   name: '宇都宮',   lat: 36.565912, lng: 139.883592, reg: 'kanto',    props: [{ n: 'ぎょうざ専門店', p: 2, r: 0.55 }, { n: 'いちご農園', p: 5, r: 0.4 }] },
+        { key: 'maebashi',  pref: '群馬県',   name: '前橋',     lat: 36.390688, lng: 139.060453, reg: 'kanto',    props: [{ n: '焼きまんじゅう屋', p: 2, r: 0.5 }, { n: 'だるま工房', p: 4, r: 0.45 }] },
+        { key: 'saitama',   pref: '埼玉県',   name: 'さいたま', lat: 35.857033, lng: 139.649012, reg: 'kanto',    props: [{ n: '草加せんべい店', p: 2, r: 0.5 }, { n: '鉄道博物館', p: 6, r: 0.4 }] },
+        { key: 'chiba',     pref: '千葉県',   name: '千葉',     lat: 35.604560, lng: 140.123154, reg: 'kanto',    props: [{ n: 'らっかせい店', p: 2, r: 0.5 }, { n: '海浜テーマパーク', p: 8, r: 0.35 }] },
+        { key: 'tokyo',     pref: '東京都',   name: '東京',     lat: 35.689501, lng: 139.691722, reg: 'kanto',    props: [{ n: 'もんじゃ焼き店', p: 3, r: 0.5 }, { n: '東京タワー観光', p: 7, r: 0.4 }, { n: '大都会デパート', p: 10, r: 0.35 }] },
+        { key: 'yokohama',  pref: '神奈川県', name: '横浜',     lat: 35.447734, lng: 139.642537, reg: 'kanto',    props: [{ n: '中華まん専門店', p: 3, r: 0.5 }, { n: '赤レンガ倉庫', p: 6, r: 0.4 }] },
+        { key: 'niigata',   pref: '新潟県',   name: '新潟',     lat: 37.902451, lng: 139.023245, reg: 'chubu',    props: [{ n: 'コシヒカリ水田', p: 3, r: 0.5 }, { n: 'おせんべい工場', p: 5, r: 0.4 }] },
+        { key: 'toyama',    pref: '富山県',   name: '富山',     lat: 36.695265, lng: 137.211305, reg: 'chubu',    props: [{ n: 'ます寿し本舗', p: 2, r: 0.5 }, { n: '白えび市場', p: 5, r: 0.4 }] },
+        { key: 'kanazawa',  pref: '石川県',   name: '金沢',     lat: 36.594606, lng: 136.625669, reg: 'chubu',    props: [{ n: '金箔ソフト屋', p: 2, r: 0.5 }, { n: '兼六園茶屋', p: 6, r: 0.4 }] },
+        { key: 'fukui',     pref: '福井県',   name: '福井',     lat: 36.065209, lng: 136.221720, reg: 'chubu',    props: [{ n: '越前ガニ食堂', p: 3, r: 0.5 }, { n: '恐竜博物館', p: 6, r: 0.4 }] },
+        { key: 'kofu',      pref: '山梨県',   name: '甲府',     lat: 35.664108, lng: 138.568455, reg: 'chubu',    props: [{ n: 'ほうとう屋', p: 2, r: 0.5 }, { n: 'ぶどう農園', p: 5, r: 0.45 }] },
+        { key: 'nagano',    pref: '長野県',   name: '長野',     lat: 36.651306, lng: 138.180904, reg: 'chubu',    props: [{ n: '信州そば店', p: 2, r: 0.5 }, { n: 'おやき工房', p: 4, r: 0.45 }] },
+        { key: 'gifu',      pref: '岐阜県',   name: '岐阜',     lat: 35.391174, lng: 136.723657, reg: 'chubu',    props: [{ n: '飛騨牛ステーキ', p: 3, r: 0.5 }, { n: '鵜飼観光船', p: 5, r: 0.4 }] },
+        { key: 'shizuoka',  pref: '静岡県',   name: '静岡',     lat: 34.976944, lng: 138.383056, reg: 'chubu',    props: [{ n: '静岡茶園', p: 2, r: 0.5 }, { n: 'プラモデル工場', p: 6, r: 0.45 }] },
+        { key: 'nagoya',    pref: '愛知県',   name: '名古屋',   lat: 35.180209, lng: 136.906582, reg: 'chubu',    props: [{ n: 'ひつまぶし店', p: 3, r: 0.5 }, { n: '手羽先屋', p: 4, r: 0.45 }, { n: '自動車工場', p: 9, r: 0.35 }] },
+        { key: 'tsu',       pref: '三重県',   name: '津',       lat: 34.730278, lng: 136.508611, reg: 'kinki',    props: [{ n: '松阪牛牧場', p: 4, r: 0.45 }, { n: '真珠アクセサリー店', p: 6, r: 0.4 }] },
+        { key: 'otsu',      pref: '滋賀県',   name: '大津',     lat: 35.004513, lng: 135.868568, reg: 'kinki',    props: [{ n: '近江牛食堂', p: 3, r: 0.5 }, { n: '琵琶湖遊覧船', p: 5, r: 0.4 }] },
+        { key: 'kyoto',     pref: '京都府',   name: '京都',     lat: 35.021242, lng: 135.755613, reg: 'kinki',    props: [{ n: '抹茶スイーツ店', p: 3, r: 0.5 }, { n: '西陣織工房', p: 6, r: 0.4 }] },
+        { key: 'osaka',     pref: '大阪府',   name: '大阪',     lat: 34.686344, lng: 135.520037, reg: 'kinki',    props: [{ n: 'たこ焼き屋', p: 2, r: 0.55 }, { n: 'お好み焼き店', p: 4, r: 0.45 }, { n: 'お笑い劇場', p: 8, r: 0.35 }] },
+        { key: 'kobe',      pref: '兵庫県',   name: '神戸',     lat: 34.691257, lng: 135.183078, reg: 'kinki',    props: [{ n: '明石焼・洋菓子店', p: 2, r: 0.55 }, { n: '神戸牛レストラン', p: 5, r: 0.45 }, { n: 'ポートタワー観光', p: 7, r: 0.35 }] },
+        { key: 'nara',      pref: '奈良県',   name: '奈良',     lat: 34.685274, lng: 135.832861, reg: 'kinki',    props: [{ n: '鹿せんべい屋', p: 2, r: 0.55 }, { n: '柿の葉ずし店', p: 4, r: 0.45 }] },
+        { key: 'wakayama',  pref: '和歌山県', name: '和歌山',   lat: 34.226111, lng: 135.167500, reg: 'kinki',    props: [{ n: 'みかん農園', p: 2, r: 0.5 }, { n: '梅干し本舗', p: 4, r: 0.45 }] },
+        { key: 'tottori',   pref: '鳥取県',   name: '鳥取',     lat: 35.503449, lng: 134.238261, reg: 'chugoku',  props: [{ n: '二十世紀梨園', p: 2, r: 0.5 }, { n: '砂丘らくだツアー', p: 5, r: 0.45 }] },
+        { key: 'matsue',    pref: '島根県',   name: '松江',     lat: 35.472293, lng: 133.050520, reg: 'chugoku',  props: [{ n: '出雲そば店', p: 2, r: 0.5 }, { n: '宍道湖しじみ漁', p: 4, r: 0.45 }] },
+        { key: 'okayama',   pref: '岡山県',   name: '岡山',     lat: 34.661739, lng: 133.935032, reg: 'chugoku',  props: [{ n: 'きびだんご屋', p: 2, r: 0.55 }, { n: '白桃フルーツ園', p: 5, r: 0.4 }] },
+        { key: 'hiroshima', pref: '広島県',   name: '広島',     lat: 34.396558, lng: 132.459646, reg: 'chugoku',  props: [{ n: 'もみじまんじゅう屋', p: 2, r: 0.5 }, { n: 'かき養殖場', p: 5, r: 0.45 }] },
+        { key: 'yamaguchi', pref: '山口県',   name: '山口',     lat: 34.186041, lng: 131.470654, reg: 'chugoku',  props: [{ n: 'ふぐ料理店', p: 3, r: 0.5 }, { n: '瓦そば食堂', p: 4, r: 0.45 }] },
+        { key: 'tokushima', pref: '徳島県',   name: '徳島',     lat: 34.065761, lng: 134.559286, reg: 'shikoku',  props: [{ n: 'すだち農園', p: 2, r: 0.5 }, { n: '阿波おどり会館', p: 4, r: 0.45 }] },
+        { key: 'takamatsu', pref: '香川県',   name: '高松',     lat: 34.340112, lng: 134.043291, reg: 'shikoku',  props: [{ n: 'さぬきうどん店', p: 2, r: 0.55 }, { n: 'オリーブ園', p: 5, r: 0.4 }] },
+        { key: 'matsuyama', pref: '愛媛県',   name: '松山',     lat: 33.841642, lng: 132.765682, reg: 'shikoku',  props: [{ n: 'みかんジュース屋', p: 2, r: 0.5 }, { n: '道後温泉旅館', p: 6, r: 0.4 }] },
+        { key: 'kochi',     pref: '高知県',   name: '高知',     lat: 33.559722, lng: 133.531111, reg: 'shikoku',  props: [{ n: 'かつおたたき屋', p: 2, r: 0.55 }, { n: 'ゆず飲料工場', p: 4, r: 0.45 }] },
+        { key: 'fukuoka',   pref: '福岡県',   name: '福岡',     lat: 33.606389, lng: 130.417968, reg: 'kyushu',   props: [{ n: '博多ラーメン屋', p: 2, r: 0.55 }, { n: '明太子工場', p: 5, r: 0.45 }, { n: '屋台ストリート', p: 7, r: 0.35 }] },
+        { key: 'saga',      pref: '佐賀県',   name: '佐賀',     lat: 33.249351, lng: 130.298792, reg: 'kyushu',   props: [{ n: '有田焼ギャラリー', p: 3, r: 0.45 }, { n: '佐賀のり養殖', p: 4, r: 0.45 }] },
+        { key: 'nagasaki',  pref: '長崎県',   name: '長崎',     lat: 32.750040, lng: 129.867251, reg: 'kyushu',   props: [{ n: 'カステラ本舗', p: 2, r: 0.5 }, { n: 'ちゃんぽん店', p: 4, r: 0.45 }] },
+        { key: 'kumamoto',  pref: '熊本県',   name: '熊本',     lat: 32.789800, lng: 130.741584, reg: 'kyushu',   props: [{ n: 'すいか農園', p: 2, r: 0.5 }, { n: '阿蘇ミルク牧場', p: 5, r: 0.45 }] },
+        { key: 'oita',      pref: '大分県',   name: '大分',     lat: 33.238130, lng: 131.612645, reg: 'kyushu',   props: [{ n: 'とり天食堂', p: 2, r: 0.5 }, { n: '別府温泉ランド', p: 6, r: 0.4 }] },
+        { key: 'miyazaki',  pref: '宮崎県',   name: '宮崎',     lat: 31.911034, lng: 131.423887, reg: 'kyushu',   props: [{ n: 'マンゴー農園', p: 3, r: 0.5 }, { n: 'チキン南蛮屋', p: 4, r: 0.45 }] },
+        { key: 'kagoshima', pref: '鹿児島県', name: '鹿児島',   lat: 31.560171, lng: 130.558025, reg: 'kyushu',   props: [{ n: 'しろくまアイス店', p: 2, r: 0.5 }, { n: 'さつまいも農園', p: 4, r: 0.45 }] },
+        { key: 'naha',      pref: '沖縄県',   name: '那覇',     lat: 26.212445, lng: 127.680922, reg: 'kyushu',   props: [{ n: 'ちんすこう工場', p: 2, r: 0.55 }, { n: '美ら海リゾート', p: 7, r: 0.45 }] }
+      ];
+
+      // Real rail / ferry / air corridors: [keyA, keyB, intermediateCount, isSea]
+      const CORRIDORS = [
+        ['sapporo', 'aomori', 2, true],
+        ['aomori', 'morioka', 1, false],
+        ['aomori', 'akita', 1, false],
+        ['morioka', 'akita', 1, false],
+        ['morioka', 'sendai', 1, false],
+        ['akita', 'yamagata', 1, false],
+        ['sendai', 'yamagata', 0, false],
+        ['sendai', 'fukushima', 1, false],
+        ['yamagata', 'fukushima', 0, false],
+        ['akita', 'niigata', 2, false],
+        ['fukushima', 'niigata', 1, false],
+        ['fukushima', 'utsunomiya', 1, false],
+        ['fukushima', 'mito', 1, false],
+        ['mito', 'utsunomiya', 0, false],
+        ['mito', 'chiba', 1, false],
+        ['utsunomiya', 'maebashi', 1, false],
+        ['utsunomiya', 'saitama', 1, false],
+        ['maebashi', 'saitama', 0, false],
+        ['maebashi', 'nagano', 1, false],
+        ['saitama', 'tokyo', 0, false],
+        ['chiba', 'tokyo', 0, false],
+        ['tokyo', 'yokohama', 0, false],
+        ['tokyo', 'kofu', 1, false],
+        ['niigata', 'nagano', 1, false],
+        ['niigata', 'toyama', 2, false],
+        ['toyama', 'kanazawa', 0, false],
+        ['kanazawa', 'fukui', 1, false],
+        ['nagano', 'kofu', 1, false],
+        ['nagano', 'gifu', 2, false],
+        ['kofu', 'shizuoka', 1, false],
+        ['yokohama', 'shizuoka', 1, false],
+        ['shizuoka', 'nagoya', 1, false],
+        ['gifu', 'nagoya', 0, false],
+        ['fukui', 'gifu', 1, false],
+        ['fukui', 'otsu', 1, false],
+        ['nagoya', 'tsu', 1, false],
+        ['nagoya', 'otsu', 1, false],
+        ['tsu', 'nara', 1, false],
+        ['tsu', 'wakayama', 2, false],
+        ['otsu', 'kyoto', 0, false],
+        ['kyoto', 'osaka', 0, false],
+        ['kyoto', 'nara', 0, false],
+        ['nara', 'osaka', 0, false],
+        ['nara', 'wakayama', 1, false],
+        ['osaka', 'kobe', 0, false],
+        ['osaka', 'wakayama', 1, false],
+        ['kyoto', 'tottori', 2, false],
+        ['kobe', 'tottori', 1, false],
+        ['kobe', 'okayama', 1, false],
+        ['kobe', 'tokushima', 1, true],
+        ['tottori', 'matsue', 1, false],
+        ['tottori', 'okayama', 1, false],
+        ['matsue', 'hiroshima', 1, false],
+        ['matsue', 'yamaguchi', 2, false],
+        ['okayama', 'hiroshima', 1, false],
+        ['okayama', 'takamatsu', 0, true],
+        ['hiroshima', 'yamaguchi', 1, false],
+        ['hiroshima', 'matsuyama', 1, true],
+        ['tokushima', 'takamatsu', 1, false],
+        ['tokushima', 'kochi', 1, false],
+        ['takamatsu', 'matsuyama', 1, false],
+        ['takamatsu', 'kochi', 1, false],
+        ['matsuyama', 'kochi', 1, false],
+        ['matsuyama', 'oita', 1, true],
+        ['yamaguchi', 'fukuoka', 1, false],
+        ['fukuoka', 'saga', 0, false],
+        ['fukuoka', 'oita', 1, false],
+        ['fukuoka', 'kumamoto', 1, false],
+        ['saga', 'nagasaki', 1, false],
+        ['nagasaki', 'kumamoto', 1, true],
+        ['kumamoto', 'oita', 1, false],
+        ['kumamoto', 'kagoshima', 1, false],
+        ['oita', 'miyazaki', 1, false],
+        ['miyazaki', 'kagoshima', 1, false],
+        ['kagoshima', 'naha', 2, true],
+        ['fukuoka', 'naha', 3, true]
+      ];
+
+      // Build unified station graph (47 capitals + intermediate plus/minus/card stations)
+      const STATIONS = [];
+      const CAPITAL_ID_BY_KEY = {};
+      CAPITALS.forEach((c) => {
+        const id = STATIONS.length;
+        CAPITAL_ID_BY_KEY[c.key] = id;
+        STATIONS.push({
+          id,
+          key: c.key,
+          type: 'city',
+          pref: c.pref,
+          name: c.name,
+          lat: c.lat,
+          lng: c.lng,
+          reg: c.reg,
+          props: c.props
+        });
+      });
+
+      const EDGES = [];
+      const ADJ = [];
+      function ensureAdj(id) {
+        while (ADJ.length <= id) ADJ.push([]);
+      }
+      function addEdge(a, b, isSea) {
+        ensureAdj(Math.max(a, b));
+        EDGES.push([a, b, !!isSea]);
+        ADJ[a].push({ to: b, isSea: !!isSea });
+        ADJ[b].push({ to: a, isSea: !!isSea });
+      }
+
+      const MID_TYPES = ['plus', 'card', 'plus', 'minus', 'plus', 'card', 'minus'];
+      let midCounter = 0;
+
+      CORRIDORS.forEach(([kA, kB, midCount, isSea]) => {
+        const aId = CAPITAL_ID_BY_KEY[kA];
+        const bId = CAPITAL_ID_BY_KEY[kB];
+        const a = STATIONS[aId];
+        const b = STATIONS[bId];
+        if (!midCount) {
+          addEdge(aId, bId, isSea);
+          return;
+        }
+        let prev = aId;
+        for (let i = 1; i <= midCount; i++) {
+          const t = i / (midCount + 1);
+          const lat = a.lat + (b.lat - a.lat) * t;
+          const lng = a.lng + (b.lng - a.lng) * t;
+          const mType = MID_TYPES[midCounter % MID_TYPES.length];
+          midCounter++;
+          const mId = STATIONS.length;
+          STATIONS.push({
+            id: mId,
+            key: `mid_${mId}`,
+            type: mType,
+            pref: '',
+            name: mType === 'plus' ? 'プラス駅' : mType === 'minus' ? 'マイナス駅' : 'カード駅',
+            lat,
+            lng,
+            isSea: !!isSea
+          });
+          addEdge(prev, mId, isSea);
+          prev = mId;
+        }
+        addEdge(prev, bId, isSea);
+      });
+      ensureAdj(STATIONS.length - 1);
+
+      // ---------- Graph Algorithms ----------
+      function bfsDistance(startId, targetId) {
+        if (startId === targetId) return 0;
+        const q = [[startId, 0]];
+        const seen = new Set([startId]);
+        while (q.length) {
+          const [cur, d] = q.shift();
+          for (const e of ADJ[cur]) {
+            if (e.to === targetId) return d + 1;
+            if (!seen.has(e.to)) {
+              seen.add(e.to);
+              q.push([e.to, d + 1]);
+            }
+          }
+        }
+        return 999;
+      }
+
+      // Find all stations reachable in EXACTLY `steps` moves without immediate U-turns
+      function findReachable(startId, steps) {
+        const pathsByTarget = new Map(); // targetId -> array of station IDs [s1, s2, ..., target]
+        const queue = [{ id: startId, prev: -1, path: [] }];
+        // State deduplication at each depth: keep visited (node, prev) per depth so DFS/BFS stays tiny & fast
+        let frontier = queue;
+        for (let depth = 0; depth < steps; depth++) {
+          const nextFrontier = [];
+          const seenAtDepth = new Set();
+          for (const item of frontier) {
+            const nbrs = ADJ[item.id];
+            const candidates = nbrs.length > 1
+              ? nbrs.filter((e) => e.to !== item.prev)
+              : nbrs;
+            for (const e of candidates) {
+              const key = `${e.to}_${item.id}`;
+              if (seenAtDepth.has(key)) continue;
+              seenAtDepth.add(key);
+              const nextPath = item.path.concat(e.to);
+              if (depth === steps - 1) {
+                if (!pathsByTarget.has(e.to)) {
+                  pathsByTarget.set(e.to, nextPath);
+                }
+              } else {
+                nextFrontier.push({ id: e.to, prev: item.id, path: nextPath });
+              }
+            }
+          }
+          frontier = nextFrontier;
+        }
+        return pathsByTarget;
+      }
+
+      // ---------- D3 Projection & Map Caching ----------
+      const projection = d3.geoMercator()
+        .center([136.8, 36.4])
+        .scale(3050)
+        .translate([MAP_W * 0.52, MAP_H * 0.45]);
+
+      STATIONS.forEach((st) => {
+        const pt = projection([st.lng, st.lat]);
+        st.mx = pt[0];
+        st.my = pt[1];
+      });
+
+      const REGION_FILL = {
+        hokkaido: '#bbf7d0',
+        tohoku: '#d9f99d',
+        kanto: '#fef08a',
+        chubu: '#fed7aa',
+        kinki: '#fbcfe8',
+        chugoku: '#ddd6fe',
+        shikoku: '#bae6fd',
+        kyushu: '#fecdd3'
+      };
+
+      function getRegionByPrefId(id) {
+        if (id === 1) return 'hokkaido';
+        if (id >= 2 && id <= 7) return 'tohoku';
+        if (id >= 8 && id <= 14) return 'kanto';
+        if (id >= 15 && id <= 23) return 'chubu';
+        if (id >= 24 && id <= 30) return 'kinki';
+        if (id >= 31 && id <= 35) return 'chugoku';
+        if (id >= 36 && id <= 39) return 'shikoku';
+        return 'kyushu';
+      }
+
+      const mapCacheCanvas = document.createElement('canvas');
+      mapCacheCanvas.width = MAP_W;
+      mapCacheCanvas.height = MAP_H;
+      const mapCacheCtx = mapCacheCanvas.getContext('2d');
+      let japanFeatures = null;
+      let mapReady = false;
+
+      function renderBaseMapCache() {
+        const c = mapCacheCtx;
+        // Ocean gradient
+        const grad = c.createLinearGradient(0, 0, MAP_W, MAP_H);
+        grad.addColorStop(0, '#38bdf8');
+        grad.addColorStop(0.55, '#0ea5e9');
+        grad.addColorStop(1, '#0284c7');
+        c.fillStyle = grad;
+        c.fillRect(0, 0, MAP_W, MAP_H);
+
+        // Subtle lat/lng grid lines
+        c.strokeStyle = 'rgba(255,255,255,0.12)';
+        c.lineWidth = 1.5;
+        const graticule = d3.geoGraticule().step([2, 2]);
+        const pathGen = d3.geoPath(projection, c);
+        c.beginPath();
+        pathGen(graticule());
+        c.stroke();
+
+        if (japanFeatures) {
+          // Coastal glow
+          c.save();
+          c.shadowColor = 'rgba(224, 242, 254, 0.75)';
+          c.shadowBlur = 18;
+          c.fillStyle = '#e0f2fe';
+          c.beginPath();
+          pathGen(japanFeatures);
+          c.fill();
+          c.restore();
+
+          // Draw each prefecture polygon
+          japanFeatures.features.forEach((feat, idx) => {
+            const pId = Number(feat.properties?.id || feat.id || (idx + 1));
+            const reg = getRegionByPrefId(pId);
+            c.fillStyle = REGION_FILL[reg] || '#bbf7d0';
+            c.strokeStyle = '#ffffff';
+            c.lineWidth = 1.6;
+            c.beginPath();
+            pathGen(feat);
+            c.fill();
+            c.stroke();
+          });
+
+          // Crisp outer coastline
+          c.strokeStyle = '#0369a1';
+          c.lineWidth = 1.2;
+          c.beginPath();
+          pathGen(japanFeatures);
+          c.stroke();
+        }
+        mapReady = true;
+      }
+
+      async function loadJapanTopoJson() {
+        const urls = [
+          'https://cdn.jsdelivr.net/gh/dataofjapan/land@master/japan.topojson',
+          'https://raw.githubusercontent.com/dataofjapan/land/master/japan.topojson'
+        ];
+        for (const url of urls) {
+          try {
+            const res = await fetch(url);
+            if (!res.ok) continue;
+            const topo = await res.json();
+            const objKey = topo.objects.japan ? 'japan' : Object.keys(topo.objects)[0];
+            japanFeatures = topojson.feature(topo, topo.objects[objKey]);
+            renderBaseMapCache();
+            document.getElementById('mapLoadingBadge').classList.add('hidden');
+            drawMinimap();
+            return;
+          } catch (_) {}
+        }
+        // Fallback if offline
+        renderBaseMapCache();
+        document.getElementById('mapLoadingBadge').classList.add('hidden');
+        drawMinimap();
+      }
+
+      // ---------- Web Audio Synth ----------
+      let audioCtx = null;
+      let soundEnabled = true;
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (Ctx) audioCtx = new Ctx();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+      function playTone(freq, dur, type = 'sine', gainVal = 0.11, delay = 0) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        g.gain.setValueAtTime(gainVal, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(g);
+        g.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur);
+      }
+      const SFX = {
+        tick: () => playTone(540 + Math.random() * 140, 0.04, 'triangle', 0.08),
+        chug: () => playTone(260 + Math.random() * 50, 0.07, 'square', 0.045),
+        good: () => { playTone(523, 0.1, 'triangle', 0.12, 0); playTone(659, 0.1, 'triangle', 0.12, 0.08); playTone(784, 0.2, 'triangle', 0.13, 0.16); },
+        bad: () => { playTone(310, 0.14, 'sawtooth', 0.07, 0); playTone(215, 0.22, 'sawtooth', 0.07, 0.12); },
+        goal: () => { [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.15, i * 0.1)); },
+        buy: () => { playTone(880, 0.08, 'sine', 0.11, 0); playTone(1174, 0.15, 'sine', 0.12, 0.07); }
+      };
+
+      // ---------- Game State ----------
+      const state = {
+        mode: '1y', // '1y' | '3y' | 'goal3'
+        maxMonths: 12,
+        playerCount: 2,
+        startCityKey: 'tokyo',
+        ojamaEnabled: true,
+        showPrefLabel: false,
+        setupPlayers: [
+          { name: 'プレイヤー1', token: '🚄', isCpu: false },
+          { name: 'CPU社長', token: '🚂', isCpu: true },
+          { name: 'プレイヤー3', token: '🚃', isCpu: false },
+          { name: 'プレイヤー4', token: '✈️', isCpu: false }
+        ],
+        players: [],
+        ownedProps: {}, // `${stationId}_${propIdx}` -> playerId
+        destinationId: CAPITAL_ID_BY_KEY['sapporo'],
+        ojamaHolderId: -1,
+        currentTurn: 0,
+        monthIndex: 0, // 0 = Year 1 Apr, 11 = Year 1 Mar
+        phase: 'setup', // setup | idle | rolling | choosing | moving | modal | gameover
+        reachableMap: new Map(),
+        activeSteps: 0,
+        anim: null,
+        particles: [],
+        logs: [],
+        gameStarted: false
+      };
+
+      // Camera State (world center cx, cy + zoom)
+      const cam = {
+        cx: STATIONS[CAPITAL_ID_BY_KEY['tokyo']].mx,
+        cy: STATIONS[CAPITAL_ID_BY_KEY['tokyo']].my,
+        zoom: 1.8,
+        targetCx: STATIONS[CAPITAL_ID_BY_KEY['tokyo']].mx,
+        targetCy: STATIONS[CAPITAL_ID_BY_KEY['tokyo']].my,
+        targetZoom: 1.8,
+        isOverview: false
+      };
+
+      let cpuTimer = null;
+      let toastTimer = null;
+      let rafId = null;
+
+      function clearCpuTimer() {
+        if (cpuTimer) { clearTimeout(cpuTimer); cpuTimer = null; }
+      }
+
+      // ---------- DOM Refs ----------
+      const canvas = document.getElementById('mapCanvas');
+      const ctx = canvas.getContext('2d');
+      const minimapCanvas = document.getElementById('minimapCanvas');
+      const mCtx = minimapCanvas.getContext('2d');
+
+      const dateBadge = document.getElementById('dateBadge');
+      const modeBadge = document.getElementById('modeBadge');
+      const destNameHud = document.getElementById('destNameHud');
+      const destDistHud = document.getElementById('destDistHud');
+      const prefToggleBtn = document.getElementById('prefToggleBtn');
+      const logPanel = document.getElementById('logPanel');
+      const eventLogEl = document.getElementById('eventLog');
+      const moveBanner = document.getElementById('moveBanner');
+      const moveBannerTitle = document.getElementById('moveBannerTitle');
+      const reachableChips = document.getElementById('reachableChips');
+      const stationToast = document.getElementById('stationToast');
+      const playersDock = document.getElementById('playersDock');
+      const diceBoxes = Array.from(document.querySelectorAll('.dice-mini'));
+      const rollBtn = document.getElementById('rollBtn');
+      const cardBtn = document.getElementById('cardBtn');
+      const assetsBtn = document.getElementById('assetsBtn');
+      const viewAllBtn = document.getElementById('viewAllBtn');
+
+      const setupModal = document.getElementById('setupModal');
+      const closeSetupBtn = document.getElementById('closeSetupBtn');
+      const resumeGameBtn = document.getElementById('resumeGameBtn');
+      const setupPlayersList = document.getElementById('setupPlayersList');
+      const startCitySelect = document.getElementById('startCitySelect');
+      const ojamaToggle = document.getElementById('ojamaToggle');
+      const ojamaKnob = document.getElementById('ojamaKnob');
+
+      const cardModal = document.getElementById('cardModal');
+      const cardListContainer = document.getElementById('cardListContainer');
+      const exactModal = document.getElementById('exactModal');
+      const exactNumberGrid = document.getElementById('exactNumberGrid');
+      const propertyModal = document.getElementById('propertyModal');
+      const propStationTitle = document.getElementById('propStationTitle');
+      const propPlayerCash = document.getElementById('propPlayerCash');
+      const propMonopolyHint = document.getElementById('propMonopolyHint');
+      const propList = document.getElementById('propList');
+      const assetsModal = document.getElementById('assetsModal');
+      const assetsContent = document.getElementById('assetsContent');
+      const settlementModal = document.getElementById('settlementModal');
+      const settlementTitle = document.getElementById('settlementTitle');
+      const settlementRows = document.getElementById('settlementRows');
+      const eventModal = document.getElementById('eventModal');
+      const eventEmoji = document.getElementById('eventEmoji');
+      const eventTitle = document.getElementById('eventTitle');
+      const eventDesc = document.getElementById('eventDesc');
+      const rulesModal = document.getElementById('rulesModal');
+      const victoryModal = document.getElementById('victoryModal');
+      const winnerTitle = document.getElementById('winnerTitle');
+      const winnerSub = document.getElementById('winnerSub');
+      const finalRanking = document.getElementById('finalRanking');
+
+      // ---------- Utility ----------
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function getCalendarInfo() {
+        const year = Math.floor(state.monthIndex / 12) + 1;
+        const month = ((state.monthIndex + 3) % 12) + 1; // 0 -> 4月, 11 -> 3月
+        let season = '春', icon = '🌸';
+        if (month >= 6 && month <= 8) { season = '夏'; icon = '☀️'; }
+        else if (month >= 9 && month <= 11) { season = '秋'; icon = '🍁'; }
+        else if (month === 12 || month <= 2) { season = '冬'; icon = '❄️'; }
+        return { year, month, season, icon };
+      }
+
+      function getStationLabel(st) {
+        if (st.type !== 'city') return st.name;
+        return state.showPrefLabel ? `${st.pref} ${st.name}` : st.name;
+      }
+
+      function isCityMonopolizedBy(stationId, playerId) {
+        const st = STATIONS[stationId];
+        if (!st || st.type !== 'city' || !st.props?.length) return false;
+        return st.props.every((_, idx) => state.ownedProps[`${stationId}_${idx}`] === playerId);
+      }
+
+      function getPlayerPropStats(playerId) {
+        let totalValue = 0;
+        let annualIncome = 0;
+        let propCount = 0;
+        let monopolyCount = 0;
+        CAPITALS.forEach((cap) => {
+          const sId = CAPITAL_ID_BY_KEY[cap.key];
+          const mono = isCityMonopolizedBy(sId, playerId);
+          if (mono) monopolyCount++;
+          cap.props.forEach((pr, idx) => {
+            if (state.ownedProps[`${sId}_${idx}`] === playerId) {
+              propCount++;
+              totalValue += pr.p;
+              annualIncome += Math.max(1, Math.round(pr.p * pr.r * (mono ? 2 : 1)));
+            }
+          });
+        });
+        return { totalValue, annualIncome, propCount, monopolyCount };
+      }
+
+      function getTotalAssets(player) {
+        return player.money + getPlayerPropStats(player.id).totalValue;
+      }
+
+      function focusCameraOn(stId, zoomLevel) {
+        const st = STATIONS[stId];
+        if (!st) return;
+        cam.isOverview = false;
+        cam.targetCx = st.mx;
+        cam.targetCy = st.my;
+        if (zoomLevel !== undefined) cam.targetZoom = zoomLevel;
+        viewAllBtn.textContent = '🗾 全体';
+      }
+
+      function toggleOverview() {
+        const w = canvas.clientWidth || window.innerWidth;
+        const h = canvas.clientHeight || window.innerHeight;
+        if (!cam.isOverview) {
+          cam.isOverview = true;
+          cam.targetCx = MAP_W * 0.48;
+          cam.targetCy = MAP_H * 0.50;
+          cam.targetZoom = Math.min(w / (MAP_W * 0.85), h / (MAP_H * 0.92));
+          viewAllBtn.textContent = '🚄 電車へ';
+        } else {
+          const p = state.players[state.currentTurn];
+          focusCameraOn(p ? p.pos : CAPITAL_ID_BY_KEY['tokyo'], 1.85);
+        }
+      }
+
+      function addLog(text, tone = 'neutral') {
+        state.logs.unshift({ text, tone });
+        if (state.logs.length > 30) state.logs.pop();
+        renderLogs();
+      }
+
+      function renderLogs() {
+        const tones = {
+          neutral: 'bg-slate-50 text-slate-700 border-slate-200',
+          good: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          bad: 'bg-rose-50 text-rose-800 border-rose-200',
+          special: 'bg-amber-50 text-amber-900 border-amber-300'
+        };
+        eventLogEl.innerHTML = '';
+        state.logs.forEach((item) => {
+          const li = document.createElement('li');
+          li.className = `px-2 py-1 rounded-lg border ${tones[item.tone] || tones.neutral}`;
+          li.textContent = item.text;
+          eventLogEl.appendChild(li);
+        });
+      }
+
+      function renderDice(vals) {
+        diceBoxes.forEach((box, i) => {
+          if (i < vals.length) {
+            box.classList.remove('hidden');
+            const v = vals[i];
+            const onSet = DICE_PATTERNS[v] || [4];
+            Array.from(box.children).forEach((pip, pi) => {
+              pip.classList.toggle('on', onSet.includes(pi));
+              pip.classList.toggle('red', v === 1 && pi === 4);
+            });
+          } else {
+            box.classList.add('hidden');
+          }
+        });
+      }
+
+      function pickNewDestination(excludeId) {
+        const capIds = CAPITALS.map((c) => CAPITAL_ID_BY_KEY[c.key]).filter((id) => id !== excludeId);
+        const far = capIds.filter((id) => bfsDistance(excludeId, id) >= 6);
+        const pool = far.length ? far : capIds;
+        return pool[Math.floor(Math.random() * pool.length)];
+      }
+
+      // ---------- Save / Load ----------
+      function saveGame() {
+        if (!state.gameStarted || state.phase === 'gameover') return;
+        try {
+          const payload = {
+            mode: state.mode,
+            maxMonths: state.maxMonths,
+            ojamaEnabled: state.ojamaEnabled,
+            showPrefLabel: state.showPrefLabel,
+            players: state.players,
+            ownedProps: state.ownedProps,
+            destinationId: state.destinationId,
+            ojamaHolderId: state.ojamaHolderId,
+            currentTurn: state.currentTurn,
+            monthIndex: state.monthIndex,
+            logs: state.logs.slice(0, 15)
+          };
+          localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+        } catch (_) {}
+      }
+
+      function checkSavedGame() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const data = JSON.parse(raw);
+            if (data && Array.isArray(data.players) && data.players.length >= 2) {
+              resumeGameBtn.classList.remove('hidden');
+              return data;
+            }
+          }
+        } catch (_) {}
+        resumeGameBtn.classList.add('hidden');
+        return null;
+      }
+
+      function resumeSavedGame() {
+        const data = checkSavedGame();
+        if (!data) return;
+        clearCpuTimer();
+        state.mode = data.mode || '1y';
+        state.maxMonths = data.maxMonths || 12;
+        state.ojamaEnabled = data.ojamaEnabled !== false;
+        state.showPrefLabel = !!data.showPrefLabel;
+        state.players = data.players;
+        state.ownedProps = data.ownedProps || {};
+        state.destinationId = data.destinationId ?? CAPITAL_ID_BY_KEY['sapporo'];
+        state.ojamaHolderId = data.ojamaHolderId ?? -1;
+        state.currentTurn = data.currentTurn || 0;
+        state.monthIndex = data.monthIndex || 0;
+        state.logs = data.logs || [];
+        state.phase = 'idle';
+        state.gameStarted = true;
+        state.reachableMap = new Map();
+        state.anim = null;
+
+        setupModal.classList.add('hidden');
+        closeSetupBtn.classList.remove('hidden');
+        prefToggleBtn.textContent = `🏷️ 県名表示: ${state.showPrefLabel ? 'ON' : 'OFF'}`;
+        renderLogs();
+        renderDice([1]);
+        focusCameraOn(state.players[state.currentTurn].pos, 1.9);
+        updateUI();
+        scheduleCpuIfNeeded();
+      }
+
+      // ---------- Setup UI ----------
+      function renderSetupPlayers() {
+        setupPlayersList.innerHTML = '';
+        for (let i = 0; i < state.playerCount; i++) {
+          const sp = state.setupPlayers[i];
+          const col = PLAYER_COLORS[i];
+          const row = document.createElement('div');
+          row.className = 'flex items-center gap-2 p-1.5 rounded-2xl border-2';
+          row.style.borderColor = col.border;
+          row.style.backgroundColor = col.bg;
+
+          const tok = document.createElement('button');
+          tok.type = 'button';
+          tok.className = 'w-10 h-10 rounded-xl bg-white shadow-sm text-2xl flex items-center justify-center shrink-0 hover:scale-105 transition';
+          tok.textContent = sp.token;
+          tok.addEventListener('click', () => {
+            sp.token = TOKENS[(TOKENS.indexOf(sp.token) + 1) % TOKENS.length];
+            tok.textContent = sp.token;
+            SFX.tick();
+          });
+
+          const inp = document.createElement('input');
+          inp.type = 'text';
+          inp.maxLength = 10;
+          inp.value = sp.name;
+          inp.className = 'flex-1 min-w-0 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-sm focus:outline-none focus:ring-2 focus:ring-sky-400';
+          inp.addEventListener('input', (e) => { sp.name = e.target.value; });
+
+          const cpu = document.createElement('button');
+          cpu.type = 'button';
+          cpu.className = `px-2.5 py-1.5 rounded-xl font-extrabold text-xs shrink-0 border ${
+            sp.isCpu ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-white text-slate-700 border-slate-200'
+          }`;
+          cpu.textContent = sp.isCpu ? '🤖 CPU' : '🧑 ひと';
+          if (i === 0) {
+            cpu.disabled = true;
+            cpu.className = 'px-2.5 py-1.5 rounded-xl font-extrabold text-xs shrink-0 border bg-white text-slate-400 border-slate-200 cursor-not-allowed';
+          } else {
+            cpu.addEventListener('click', () => {
+              sp.isCpu = !sp.isCpu;
+              if (sp.isCpu && sp.name.startsWith('プレイヤー')) sp.name = `CPU${i + 1}`;
+              if (!sp.isCpu && sp.name.startsWith('CPU')) sp.name = `プレイヤー${i + 1}`;
+              renderSetupPlayers();
+              SFX.tick();
+            });
+          }
+
+          row.appendChild(tok);
+          row.appendChild(inp);
+          row.appendChild(cpu);
+          setupPlayersList.appendChild(row);
+        }
+      }
+
+      function updateSetupChoices() {
+        document.querySelectorAll('.mode-choice').forEach((b) => {
+          const on = b.dataset.mode === state.mode;
+          b.classList.toggle('border-sky-400', on);
+          b.classList.toggle('bg-sky-50', on);
+          b.classList.toggle('border-slate-200', !on);
+          b.classList.toggle('bg-white', !on);
+        });
+        document.querySelectorAll('.count-choice').forEach((b) => {
+          const on = Number(b.dataset.count) === state.playerCount;
+          b.classList.toggle('border-sky-400', on);
+          b.classList.toggle('bg-sky-50', on);
+          b.classList.toggle('text-sky-900', on);
+          b.classList.toggle('border-slate-200', !on);
+          b.classList.toggle('bg-white', !on);
+          b.classList.toggle('text-slate-600', !on);
+        });
+        ojamaToggle.setAttribute('aria-checked', String(state.ojamaEnabled));
+        ojamaToggle.classList.toggle('bg-emerald-500', state.ojamaEnabled);
+        ojamaToggle.classList.toggle('bg-slate-300', !state.ojamaEnabled);
+        ojamaKnob.style.transform = state.ojamaEnabled ? 'translateX(20px)' : 'translateX(0)';
+      }
+
+      // ---------- Start New Game ----------
+      function startGame() {
+        clearCpuTimer();
+        state.maxMonths = state.mode === '1y' ? 12 : state.mode === '3y' ? 36 : 999;
+        const startId = CAPITAL_ID_BY_KEY[state.startCityKey] ?? CAPITAL_ID_BY_KEY['tokyo'];
+        state.ownedProps = {};
+        state.players = [];
+        for (let i = 0; i < state.playerCount; i++) {
+          const sp = state.setupPlayers[i];
+          state.players.push({
+            id: i,
+            name: (sp.name || '').trim() || (sp.isCpu ? `CPU${i + 1}` : `プレイヤー${i + 1}`),
+            token: sp.token,
+            isCpu: i === 0 ? false : sp.isCpu,
+            color: PLAYER_COLORS[i],
+            pos: startId,
+            money: 10, // 1億円
+            cards: ['express'],
+            goals: 0
+          });
+        }
+        state.destinationId = pickNewDestination(startId);
+        state.ojamaHolderId = -1;
+        state.currentTurn = 0;
+        state.monthIndex = 0;
+        state.phase = 'idle';
+        state.reachableMap = new Map();
+        state.activeSteps = 0;
+        state.anim = null;
+        state.particles = [];
+        state.logs = [];
+        state.gameStarted = true;
+
+        setupModal.classList.add('hidden');
+        victoryModal.classList.add('hidden');
+        eventModal.classList.add('hidden');
+        cardModal.classList.add('hidden');
+        propertyModal.classList.add('hidden');
+        settlementModal.classList.add('hidden');
+        moveBanner.classList.add('hidden');
+        closeSetupBtn.classList.remove('hidden');
+
+        renderDice([1]);
+        const startSt = STATIONS[startId];
+        const destSt = STATIONS[state.destinationId];
+        addLog(`🚄 ${startSt.pref}「${startSt.name}」を出発！ 最初の目的地は ${destSt.pref}「${destSt.name}」！`, 'special');
+        focusCameraOn(startId, 2.0);
+        updateUI();
+        saveGame();
+        scheduleCpuIfNeeded();
+      }
+
+      // ---------- HUD Update ----------
+      function updateUI() {
+        const cal = getCalendarInfo();
+        dateBadge.textContent = `${cal.icon} ${cal.year}年目 ${cal.month}月(${cal.season})`;
+        modeBadge.textContent = state.mode === '1y' ? '1年ショート' : state.mode === '3y' ? '3年じっくり' : '目的地3回先取';
+
+        const dest = STATIONS[state.destinationId];
+        if (dest) {
+          destNameHud.textContent = `🚩 ${dest.name}（${dest.pref}）`;
+        }
+        if (!state.players.length) return;
+        const p = state.players[state.currentTurn];
+        const dToDest = bfsDistance(p.pos, state.destinationId);
+        destDistHud.textContent = `あと${dToDest}マス`;
+
+        const isHumanIdle = state.phase === 'idle' && !p.isCpu;
+        rollBtn.disabled = !isHumanIdle;
+        cardBtn.disabled = !isHumanIdle || p.cards.length === 0;
+        cardBtn.textContent = `🃏 カード(${p.cards.length})`;
+
+        if (state.phase === 'gameover') rollBtn.textContent = 'しゅうりょう';
+        else if (state.phase === 'choosing') rollBtn.textContent = `駅をえらぶ`;
+        else if (state.phase === 'moving') rollBtn.textContent = '走行中…';
+        else if (state.phase === 'rolling') rollBtn.textContent = 'コロコロ…';
+        else if (p.isCpu) rollBtn.textContent = 'CPU思考中…';
+        else rollBtn.textContent = '🎲 サイコロ';
+
+        // Compact Player Cards in Bottom Dock
+        const ranked = [...state.players].sort((a, b) => getTotalAssets(b) - getTotalAssets(a));
+        playersDock.innerHTML = '';
+        state.players.forEach((pl, idx) => {
+          const isCur = idx === state.currentTurn && state.phase !== 'gameover';
+          const rank = ranked.findIndex((r) => r.id === pl.id) + 1;
+          const total = getTotalAssets(pl);
+          const hasOjama = state.ojamaHolderId === pl.id;
+          const card = document.createElement('div');
+          card.className = `flex items-center gap-2 px-2.5 py-1.5 rounded-2xl border-2 shrink-0 cursor-pointer transition ${
+            isCur ? 'shadow-sm scale-[1.02]' : 'opacity-85 hover:opacity-100'
+          }`;
+          card.style.borderColor = isCur ? pl.color.hex : '#e2e8f0';
+          card.style.backgroundColor = isCur ? pl.color.bg : '#ffffff';
+          card.title = 'タップでこの電車へカメラ移動';
+          card.addEventListener('click', () => focusCameraOn(pl.pos, 2.0));
+
+          card.innerHTML = `
+            <div class="relative text-2xl leading-none">
+              ${pl.token}
+              ${hasOjama ? '<span class="absolute -top-2 -right-2 text-sm" title="おじゃまキャラ憑依中">👻</span>' : ''}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1">
+                <span class="text-[10px] font-extrabold text-slate-400">${rank}位</span>
+                <span class="text-xs font-extrabold text-slate-800 truncate max-w-[74px]">${escapeHtml(pl.name)}</span>
+                ${state.mode === 'goal3' ? `<span class="text-[10px] font-extrabold text-amber-600">🚩${pl.goals}</span>` : ''}
+              </div>
+              <div class="text-[11px] font-extrabold text-emerald-700 leading-tight">総資産 ${formatMoney(total)}</div>
+              <div class="text-[10px] font-bold text-slate-500 leading-tight">現金 ${formatMoney(pl.money)}</div>
+            </div>
+          `;
+          playersDock.appendChild(card);
+        });
+      }
+
+      // ---------- CPU AI ----------
+      function scheduleCpuIfNeeded() {
+        clearCpuTimer();
+        if (state.phase !== 'idle') return;
+        const p = state.players[state.currentTurn];
+        if (!p || !p.isCpu) return;
+
+        cpuTimer = setTimeout(() => {
+          if (state.phase !== 'idle') return;
+          const dist = bfsDistance(p.pos, state.destinationId);
+          if (p.cards.length) {
+            if (p.cards.includes('exact') && dist >= 1 && dist <= 6) {
+              useCard(p, p.cards.indexOf('exact'), dist);
+              return;
+            }
+            if (p.cards.includes('shinkansen') && dist >= 11) {
+              useCard(p, p.cards.indexOf('shinkansen'));
+              return;
+            }
+            if (p.cards.includes('limited') && dist >= 8) {
+              useCard(p, p.cards.indexOf('limited'));
+              return;
+            }
+            if (p.cards.includes('express') && dist >= 5 && Math.random() < 0.7) {
+              useCard(p, p.cards.indexOf('express'));
+              return;
+            }
+            if (p.cards.includes('nearDest') && dist >= 9) {
+              useCard(p, p.cards.indexOf('nearDest'));
+              return;
+            }
+            if (p.cards.includes('bonus') && p.money < 4) {
+              useCard(p, p.cards.indexOf('bonus'));
+              return;
+            }
+          }
+          startDiceRoll(1);
+        }, 650);
+      }
+
+      // ---------- Dice & Reachable Selection ----------
+      function startDiceRoll(numDice) {
+        if (state.phase !== 'idle') return;
+        ensureAudio();
+        state.phase = 'rolling';
+        const p = state.players[state.currentTurn];
+        focusCameraOn(p.pos, 1.95);
+        updateUI();
+
+        diceBoxes.forEach((b, i) => { if (i < numDice) b.classList.add('rolling'); });
+        let ticks = 0;
+        const totalTicks = 9;
+        const finalVals = Array.from({ length: numDice }, () => Math.floor(Math.random() * 6) + 1);
+        const sum = finalVals.reduce((a, b) => a + b, 0);
+
+        function step() {
+          ticks++;
+          const show = ticks < totalTicks
+            ? Array.from({ length: numDice }, () => Math.floor(Math.random() * 6) + 1)
+            : finalVals;
+          renderDice(show);
+          SFX.tick();
+          if (ticks < totalTicks) {
+            setTimeout(step, 55 + ticks * 8);
+          } else {
+            diceBoxes.forEach((b) => b.classList.remove('rolling'));
+            addLog(`${p.token} ${p.name}：${numDice > 1 ? `[${finalVals.join('+')}] ` : ''}「${sum}」が出た！`);
+            enterChoicePhase(p, sum);
+          }
+        }
+        step();
+      }
+
+      function enterChoicePhase(player, steps) {
+        const reachable = findReachable(player.pos, steps);
+        state.reachableMap = reachable;
+        state.activeSteps = steps;
+        state.phase = 'choosing';
+        updateUI();
+
+        const targets = Array.from(reachable.keys());
+        if (!targets.length) {
+          handleArrival(player);
+          return;
+        }
+
+        // Sort targets by closeness to current destination
+        targets.sort((a, b) => bfsDistance(a, state.destinationId) - bfsDistance(b, state.destinationId));
+
+        // Zoom slightly out if steps >= 5 so player sees options clearly
+        focusCameraOn(player.pos, steps >= 7 ? 1.15 : steps >= 4 ? 1.45 : 1.85);
+
+        if (player.isCpu) {
+          moveBanner.classList.add('hidden');
+          cpuTimer = setTimeout(() => {
+            const best = targets[0];
+            animateTrainPath(player, reachable.get(best));
+          }, 550);
+          return;
+        }
+
+        // Show top picker banner with quick-tap chips
+        moveBannerTitle.textContent = `✨ 光っている駅をタップ！（${steps}マス進む）`;
+        reachableChips.innerHTML = '';
+        targets.slice(0, 7).forEach((tid) => {
+          const st = STATIONS[tid];
+          const isDest = tid === state.destinationId;
+          const dist = bfsDistance(tid, state.destinationId);
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `btn-push px-2.5 py-1 rounded-xl text-xs font-extrabold border-2 shrink-0 ${
+            isDest
+              ? 'bg-amber-400 text-amber-950 border-amber-600'
+              : st.type === 'city'
+              ? 'bg-emerald-50 text-emerald-900 border-emerald-400 hover:bg-emerald-100'
+              : st.type === 'plus'
+              ? 'bg-blue-50 text-blue-900 border-blue-300 hover:bg-blue-100'
+              : st.type === 'card'
+              ? 'bg-amber-50 text-amber-900 border-amber-300 hover:bg-amber-100'
+              : 'bg-rose-50 text-rose-900 border-rose-300 hover:bg-rose-100'
+          }`;
+          chip.textContent = isDest
+            ? `🚩 ${st.name}（ゴール！）`
+            : `${st.name}（あと${dist}）`;
+          chip.addEventListener('click', () => {
+            if (state.phase === 'choosing' && state.reachableMap.has(tid)) {
+              animateTrainPath(player, state.reachableMap.get(tid));
+            }
+          });
+          reachableChips.appendChild(chip);
+        });
+        moveBanner.classList.remove('hidden');
+      }
+
+      function animateTrainPath(player, pathIds) {
+        clearCpuTimer();
+        moveBanner.classList.add('hidden');
+        state.reachableMap = new Map();
+        state.phase = 'moving';
+        updateUI();
+
+        let stepIdx = 0;
+        function nextHop() {
+          if (stepIdx >= pathIds.length) {
+            state.anim = null;
+            handleArrival(player);
+            return;
+          }
+          const fromId = player.pos;
+          const toId = pathIds[stepIdx];
+          stepIdx++;
+          SFX.chug();
+          focusCameraOn(toId, 1.9);
+
+          state.anim = {
+            playerId: player.id,
+            fromId,
+            toId,
+            startTime: performance.now(),
+            duration: 210,
+            onDone: () => {
+              player.pos = toId;
+              spawnSparkles(toId, player.color.hex, 5);
+              // Check Ojamakyara pass-on (すれ違い・同駅なすりつけ)
+              if (state.ojamaEnabled && state.ojamaHolderId >= 0) {
+                const othersHere = state.players.filter((o) => o.id !== player.id && o.pos === toId);
+                if (othersHere.length) {
+                  if (state.ojamaHolderId === player.id) {
+                    state.ojamaHolderId = othersHere[0].id;
+                    addLog(`👻 ${player.name} が ${othersHere[0].name} に おじゃまキャラをなすりつけた！`, 'bad');
+                  } else if (othersHere.some((o) => o.id === state.ojamaHolderId)) {
+                    state.ojamaHolderId = player.id;
+                    addLog(`👻 ${player.name} に おじゃまキャラが うつってしまった！`, 'bad');
+                  }
+                }
+              }
+              updateUI();
+              nextHop();
+            }
+          };
+        }
+        nextHop();
+      }
+
+      // ---------- Cards ----------
+      function openCardModal() {
+        const p = state.players[state.currentTurn];
+        if (state.phase !== 'idle' || p.isCpu || !p.cards.length) return;
+        cardListContainer.innerHTML = '';
+        p.cards.forEach((cid, idx) => {
+          const c = CARDS[cid];
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn-push flex items-center justify-between gap-3 p-3 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100 text-left';
+          btn.innerHTML = `
+            <div class="flex items-center gap-2.5">
+              <span class="text-3xl">${c.icon}</span>
+              <div>
+                <div class="font-extrabold text-amber-950 text-sm">${c.name}</div>
+                <div class="text-xs font-bold text-slate-600">${c.desc}</div>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-xl bg-amber-400 text-amber-950 font-extrabold text-xs shrink-0">つかう</span>
+          `;
+          btn.addEventListener('click', () => {
+            cardModal.classList.add('hidden');
+            if (cid === 'exact') {
+              openExactPicker(p, idx);
+            } else {
+              useCard(p, idx);
+            }
+          });
+          cardListContainer.appendChild(btn);
+        });
+        cardModal.classList.remove('hidden');
+      }
+
+      function openExactPicker(player, cardIdx) {
+        exactNumberGrid.innerHTML = '';
+        for (let n = 1; n <= 6; n++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'btn-push py-3 rounded-2xl bg-indigo-100 hover:bg-indigo-200 text-indigo-900 font-extrabold text-xl border-2 border-indigo-300';
+          b.textContent = String(n);
+          b.addEventListener('click', () => {
+            exactModal.classList.add('hidden');
+            useCard(player, cardIdx, n);
+          });
+          exactNumberGrid.appendChild(b);
+        }
+        exactModal.classList.remove('hidden');
+      }
+
+      function useCard(player, cardIdx, exactNum) {
+        const cid = player.cards[cardIdx];
+        const c = CARDS[cid];
+        if (!c) return;
+        player.cards.splice(cardIdx, 1);
+        ensureAudio();
+        SFX.good();
+        addLog(`${player.token} ${player.name}：「${c.name}」をつかった！`, 'special');
+
+        if (cid === 'express') { startDiceRoll(2); return; }
+        if (cid === 'limited') { startDiceRoll(3); return; }
+        if (cid === 'shinkansen') { startDiceRoll(4); return; }
+        if (cid === 'exact') {
+          renderDice([exactNum || 3]);
+          enterChoicePhase(player, exactNum || 3);
+          return;
+        }
+        if (cid === 'bonus') {
+          player.money += 5;
+          updateUI();
+          showEventPopup('💰', '臨時収入カード！', `${player.name} に ＋5千万円！`, player.isCpu, () => finishTurnAndOjama(player));
+          return;
+        }
+        if (cid === 'barrier') {
+          player.hasBarrier = true;
+          updateUI();
+          showEventPopup('🛡️', 'バリア発動！', 'おじゃまキャラのいたずらを1回防ぐよ！', player.isCpu, () => finishTurnAndOjama(player));
+          return;
+        }
+        if (cid === 'jump' || cid === 'nearDest') {
+          let targetId = player.pos;
+          if (cid === 'jump') {
+            const capIds = CAPITALS.map((x) => CAPITAL_ID_BY_KEY[x.key]).filter((id) => id !== player.pos);
+            targetId = capIds[Math.floor(Math.random() * capIds.length)];
+          } else {
+            const near = STATIONS.filter((s) => {
+              const d = bfsDistance(s.id, state.destinationId);
+              return d >= 2 && d <= 4 && s.id !== player.pos;
+            });
+            targetId = near.length ? near[Math.floor(Math.random() * near.length)].id : state.destinationId;
+          }
+          state.phase = 'moving';
+          focusCameraOn(targetId, 1.85);
+          state.anim = {
+            playerId: player.id,
+            fromId: player.pos,
+            toId: targetId,
+            startTime: performance.now(),
+            duration: 500,
+            isJump: true,
+            onDone: () => {
+              player.pos = targetId;
+              spawnSparkles(targetId, '#f59e0b', 18);
+              addLog(`${player.token} ${player.name}：「${STATIONS[targetId].name}」へワープ！`, 'special');
+              updateUI();
+              handleArrival(player);
+            }
+          };
+        }
+      }
+
+      // ---------- Arrival Events ----------
+      function handleArrival(player) {
+        const st = STATIONS[player.pos];
+        const cal = getCalendarInfo();
+
+        // Destination Goal!
+        if (st.id === state.destinationId) {
+          SFX.goal();
+          player.money += 10; // +1億円
+          player.goals += 1;
+          spawnSparkles(st.id, '#facc15', 26);
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 110, spread: 75, origin: { y: 0.55 } });
+          }
+          addLog(`🚩 ${player.token} ${player.name} が目的地「${st.name}（${st.pref}）」に到着！ ＋1億円！`, 'special');
+
+          // Assign Ojamakyara to farthest player
+          let ojamaMsg = '';
+          if (state.ojamaEnabled) {
+            const others = state.players.filter((o) => o.id !== player.id);
+            if (others.length) {
+              others.sort((a, b) => bfsDistance(b.pos, st.id) - bfsDistance(a.pos, st.id));
+              state.ojamaHolderId = others[0].id;
+              ojamaMsg = `\n👻 一番遠かった ${others[0].name} に おじゃまキャラがついた！`;
+              addLog(`👻 ${others[0].name} に おじゃまキャラが憑依！`, 'bad');
+            }
+          }
+          updateUI();
+
+          if (state.mode === 'goal3' && player.goals >= 3) {
+            triggerVictory(player, '目的地に3回いちばん乗り！');
+            return;
+          }
+
+          const nextId = pickNewDestination(st.id);
+          state.destinationId = nextId;
+          const nextSt = STATIONS[nextId];
+          showEventPopup(
+            '🚩',
+            `目的地「${st.name}」とうちゃく！`,
+            `おめでとう！ 援助金 ＋1億円ゲット！\nつぎの目的地は「${nextSt.name}（${nextSt.pref}）」！${ojamaMsg}`,
+            player.isCpu,
+            () => {
+              addLog(`🚩 つぎの目的地は ${nextSt.pref}「${nextSt.name}」に決定！`, 'special');
+              updateUI();
+              // Still allow buying properties at the goal city!
+              openPropertyModal(player, st);
+            }
+          );
+          return;
+        }
+
+        if (st.type === 'plus') {
+          const base = cal.season === '夏' ? [3, 4, 5, 6] : [1, 2, 3, 4];
+          const amt = base[Math.floor(Math.random() * base.length)];
+          player.money += amt;
+          SFX.good();
+          spawnSparkles(st.id, '#3b82f6', 12);
+          addLog(`${player.token} ${player.name}：プラス駅で ＋${formatMoney(amt)}`, 'good');
+          updateUI();
+          showEventPopup('💰', `プラス駅（${cal.season}）`, `＋${formatMoney(amt)} ゲット！`, player.isCpu, () => finishTurnAndOjama(player));
+          return;
+        }
+
+        if (st.type === 'minus') {
+          const base = cal.season === '冬' ? [3, 4, 5] : [1, 2, 3];
+          const amt = base[Math.floor(Math.random() * base.length)];
+          player.money -= amt;
+          SFX.bad();
+          spawnSparkles(st.id, '#ef4444', 10);
+          addLog(`${player.token} ${player.name}：マイナス駅で −${formatMoney(amt)}`, 'bad');
+          updateUI();
+          showEventPopup('💸', `マイナス駅（${cal.season}）`, `あいたた… −${formatMoney(amt)}`, player.isCpu, () => finishTurnAndOjama(player));
+          return;
+        }
+
+        if (st.type === 'card') {
+          SFX.good();
+          if (player.cards.length >= 6) {
+            player.money += 2;
+            addLog(`${player.token} ${player.name}：カード満タンのため ＋2千万円`, 'good');
+            updateUI();
+            showEventPopup('🃏', 'カード駅', 'カードがいっぱい！ かわりに ＋2千万円ゲット！', player.isCpu, () => finishTurnAndOjama(player));
+          } else {
+            const cid = CARD_POOL[Math.floor(Math.random() * CARD_POOL.length)];
+            const card = CARDS[cid];
+            player.cards.push(cid);
+            addLog(`${player.token} ${player.name}：「${card.name}」を入手！`, 'special');
+            updateUI();
+            showEventPopup(card.icon, `${card.name} ゲット！`, card.desc, player.isCpu, () => finishTurnAndOjama(player));
+          }
+          return;
+        }
+
+        if (st.type === 'city') {
+          openPropertyModal(player, st);
+          return;
+        }
+
+        finishTurnAndOjama(player);
+      }
+
+      function openPropertyModal(player, st) {
+        if (player.isCpu) {
+          const avail = (st.props || [])
+            .map((pr, idx) => ({ ...pr, idx, key: `${st.id}_${idx}` }))
+            .filter((item) => state.ownedProps[item.key] === undefined && player.money >= item.p)
+            .sort((a, b) => b.p - a.p);
+          if (avail.length) {
+            const buy = avail[0];
+            player.money -= buy.p;
+            state.ownedProps[buy.key] = player.id;
+            SFX.buy();
+            const mono = isCityMonopolizedBy(st.id, player.id);
+            addLog(`${player.token} ${player.name}：${st.name}の「${buy.n}」を購入！${mono ? '【独占！】' : ''}`, 'good');
+            updateUI();
+            showEventPopup('🏢', `${st.name}（${st.pref}）`, `${player.name} が「${buy.n}」(${formatMoney(buy.p)})を買ったよ！${mono ? '\n👑 独占ボーナス達成！' : ''}`, true, () => finishTurnAndOjama(player));
+          } else {
+            finishTurnAndOjama(player);
+          }
+          return;
+        }
+
+        state.phase = 'modal';
+        updateUI();
+        propStationTitle.textContent = `🏢 ${st.name}（${st.pref}）`;
+        renderPropList(player, st);
+        propertyModal.classList.remove('hidden');
+      }
+
+      function renderPropList(player, st) {
+        propPlayerCash.textContent = `所持金: ${formatMoney(player.money)}`;
+        const mono = isCityMonopolizedBy(st.id, player.id);
+        propMonopolyHint.textContent = mono
+          ? '👑 この都市を独占中！ 3月決算の収益が2倍になります！'
+          : 'すべての物件を買うと独占ボーナスで3月決算の収益が2倍！';
+        propList.innerHTML = '';
+        (st.props || []).forEach((pr, idx) => {
+          const key = `${st.id}_${idx}`;
+          const ownerId = state.ownedProps[key];
+          const isOwned = ownerId !== undefined;
+          const canBuy = !isOwned && player.money >= pr.p;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2 p-2.5 rounded-2xl border-2 border-slate-200 bg-slate-50';
+          const left = document.createElement('div');
+          left.innerHTML = `
+            <div class="font-extrabold text-sm text-slate-800">${pr.n}</div>
+            <div class="text-xs font-bold text-slate-500">価格 ${formatMoney(pr.p)} / 収益率 ${Math.round(pr.r * 100)}%</div>
+          `;
+          row.appendChild(left);
+          if (isOwned) {
+            const owner = state.players[ownerId];
+            const tag = document.createElement('span');
+            tag.className = 'px-2.5 py-1 rounded-xl text-xs font-extrabold border shrink-0';
+            tag.style.backgroundColor = owner.color.bg;
+            tag.style.borderColor = owner.color.border;
+            tag.textContent = `${owner.token} 所有`;
+            row.appendChild(tag);
+          } else {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.disabled = !canBuy;
+            btn.className = `btn-push px-3 py-2 rounded-xl font-extrabold text-xs shrink-0 ${
+              canBuy ? 'bg-emerald-500 hover:bg-emerald-600 text-white shadow-[0_3px_0_#047857]' : 'bg-slate-200 text-slate-400 cursor-not-allowed'
+            }`;
+            btn.textContent = canBuy ? 'かう！' : '資金不足';
+            btn.addEventListener('click', () => {
+              player.money -= pr.p;
+              state.ownedProps[key] = player.id;
+              SFX.buy();
+              const isMono = isCityMonopolizedBy(st.id, player.id);
+              addLog(`${player.token} ${player.name}：${st.name}の「${pr.n}」を購入！${isMono ? '【独占！】' : ''}`, 'good');
+              renderPropList(player, st);
+              updateUI();
+            });
+            row.appendChild(btn);
+          }
+          propList.appendChild(row);
+        });
+      }
+
+      // ---------- Ojamakyara End-of-Turn & March Settlement ----------
+      function finishTurnAndOjama(player) {
+        if (state.ojamaEnabled && state.ojamaHolderId === player.id) {
+          if (player.hasBarrier) {
+            player.hasBarrier = false;
+            SFX.good();
+            addLog(`🛡️ ${player.name} はバリアでおじゃまキャラを防いだ！`, 'good');
+            showEventPopup('🛡️', 'バリアでガード！', 'おじゃまキャラのいたずらを跳ね返したよ！', player.isCpu, () => advanceTurn());
+            return;
+          }
+          const loss = [1, 2, 2, 3][Math.floor(Math.random() * 4)];
+          player.money -= loss;
+          SFX.bad();
+          addLog(`👻 おじゃまキャラのいたずら！ ${player.name} は −${formatMoney(loss)}`, 'bad');
+          updateUI();
+          showEventPopup('👻', 'おじゃまキャラのいたずら！', `お土産を買いすぎた！\n${player.name} は −${formatMoney(loss)} 失った…`, player.isCpu, () => advanceTurn());
+          return;
+        }
+        advanceTurn();
+      }
+
+      function advanceTurn() {
+        if (state.phase === 'gameover') return;
+        const prev = state.currentTurn;
+        state.currentTurn = (state.currentTurn + 1) % state.players.length;
+        const wrappedMonth = state.currentTurn <= prev;
+
+        if (wrappedMonth) {
+          const finishedCal = getCalendarInfo();
+          state.monthIndex++;
+          if (finishedCal.month === 3) {
+            runMarchSettlement(finishedCal.year);
+            return;
+          }
+        }
+
+        beginNextPlayerTurn();
+      }
+
+      function runMarchSettlement(finishedYear) {
+        SFX.goal();
+        state.phase = 'modal';
+        const results = state.players.map((pl) => {
+          const st = getPlayerPropStats(pl.id);
+          pl.money += st.annualIncome;
+          return { pl, ...st, total: pl.money + st.totalValue };
+        });
+        results.sort((a, b) => b.total - a.total);
+
+        settlementTitle.textContent = `${finishedYear}年目 3月 決算！`;
+        settlementRows.innerHTML = '';
+        const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+        results.forEach((r, i) => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between p-3 rounded-2xl bg-slate-50 border border-slate-200';
+          row.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="text-lg">${medals[i] || ''}</span>
+              <span class="text-2xl">${r.pl.token}</span>
+              <div>
+                <div class="font-extrabold text-sm text-slate-800">${escapeHtml(r.pl.name)}</div>
+                <div class="text-[11px] font-bold text-emerald-700">物件収益 ＋${formatMoney(r.annualIncome)}${r.monopolyCount ? ` (独占${r.monopolyCount})` : ''}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-xs font-extrabold text-amber-800">総資産</div>
+              <div class="text-sm font-extrabold text-slate-900">${formatMoney(r.total)}</div>
+            </div>
+          `;
+          settlementRows.appendChild(row);
+        });
+        addLog(`📊 ${finishedYear}年目 3月決算が完了！`, 'special');
+        updateUI();
+        settlementModal.classList.remove('hidden');
+      }
+
+      function beginNextPlayerTurn() {
+        if (state.mode !== 'goal3' && state.monthIndex >= state.maxMonths) {
+          const ranked = [...state.players].sort((a, b) => getTotalAssets(b) - getTotalAssets(a));
+          triggerVictory(ranked[0], `${Math.round(state.maxMonths / 12)}年間の旅が終了！ 総資産No.1！`);
+          return;
+        }
+        state.phase = 'idle';
+        renderDice([1]);
+        const p = state.players[state.currentTurn];
+        focusCameraOn(p.pos, 1.9);
+        updateUI();
+        saveGame();
+        scheduleCpuIfNeeded();
+      }
+
+      function triggerVictory(winner, subText) {
+        clearCpuTimer();
+        state.phase = 'gameover';
+        try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+        SFX.goal();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 150, spread: 85, origin: { y: 0.55 } });
+        }
+        updateUI();
+        winnerTitle.textContent = `${winner.token} ${winner.name} のゆうしょう！`;
+        winnerSub.textContent = subText;
+
+        const ranked = [...state.players].sort((a, b) => getTotalAssets(b) - getTotalAssets(a));
+        const medals = ['🥇', '🥈', '🥉', '4️⃣'];
+        finalRanking.innerHTML = '';
+        ranked.forEach((pl, i) => {
+          const st = getPlayerPropStats(pl.id);
+          const total = pl.money + st.totalValue;
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between px-3.5 py-2.5 rounded-2xl bg-slate-50 border border-slate-200 font-bold text-sm';
+          row.innerHTML = `
+            <div class="flex items-center gap-2">
+              <span class="text-lg">${medals[i] || ''}</span>
+              <span class="text-xl">${pl.token}</span>
+              <span class="text-slate-800">${escapeHtml(pl.name)}</span>
+            </div>
+            <div class="text-right text-xs">
+              <div class="text-emerald-700 font-extrabold text-sm">総資産 ${formatMoney(total)}</div>
+              <div class="text-slate-400">物件 ${st.propCount}件 / ゴール ${pl.goals}回</div>
+            </div>
+          `;
+          finalRanking.appendChild(row);
+        });
+        victoryModal.classList.remove('hidden');
+      }
+
+      // ---------- Event Popup ----------
+      let pendingEventCb = null;
+      function showEventPopup(icon, title, desc, isCpu, cb) {
+        state.phase = 'modal';
+        updateUI();
+        eventEmoji.textContent = icon;
+        eventTitle.textContent = title;
+        eventDesc.innerHTML = escapeHtml(desc).replace(/\n/g, '<br>');
+        pendingEventCb = cb;
+        eventModal.classList.remove('hidden');
+        if (isCpu) {
+          cpuTimer = setTimeout(() => closeEventPopup(), 1050);
+        }
+      }
+      function closeEventPopup() {
+        if (eventModal.classList.contains('hidden')) return;
+        clearCpuTimer();
+        eventModal.classList.add('hidden');
+        const cb = pendingEventCb;
+        pendingEventCb = null;
+        if (cb) cb();
+      }
+
+      // ---------- Assets Overview Modal ----------
+      function openAssetsModal() {
+        assetsContent.innerHTML = '';
+        state.players.forEach((pl) => {
+          const st = getPlayerPropStats(pl.id);
+          const ownedList = [];
+          CAPITALS.forEach((cap) => {
+            const sId = CAPITAL_ID_BY_KEY[cap.key];
+            cap.props.forEach((pr, idx) => {
+              if (state.ownedProps[`${sId}_${idx}`] === pl.id) {
+                ownedList.push(`${cap.name}「${pr.n}」`);
+              }
+            });
+          });
+          const box = document.createElement('div');
+          box.className = 'p-3 rounded-2xl border-2';
+          box.style.borderColor = pl.color.border;
+          box.style.backgroundColor = pl.color.bg;
+          box.innerHTML = `
+            <div class="flex items-center justify-between mb-1">
+              <div class="font-extrabold text-sm text-slate-800">${pl.token} ${escapeHtml(pl.name)}</div>
+              <div class="text-xs font-extrabold text-emerald-800">総資産 ${formatMoney(pl.money + st.totalValue)}</div>
+            </div>
+            <div class="text-[11px] font-bold text-slate-600 mb-1.5">現金 ${formatMoney(pl.money)} ／ 物件 ${st.propCount}件（年間収益 ＋${formatMoney(st.annualIncome)}）</div>
+            <div class="text-[11px] font-semibold text-slate-500">${ownedList.length ? ownedList.join('、') : 'まだ物件を持っていません'}</div>
+          `;
+          assetsContent.appendChild(box);
+        });
+        assetsModal.classList.remove('hidden');
+      }
+
+      // ---------- Canvas Rendering ----------
+      function spawnSparkles(stId, color, count) {
+        const st = STATIONS[stId];
+        if (!st) return;
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.8 + Math.random() * 2.2;
+          state.particles.push({
+            x: st.mx, y: st.my,
+            vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd - 0.6,
+            life: 1, color, size: 3 + Math.random() * 3
+          });
+        }
+      }
+
+      function worldToScreen(wx, wy, w, h) {
+        return {
+          x: (wx - cam.cx) * cam.zoom + w / 2,
+          y: (wy - cam.cy) * cam.zoom + h / 2
+        };
+      }
+
+      function screenToWorld(sx, sy, w, h) {
+        return {
+          x: (sx - w / 2) / cam.zoom + cam.cx,
+          y: (sy - h / 2) / cam.zoom + cam.cy
+        };
+      }
+
+      function resizeCanvas() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        minimapCanvas.width = 220;
+        minimapCanvas.height = 220;
+        drawMinimap();
+      }
+
+      function drawMinimap() {
+        if (!mapReady) return;
+        const mw = minimapCanvas.width;
+        const mh = minimapCanvas.height;
+        mCtx.clearRect(0, 0, mw, mh);
+        mCtx.drawImage(mapCacheCanvas, 0, 0, MAP_W, MAP_H, 0, 0, mw, mh);
+
+        const sx = mw / MAP_W;
+        const sy = mh / MAP_H;
+
+        // Destination dot
+        const dest = STATIONS[state.destinationId];
+        if (dest) {
+          mCtx.fillStyle = '#f59e0b';
+          mCtx.strokeStyle = '#ffffff';
+          mCtx.lineWidth = 2;
+          mCtx.beginPath();
+          mCtx.arc(dest.mx * sx, dest.my * sy, 5.5, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.stroke();
+        }
+
+        // Players dots
+        state.players.forEach((p) => {
+          const st = STATIONS[p.pos];
+          if (!st) return;
+          mCtx.fillStyle = p.color.hex;
+          mCtx.strokeStyle = '#ffffff';
+          mCtx.lineWidth = 1.5;
+          mCtx.beginPath();
+          mCtx.arc(st.mx * sx, st.my * sy, 4.5, 0, Math.PI * 2);
+          mCtx.fill();
+          mCtx.stroke();
+        });
+
+        // Current viewport rectangle
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        const tl = screenToWorld(0, 0, w, h);
+        const br = screenToWorld(w, h, w, h);
+        mCtx.strokeStyle = 'rgba(255,255,255,0.9)';
+        mCtx.lineWidth = 2;
+        mCtx.strokeRect(tl.x * sx, tl.y * sy, (br.x - tl.x) * sx, (br.y - tl.y) * sy);
+      }
+
+      function drawFrame(now) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+
+        // Smooth camera interpolation
+        cam.cx += (cam.targetCx - cam.cx) * 0.14;
+        cam.cy += (cam.targetCy - cam.cy) * 0.14;
+        cam.zoom += (cam.targetZoom - cam.zoom) * 0.14;
+
+        ctx.save();
+        // Fill ocean outside map bounds
+        ctx.fillStyle = '#0284c7';
+        ctx.fillRect(0, 0, w, h);
+
+        // Apply Camera Transform
+        ctx.translate(w / 2, h / 2);
+        ctx.scale(cam.zoom, cam.zoom);
+        ctx.translate(-cam.cx, -cam.cy);
+
+        // 1. Pre-rendered real Japan map
+        if (mapReady) {
+          ctx.drawImage(mapCacheCanvas, 0, 0);
+        }
+
+        // 2. Railway tracks & sea/air corridors
+        EDGES.forEach(([aId, bId, isSea]) => {
+          const a = STATIONS[aId];
+          const b = STATIONS[bId];
+          ctx.save();
+          if (isSea) {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+            ctx.lineWidth = 2.6;
+            ctx.setLineDash([7, 6]);
+            ctx.beginPath();
+            ctx.moveTo(a.mx, a.my);
+            ctx.lineTo(b.mx, b.my);
+            ctx.stroke();
+          } else {
+            ctx.strokeStyle = '#78350f';
+            ctx.lineWidth = 4.2;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(a.mx, a.my);
+            ctx.lineTo(b.mx, b.my);
+            ctx.stroke();
+
+            ctx.strokeStyle = '#fef3c7';
+            ctx.lineWidth = 2;
+            ctx.setLineDash([3, 4]);
+            ctx.beginPath();
+            ctx.moveTo(a.mx, a.my);
+            ctx.lineTo(b.mx, b.my);
+            ctx.stroke();
+          }
+          ctx.restore();
+        });
+
+        // 3. Stations
+        const ST_COLORS = {
+          city: '#10b981',
+          plus: '#3b82f6',
+          minus: '#ef4444',
+          card: '#facc15'
+        };
+        const invZoom = 1 / Math.max(0.55, Math.min(2.2, cam.zoom));
+
+        STATIONS.forEach((st) => {
+          const isDest = st.id === state.destinationId;
+          const isReachable = state.phase === 'choosing' && state.reachableMap.has(st.id);
+          const baseR = st.type === 'city' ? 8.5 : 5.8;
+          const r = baseR * Math.pow(invZoom, 0.45);
+
+          // Highlight ring if reachable on this roll
+          if (isReachable) {
+            const pulse = 1 + 0.28 * Math.sin(now / 140);
+            ctx.save();
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.42)';
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = 3 * invZoom;
+            ctx.beginPath();
+            ctx.arc(st.mx, st.my, r * 1.9 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Pulsing Destination aura
+          if (isDest) {
+            const pulse = 1 + 0.2 * Math.sin(now / 220);
+            ctx.save();
+            ctx.fillStyle = 'rgba(250, 204, 21, 0.35)';
+            ctx.strokeStyle = '#d97706';
+            ctx.lineWidth = 2.6 * invZoom;
+            ctx.beginPath();
+            ctx.arc(st.mx, st.my, r * 2.1 * pulse, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Circle body
+          ctx.fillStyle = ST_COLORS[st.type] || '#3b82f6';
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2 * Math.pow(invZoom, 0.45);
+          ctx.beginPath();
+          ctx.arc(st.mx, st.my, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+
+          // Destination Flag
+          if (isDest) {
+            const bounce = Math.abs(Math.sin(now / 240)) * 4 * invZoom;
+            ctx.font = `${Math.floor(17 * Math.pow(invZoom, 0.45))}px sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            ctx.fillText('🚩', st.mx + 2, st.my - r - bounce);
+          }
+
+          // Station Label (always for cities when zoomed >= 0.7 or destination/reachable)
+          if (st.type === 'city' && (cam.zoom >= 0.65 || isDest || isReachable)) {
+            const label = getStationLabel(st);
+            const fSize = Math.max(8, Math.floor(10.5 * Math.pow(invZoom, 0.55)));
+            ctx.font = `800 ${fSize}px "M PLUS Rounded 1c", sans-serif`;
+            const tw = ctx.measureText(label).width;
+            const pw = tw + 7 * invZoom;
+            const ph = fSize + 4 * invZoom;
+            const px = st.mx - pw / 2;
+            const py = st.my + r + 2 * invZoom;
+
+            ctx.fillStyle = isDest ? '#fef08a' : isReachable ? '#fffbeb' : 'rgba(255,255,255,0.9)';
+            ctx.strokeStyle = isDest || isReachable ? '#d97706' : 'rgba(15,23,42,0.22)';
+            ctx.lineWidth = (isDest || isReachable ? 1.6 : 0.9) * invZoom;
+            ctx.beginPath();
+            if (ctx.roundRect) ctx.roundRect(px, py, pw, ph, 4 * invZoom);
+            else ctx.rect(px, py, pw, ph);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = isDest ? '#78350f' : '#0f172a';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(label, st.mx, py + ph / 2 + 0.5);
+          }
+        });
+
+        // 4. Active Train Animation Check
+        if (state.anim) {
+          const t = Math.min(1, (now - state.anim.startTime) / state.anim.duration);
+          if (t >= 1) {
+            const done = state.anim.onDone;
+            state.anim = null;
+            if (done) done();
+          }
+        }
+
+        // 5. Draw Players
+        const groups = {};
+        state.players.forEach((p) => {
+          if (state.anim && state.anim.playerId === p.id) return;
+          if (!groups[p.pos]) groups[p.pos] = [];
+          groups[p.pos].push(p);
+        });
+
+        const pawnR = 11.5 * Math.pow(invZoom, 0.55);
+        Object.keys(groups).forEach((posKey) => {
+          const list = groups[posKey];
+          const st = STATIONS[Number(posKey)];
+          if (!st) return;
+          list.forEach((p, idx) => {
+            const offs = list.length === 1
+              ? [[0, -pawnR * 0.5]]
+              : list.length === 2
+              ? [[-pawnR * 0.7, -pawnR * 0.5], [pawnR * 0.7, -pawnR * 0.5]]
+              : [[-pawnR * 0.7, -pawnR * 0.9], [pawnR * 0.7, -pawnR * 0.9], [-pawnR * 0.7, -pawnR * 0.1], [pawnR * 0.7, -pawnR * 0.1]];
+            const [ox, oy] = offs[idx] || [0, 0];
+            drawPawn(p, st.mx + ox, st.my + oy, pawnR, 0);
+          });
+        });
+
+        if (state.anim) {
+          const p = state.players.find((pl) => pl.id === state.anim.playerId);
+          if (p) {
+            const a = STATIONS[state.anim.fromId];
+            const b = STATIONS[state.anim.toId];
+            const t = Math.min(1, (now - state.anim.startTime) / state.anim.duration);
+            const ease = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+            const px = a.mx + (b.mx - a.mx) * ease;
+            const py = a.my + (b.my - a.my) * ease - pawnR * 0.5;
+            const arc = Math.sin(t * Math.PI) * (state.anim.isJump ? 45 : 14) * invZoom;
+            drawPawn(p, px, py, pawnR * 1.15, arc);
+          }
+        }
+
+        // 6. Sparkle Particles
+        for (let i = state.particles.length - 1; i >= 0; i--) {
+          const pt = state.particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.vy += 0.06;
+          pt.life -= 0.032;
+          if (pt.life <= 0) { state.particles.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = pt.life;
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.size * invZoom, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.restore();
+
+        // Refresh minimap periodically (~10fps is plenty)
+        if (Math.floor(now / 100) !== Math.floor((now - 16) / 100)) {
+          drawMinimap();
+        }
+      }
+
+      function drawPawn(p, x, y, r, arc) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(15,23,42,0.28)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + r * 0.72, r * 0.7, r * 0.28, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const py = y - arc;
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = p.color.hex;
+        ctx.lineWidth = Math.max(2, r * 0.22);
+        ctx.beginPath();
+        ctx.arc(x, py, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.font = `${Math.floor(r * 1.25)}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(p.token, x, py + 0.5);
+
+        if (state.ojamaHolderId === p.id) {
+          ctx.font = `${Math.floor(r * 0.95)}px sans-serif`;
+          ctx.fillText('👻', x + r * 0.85, py - r * 0.85);
+        }
+        ctx.restore();
+      }
+
+      function loop(now) {
+        drawFrame(now);
+        rafId = requestAnimationFrame(loop);
+      }
+
+      // ---------- Map Pan / Zoom / Station Tap ----------
+      let dragState = null;
+
+      function findHitStation(clientX, clientY) {
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        let bestId = -1;
+        let minD = 26;
+        STATIONS.forEach((st) => {
+          const sp = worldToScreen(st.mx, st.my, w, h);
+          const d = Math.hypot(clientX - sp.x, clientY - sp.y);
+          // Give reachable stations a slightly wider tap target
+          const threshold = (state.phase === 'choosing' && state.reachableMap.has(st.id)) ? 34 : 24;
+          if (d < threshold && d < minD) {
+            minD = d;
+            bestId = st.id;
+          }
+        });
+        return bestId;
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        canvas.setPointerCapture(e.pointerId);
+        dragState = {
+          startX: e.clientX,
+          startY: e.clientY,
+          lastX: e.clientX,
+          lastY: e.clientY,
+          moved: false
+        };
+        canvas.classList.add('dragging');
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!dragState) return;
+        const dx = e.clientX - dragState.lastX;
+        const dy = e.clientY - dragState.lastY;
+        if (Math.hypot(e.clientX - dragState.startX, e.clientY - dragState.startY) > 6) {
+          dragState.moved = true;
+        }
+        if (dragState.moved) {
+          cam.cx -= dx / cam.zoom;
+          cam.cy -= dy / cam.zoom;
+          cam.targetCx = cam.cx;
+          cam.targetCy = cam.cy;
+          cam.isOverview = false;
+          viewAllBtn.textContent = '🗾 全体';
+        }
+        dragState.lastX = e.clientX;
+        dragState.lastY = e.clientY;
+      });
+
+      canvas.addEventListener('pointerup', (e) => {
+        canvas.classList.remove('dragging');
+        if (dragState && !dragState.moved) {
+          const hit = findHitStation(e.clientX, e.clientY);
+          if (hit >= 0) {
+            if (state.phase === 'choosing' && state.reachableMap.has(hit)) {
+              const p = state.players[state.currentTurn];
+              if (!p.isCpu) animateTrainPath(p, state.reachableMap.get(hit));
+            } else {
+              const st = STATIONS[hit];
+              const cur = state.players[state.currentTurn];
+              const d = cur ? bfsDistance(cur.pos, hit) : 0;
+              const desc = st.type === 'city'
+                ? `${st.name}（${st.pref}）【物件${st.props.length}件】 ここから${d}マス`
+                : `${st.name} ここから${d}マス`;
+              stationToast.textContent = desc;
+              stationToast.classList.remove('hidden');
+              if (toastTimer) clearTimeout(toastTimer);
+              toastTimer = setTimeout(() => stationToast.classList.add('hidden'), 2600);
+            }
+          }
+        }
+        dragState = null;
+      });
+
+      canvas.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.15 : 0.87;
+        cam.targetZoom = Math.max(0.42, Math.min(4.2, cam.targetZoom * factor));
+      }, { passive: false });
+
+      minimapCanvas.addEventListener('click', (e) => {
+        const rect = minimapCanvas.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width;
+        const ny = (e.clientY - rect.top) / rect.height;
+        cam.isOverview = false;
+        cam.targetCx = nx * MAP_W;
+        cam.targetCy = ny * MAP_H;
+        if (cam.targetZoom < 1.2) cam.targetZoom = 1.6;
+        viewAllBtn.textContent = '🗾 全体';
+      });
+
+      // ---------- Control Listeners ----------
+      document.getElementById('zoomInBtn').addEventListener('click', () => {
+        cam.targetZoom = Math.min(4.2, cam.targetZoom * 1.3);
+      });
+      document.getElementById('zoomOutBtn').addEventListener('click', () => {
+        cam.targetZoom = Math.max(0.42, cam.targetZoom * 0.77);
+      });
+      viewAllBtn.addEventListener('click', () => toggleOverview());
+
+      prefToggleBtn.addEventListener('click', () => {
+        state.showPrefLabel = !state.showPrefLabel;
+        prefToggleBtn.textContent = `🏷️ 県名表示: ${state.showPrefLabel ? 'ON' : 'OFF'}`;
+        SFX.tick();
+      });
+      document.getElementById('logToggleBtn').addEventListener('click', () => {
+        logPanel.classList.toggle('hidden');
+      });
+      document.getElementById('soundToggleBtn').addEventListener('click', (e) => {
+        soundEnabled = !soundEnabled;
+        e.currentTarget.textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) SFX.tick();
+      });
+      document.getElementById('rulesBtn').addEventListener('click', () => rulesModal.classList.remove('hidden'));
+      document.getElementById('closeRulesBtn').addEventListener('click', () => rulesModal.classList.add('hidden'));
+
+      document.getElementById('setupOpenBtn').addEventListener('click', () => {
+        clearCpuTimer();
+        checkSavedGame();
+        renderSetupPlayers();
+        updateSetupChoices();
+        setupModal.classList.remove('hidden');
+      });
+      closeSetupBtn.addEventListener('click', () => {
+        setupModal.classList.add('hidden');
+        scheduleCpuIfNeeded();
+      });
+      resumeGameBtn.addEventListener('click', () => {
+        ensureAudio();
+        SFX.good();
+        resumeSavedGame();
+      });
+
+      document.querySelectorAll('.mode-choice').forEach((b) => {
+        b.addEventListener('click', () => { state.mode = b.dataset.mode; updateSetupChoices(); SFX.tick(); });
+      });
+      document.querySelectorAll('.count-choice').forEach((b) => {
+        b.addEventListener('click', () => { state.playerCount = Number(b.dataset.count); updateSetupChoices(); renderSetupPlayers(); SFX.tick(); });
+      });
+      startCitySelect.addEventListener('change', (e) => { state.startCityKey = e.target.value; });
+      ojamaToggle.addEventListener('click', () => { state.ojamaEnabled = !state.ojamaEnabled; updateSetupChoices(); SFX.tick(); });
+
+      document.getElementById('startGameBtn').addEventListener('click', () => {
+        ensureAudio();
+        SFX.good();
+        startGame();
+      });
+
+      rollBtn.addEventListener('click', () => startDiceRoll(1));
+      cardBtn.addEventListener('click', () => openCardModal());
+      assetsBtn.addEventListener('click', () => openAssetsModal());
+      document.getElementById('closeCardModalBtn').addEventListener('click', () => cardModal.classList.add('hidden'));
+      document.getElementById('cancelExactBtn').addEventListener('click', () => exactModal.classList.add('hidden'));
+      document.getElementById('closePropBtn').addEventListener('click', () => {
+        propertyModal.classList.add('hidden');
+        finishTurnAndOjama(state.players[state.currentTurn]);
+      });
+      document.getElementById('closeAssetsBtn').addEventListener('click', () => assetsModal.classList.add('hidden'));
+      document.getElementById('closeSettlementBtn').addEventListener('click', () => {
+        settlementModal.classList.add('hidden');
+        beginNextPlayerTurn();
+      });
+      document.getElementById('eventOkBtn').addEventListener('click', () => closeEventPopup());
+      document.getElementById('playAgainBtn').addEventListener('click', () => { SFX.good(); startGame(); });
+      document.getElementById('backToSetupBtn').addEventListener('click', () => {
+        victoryModal.classList.add('hidden');
+        checkSavedGame();
+        renderSetupPlayers();
+        setupModal.classList.remove('hidden');
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space' || e.code === 'Enter') {
+          if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+          if (!eventModal.classList.contains('hidden')) { e.preventDefault(); closeEventPopup(); return; }
+          if (state.phase === 'idle' && !state.players[state.currentTurn]?.isCpu) { e.preventDefault(); startDiceRoll(1); }
+        }
+      });
+
+      window.addEventListener('resize', resizeCanvas);
+
+      window.onload = () => {
+        resizeCanvas();
+        renderDice([1]);
+        checkSavedGame();
+        renderSetupPlayers();
+        updateSetupChoices();
+        loadJapanTopoJson();
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(loop);
+      };
+    })();
+  </script>
+</body>
+</html>

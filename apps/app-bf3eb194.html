@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>くるくるシルエット鑑定｜脳トレアプリ</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --accent: #0284c7;
+    --good: #16a34a;
+    --bad: #dc2626;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #e0f2fe 0%, #f8fafc 50%, #ede9fe 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+  .app {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.13);
+    padding: 18px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-self: flex-start;
+    overflow: hidden;
+  }
+  canvas.confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.15rem, 3.8vw, 1.5rem);
+    color: #0369a1;
+  }
+  header p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .icon-btn {
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .screen { display: none; flex-direction: column; gap: 14px; }
+  .screen.active { display: flex; }
+
+  .pill-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .best-pill {
+    background: #e0f2fe;
+    color: #0369a1;
+    font-weight: 800;
+    font-size: 0.86rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .diff-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .diff-card {
+    border: 3px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .diff-card.selected { border-color: var(--accent); background: #f0f9ff; }
+  .diff-card .name { font-weight: 900; font-size: 0.98rem; color: #0c4a6e; }
+  .diff-card .sub { font-size: 0.76rem; color: var(--muted); margin-top: 4px; }
+
+  .toggle-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .toggle-chip {
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 999px;
+    padding: 8px 14px;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .toggle-chip.on {
+    border-color: #f59e0b;
+    background: #fef3c7;
+    color: #92400e;
+  }
+
+  .howto {
+    background: #f8fafc;
+    border: 2px dashed #cbd5e1;
+    border-radius: 18px;
+    padding: 12px 16px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .primary-btn {
+    border: none;
+    border-radius: 18px;
+    padding: 15px 24px;
+    background: linear-gradient(135deg, #0284c7, #2563eb);
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #075985;
+  }
+  .primary-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #075985; }
+  .sub-btn {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .stat {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 8px;
+    text-align: center;
+  }
+  .stat .label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+  .stat .val { font-size: 1.25rem; font-weight: 900; }
+
+  .target-panel {
+    background: linear-gradient(135deg, #0f172a, #1e293b);
+    color: #fff;
+    border-radius: 22px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .target-label { font-size: 0.9rem; font-weight: 800; color: #bae6fd; }
+  .target-svg-wrap {
+    background: #ffffff;
+    border-radius: 18px;
+    padding: 10px;
+    width: 152px;
+    height: 152px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .rotator {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .status-line {
+    text-align: center;
+    font-weight: 900;
+    font-size: 1rem;
+    min-height: 1.5em;
+    color: #0369a1;
+  }
+  .status-line.good { color: var(--good); }
+  .status-line.bad { color: var(--bad); }
+
+  .options-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .opt-btn {
+    background: #f8fafc;
+    border: 3px solid #cbd5e1;
+    border-radius: 20px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.1s, border-color 0.15s, background 0.15s;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #f0f9ff; }
+  .opt-btn:active:not(:disabled) { transform: scale(0.97); }
+  .opt-btn.correct { border-color: var(--good); background: #dcfce7; }
+  .opt-btn.wrong { border-color: var(--bad); background: #fee2e2; }
+  .opt-num {
+    position: absolute;
+    top: 8px;
+    left: 10px;
+    font-size: 0.8rem;
+    font-weight: 900;
+    color: var(--muted);
+  }
+
+  .result-box {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+  }
+  .row-actions { display: flex; gap: 10px; }
+  .row-actions > button { flex: 1; }
+  @media (max-width: 480px) {
+    .diff-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="appBox" class="app">
+  <canvas id="confettiCanvas" class="confetti"></canvas>
+  <header>
+    <div>
+      <h1>🧩 くるくるシルエット鑑定</h1>
+      <p>頭の中でくるっと回して、おなじ形を見つけよう！</p>
+    </div>
+    <button id="muteBtn" class="icon-btn" type="button">🔊 おと</button>
+  </header>
+
+  <section id="startScreen" class="screen active">
+    <div class="pill-row">
+      <span id="bestBanner" class="best-pill">🏆 ベストきろく：まだないよ</span>
+    </div>
+    <div class="diff-grid">
+      <button type="button" class="diff-card selected" data-diff="easy">
+        <div class="name">🌟 かんたん</div>
+        <div class="sub">4〜5マス・10もん</div>
+      </button>
+      <button type="button" class="diff-card" data-diff="normal">
+        <div class="name">🚀 ふつう</div>
+        <div class="sub">5〜6マス・10もん</div>
+      </button>
+      <button type="button" class="diff-card" data-diff="hard">
+        <div class="name">🔥 むずかしい</div>
+        <div class="sub">6〜7マス・10もん</div>
+      </button>
+    </div>
+    <div class="toggle-row">
+      <button id="starModeBtn" type="button" class="toggle-chip">⭐ めじるし星：OFF（通常）</button>
+    </div>
+    <div class="howto">
+      <strong>あそびかた：</strong><br>
+      見本を <strong>90°・180°・270°</strong> 回転させた本物をえらぼう！<br>
+      答えると見本が実際に <strong>くるっと回転して答え合わせ</strong> できるよ。むずかしい時は「⭐ めじるし星」をONにしてみよう！
+    </div>
+    <button id="startBtn" type="button" class="primary-btn">スタート！（全10もん）</button>
+  </section>
+
+  <section id="playScreen" class="screen">
+    <div class="hud">
+      <div class="stat">
+        <div class="label">もんだい</div>
+        <div class="val" id="qNumVal">1 / 10</div>
+      </div>
+      <div class="stat">
+        <div class="label">せいかい</div>
+        <div class="val" id="correctVal">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">タイム</div>
+        <div class="val" id="timeVal">0.0s</div>
+      </div>
+    </div>
+
+    <div class="target-panel">
+      <div id="targetLabel" class="target-label">🔍 この形をくるっと回した「ほんもの」はどれ？</div>
+      <div class="target-svg-wrap">
+        <div id="rotator" class="rotator"></div>
+      </div>
+    </div>
+
+    <div id="statusLine" class="status-line">4つの中からタップしてえらぼう！</div>
+    <div id="optionsGrid" class="options-grid"></div>
+
+    <div style="text-align:right;">
+      <button id="quitBtn" type="button" class="icon-btn">🏠 もどる</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen">
+    <div class="result-box">
+      <div id="resEmoji" style="font-size:3rem;">🎉</div>
+      <h2 id="resTitle" style="margin:6px 0;">鑑定かんりょう！</h2>
+      <div id="resBestMsg" style="color:#0284c7;font-weight:900;min-height:1.4em;"></div>
+      <div class="hud" style="margin-top:14px;">
+        <div class="stat">
+          <div class="label">せいかい数</div>
+          <div class="val" id="resCorrect">0 / 10</div>
+        </div>
+        <div class="stat">
+          <div class="label">タイム</div>
+          <div class="val" id="resTime">0.0s</div>
+        </div>
+        <div class="stat">
+          <div class="label">スコア</div>
+          <div class="val" id="resScore">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button id="retryBtn" type="button" class="primary-btn">もういちど！</button>
+      <button id="homeBtn" type="button" class="sub-btn">タイトルへ</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'bt_kurukuru_stats_v2';
+  const SHAPES = {
+    easy: [
+      [[0,0],[0,1],[0,2],[1,2]],
+      [[0,0],[1,0],[1,1],[2,1]],
+      [[0,0],[0,1],[1,1],[1,2],[2,2]],
+      [[0,0],[0,1],[0,2],[1,1],[1,2]],
+      [[0,0],[1,0],[2,0],[2,1],[1,2]]
+    ],
+    normal: [
+      [[0,0],[0,1],[0,2],[1,2],[2,1]],
+      [[0,0],[0,1],[1,1],[2,1],[2,2]],
+      [[0,0],[1,0],[1,1],[1,2],[2,2]],
+      [[0,0],[0,1],[0,2],[1,0],[1,1],[2,2]],
+      [[0,1],[1,0],[1,1],[1,2],[2,2],[2,0]]
+    ],
+    hard: [
+      [[0,0],[0,1],[0,2],[1,2],[2,2],[2,1]],
+      [[0,0],[1,0],[1,1],[2,1],[2,2],[0,2]],
+      [[0,0],[0,1],[1,1],[1,2],[2,2],[2,0]],
+      [[0,0],[0,1],[0,2],[1,1],[2,1],[2,0],[2,2]],
+      [[0,0],[1,0],[2,0],[0,1],[1,2],[2,2],[2,1]]
+    ]
+  };
+  const PALETTE = ['#0284c7', '#7c3aed', '#0d9488', '#ea580c', '#e11d48'];
+
+  let diff = 'easy';
+  let starMode = false;
+  let qIndex = 0;
+  const TOTAL_Q = 10;
+  let correctCount = 0;
+  let startTime = 0;
+  let timerId = null;
+  let locked = false;
+  let muted = false;
+  let audioCtx = null;
+
+  const appBox = document.getElementById('appBox');
+  const confettiCanvas = document.getElementById('confettiCanvas');
+  const startScreen = document.getElementById('startScreen');
+  const playScreen = document.getElementById('playScreen');
+  const resultScreen = document.getElementById('resultScreen');
+  const bestBanner = document.getElementById('bestBanner');
+  const rotator = document.getElementById('rotator');
+  const targetLabel = document.getElementById('targetLabel');
+  const optionsGrid = document.getElementById('optionsGrid');
+  const statusLine = document.getElementById('statusLine');
+  const qNumVal = document.getElementById('qNumVal');
+  const correctVal = document.getElementById('correctVal');
+  const timeVal = document.getElementById('timeVal');
+  const muteBtn = document.getElementById('muteBtn');
+  const starModeBtn = document.getElementById('starModeBtn');
+
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveStats(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function updateBestBanner() {
+    const s = loadStats();
+    const rec = s[diff];
+    bestBanner.textContent = rec
+      ? `🏆 ベスト：${rec.score}てん（${rec.correct}/10・${rec.time}s）`
+      : '🏆 ベストきろく：まだないよ';
+  }
+
+  function launchConfetti() {
+    const ctx = confettiCanvas.getContext('2d');
+    const w = confettiCanvas.width = appBox.clientWidth;
+    const h = confettiCanvas.height = appBox.clientHeight;
+    const parts = Array.from({ length: 50 }, () => ({
+      x: Math.random() * w, y: -10 - Math.random() * 50,
+      vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 3.5,
+      size: 6 + Math.random() * 6, rot: Math.random() * 360, vr: (Math.random() - 0.5) * 10,
+      color: ['#0284c7','#7c3aed','#f59e0b','#16a34a','#e11d48'][Math.floor(Math.random()*5)]
+    }));
+    let frames = 0;
+    function step() {
+      ctx.clearRect(0, 0, w, h);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      if (++frames < 90) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, w, h);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq, dur, type = 'triangle') {
+    if (muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.14, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+
+  // Track cells as {x, y, star}
+  function normalize(cells) {
+    const minX = Math.min(...cells.map(c => c.x));
+    const minY = Math.min(...cells.map(c => c.y));
+    return cells
+      .map(c => ({ x: c.x - minX, y: c.y - minY, star: !!c.star }))
+      .sort((a, b) => a.x - b.x || a.y - b.y);
+  }
+  function shapeKey(cells) {
+    return normalize(cells).map(c => `${c.x},${c.y}`).join('|');
+  }
+  function rotateCW(cells, times = 1) {
+    // Clockwise 90 deg in screen coords (x right, y down): (x, y) -> (-y, x)
+    let cur = cells.map(c => ({ ...c }));
+    for (let t = 0; t < times; t++) {
+      cur = cur.map(c => ({ x: -c.y, y: c.x, star: c.star }));
+    }
+    return normalize(cur);
+  }
+  function mirrorX(cells) {
+    return normalize(cells.map(c => ({ x: -c.x, y: c.y, star: c.star })));
+  }
+  function allRotationKeys(cells) {
+    const set = new Set();
+    for (let r = 0; r < 4; r++) set.add(shapeKey(rotateCW(cells, r)));
+    return set;
+  }
+
+  function mutateShape(cells, forbiddenKeys) {
+    for (let attempt = 0; attempt < 40; attempt++) {
+      const copy = cells.map(c => ({ ...c }));
+      const remIdx = Math.floor(Math.random() * copy.length);
+      const remaining = copy.filter((_, i) => i !== remIdx);
+      const occ = new Set(remaining.map(c => `${c.x},${c.y}`));
+      const cands = [];
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(([dx, dy]) => {
+        remaining.forEach(c => {
+          const k = `${c.x+dx},${c.y+dy}`;
+          if (!occ.has(k)) cands.push({ x: c.x+dx, y: c.y+dy, star: false });
+        });
+      });
+      if (!cands.length) continue;
+      const pick = cands[Math.floor(Math.random() * cands.length)];
+      const next = normalize([...remaining, pick]);
+      if (!next.some(c => c.star) && next[0]) next[0].star = true;
+      if (!forbiddenKeys.has(shapeKey(next))) {
+        return rotateCW(next, Math.floor(Math.random() * 4));
+      }
+    }
+    return mirrorX(cells);
+  }
+
+  function renderShapeSVG(cells, color, size = 120) {
+    const norm = normalize(cells);
+    const maxX = Math.max(...norm.map(c => c.x)) + 1;
+    const maxY = Math.max(...norm.map(c => c.y)) + 1;
+    const grid = Math.max(maxX, maxY, 3);
+    const pad = 10;
+    const cellSize = (size - pad * 2) / grid;
+    const offX = (size - maxX * cellSize) / 2;
+    const offY = (size - maxY * cellSize) / 2;
+
+    const parts = norm.map(c => {
+      const rx = offX + c.x * cellSize + 1.5;
+      const ry = offY + c.y * cellSize + 1.5;
+      const w = cellSize - 3;
+      let s = `<rect x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${w.toFixed(1)}" height="${w.toFixed(1)}" rx="5" fill="${color}" stroke="#0f172a" stroke-width="2" />`;
+      if (starMode && c.star) {
+        const cx = (rx + w / 2).toFixed(1);
+        const cy = (ry + w / 2 + 4).toFixed(1);
+        s += `<text x="${cx}" y="${cy}" text-anchor="middle" font-size="${Math.round(w*0.58)}" fill="#fef08a">★</text>`;
+      }
+      return s;
+    }).join('');
+
+    return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" aria-hidden="true">${parts}</svg>`;
+  }
+
+  function buildQuestion() {
+    locked = false;
+    qNumVal.textContent = `${qIndex + 1} / ${TOTAL_Q}`;
+    targetLabel.textContent = '🔍 この形をくるっと回した「ほんもの」はどれ？';
+    statusLine.textContent = '4つの中からタップしてえらぼう！';
+    statusLine.className = 'status-line';
+
+    const pool = SHAPES[diff];
+    const raw = pool[Math.floor(Math.random() * pool.length)];
+    const base = normalize(raw.map(([x, y], i) => ({ x, y, star: i === 0 })));
+    const color = PALETTE[qIndex % PALETTE.length];
+
+    const rotSteps = 1 + Math.floor(Math.random() * 3);
+    const correctShape = rotateCW(base, rotSteps);
+    const rotDeg = rotSteps * 90;
+
+    const forbidden = allRotationKeys(base);
+    const usedKeys = new Set([shapeKey(correctShape)]);
+    const options = [{ cells: correctShape, isCorrect: true, deg: rotDeg }];
+
+    const mirrored = mirrorX(base);
+    for (let r = 0; r < 4 && options.length < 3; r++) {
+      const cand = rotateCW(mirrored, r);
+      const k = shapeKey(cand);
+      if (!forbidden.has(k) && !usedKeys.has(k)) {
+        usedKeys.add(k);
+        options.push({ cells: cand, isCorrect: false, reason: 'うらがえし（鏡うつし）' });
+      }
+    }
+    while (options.length < 4) {
+      const mut = mutateShape(base, new Set([...forbidden, ...usedKeys]));
+      const k = shapeKey(mut);
+      if (!usedKeys.has(k)) {
+        usedKeys.add(k);
+        options.push({ cells: mut, isCorrect: false, reason: '1マス形がちがう' });
+      } else break;
+    }
+
+    for (let i = options.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [options[i], options[j]] = [options[j], options[i]];
+    }
+
+    rotator.style.transition = 'none';
+    rotator.style.transform = 'rotate(0deg)';
+    rotator.innerHTML = renderShapeSVG(base, color, 126);
+    void rotator.offsetWidth;
+    rotator.style.transition = 'transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1)';
+
+    optionsGrid.innerHTML = '';
+    options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'opt-btn';
+      btn.innerHTML = `<span class="opt-num">${idx + 1}</span>${renderShapeSVG(opt.cells, color, 114)}`;
+      btn.addEventListener('click', () => handlePick(btn, opt, options, rotDeg));
+      optionsGrid.appendChild(btn);
+    });
+  }
+
+  function handlePick(btn, opt, allOptions, rotDeg) {
+    if (locked) return;
+    locked = true;
+    const btns = Array.from(optionsGrid.querySelectorAll('.opt-btn'));
+    btns.forEach(b => b.disabled = true);
+
+    // Smoothly rotate target shape to reveal exact match!
+    rotator.style.transform = `rotate(${rotDeg}deg)`;
+    targetLabel.textContent = `🔄 見本を ${rotDeg}° まわすとこうなるよ！`;
+
+    if (opt.isCorrect) {
+      correctCount++;
+      correctVal.textContent = correctCount;
+      btn.classList.add('correct');
+      statusLine.textContent = `⭕ せいかい！（${rotDeg}° かいてん）`;
+      statusLine.className = 'status-line good';
+      beep(660, 0.08);
+      setTimeout(() => beep(880, 0.13), 70);
+    } else {
+      btn.classList.add('wrong');
+      const rightIdx = allOptions.findIndex(o => o.isCorrect);
+      if (rightIdx >= 0 && btns[rightIdx]) btns[rightIdx].classList.add('correct');
+      statusLine.textContent = `❌ ざんねん… それは「${opt.reason}」だよ`;
+      statusLine.className = 'status-line bad';
+      beep(200, 0.2, 'sawtooth');
+    }
+
+    setTimeout(() => {
+      qIndex++;
+      if (qIndex >= TOTAL_Q) finishGame();
+      else buildQuestion();
+    }, 1250);
+  }
+
+  function showScreen(el) {
+    [startScreen, playScreen, resultScreen].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function startGame() {
+    ensureAudio();
+    clearInterval(timerId);
+    qIndex = 0;
+    correctCount = 0;
+    correctVal.textContent = '0';
+    startTime = performance.now();
+    showScreen(playScreen);
+    buildQuestion();
+    timerId = setInterval(() => {
+      timeVal.textContent = `${((performance.now() - startTime) / 1000).toFixed(1)}s`;
+    }, 100);
+  }
+
+  function finishGame() {
+    clearInterval(timerId);
+    const elapsed = Number(((performance.now() - startTime) / 1000).toFixed(1));
+    const speedBonus = Math.max(0, Math.round((85 - elapsed) * 14));
+    const score = correctCount * 100 + (correctCount >= 7 ? speedBonus : 0);
+
+    document.getElementById('resCorrect').textContent = `${correctCount} / ${TOTAL_Q}`;
+    document.getElementById('resTime').textContent = `${elapsed}s`;
+    document.getElementById('resScore').textContent = score;
+    document.getElementById('resEmoji').textContent = correctCount >= 9 ? '🏆' : correctCount >= 7 ? '🎉' : '👏';
+    document.getElementById('resTitle').textContent = correctCount === 10
+      ? 'パーフェクト鑑定士！'
+      : correctCount >= 7 ? 'ナイス空間センス！' : '見本の回転をよく見てみよう！';
+
+    const stats = loadStats();
+    const prev = stats[diff];
+    const isNew = !prev || score > prev.score;
+    if (isNew) {
+      stats[diff] = { score, correct: correctCount, time: elapsed };
+      saveStats(stats);
+    }
+    document.getElementById('resBestMsg').textContent = isNew
+      ? '✨ 自己ベスト更新！'
+      : `自己ベスト：${stats[diff].score}てん`;
+
+    updateBestBanner();
+    showScreen(resultScreen);
+    if (isNew || correctCount >= 8) launchConfetti();
+  }
+
+  document.querySelectorAll('.diff-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      diff = card.dataset.diff;
+      updateBestBanner();
+    });
+  });
+  starModeBtn.addEventListener('click', () => {
+    starMode = !starMode;
+    starModeBtn.classList.toggle('on', starMode);
+    starModeBtn.textContent = starMode ? '⭐ めじるし星：ON（ヒントつき）' : '⭐ めじるし星：OFF（通常）';
+  });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('retryBtn').addEventListener('click', startGame);
+  document.getElementById('homeBtn').addEventListener('click', () => showScreen(startScreen));
+  document.getElementById('quitBtn').addEventListener('click', () => {
+    clearInterval(timerId);
+    showScreen(startScreen);
+  });
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? '🔇 ミュート' : '🔊 おと';
+  });
+
+  updateBestBanner();
+})();
+</script>
+</body>
+</html>

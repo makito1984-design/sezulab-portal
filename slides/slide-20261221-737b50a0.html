@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【保護者向け】お家で気をつけたい「生成AIと著作権・肖像権」あんしんガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（保護者向け・温かみのあるグリーン＆オレンジ基調）
+       ========================================================================== */
+    :root {
+      --color-primary: #1F9D6D;
+      --color-primary-dark: #115E41;
+      --color-primary-soft: #E9F9F1;
+      --color-accent: #F59E0B;
+      --color-accent-dark: #B45309;
+      --color-accent-light: #FCD34D;
+      --color-accent-soft: #FFF8E6;
+      --color-danger: #DC2626;
+      --color-danger-soft: #FEF2F2;
+      --color-blue: #2563EB;
+      --color-blue-soft: #EFF6FF;
+      --color-bg: #F6FAF7;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #D2E6DB;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #0F231B;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #194433 0%, #0D1E17 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 26px 46px 20px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    /* ヘッダー・フッター */
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .section-pill.orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .section-pill.red { background: var(--color-danger-soft); color: #991B1B; }
+    .section-pill.blue { background: var(--color-blue-soft); color: #1D4ED8; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* カード・グリッド */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 14px rgba(17, 94, 65, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.35;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; align-items: stretch; }
+
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 10px; font-size: 14.5px; line-height: 1.5; }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .b-green { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+    .b-orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .b-red { background: var(--color-danger-soft); color: #991B1B; }
+    .b-blue { background: var(--color-blue-soft); color: #1D4ED8; }
+
+    /* バナー・メモボックス */
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #E9F9F1 0%, #FFF8E6 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 11px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.48;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange { background: linear-gradient(90deg, #FFF8E6 0%, #FEF2F2 100%); border-color: var(--color-accent); color: #92400E; }
+    .key-banner.forest { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+
+    .banner-badge {
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge { background: var(--color-accent); color: #1F2937; }
+    .key-banner.forest .banner-badge { background: var(--color-accent-light); color: #1F2937; }
+
+    .tip-box {
+      margin-top: auto;
+      background: #F4FBF7;
+      border: 1px dashed #86D5B0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13.5px;
+      line-height: 1.48;
+      color: var(--color-primary-dark);
+    }
+
+    .tip-box.orange { background: #FFFBF0; border-color: #FCD34D; color: #92400E; }
+    .tip-box.red { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+
+    /* インタラクティブ切替ボタン（スライド5：お家の中 vs ネット公開） */
+    .mode-switcher {
+      display: inline-flex;
+      background: #E2EFE8;
+      padding: 4px;
+      border-radius: 999px;
+      gap: 4px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--color-primary-dark);
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 5px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .mode-btn.active {
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(17, 94, 65, 0.25);
+    }
+
+    .boundary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      flex: 1;
+      align-items: stretch;
+      transition: all 0.2s ease;
+    }
+
+    .boundary-grid.focus-home { grid-template-columns: 1.55fr 0.45fr; }
+    .boundary-grid.focus-home .boundary-card-public { opacity: 0.45; }
+    .boundary-grid.focus-public { grid-template-columns: 0.45fr 1.55fr; }
+    .boundary-grid.focus-public .boundary-card-home { opacity: 0.45; }
+
+    /* スライド3：Q&Aインタラクティブカード */
+    .qa-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      cursor: pointer;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .qa-card:hover { border-color: var(--color-primary); box-shadow: 0 4px 12px rgba(31, 157, 109, 0.12); }
+
+    .qa-question-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .qa-q-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    .qa-answer-box {
+      background: #F4FBF7;
+      border-left: 5px solid var(--color-primary);
+      border-radius: 9px;
+      padding: 9px 13px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #1F2937;
+    }
+
+    .qa-card.qa-hidden .qa-answer-text { display: none; }
+    .qa-card:not(.qa-hidden) .qa-placeholder { display: none; }
+
+    .qa-placeholder {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      text-align: center;
+    }
+
+    /* 表紙スライド */
+    .slide-cover {
+      background: linear-gradient(135deg, #0E4D35 0%, #1B875E 56%, #D97706 100%);
+      color: #FFFFFF;
+      padding: 36px 50px 22px;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* 操作UI */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(14, 38, 28, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1F2937; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    /* 発表者メモ */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(880px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(14, 38, 28, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.68; color: #ECFDF5; }
+
+    /* 一覧モーダル */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(11, 30, 22, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF0; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    /* 印刷設定（16:9・1スライド1ページ・開閉UIはすべて展開表示） */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .mode-switcher, #toggleQaBtn { display: none !important; }
+      .qa-card.qa-hidden .qa-answer-text { display: block !important; }
+      .qa-card.qa-hidden .qa-placeholder { display: none !important; }
+      .boundary-grid { grid-template-columns: 1fr 1fr !important; }
+      .boundary-card-home, .boundary-card-public { opacity: 1 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：【保護者向け】お家で気をつけたい「生成AIと著作権・肖像権」あんしんガイド" data-notes="保護者の皆さま、本日はお忙しい中お集まりいただきありがとうございます。今、スマートフォンやタブレットで誰でも手軽にイラストや文章を作れる『生成AI』が身近になっています。とても便利で楽しい道具ですが、ご家庭でうっかりトラブルにならないために知っておきたい『著作権』と『肖像権』のポイントを、わかりやすく全7枚でお伝えします。">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); font-size: 14px; font-weight: 800; margin-bottom: 16px;">
+              🏡 【保護者向け】ご家庭のためのあんしんガイド
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 37px; line-height: 1.28; font-weight: 900;">
+              お家で気をつけたい<br>
+              <span style="color: #FDE68A;">生成AIと著作権・肖像権</span><br>
+              あんしんガイド
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 17px; line-height: 1.58; color: rgba(255,255,255,0.95); font-weight: 600;">
+              「AIで作った絵をSNSに載せていいの？」「友だちの写真を加工しても大丈夫？」<br>
+              親子で安全に創作を楽しむためのルールをやさしく整理しました。
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.58;">
+              <div>🌿 <strong>参考指針</strong>：文化庁「AIと著作権に関する考え方について」／ 文部科学省ガイドライン</div>
+              <div>👨‍👩‍👧‍👦 <strong>ねらい</strong>：禁止するだけでなく、親子で「安心・安全な創作の楽しさ」を育むこと</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.24); display: flex; flex-direction: column; gap: 9px;">
+            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              🍀 本日のお話（全7枚）
+            </div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;">
+              <strong style="color: #115E41;">01. そもそも著作権・肖像権ってなに？</strong>
+            </div>
+            <div style="background: #FFF8E6; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;">
+              <strong style="color: #9A4E00;">02. 家庭でよく聞かれる疑問 Q&amp;A（3選）</strong>
+            </div>
+            <div style="background: #FEF2F2; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;">
+              <strong style="color: #991B1B;">03. うっかりやりがちなNG例 3選</strong>
+            </div>
+            <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;">
+              <strong style="color: #1D4ED8;">04. 「お家の中」と「ネット公開」の大きな違い</strong>
+            </div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;">
+              <strong style="color: #115E41;">05〜06. 親子で楽しむ創作アイデア ＆ 3つの約束</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 保護者向け「生成AIと著作権・肖像権」あんしんガイド</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：そもそも著作権・肖像権ってなに？ -->
+      <section class="slide" data-title="01：そもそも著作権・肖像権ってなに？" data-notes="まずは言葉の意味をやさしく整理しましょう。『著作権』は、絵や音楽・アニメ・文章を一生懸命作った人の気持ちと努力を守るルールです。『肖像権』や『パブリシティ権』は、お友だちや家族、芸能人の顔や姿を勝手に使われないためのルールです。法律と聞くと難しそうですが、根っこにあるのは『相手の気持ちを大切にするマナー』です。">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ きほんの考え方（2つのたいせつな権利）</span>
+          <h2 class="slide-title">そもそも「著作権」と「肖像権」ってなに？</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 38px; text-align: center;">🎨🎵📖</div>
+              <h3 class="card-title" style="text-align: center; font-size: 20px;">著作権<br><span style="font-size: 14px; color: var(--color-primary);">「作った人の気持ちと努力」を守るルール</span></h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">1</span><div>イラスト・アニメ・ゲーム・音楽・文章などを<strong>作った人に与えられる権利</strong>です。</div></li>
+                <li><span class="bullet b-green">2</span><div>AIで作ったものでも、既存の作品や人気キャラをマネして<strong>そっくりに作って公開するとルール違反</strong>になります。</div></li>
+              </ul>
+              <div class="tip-box">
+                💡 <strong>イメージ</strong>：「一生懸命つくった自分の作品を、知らない人に勝手にマネして使われたら悲しいよね」という気持ちを守るルールです。
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 38px; text-align: center;">😊📸🌟</div>
+              <h3 class="card-title" style="text-align: center; font-size: 20px; color: #9A4E00;">肖像権・パブリシティ権<br><span style="font-size: 14px; color: var(--color-accent-dark);">「顔や姿・声」を守るルール</span></h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-orange">1</span><div><strong>肖像権</strong>：自分・お友だち・家族など、すべての人の<strong>顔や姿を勝手に撮影・加工・公開されない権利</strong>です。</div></li>
+                <li><span class="bullet b-orange">2</span><div><strong>パブリシティ権</strong>：芸能人やスポーツ選手などの顔・名前を<strong>無断でAI生成や加工に使ってはいけない権利</strong>です。</div></li>
+              </ul>
+              <div class="tip-box orange">
+                💡 <strong>大切なこと</strong>：顔のデータは一生変えられない大切な個人情報。AIで面白おかしく加工するのもNGです。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ここがポイント</span>
+            <span>むずかしい法律も、基本は<strong>「作った人・写っている人がイヤな思いをしないか？」</strong>を親子で考えることから始まります。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 著作権・肖像権の基本</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：家庭でよく聞かれる疑問Q&A -->
+      <section class="slide" data-title="02：家庭でよく聞かれる疑問Q&A（3選）" data-notes="ご家庭からよく寄せられる3つの疑問にお答えします。右上のボタンで答えを隠して、保護者会の参加者同士で予想してからクリックして開くこともできます。特に『AIで作ったから自由に使っていい』という誤解と、『LINEやゲームのアイコンに載せても大丈夫？』という疑問は、ぜひお子さんと一緒に共有してみてください。">
+        <header class="slide-header">
+          <div class="header-row">
+            <span class="section-pill orange">02 ｜ よくある疑問 Q&amp;A（各カードをクリックして答えを開閉できます）</span>
+            <button type="button" class="mode-btn active" id="toggleQaBtn" style="padding: 6px 14px;">🙈 答えを隠して考える</button>
+          </div>
+          <h2 class="slide-title">お家でよく聞かれる疑問 Q&amp;A「AIで作った絵、自由に使っていい？」</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- Q1 -->
+          <div class="qa-card" tabindex="0" role="button" aria-label="Q1の答えを切り替え">
+            <div class="qa-question-row">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="qa-q-badge">Q1</span>
+                <strong style="font-size: 16px; color: var(--color-primary-dark);">AIに描いてもらった絵なら、どんな絵でも自由に使っていいの？</strong>
+              </div>
+            </div>
+            <div class="qa-answer-box">
+              <div class="qa-placeholder">👆 クリックして答えとポイントを見る</div>
+              <div class="qa-answer-text">
+                <strong>A：いいえ！既存作品に「似ている＋マネした」ものは著作権侵害になります。</strong><br>
+                人気アニメのキャラや特定イラストレーターの作風を指定して作った絵を公開・配布するのはNGです。完全オリジナルの指示で作った絵なら安心です（サービスの利用規約も確認しましょう）。
+              </div>
+            </div>
+          </div>
+
+          <!-- Q2 -->
+          <div class="qa-card" tabindex="0" role="button" aria-label="Q2の答えを切り替え">
+            <div class="qa-question-row">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="qa-q-badge">Q2</span>
+                <strong style="font-size: 16px; color: var(--color-primary-dark);">子どもがAIで作った絵には、子どもの「著作権」がつくの？</strong>
+              </div>
+            </div>
+            <div class="qa-answer-box">
+              <div class="qa-placeholder">👆 クリックして答えとポイントを見る</div>
+              <div class="qa-answer-text">
+                <strong>A：短い一言（「かわいい猫」等）だけで作った絵には、原則著作権はつきません。</strong><br>
+                ただし、子どもが具体的なイメージを何度も指示して修正を重ねたり、自分で描き加えたりする「創作的な工夫」が十分にあれば認められる場合があります。コンテスト応募時はAI使用ルールも要確認です。
+              </div>
+            </div>
+          </div>
+
+          <!-- Q3 -->
+          <div class="qa-card" tabindex="0" role="button" aria-label="Q3の答えを切り替え">
+            <div class="qa-question-row">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span class="qa-q-badge">Q3</span>
+                <strong style="font-size: 16px; color: var(--color-primary-dark);">AIで作ったイラストを、SNSやLINE・ゲームのアイコンにしていい？</strong>
+              </div>
+            </div>
+            <div class="qa-answer-box">
+              <div class="qa-placeholder">👆 クリックして答えとポイントを見る</div>
+              <div class="qa-answer-text">
+                <strong>A：公開前に「①有名キャラにそっくりでないか」「②実在する人の顔を使っていないか」を必ずチェック！</strong><br>
+                SNSやLINEのアイコンは多くの人の目にふれる「公開」です。この2点をクリアした完全オリジナル画像であれば、安全に楽しむことができます。
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ ご家庭でよく聞かれる疑問 Q&amp;A（文化庁指針に基づく整理）</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：家庭でやりがちなNG例3選 -->
+      <section class="slide" data-title="03：家庭でやりがちなNG例3選" data-notes="子どもたちに悪気はなくても、『かっこいいから』『面白いから』という気持ちからうっかりやってしまいがちなNG例を3つご紹介します。特に②の『友だちの顔写真をAI加工アプリに入れる行為』は、肖像権の侵害になるだけでなく、顔写真が外部サーバーに送信される個人情報リスクもあるため、ご家庭で必ず話題にしていただきたいポイントです。">
+        <header class="slide-header">
+          <span class="section-pill red">03 ｜ 要注意！うっかりトラブルになりやすいケース</span>
+          <h2 class="slide-title">悪気がなくても要注意！ご家庭でやりがちなNG例 3選</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-danger);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12.5px; font-weight: 800; color: #991B1B;">NG例 ①</span>
+                <span style="font-size: 28px;">🦸‍♂️📱</span>
+              </div>
+              <h3 class="card-title" style="color: #991B1B; font-size: 17px;">人気アニメキャラをAIで描かせてSNS投稿</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                「好きなアニメの〇〇をAIでリアルに描いて！」と作らせ、SNSや動画投稿サイト、ゲームのアイコンに使う。
+              </p>
+              <div class="tip-box red">
+                <strong>⚠️ なぜNG？</strong><br>
+                作品名を指定した時点で「マネした（依拠性）」＋「似ている（類似性）」が揃い、<strong>著作権侵害</strong>の恐れが高い！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12.5px; font-weight: 800; color: #9A4E00;">NG例 ②</span>
+                <span style="font-size: 28px;">🤳✨</span>
+              </div>
+              <h3 class="card-title" style="color: #9A4E00; font-size: 17px;">推しの芸能人や友だちの顔をAIで加工する</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                お友だちの写真をAIアプリで面白画像やアニメ風に変換したり、推しの芸能人の顔をAIで作って共有する。
+              </p>
+              <div class="tip-box orange">
+                <strong>⚠️ なぜNG？</strong><br>
+                <strong>肖像権・パブリシティ権侵害</strong>になる上、子どもの顔写真が海外サーバーに送られ悪用されるリスクも！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12.5px; font-weight: 800; color: #1D4ED8;">NG例 ③</span>
+                <span style="font-size: 28px;">🖼️🔄</span>
+              </div>
+              <h3 class="card-title" style="color: #1D4ED8; font-size: 17px;">ネットの絵をそのまま読み込ませて真似する</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                SNSや検索で見つけたイラストレーターの素敵な絵を保存し、AIに読み込ませて「これと似た絵を作って」とアレンジする。
+              </p>
+              <div class="tip-box" style="background: #EFF6FF; border-color: #93C5FD; color: #1E40AF;">
+                <strong>⚠️ なぜNG？</strong><br>
+                元の絵を直接読み込む行為は<strong>明確な無断利用・改変</strong>となり、作者との深刻なトラブルに直結します。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner orange">
+            <span class="banner-badge">親子の声かけ</span>
+            <span>「すごいね！それってどうやって作ったの？」と<strong>普段から会話しておくこと</strong>が、うっかりトラブルを防ぐ一番の近道です。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ ご家庭でやりがちなNG例3選</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：「お家の中で楽しむ」と「ネットに公開する」の大きな違い -->
+      <section class="slide" data-title="04：「お家の中で楽しむ」と「ネットに公開する」の大きな違い" data-notes="著作権のルールでは、『お家の中や家族だけで楽しむ範囲』と『インターネットに公開する範囲』の間に、とても大きな境界線があります。見落としがちなのが『LINEのプロフィールアイコン』や『友だちグループへの送信』です。これも家族の外に出る公開にあたります。右上の切替ボタンで片方ずつ拡大しながら確認することもできます。">
+        <header class="slide-header">
+          <div class="header-row">
+            <span class="section-pill blue">04 ｜ 知っておきたい大きな境界線</span>
+            <div class="mode-switcher" role="group" aria-label="表示切替">
+              <button type="button" class="mode-btn active" data-boundary-mode="both">📋 両方くらべる</button>
+              <button type="button" class="mode-btn" data-boundary-mode="home">🏠 お家の中だけ</button>
+              <button type="button" class="mode-btn" data-boundary-mode="public">🌐 ネット公開</button>
+            </div>
+          </div>
+          <h2 class="slide-title">ここが大きな分かれ道！「お家の中で楽しむ」vs「ネットに公開する」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="boundary-grid" id="boundaryGrid">
+            <!-- 左：お家の中 -->
+            <div class="card boundary-card-home" style="border-top: 6px solid var(--color-primary); background: linear-gradient(180deg, #E9F9F1 0%, #FFFFFF 34%);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 30px;">🏠</span>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">私的使用の範囲（著作権法第30条）</div>
+                  <h3 class="card-title">お家の中・家族だけで楽しむ</h3>
+                </div>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">○</span><div>自分や家族だけで画面を見て楽しんだり、お家の壁に飾ったりする範囲。</div></li>
+                <li><span class="bullet b-green">○</span><div>外に出さない限り、法律上の著作権侵害トラブルにはなりにくい。</div></li>
+                <li><span class="bullet b-orange">注</span><div><strong>ただし例外あり！</strong> 自分やお友だちの<strong>顔写真をAIにアップロードする行為</strong>は、公開しなくてもデータ流出・学習リスクがあるためお家の中でもNG！</div></li>
+              </ul>
+              <div class="tip-box">
+                🏡 家族だけの楽しみでも、<strong>「誰かの顔写真は入れない」「オリジナルで作る習慣」</strong>をつけると安心です。
+              </div>
+            </div>
+
+            <!-- 右：ネットに公開 -->
+            <div class="card boundary-card-public" style="border-top: 6px solid var(--color-danger); background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 34%);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <span style="font-size: 30px;">🌐</span>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #991B1B;">世界中に発信！（私的使用の対象外）</div>
+                  <h3 class="card-title" style="color: #991B1B;">ネットに公開する（SNS・LINEアイコン等）</h3>
+                </div>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-red">！</span><div><strong>Instagram・TikTok・X・YouTube</strong>への投稿はもちろん、<strong>LINEアイコンや友だちグループへの送信、ゲームのプロフィール画像</strong>も「外への公開」！</div></li>
+                <li><span class="bullet b-red">！</span><div>一度ネットに出ると、誰かに保存・拡散されて<strong>後から完全に消すことができません</strong>。</div></li>
+                <li><span class="bullet b-red">！</span><div>有名キャラ模倣や他人の顔写真加工があると、権利侵害や学校・地域トラブルに発展する危険あり。</div></li>
+              </ul>
+              <div class="tip-box red">
+                🛑 <strong>合言葉</strong>：お家の外（ネット・LINE）に出すときは、必ず<strong>「完全オリジナルか？」を大人と一緒に確認！</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 「お家の中で楽しむ」と「ネットに公開する」の境界線</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：親子で楽しむ安全な創作アイデア -->
+      <section class="slide" data-title="05：親子で楽しむ安全な創作アイデア（完全オリジナル）" data-notes="ここまで気をつける点を中心にお話ししてきましたが、ルールさえ守れば生成AIは子どもの想像力をぐんと広げてくれる素晴らしい道具です。既存のキャラクターをマネするのではなく、『みかんの帽子をかぶった空飛ぶ柴犬』のように、お子さん自身の発想を言葉にして完全オリジナルを生み出す体験は、まさにこれからの時代に大切な創造力を育てます。">
+        <header class="slide-header">
+          <span class="section-pill">05 ｜ ワクワク！安心・安全なAI活用アイデア</span>
+          <h2 class="slide-title">ルールを守ればこんなに楽しい！親子で楽しむ安全な創作アイデア</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 36px; text-align: center;">🐕🍊✨</div>
+              <h3 class="card-title" style="text-align: center;">① 完全オリジナルキャラづくり</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                「動物＋好きなもの＋色」を親子で組み合わせて、世界に1つだけのキャラクターを誕生させよう！
+              </p>
+              <div class="tip-box">
+                <strong>💬 頼み方の例</strong><br>
+                「みかんの帽子をかぶって、虹色のマントで空を飛ぶ小さな柴犬のキャラクターを、やさしい絵本風で描いて」
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 36px; text-align: center;">📖🌙🚀</div>
+              <h3 class="card-title" style="text-align: center; color: #9A4E00;">② お休み前のオリジナル絵本</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                子どもが考えた主人公や冒険のアイデアをAIと相談して物語に。挿絵もオリジナルで作れば特別な読み聞かせに！
+              </p>
+              <div class="tip-box orange">
+                <strong>💬 頼み方の例</strong><br>
+                「雲の上のパン屋さんで働く、あわてんぼうのリスが主人公のやさしいお話を、小学2年生向けに作って」
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 36px; text-align: center;">🎵🎹🪥</div>
+              <h3 class="card-title" style="text-align: center; color: #1D4ED8;">③ 日常のオリジナル応援ソング</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">
+                特定の歌手名を入れず、歯みがき・お片づけ・テスト応援など、お家だけの楽しいオリジナル曲づくり！
+              </p>
+              <div class="tip-box" style="background: #EFF6FF; border-color: #93C5FD; color: #1E40AF;">
+                <strong>💬 頼み方の例</strong><br>
+                「朝の歯みがきが楽しくなる、明るく元気なテンポの子ども向けオリジナルソングを作って」
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">見守りのコツ</span>
+            <span>多くのAIサービスには<strong>利用年齢制限（13歳以上・保護者同意など）</strong>があります。小学生のうちは<strong>必ず保護者のアカウントで一緒に操作</strong>しましょう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 親子で安全に楽しむオリジナル創作アイデア</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：まとめ（ご家庭で守りたい3つの約束） -->
+      <section class="slide" data-title="06：まとめ｜ご家庭で守りたい「著作権＆肖像権3つの約束」" data-notes="最後に、今日ぜひご家庭でお子さんと一緒に確認していただきたい『3つの約束』をまとめました。①有名なキャラや人の名前をAIに頼まない、②自分やお友だち・有名人の顔写真をAIに入れない・加工しない、③ネットやLINEに載せる前は必ず大人とチェックする。学校でも同じルールで指導してまいりますので、ぜひご家庭と連携して子どもたちを見守っていきましょう。本日はありがとうございました。">
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ まとめ（ご家庭のルールづくりに）</span>
+          <h2 class="slide-title">まとめ：親子で決めたい「著作権＆肖像権 3つの約束」</h2>
+        </header>
+        <div class="slide-body" style="gap: 15px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 7px solid var(--color-primary); justify-content: flex-start; text-align: center; padding: 22px 18px;">
+              <div style="display: inline-flex; margin: 0 auto; width: 48px; height: 48px; border-radius: 50%; background: var(--color-primary); color: #FFFFFF; font-size: 22px; font-weight: 900; align-items: center; justify-content: center;">1</div>
+              <div style="font-size: 36px; margin-top: 6px;">🚫🎨</div>
+              <h3 class="card-title" style="font-size: 19px;">有名なキャラ・作家名は<br>AIに頼まない</h3>
+              <p style="margin: 0; font-size: 14.2px; line-height: 1.56; color: var(--color-text-sub); text-align: left;">
+                アニメやゲーム、有名イラストのマネはせず、<strong>「自分の言葉で完全オリジナル」</strong>を作る楽しさを大切にしよう。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 7px solid var(--color-accent); justify-content: flex-start; text-align: center; padding: 22px 18px;">
+              <div style="display: inline-flex; margin: 0 auto; width: 48px; height: 48px; border-radius: 50%; background: var(--color-accent); color: #FFFFFF; font-size: 22px; font-weight: 900; align-items: center; justify-content: center;">2</div>
+              <div style="font-size: 36px; margin-top: 6px;">🚫📸</div>
+              <h3 class="card-title" style="font-size: 19px; color: #9A4E00;">顔写真はAIに<br>入れない・加工しない</h3>
+              <p style="margin: 0; font-size: 14.2px; line-height: 1.56; color: var(--color-text-sub); text-align: left;">
+                自分・お友だち・有名人の顔写真や声は一生の大切な権利。<strong>面白半分でもAI加工や無断生成はしない</strong>約束を。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 7px solid var(--color-danger); justify-content: flex-start; text-align: center; padding: 22px 18px;">
+              <div style="display: inline-flex; margin: 0 auto; width: 48px; height: 48px; border-radius: 50%; background: var(--color-danger); color: #FFFFFF; font-size: 22px; font-weight: 900; align-items: center; justify-content: center;">3</div>
+              <div style="font-size: 36px; margin-top: 6px;">👨‍👩‍👧🌐</div>
+              <h3 class="card-title" style="font-size: 19px; color: #991B1B;">ネット・LINEに載せる前は<br>大人と一緒にチェック</h3>
+              <p style="margin: 0; font-size: 14.2px; line-height: 1.56; color: var(--color-text-sub); text-align: left;">
+                アイコンやSNSへ出す前に<strong>「似ているキャラはない？」「誰かの顔や名前は入っていない？」</strong>を親子で確認！
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner forest" style="justify-content: center; font-size: 17px; padding: 13px 22px;">
+            <span>🌿 ルールを知っていれば怖くない！ご家庭と学校で連携し、子どもの豊かな創造力を安心して伸ばしましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（ご家庭と学校で共有する「生成AIと著作権・肖像権」3つの約束）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ引き出し -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 下部操作バー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <!-- 一覧モーダル -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 主要DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      /* インタラクティブ機能要素（Q&A開閉・境界線比較切替） */
+      const toggleQaButton = document.getElementById("toggleQaBtn");
+      const qaCards = Array.from(document.querySelectorAll(".qa-card"));
+      const boundaryGrid = document.getElementById("boundaryGrid");
+      const boundaryButtons = Array.from(document.querySelectorAll("[data-boundary-mode]"));
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchStartY = 0;
+      let isQaHiddenMode = false;
+
+      /* 16:9 ステージの自動スケーリング */
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /* 指定スライドの表示 */
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      /* 一覧モーダルの中身を生成 */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* スライド3：Q&Aの答え開閉制御 */
+      function syncQaToggleButton() {
+        const allHidden = qaCards.every(function (card) { return card.classList.contains("qa-hidden"); });
+        isQaHiddenMode = allHidden;
+        toggleQaButton.textContent = isQaHiddenMode ? "👀 すべての答えを開く" : "🙈 答えを隠して考える";
+      }
+
+      toggleQaButton.addEventListener("click", function () {
+        const nextHidden = !isQaHiddenMode;
+        qaCards.forEach(function (card) { card.classList.toggle("qa-hidden", nextHidden); });
+        syncQaToggleButton();
+      });
+
+      qaCards.forEach(function (card) {
+        card.addEventListener("click", function () {
+          card.classList.toggle("qa-hidden");
+          syncQaToggleButton();
+        });
+        card.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            card.classList.toggle("qa-hidden");
+            syncQaToggleButton();
+          }
+        });
+      });
+
+      /* スライド5：お家の中 vs ネット公開 フォーカス切替 */
+      boundaryButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          const mode = button.getAttribute("data-boundary-mode");
+          boundaryButtons.forEach(function (btn) { btn.classList.toggle("active", btn === button); });
+          boundaryGrid.classList.remove("focus-home", "focus-public");
+          if (mode === "home") {
+            boundaryGrid.classList.add("focus-home");
+          } else if (mode === "public") {
+            boundaryGrid.classList.add("focus-public");
+          }
+        });
+      });
+
+      /* ナビゲーションボタンのイベント設定 */
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      });
+      fullscreenButton.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const isInteractiveFocus = activeTag === "BUTTON" || (document.activeElement && document.activeElement.getAttribute("role") === "button");
+
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === " " && !isInteractiveFocus) {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          overviewModal.classList.toggle("open");
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          const isOpen = notesDrawer.classList.toggle("open");
+          notesButton.classList.toggle("active-toggle", isOpen);
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          fullscreenButton.click();
+        } else if (event.key === "Escape" && notesDrawer.classList.contains("open")) {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* iPad向けタッチスワイプ操作 */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          touchStartX = event.changedTouches[0].screenX;
+          touchStartY = event.changedTouches[0].screenY;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          const deltaX = event.changedTouches[0].screenX - touchStartX;
+          const deltaY = event.changedTouches[0].screenY - touchStartY;
+          if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }
+      }, { passive: true });
+
+      /* 印刷前後の処理 */
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      /* 初期化 */
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

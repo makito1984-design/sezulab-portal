@@ -1099,6 +1099,86 @@
       color: var(--color-muted);
     }
 
+    /* =========================================================
+       教師用パスワードロック画面
+       ========================================================= */
+    .teacher-gate-card {
+      max-width: 520px;
+      margin: 26px auto;
+      background: #ffffff;
+      border: 2px solid #C5CFF5;
+      border-top: 8px solid var(--color-teacher);
+      border-radius: 20px;
+      padding: 26px 24px;
+      box-shadow: 0 12px 30px rgba(63, 83, 181, 0.12);
+      text-align: center;
+    }
+
+    .teacher-gate-icon {
+      font-size: 44px;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+
+    .teacher-gate-title {
+      margin: 0 0 6px;
+      font-size: 22px;
+      color: var(--color-teacher-dark);
+    }
+
+    .teacher-gate-hint {
+      margin: 0 0 18px;
+      font-size: 14px;
+      color: var(--color-muted);
+    }
+
+    .teacher-gate-form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .teacher-gate-input-wrap {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .teacher-gate-input {
+      flex: 1;
+      min-height: 48px;
+      padding: 10px 14px;
+      border: 2px solid var(--color-border);
+      border-radius: 12px;
+      font-family: var(--font-sans);
+      font-size: 17px;
+      color: var(--color-text);
+      background: #ffffff;
+    }
+
+    .teacher-gate-input:focus {
+      outline: none;
+      border-color: var(--color-teacher);
+    }
+
+    .teacher-gate-error {
+      min-height: 22px;
+      margin: 0;
+      font-size: 14px;
+      font-weight: bold;
+      color: #C92A2A;
+    }
+
+    .teacher-gate-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--color-border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+
     .toast-banner {
       position: fixed;
       bottom: 20px;
@@ -1204,6 +1284,9 @@
         </div>
         <div class="meta-right-group">
           <span id="updated-at-label"></span>
+          <button type="button" class="corner-switch-btn" id="btn-teacher-lock" style="display:none;">
+            🔒 ロックする
+          </button>
           <a class="corner-switch-btn" id="link-back-top" href="./index.html" style="text-decoration:none;">
             🏠 トップへ
           </a>
@@ -1336,6 +1419,7 @@
       var metaBarEl = document.getElementById("meta-bar");
       var metaBadgesEl = document.getElementById("meta-badges");
       var updatedAtLabelEl = document.getElementById("updated-at-label");
+      var teacherLockBtn = document.getElementById("btn-teacher-lock");
       var backSelectorBtn = document.getElementById("btn-back-selector");
       var roomNavEl = document.getElementById("room-nav");
       var mainContentEl = document.getElementById("main-content");
@@ -1356,6 +1440,161 @@
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;")
           .replace(/'/g, "&#39;");
+      }
+
+      /* =========================================================
+         教師用パスワードロック（純JS SHA-256：HTTPS・file://両対応）
+         ========================================================= */
+      var teacherUnlockedHashMemory = "";
+      var TEACHER_SESSION_KEY = "sezulab_teacher_unlocked_hash_v1";
+
+      function sha256Hex(str) {
+        function rightRotate(val, amount) {
+          return (val >>> amount) | (val << (32 - amount));
+        }
+        var utf8 = unescape(encodeURIComponent(str));
+        var bytes = [];
+        for (var i = 0; i < utf8.length; i++) bytes.push(utf8.charCodeAt(i));
+        var bitLen = bytes.length * 8;
+        bytes.push(0x80);
+        while ((bytes.length % 64) !== 56) bytes.push(0);
+        for (var b = 7; b >= 0; b--) {
+          bytes.push(Math.floor(bitLen / Math.pow(2, b * 8)) & 0xff);
+        }
+        var h = [
+          0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
+          0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19
+        ];
+        var k = [
+          0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5,
+          0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174,
+          0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da,
+          0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967,
+          0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85,
+          0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070,
+          0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+          0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2
+        ];
+        var w = new Array(64);
+        for (var offset = 0; offset < bytes.length; offset += 64) {
+          for (var j = 0; j < 16; j++) {
+            w[j] = (bytes[offset + j * 4] << 24) | (bytes[offset + j * 4 + 1] << 16) |
+              (bytes[offset + j * 4 + 2] << 8) | bytes[offset + j * 4 + 3];
+          }
+          for (var j2 = 16; j2 < 64; j2++) {
+            var s0 = rightRotate(w[j2 - 15], 7) ^ rightRotate(w[j2 - 15], 18) ^ (w[j2 - 15] >>> 3);
+            var s1 = rightRotate(w[j2 - 2], 17) ^ rightRotate(w[j2 - 2], 19) ^ (w[j2 - 2] >>> 10);
+            w[j2] = (w[j2 - 16] + s0 + w[j2 - 7] + s1) | 0;
+          }
+          var a = h[0], b1 = h[1], c = h[2], d = h[3], e = h[4], f = h[5], g = h[6], hh = h[7];
+          for (var r = 0; r < 64; r++) {
+            var S1 = rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25);
+            var ch = (e & f) ^ ((~e) & g);
+            var temp1 = (hh + S1 + ch + k[r] + w[r]) | 0;
+            var S0 = rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22);
+            var maj = (a & b1) ^ (a & c) ^ (b1 & c);
+            var temp2 = (S0 + maj) | 0;
+            hh = g; g = f; f = e; e = (d + temp1) | 0;
+            d = c; c = b1; b1 = a; a = (temp1 + temp2) | 0;
+          }
+          h[0] = (h[0] + a) | 0; h[1] = (h[1] + b1) | 0; h[2] = (h[2] + c) | 0; h[3] = (h[3] + d) | 0;
+          h[4] = (h[4] + e) | 0; h[5] = (h[5] + f) | 0; h[6] = (h[6] + g) | 0; h[7] = (h[7] + hh) | 0;
+        }
+        return h.map(function (v) { return ("00000000" + (v >>> 0).toString(16)).slice(-8); }).join("");
+      }
+
+      function readTeacherSessionHash() {
+        try {
+          return sessionStorage.getItem(TEACHER_SESSION_KEY) || teacherUnlockedHashMemory;
+        } catch (e) {
+          return teacherUnlockedHashMemory;
+        }
+      }
+
+      function writeTeacherSessionHash(hashVal) {
+        teacherUnlockedHashMemory = hashVal || "";
+        try {
+          if (hashVal) sessionStorage.setItem(TEACHER_SESSION_KEY, hashVal);
+          else sessionStorage.removeItem(TEACHER_SESSION_KEY);
+        } catch (e) {
+          /* iframe制限環境ではメモリ変数のみで動作 */
+        }
+      }
+
+      /** 現在の画面が教師用パスワードロック中かどうか判定する */
+      function isTeacherGateLocked() {
+        if (state.standaloneRoom) return false;
+        if (state.activeView === "selector") return false;
+        if (state.audience !== "teachers") return false;
+        var gate = state.manifest && state.manifest.teacher_gate;
+        if (!gate || !gate.enabled || !gate.hash) return false;
+        return readTeacherSessionHash() !== gate.hash;
+      }
+
+      /** 教師用パスワードロック画面を描画する */
+      function renderTeacherGateView() {
+        var gate = (state.manifest && state.manifest.teacher_gate) || {};
+        var hintText = gate.hint || "先生用のあいことばを入力してください";
+        var topHref = state.isEmbedCompact ? "./index.html?embed=1" : "./index.html";
+
+        mainContentEl.innerHTML = '<section class="teacher-gate-card" aria-label="教員用ページのパスワード認証">' +
+          '<div class="teacher-gate-icon">🔐</div>' +
+          '<h2 class="teacher-gate-title">教員・研修用ページ</h2>' +
+          '<p class="teacher-gate-hint">' + escapeHtml(hintText) + '</p>' +
+          '<form class="teacher-gate-form" id="teacher-gate-form" autocomplete="off">' +
+          '<div class="teacher-gate-input-wrap">' +
+          '<input type="password" class="teacher-gate-input" id="teacher-gate-input" placeholder="パスワードを入力" autocomplete="off" required>' +
+          '<button type="button" class="icon-btn" id="teacher-gate-eye" title="入力文字を表示／非表示">👁</button>' +
+          '</div>' +
+          '<p class="teacher-gate-error" id="teacher-gate-error" role="alert"></p>' +
+          '<button type="submit" class="primary-btn primary-btn--teacher" style="font-size:16px;min-height:50px;">🔓 ロックを解除してひらく</button>' +
+          '</form>' +
+          '<div class="teacher-gate-footer">' +
+          '<button type="button" class="secondary-btn" id="btn-gate-to-kids">👦👧 児童用へもどる</button>' +
+          '<a class="secondary-btn" href="' + escapeHtml(topHref) + '">🏠 トップページへ</a>' +
+          '</div>' +
+          '</section>';
+
+        var formEl = document.getElementById("teacher-gate-form");
+        var inputEl = document.getElementById("teacher-gate-input");
+        var eyeBtn = document.getElementById("teacher-gate-eye");
+        var errEl = document.getElementById("teacher-gate-error");
+        var toKidsBtn = document.getElementById("btn-gate-to-kids");
+
+        if (inputEl) inputEl.focus();
+
+        if (eyeBtn && inputEl) {
+          eyeBtn.addEventListener("click", function () {
+            var isPw = inputEl.type === "password";
+            inputEl.type = isPw ? "text" : "password";
+            eyeBtn.textContent = isPw ? "🙈" : "👁";
+          });
+        }
+
+        if (toKidsBtn) {
+          toKidsBtn.addEventListener("click", function () {
+            switchAudienceMode("kids");
+          });
+        }
+
+        if (formEl) {
+          formEl.addEventListener("submit", function (ev) {
+            ev.preventDefault();
+            var typed = (inputEl ? inputEl.value : "").trim();
+            var digest = sha256Hex("sezulab-teacher-v1:" + typed);
+            if (digest === gate.hash) {
+              writeTeacherSessionHash(gate.hash);
+              showToast("🔓 教員用ページのロックを解除しました");
+              renderAll();
+            } else {
+              if (errEl) errEl.textContent = "パスワードがちがいます。もう一度確認して入力してください。";
+              if (inputEl) {
+                inputEl.select();
+                inputEl.focus();
+              }
+            }
+          });
+        }
       }
 
       /** トースト通知表示 */
@@ -1753,10 +1992,23 @@
         if (backSelectorBtn) {
           backSelectorBtn.style.display = state.activeView === "selector" ? "none" : "inline-flex";
         }
+        if (teacherLockBtn) {
+          var gateObj = m.teacher_gate || {};
+          var showRelock = Boolean(!state.standaloneRoom && state.audience === "teachers" && state.activeView !== "selector" && gateObj.enabled && gateObj.hash && !isTeacherGateLocked());
+          teacherLockBtn.style.display = showRelock ? "inline-flex" : "none";
+        }
 
         document.querySelectorAll(".audience-btn").forEach(function (btn) {
           btn.classList.toggle("is-active", btn.getAttribute("data-audience") === state.audience);
         });
+
+        /* 教師用パスワードロック中はタブ・件数一覧も非表示にする */
+        if (isTeacherGateLocked()) {
+          metaBadgesEl.innerHTML = '<span class="meta-pill">🔒 教員用ページ（パスワード保護中）</span>';
+          updatedAtLabelEl.textContent = m.generated_at ? "最終更新：" + m.generated_at : "";
+          roomNavEl.style.display = "none";
+          return;
+        }
 
         var visibleApps = isSectionEnabled("apps") ? (m.apps || []).filter(function (x) { return matchesAudience(x); }) : [];
         var visibleSlides = isSectionEnabled("slides") ? (m.slides || []).filter(function (x) { return matchesAudience(x); }) : [];
@@ -1915,6 +2167,10 @@
       /** メイン表示振り分け */
       function renderMainView() {
         if (!state.manifest) return;
+        if (isTeacherGateLocked()) {
+          renderTeacherGateView();
+          return;
+        }
         if (state.activeView === "selector") {
           renderSelectorView();
           return;
@@ -2155,8 +2411,8 @@
             '<div>' +
             '<div class="card-badges">' +
             buildAudienceBadgesHtml(sl) +
+            (sl.target ? '<span class="badge badge--grade">' + escapeHtml(sl.target) + '</span>' : '') +
             (sl.category ? '<span class="badge badge--accent">' + escapeHtml(sl.category) + '</span>' : '') +
-            (sl.created_date ? '<span class="badge badge--grade">' + escapeHtml(sl.created_date) + '</span>' : '') +
             '</div>' +
             '<h2 class="card-title">' + escapeHtml(sl.title) + '</h2>' +
             '<p class="card-desc">' + escapeHtml(sl.description) + '</p>' +
@@ -2647,6 +2903,14 @@
       if (backSelectorBtn) {
         backSelectorBtn.addEventListener("click", function () {
           state.activeView = "selector";
+          renderAll();
+        });
+      }
+
+      if (teacherLockBtn) {
+        teacherLockBtn.addEventListener("click", function () {
+          writeTeacherSessionHash("");
+          showToast("🔒 教員用ページをロックしました");
           renderAll();
         });
       }

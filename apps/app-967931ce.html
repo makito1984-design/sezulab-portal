@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ひらめきコードブレイカー｜脳トレアプリ</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --accent: #7c3aed;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #f3e8ff 0%, #f8fafc 50%, #e0f2fe 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+  .app {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 14px 32px rgba(88, 28, 135, 0.13);
+    padding: 18px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-self: flex-start;
+    overflow: hidden;
+  }
+  canvas.confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: clamp(1.15rem, 3.8vw, 1.5rem); color: #5b21b6; }
+  header p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .icon-btn {
+    border: 2px solid #e2e8f0;
+    background: #f8fafc;
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .screen { display: none; flex-direction: column; gap: 14px; }
+  .screen.active { display: flex; }
+
+  .pill-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .best-pill {
+    background: #f3e8ff;
+    color: #5b21b6;
+    font-weight: 800;
+    font-size: 0.85rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .best-pill.streak { background: #fef3c7; color: #92400e; }
+
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .mode-card {
+    border: 3px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .mode-card.selected { border-color: var(--accent); background: #f5f3ff; }
+  .mode-card .name { font-weight: 900; font-size: 0.98rem; color: #4c1d95; }
+  .mode-card .sub { font-size: 0.76rem; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+
+  .howto {
+    background: #f5f3ff;
+    border: 2px dashed #c4b5fd;
+    border-radius: 18px;
+    padding: 13px 16px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+  }
+  .primary-btn {
+    border: none;
+    border-radius: 18px;
+    padding: 15px 24px;
+    background: linear-gradient(135deg, #7c3aed, #6366f1);
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #4c1d95;
+  }
+  .primary-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 #4c1d95; }
+  .primary-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .sub-btn {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 12px;
+    font-size: 0.95rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .hint-btn {
+    border: 2px solid #f59e0b;
+    background: #fef3c7;
+    color: #92400e;
+    border-radius: 14px;
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .hint-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 8px 12px;
+    font-weight: 800;
+    font-size: 0.88rem;
+  }
+
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 230px;
+    overflow-y: auto;
+    padding: 4px;
+  }
+  .hist-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 14px;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .hist-row.zero-row { border-color: #fca5a5; background: #fef2f2; }
+  .hist-turn { font-weight: 900; color: var(--muted); font-size: 0.84rem; width: 26px; }
+  .hist-pins { display: flex; gap: 8px; }
+  .pin {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #fff;
+    box-shadow: inset 0 -3px 0 rgba(0,0,0,0.18);
+  }
+  .hist-score { display: flex; gap: 6px; font-weight: 900; font-size: 0.84rem; }
+  .badge-hit { background: #dcfce7; color: #15803d; padding: 4px 10px; border-radius: 999px; }
+  .badge-blow { background: #fef3c7; color: #b45309; padding: 4px 10px; border-radius: 999px; }
+
+  .guess-box {
+    background: #1e1b4b;
+    border-radius: 20px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+  }
+  .slots { display: flex; gap: 12px; justify-content: center; }
+  .slot-btn {
+    width: 58px;
+    height: 58px;
+    border-radius: 16px;
+    border: 3px dashed #818cf8;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 1.65rem;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .slot-btn.filled { border-style: solid; border-color: #fff; }
+  .slot-btn.active-slot { box-shadow: 0 0 0 4px #fde047; }
+  .slot-btn.locked-hint { border-style: solid; border-color: #facc15; box-shadow: 0 0 0 3px #facc15; cursor: default; }
+
+  .palette {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+  }
+  .pal-item { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .pal-btn {
+    width: 54px;
+    height: 54px;
+    border: none;
+    border-radius: 16px;
+    font-size: 1.55rem;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.25);
+    transition: opacity 0.15s;
+  }
+  .pal-btn.used-dim { opacity: 0.35; }
+  .pal-btn:active { transform: translateY(3px); }
+  .memo-btn {
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 8px;
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .memo-btn.no { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; }
+  .memo-btn.yes { background: #dcfce7; color: #15803d; border-color: #86efac; }
+
+  .controls-row { display: flex; gap: 10px; width: 100%; }
+  .controls-row > button { flex: 1; }
+  .msg-line {
+    text-align: center;
+    font-weight: 800;
+    font-size: 0.88rem;
+    color: #5b21b6;
+    min-height: 1.3em;
+  }
+
+  .result-box {
+    background: #f5f3ff;
+    border: 2px solid #ddd6fe;
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+  }
+  .secret-reveal { display: flex; justify-content: center; gap: 10px; margin: 12px 0; }
+  @media (max-width: 480px) {
+    .mode-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="appBox" class="app">
+  <canvas id="confettiCanvas" class="confetti"></canvas>
+  <header>
+    <div>
+      <h1>🔐 ひらめきコードブレイカー</h1>
+      <p>ヒントから「ひみつの暗号」を推理しよう！</p>
+    </div>
+    <button id="muteBtn" class="icon-btn" type="button">🔊 おと</button>
+  </header>
+
+  <section id="startScreen" class="screen active">
+    <div class="pill-row">
+      <span id="bestBanner" class="best-pill">🏆 クリア数：0かい</span>
+      <span id="streakBanner" class="best-pill streak">🔥 れんしょう：0</span>
+    </div>
+    <div class="mode-grid">
+      <button type="button" class="mode-card selected" data-mode="easy">
+        <div class="name">🌟 かんたん</div>
+        <div class="sub">3ケタ・4しゅるい<br>同じ色なし</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="normal">
+        <div class="name">🚀 ふつう</div>
+        <div class="sub">3ケタ・5しゅるい<br>同じ色なし</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="hard">
+        <div class="name">🔥 むずかしい</div>
+        <div class="sub">4ケタ・6しゅるい<br>同じ色ありOK</div>
+      </button>
+    </div>
+    <div class="howto">
+      <strong>あそびかた：</strong><br>
+      ・🎯 <strong>ヒット</strong>：ばしょも マークも ぴったり正解！<br>
+      ・💡 <strong>ブロー</strong>：マークはあるけど ばしょがちがう！<br>
+      ・困ったときは <strong>🔑 1マスだけヒント</strong> が1ゲーム1回つかえるよ！
+    </div>
+    <button id="startBtn" type="button" class="primary-btn">暗号かいどくスタート！</button>
+  </section>
+
+  <section id="playScreen" class="screen">
+    <div class="top-bar">
+      <span id="turnLabel">のこり：8かい</span>
+      <span id="timerLabel">⏱️ 0s</span>
+      <button id="hintBtn" type="button" class="hint-btn">🔑 1マスヒント</button>
+    </div>
+
+    <div id="historyList" class="history-list"></div>
+    <div id="msgLine" class="msg-line">マークをえらんで暗号を予想しよう！</div>
+
+    <div class="guess-box">
+      <div id="slotsWrap" class="slots"></div>
+      <div class="controls-row">
+        <button id="clearBtn" type="button" class="sub-btn" style="padding:10px;">やりなおす</button>
+        <button id="judgeBtn" type="button" class="primary-btn" style="padding:10px;" disabled>🔍 ジャッジ！</button>
+      </div>
+    </div>
+
+    <div id="paletteWrap" class="palette"></div>
+
+    <div style="text-align:right;">
+      <button id="quitBtn" type="button" class="icon-btn">🏠 もどる</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen">
+    <div class="result-box">
+      <div id="resEmoji" style="font-size:3rem;">🎉</div>
+      <h2 id="resTitle" style="margin:6px 0;">暗号かいどく成功！</h2>
+      <p id="resSub" style="margin:4px 0;color:var(--muted);font-weight:800;"></p>
+      <div style="font-size:0.85rem;font-weight:800;margin-top:10px;">ひみつの暗号はコレ！</div>
+      <div id="secretReveal" class="secret-reveal"></div>
+    </div>
+    <div class="controls-row">
+      <button id="retryBtn" type="button" class="primary-btn">つぎの暗号へ！</button>
+      <button id="homeBtn" type="button" class="sub-btn">タイトルへ</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'bt_codebreaker_stats_v2';
+  const TOKENS = [
+    { id: 0, sym: '●', bg: '#ef4444', name: 'あか' },
+    { id: 1, sym: '■', bg: '#2563eb', name: 'あお' },
+    { id: 2, sym: '★', bg: '#eab308', name: 'きいろ' },
+    { id: 3, sym: '▲', bg: '#16a34a', name: 'みどり' },
+    { id: 4, sym: '♥', bg: '#a855f7', name: 'むらさき' },
+    { id: 5, sym: '◆', bg: '#f97316', name: 'オレンジ' }
+  ];
+  const MODES = {
+    easy: { len: 3, colors: 4, allowDup: false, maxTurns: 8 },
+    normal: { len: 3, colors: 5, allowDup: false, maxTurns: 8 },
+    hard: { len: 4, colors: 6, allowDup: true, maxTurns: 10 }
+  };
+
+  let mode = 'easy';
+  let secret = [], guess = [], history = [];
+  let activeSlot = 0;
+  let hintSlot = -1;
+  let hintUsed = false;
+  let memoState = {};
+  let startTime = 0, timerId = null;
+  let muted = false, audioCtx = null;
+
+  const appBox = document.getElementById('appBox');
+  const confettiCanvas = document.getElementById('confettiCanvas');
+  const startScreen = document.getElementById('startScreen');
+  const playScreen = document.getElementById('playScreen');
+  const resultScreen = document.getElementById('resultScreen');
+  const bestBanner = document.getElementById('bestBanner');
+  const streakBanner = document.getElementById('streakBanner');
+  const turnLabel = document.getElementById('turnLabel');
+  const timerLabel = document.getElementById('timerLabel');
+  const hintBtn = document.getElementById('hintBtn');
+  const historyList = document.getElementById('historyList');
+  const slotsWrap = document.getElementById('slotsWrap');
+  const paletteWrap = document.getElementById('paletteWrap');
+  const judgeBtn = document.getElementById('judgeBtn');
+  const msgLine = document.getElementById('msgLine');
+  const muteBtn = document.getElementById('muteBtn');
+
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { wins: 0, streak: 0, bestTurns: {} }; }
+    catch (e) { return { wins: 0, streak: 0, bestTurns: {} }; }
+  }
+  function saveStats(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function updateBestBanner() {
+    const s = loadStats();
+    const bt = s.bestTurns && s.bestTurns[mode];
+    bestBanner.textContent = bt
+      ? `🏆 クリア：${s.wins || 0}かい ／ 最短：${bt}て`
+      : `🏆 クリア数：${s.wins || 0}かい`;
+    streakBanner.textContent = `🔥 れんしょう：${s.streak || 0}`;
+  }
+
+  function launchConfetti() {
+    const ctx = confettiCanvas.getContext('2d');
+    const w = confettiCanvas.width = appBox.clientWidth;
+    const h = confettiCanvas.height = appBox.clientHeight;
+    const parts = Array.from({ length: 55 }, () => ({
+      x: Math.random() * w, y: -10 - Math.random() * 50,
+      vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 3.5,
+      size: 6 + Math.random() * 6, rot: Math.random() * 360, vr: (Math.random() - 0.5) * 10,
+      color: ['#7c3aed','#ef4444','#2563eb','#eab308','#16a34a'][Math.floor(Math.random()*5)]
+    }));
+    let frames = 0;
+    function step() {
+      ctx.clearRect(0, 0, w, h);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      if (++frames < 95) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, w, h);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq, dur, type = 'triangle') {
+    if (muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.13, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+
+  function generateSecret() {
+    const cfg = MODES[mode];
+    const pool = TOKENS.slice(0, cfg.colors).map(t => t.id);
+    const res = [];
+    for (let i = 0; i < cfg.len; i++) {
+      if (cfg.allowDup) res.push(pool[Math.floor(Math.random() * pool.length)]);
+      else res.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+    }
+    return res;
+  }
+
+  function evaluate(guessArr, secretArr) {
+    let hit = 0, blow = 0;
+    const sRem = [], gRem = [];
+    for (let i = 0; i < secretArr.length; i++) {
+      if (guessArr[i] === secretArr[i]) hit++;
+      else { sRem.push(secretArr[i]); gRem.push(guessArr[i]); }
+    }
+    gRem.forEach(g => {
+      const idx = sRem.indexOf(g);
+      if (idx !== -1) { blow++; sRem.splice(idx, 1); }
+    });
+    return { hit, blow };
+  }
+
+  function firstEditableSlot() {
+    const idx = guess.findIndex((v, i) => v === null && i !== hintSlot);
+    if (idx !== -1) return idx;
+    for (let i = 0; i < guess.length; i++) if (i !== hintSlot) return i;
+    return 0;
+  }
+
+  function renderSlots() {
+    const cfg = MODES[mode];
+    slotsWrap.innerHTML = '';
+    for (let i = 0; i < cfg.len; i++) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isHint = i === hintSlot;
+      btn.className = 'slot-btn'
+        + (guess[i] !== null ? ' filled' : '')
+        + (isHint ? ' locked-hint' : (i === activeSlot ? ' active-slot' : ''));
+      if (guess[i] !== null) {
+        const tok = TOKENS[guess[i]];
+        btn.style.background = tok.bg;
+        btn.textContent = tok.sym;
+      } else {
+        btn.textContent = '?';
+      }
+      if (!isHint) {
+        btn.addEventListener('click', () => {
+          if (guess[i] !== null) guess[i] = null;
+          activeSlot = i;
+          beep(380, 0.05);
+          renderSlots();
+          renderPalette();
+        });
+      }
+      slotsWrap.appendChild(btn);
+    }
+    judgeBtn.disabled = guess.some(v => v === null);
+  }
+
+  function renderPalette() {
+    const cfg = MODES[mode];
+    paletteWrap.innerHTML = '';
+    TOKENS.slice(0, cfg.colors).forEach(tok => {
+      const wrap = document.createElement('div');
+      wrap.className = 'pal-item';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const isUsed = !cfg.allowDup && guess.includes(tok.id);
+      btn.className = 'pal-btn' + (isUsed ? ' used-dim' : '');
+      btn.style.background = tok.bg;
+      btn.textContent = tok.sym;
+      btn.setAttribute('aria-label', tok.name);
+      btn.addEventListener('click', () => {
+        if (!cfg.allowDup && guess.includes(tok.id)) {
+          msgLine.textContent = 'このモードは同じマークを使えないよ！';
+          beep(220, 0.09, 'sawtooth');
+          return;
+        }
+        if (activeSlot === hintSlot) activeSlot = firstEditableSlot();
+        guess[activeSlot] = tok.id;
+        beep(520 + tok.id * 40, 0.06);
+        activeSlot = firstEditableSlot();
+        msgLine.textContent = 'マークをえらんで「ジャッジ！」をおそう';
+        renderSlots();
+        renderPalette();
+      });
+
+      const memo = document.createElement('button');
+      memo.type = 'button';
+      const st = memoState[tok.id] || '';
+      memo.className = 'memo-btn ' + st;
+      memo.textContent = st === 'no' ? '❌なし' : st === 'yes' ? '⭕あり' : 'メモ';
+      memo.addEventListener('click', () => {
+        memoState[tok.id] = st === '' ? 'no' : st === 'no' ? 'yes' : '';
+        renderPalette();
+      });
+
+      wrap.appendChild(btn);
+      wrap.appendChild(memo);
+      paletteWrap.appendChild(wrap);
+    });
+  }
+
+  function renderHistory() {
+    const cfg = MODES[mode];
+    turnLabel.textContent = `のこり：${cfg.maxTurns - history.length}かい`;
+    if (history.length === 0) {
+      historyList.innerHTML = '<div style="text-align:center;color:#94a3b8;font-size:0.86rem;padding:10px;">まだ予想がないよ。まずは1かいめを試してみよう！</div>';
+      return;
+    }
+    historyList.innerHTML = '';
+    history.forEach((h, idx) => {
+      const row = document.createElement('div');
+      row.className = 'hist-row' + (h.hit === 0 && h.blow === 0 ? ' zero-row' : '');
+      const pinsHtml = h.guess.map(id => {
+        const t = TOKENS[id];
+        return `<span class="pin" style="background:${t.bg}">${t.sym}</span>`;
+      }).join('');
+      row.innerHTML = `
+        <span class="hist-turn">#${idx + 1}</span>
+        <div class="hist-pins">${pinsHtml}</div>
+        <div class="hist-score">
+          <span class="badge-hit">🎯 ${h.hit}</span>
+          <span class="badge-blow">💡 ${h.blow}</span>
+        </div>
+      `;
+      historyList.appendChild(row);
+    });
+    historyList.scrollTop = historyList.scrollHeight;
+  }
+
+  function useHint() {
+    if (hintUsed) return;
+    hintUsed = true;
+    hintBtn.disabled = true;
+    hintBtn.textContent = '🔑 使用ずみ';
+    const idx = Math.floor(Math.random() * secret.length);
+    hintSlot = idx;
+    // Clear duplicate if needed
+    if (!MODES[mode].allowDup) {
+      guess = guess.map(v => v === secret[idx] ? null : v);
+    }
+    guess[idx] = secret[idx];
+    memoState[secret[idx]] = 'yes';
+    activeSlot = firstEditableSlot();
+    msgLine.textContent = `🔑 ${idx + 1}ばんめ のマークが分かったよ！`;
+    beep(740, 0.12);
+    renderSlots();
+    renderPalette();
+  }
+
+  function handleJudge() {
+    const cfg = MODES[mode];
+    if (guess.some(v => v === null)) return;
+    const res = evaluate(guess, secret);
+    history.push({ guess: [...guess], hit: res.hit, blow: res.blow });
+    if (res.hit === 0 && res.blow === 0) {
+      guess.forEach(id => { memoState[id] = 'no'; });
+    }
+    renderHistory();
+
+    if (res.hit === cfg.len) {
+      beep(523, 0.09);
+      setTimeout(() => beep(659, 0.09), 80);
+      setTimeout(() => beep(784, 0.16), 160);
+      finishGame(true);
+      return;
+    }
+    if (history.length >= cfg.maxTurns) {
+      beep(200, 0.25, 'sawtooth');
+      finishGame(false);
+      return;
+    }
+    beep(460, 0.09);
+    msgLine.textContent = res.hit === 0 && res.blow === 0
+      ? 'ぜんぶハズレ！自動で「❌なし」メモをつけたよ！'
+      : `🎯 ヒット ${res.hit} ／ 💡 ブロー ${res.blow}！つぎの予想を考えよう`;
+    guess = Array(cfg.len).fill(null);
+    if (hintSlot >= 0) guess[hintSlot] = secret[hintSlot];
+    activeSlot = firstEditableSlot();
+    renderSlots();
+    renderPalette();
+  }
+
+  function finishGame(won) {
+    clearInterval(timerId);
+    const sec = Math.round((performance.now() - startTime) / 1000);
+    document.getElementById('secretReveal').innerHTML = secret.map(id => {
+      const t = TOKENS[id];
+      return `<span class="pin" style="background:${t.bg};width:48px;height:48px;font-size:1.5rem;">${t.sym}</span>`;
+    }).join('');
+
+    const stats = loadStats();
+    if (won) {
+      const turns = history.length;
+      stats.wins = (stats.wins || 0) + 1;
+      stats.streak = (stats.streak || 0) + 1;
+      stats.bestTurns = stats.bestTurns || {};
+      const isNew = !stats.bestTurns[mode] || turns < stats.bestTurns[mode];
+      if (isNew) stats.bestTurns[mode] = turns;
+      saveStats(stats);
+      document.getElementById('resEmoji').textContent = '🎉';
+      document.getElementById('resTitle').textContent = `${turns}て（${sec}びょう）で解読成功！`;
+      document.getElementById('resSub').textContent = isNew
+        ? `✨ 最短きろく更新！（${stats.streak}れんしょう中！）`
+        : `これまでの最短：${stats.bestTurns[mode]}て ／ ${stats.streak}れんしょう中！`;
+      launchConfetti();
+    } else {
+      stats.streak = 0;
+      saveStats(stats);
+      document.getElementById('resEmoji').textContent = '🕵️';
+      document.getElementById('resTitle').textContent = 'おしい！タイムアップ';
+      document.getElementById('resSub').textContent = 'もういちど挑戦して暗号を見破ろう！';
+    }
+    updateBestBanner();
+    showScreen(resultScreen);
+  }
+
+  function showScreen(el) {
+    [startScreen, playScreen, resultScreen].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function startGame() {
+    ensureAudio();
+    clearInterval(timerId);
+    const cfg = MODES[mode];
+    secret = generateSecret();
+    guess = Array(cfg.len).fill(null);
+    activeSlot = 0;
+    hintSlot = -1;
+    hintUsed = false;
+    hintBtn.disabled = false;
+    hintBtn.textContent = '🔑 1マスヒント';
+    history = [];
+    memoState = {};
+    startTime = performance.now();
+    timerLabel.textContent = '⏱️ 0s';
+    msgLine.textContent = 'マークをえらんで暗号を予想しよう！';
+    renderHistory();
+    renderSlots();
+    renderPalette();
+    showScreen(playScreen);
+    timerId = setInterval(() => {
+      timerLabel.textContent = `⏱️ ${Math.floor((performance.now() - startTime) / 1000)}s`;
+    }, 500);
+  }
+
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      mode = card.dataset.mode;
+      updateBestBanner();
+    });
+  });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('retryBtn').addEventListener('click', startGame);
+  document.getElementById('homeBtn').addEventListener('click', () => { clearInterval(timerId); showScreen(startScreen); });
+  document.getElementById('quitBtn').addEventListener('click', () => { clearInterval(timerId); showScreen(startScreen); });
+  document.getElementById('clearBtn').addEventListener('click', () => {
+    guess = Array(MODES[mode].len).fill(null);
+    if (hintSlot >= 0) guess[hintSlot] = secret[hintSlot];
+    activeSlot = firstEditableSlot();
+    renderSlots();
+    renderPalette();
+  });
+  hintBtn.addEventListener('click', useHint);
+  judgeBtn.addEventListener('click', handleJudge);
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? '🔇 ミュート' : '🔊 おと';
+  });
+
+  updateBestBanner();
+})();
+</script>
+</body>
+</html>

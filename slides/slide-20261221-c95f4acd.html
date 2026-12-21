@@ -1,0 +1,1806 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google AI Pro 深掘り①「Deep Research ＆ カスタムGem（専用AI係）」徹底活用ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（ブルー×パープル基調）
+       ========================================================================== */
+    :root {
+      --color-primary: #3B68F0;
+      --color-primary-dark: #1A2E66;
+      --color-primary-soft: #EEF3FF;
+      --color-purple: #6D28D9;
+      --color-purple-mid: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-accent: #F59E0B;
+      --color-accent-soft: #FFF7E6;
+      --color-success: #10B981;
+      --color-success-soft: #ECFDF5;
+      --color-bg: #F8F9FE;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #D9E0F5;
+      --color-border-purple: #D8CCFF;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #161A30;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 22% 18%, #292E5C 0%, #13172B 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* 各スライドの基本スタイル */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 20px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(8, 12, 32, 0.5);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(124, 92, 252, 0.1) 0%, rgba(124, 92, 252, 0) 70%);
+      pointer-events: none;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      bottom: -110px;
+      left: -90px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 104, 240, 0.08) 0%, rgba(59, 104, 240, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.purple {
+      background: var(--color-purple-soft);
+      color: #5B21B6;
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #0F6A4A;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 15px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(26, 46, 102, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-purple {
+      border-color: var(--color-border-purple);
+      background: linear-gradient(180deg, #F8F5FF 0%, #FFFFFF 45%);
+    }
+
+    .card-blue {
+      border-color: #C7D7FC;
+      background: linear-gradient(180deg, #F3F7FF 0%, #FFFFFF 45%);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 14.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-purple {
+      background: var(--color-purple-soft);
+      color: #5B21B6;
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #0F6A4A;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(26, 46, 102, 0.05);
+      flex-shrink: 0;
+    }
+
+    .lead-box.purple {
+      border-left-color: var(--color-purple-mid);
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EEF3FF 0%, #F3EFFF 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 13px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.purple {
+      background: linear-gradient(90deg, #F3EFFF 0%, #FAF8FF 100%);
+      border-color: var(--color-purple-mid);
+      color: #4C1D95;
+    }
+
+    .key-banner.navy {
+      background: linear-gradient(90deg, #1A2E66 0%, #4C1D95 100%);
+      border-color: #1A2E66;
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.purple .banner-badge {
+      background: var(--color-purple);
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: #F4F7FF;
+      border: 1px dashed #9EB7FB;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #1E3A8A;
+    }
+
+    .example-box.purple {
+      background: #F7F4FF;
+      border-color: #BEA6FF;
+      color: #4C1D95;
+    }
+
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       表紙スタイル
+       ========================================================================== */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EDF2FF 52%, #F1EBFF 100%);
+      padding: 36px 50px 22px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.18fr 1.02fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1A2E66 0%, #6D28D9 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 37px;
+      line-height: 1.28;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-blue {
+      color: var(--color-primary);
+    }
+
+    .cover-title .accent-purple {
+      color: var(--color-purple);
+    }
+
+    .cover-subtitle {
+      margin: 0 0 18px 0;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--color-border-purple);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 16px 36px rgba(26, 46, 102, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pillar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .pillar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--color-border);
+      background: #FAF9FF;
+    }
+
+    .pillar-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       フロー・ステップ表示
+       ========================================================================== */
+    .flow-3 {
+      display: grid;
+      grid-template-columns: 1fr 28px 1fr 28px 1fr;
+      gap: 6px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--color-primary);
+    }
+
+    /* ==========================================================================
+       スライド6：カスタムGemレシピ コピーボタン＆プレビュー機能
+       ========================================================================== */
+    .gem-recipe-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .copy-recipe-btn {
+      appearance: none;
+      border: 1.5px solid var(--color-purple-mid);
+      background: var(--color-purple-soft);
+      color: #5B21B6;
+      font-family: var(--font-base);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      flex-shrink: 0;
+    }
+
+    .copy-recipe-btn:hover {
+      background: var(--color-purple);
+      color: #FFFFFF;
+    }
+
+    .copy-recipe-btn.copied {
+      background: var(--color-success);
+      border-color: var(--color-success);
+      color: #FFFFFF;
+    }
+
+    .recipe-code {
+      margin-top: auto;
+      background: #F8F7FC;
+      border: 1px solid #DDD6FE;
+      border-radius: 9px;
+      padding: 8px 11px;
+      font-size: 13px;
+      line-height: 1.46;
+      color: #2E1065;
+    }
+
+    /* 比較テーブル */
+    .compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 13.5px;
+    }
+
+    .compare-table th {
+      background: var(--color-primary-dark);
+      color: #FFFFFF;
+      padding: 8px 12px;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .compare-table td {
+      padding: 8px 12px;
+      border-top: 1px solid var(--color-border);
+      line-height: 1.42;
+      vertical-align: top;
+    }
+
+    .compare-table tr:nth-child(even) td {
+      background: #F8FAFF;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 25, 51, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-purple-mid);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: var(--color-purple);
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 発表者メモパネル */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 22, 46, 0.95);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #C4B5FD;
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    /* スライド一覧モーダル */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 17, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-purple-mid);
+      background: #F7F4FF;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-purple);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .copy-recipe-btn {
+        display: none !important;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：Deep Research ＆ カスタムGem（専用AI係）徹底活用ガイド"
+        data-notes="こんにちは。Google AI Pro 深掘りシリーズ第1弾では、Geminiの頭脳パワーを最大限に引き出す2大エース機能『Deep Research（自動リサーチ）』と『カスタムGem（自分専用のAI係）』を徹底解説します。調べ物の時間と、毎回同じお願いを書く手間をまとめて減らす実践ガイドです。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">🚀 Google AI Pro 深掘りシリーズ ①</div>
+            <h1 class="cover-title">
+              <span class="accent-blue">Deep Research</span> ＆<br>
+              <span class="accent-purple">カスタムGem</span><br>
+              （専用AI係）徹底活用ガイド
+            </h1>
+            <p class="cover-subtitle">
+              最新Proモデルの頭脳・100万トークンの記憶力をフル活用！<br>
+              「調べる時間」と「いつもの繰り返し作業」を劇的に自動化しよう。
+            </p>
+            <div class="cover-meta">
+              <div>🧠 <strong>キーワード</strong>：思考モード ／ Deep Research ／ カスタムGem ／ 100万トークン</div>
+              <div>🎯 <strong>ゴール</strong>：自動リサーチの頼み方と、自分専用AI係の設計レシピを持ち帰る</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div style="font-size: 15.5px; font-weight: 800; color: #1A2E66; text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #D9E0F5;">
+              📌 本スライドの4大テーマ
+            </div>
+            <div class="pillar-list">
+              <div class="pillar-item">
+                <div class="pillar-num">1</div>
+                <div>
+                  <strong style="font-size: 15px; color: #1A2E66;">Google AI Proの頭脳パワー全開活用</strong>
+                  <div style="font-size: 13px; color: #4B5563;">最新Proモデル・思考モード・上限4倍・100万トークン超</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #2563EB;">2</div>
+                <div>
+                  <strong style="font-size: 15px; color: #1D4ED8;">Deep Research（自動Web調査レポート）</strong>
+                  <div style="font-size: 13px; color: #4B5563;">数百サイトを自動巡回＆出典リンク付き報告書を生成</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #6D28D9;">3</div>
+                <div>
+                  <strong style="font-size: 15px; color: #5B21B6;">カスタムGem（自分だけの専用AI係）</strong>
+                  <div style="font-size: 13px; color: #4B5563;">作り方4ステップ ＆ コピペで使える設計レシピ4選</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #10B981;">4</div>
+                <div>
+                  <strong style="font-size: 15px; color: #065F46;">100万トークン超大容量との組み合わせワザ</strong>
+                  <div style="font-size: 13px; color: #4B5563;">長時間録音や年間指導計画を丸ごと読み込む実践術</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ Google AI Pro 深掘り①：Deep Research ＆ カスタムGem</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：Google AI Proの頭脳パワーの活かし方
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="Google AI Proの頭脳パワー（Proモデル・思考・上限4倍・100万トークン）"
+        data-notes="まずは土台となる『Google AI Proの頭脳スペック』を押さえましょう。無料版と決定的に違うのはこの4点です。特に『思考モード』と『100万トークン超＝約1,500ページの一気読み』を知っているかどうかで、普段の使いこなしに大きな差がつきます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ 頭脳パワーの基本理解</span>
+          <h2 class="slide-title">Google AI Proの「4大頭脳パワー」をどう活かす？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <!-- パワー1 -->
+            <div class="card card-blue" style="border-left: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 11px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">🧠</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">頭脳 ① ｜ 最新 Pro モデル</div>
+                  <h3 class="card-title">複雑な条件・意図を汲み取る最上位の理解力</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                「学年・時数・配慮事項・地域性」など複数の条件が絡み合う相談でも、抜け漏れなく筋の通った提案を返せます。
+              </p>
+              <div class="example-box">
+                💡 <strong>活かし方</strong>：単元構想・学年行事の雨天時シフト作成・複雑な保護者説明の構成案づくりに！
+              </div>
+            </div>
+
+            <!-- パワー2 -->
+            <div class="card card-purple" style="border-left: 5px solid var(--color-purple);">
+              <div style="display: flex; align-items: center; gap: 11px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #5B21B6;">💭</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">頭脳 ② ｜ 思考モード（Reasoning）</div>
+                  <h3 class="card-title">答える前に「頭の中でじっくり手順を検証」</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                即答するのではなく、思考プロセスを段階的に組み立ててから出力。算数のつまずき分析や論理チェックに圧倒的に強いです。
+              </p>
+              <div class="example-box purple">
+                💡 <strong>活かし方</strong>：テスト問題の難易度バランス確認・時間割パズル・企画書の矛盾チェックに！
+              </div>
+            </div>
+
+            <!-- パワー3 -->
+            <div class="card card-blue" style="border-left: 5px solid #2563EB;">
+              <div style="display: flex; align-items: center; gap: 11px;">
+                <div class="icon-badge" style="background: #DBEAFE; color: #1D4ED8;">⚡</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #1D4ED8;">頭脳 ③ ｜ 利用上限が無料版の約4倍</div>
+                  <h3 class="card-title">試行錯誤を途中で止めずにやり切れる安心感</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                良い教材や文章は「AIとの3〜5回の壁打ち」から生まれます。Pro版なら回数制限を気にせず納得いくまでブラッシュアップ可能！
+              </p>
+              <div class="example-box">
+                💡 <strong>活かし方</strong>：「もう1案出して」「ここを短くして」と会話で何度も磨き上げる作業に最適！
+              </div>
+            </div>
+
+            <!-- パワー4 -->
+            <div class="card card-purple" style="border-left: 5px solid var(--color-purple-mid);">
+              <div style="display: flex; align-items: center; gap: 11px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #5B21B6;">📚</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">頭脳 ④ ｜ 100万トークン超（超大容量記憶）</div>
+                  <h3 class="card-title">PDF約1,500ページ（文庫本10冊分）を一気読み</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                分厚い資料を分割せずに丸ごと添付OK！長い音声録音や動画も、全体を通した文脈を理解したうえで質問に答えます。
+              </p>
+              <div class="example-box purple">
+                💡 <strong>活かし方</strong>：年間指導計画＋学習指導要領＋昨年度記録をまとめて渡して一貫チェック！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ Google AI Proの頭脳パワーの活かし方</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：【Deep Research深掘り】普通の検索とどう違う？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="Deep Research深掘り：普通の検索との違いと3ステップ"
+        data-notes="1つ目のエース機能『Deep Research』です。普通のGoogle検索だと、私たちが何個もタブを開いて、記事を読み比べて、メモ帳にまとめるのに1時間以上かかりますよね。Deep Researchは、その『調べる・読み比べる・報告書にまとめる』という重労働を丸ごと代行してくれます。しかも調査を始める前に『調査計画』を見せてくれるので、方向修正もできます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">02 ｜ Deep Research 深掘り</span>
+          <h2 class="slide-title">普通の検索とどう違う？「自動調査 ➡ 報告書」の3ステップ</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 比較ミニバー -->
+          <div class="grid-2" style="flex-shrink: 0;">
+            <div style="background: #F1F5F9; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 10px 15px; font-size: 14px; line-height: 1.45;">
+              <strong style="color: #475569;">🔎 これまでの検索</strong>：キーワード入力 → 10〜20ページを自分で開いて読む → 広告や古い記事を除いてメモ整理（<strong>30〜90分</strong>）
+            </div>
+            <div style="background: #EEF3FF; border: 2px solid var(--color-primary); border-radius: 12px; padding: 10px 15px; font-size: 14px; line-height: 1.45;">
+              <strong style="color: var(--color-primary-dark);">🚀 Deep Research</strong>：テーマを伝える → AIが数百サイトを巡回＆裏取り → 出典付き本格レポート完成（<strong>待つだけ約3〜5分！</strong>）
+            </div>
+          </div>
+
+          <!-- 3ステップフロー -->
+          <div class="flow-3">
+            <div class="card card-blue" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 13px; font-weight: 800; color: var(--color-primary);">STEP 1 ｜ 計画づくり</div>
+              <h3 class="card-title">📋 調査計画を自動立案</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                テーマを伝えると、いきなり調べ始めず<strong>「この順番でこれらの観点を調べます」と調査計画を提示</strong>してくれます。
+              </p>
+              <div class="example-box">
+                ✏️ <strong>ここが賢い！</strong>：「日本の公立小学校の事例を優先して」と<strong>計画を編集してからスタート</strong>できます！
+              </div>
+            </div>
+
+            <div class="flow-arrow">➡</div>
+
+            <div class="card card-purple" style="border-top: 5px solid var(--color-purple-mid);">
+              <div style="font-size: 13px; font-weight: 800; color: var(--color-purple);">STEP 2 ｜ 自動リサーチ</div>
+              <h3 class="card-title">🌐 数百サイトを自動巡回</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                AIが検索ワードを何度も言い換えながら、公的機関・自治体・専門記事など<strong>数十〜数百のWebページを横断調査</strong>。
+              </p>
+              <div class="example-box purple">
+                ☕ <strong>待ち時間も有効活用</strong>：バックグラウンドで進むので、他の仕事をしている間に調査が完了！
+              </div>
+            </div>
+
+            <div class="flow-arrow">➡</div>
+
+            <div class="card" style="border-top: 5px solid var(--color-success); background: linear-gradient(180deg, #F0FDF7 0%, #FFFFFF 45%);">
+              <div style="font-size: 13px; font-weight: 800; color: #059669;">STEP 3 ｜ 報告書納品</div>
+              <h3 class="card-title" style="color: #065F46;">📑 出典リンク付きレポート</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                見出し・比較表・要約・<strong>参照元のURLリンク一覧</strong>を備えた本格的な調査レポートを自動生成します。
+              </p>
+              <div class="example-box" style="background: #ECFDF5; border-color: #6EE7B7; color: #065F46;">
+                📄 <strong>1クリック出力</strong>：「Googleドキュメントにエクスポート」でそのまま研修資料や配布案に！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">コツ</span>
+            <span>「〇〇を調べて」だけでなく、<strong>「比較表を含めて」「文部科学省など公的情報源を優先して」</strong>と添えるとレポートの質が一段上がります！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ Deep Research 深掘り：普通の検索との違いと3ステップ</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：【Deep Research実践例4選】
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="Deep Research 実践例 4選（学校・教育現場）"
+        data-notes="学校現場で『Deep Researchに任せると本当に助かる！』という4つの実践テーマを紹介します。文科省通知や教育動向の整理、総合・理科の教材研究、修学旅行のバリアフリーや見学先の比較調査、そして先進自治体の取り組みリサーチです。下の青い枠の依頼文をそのまま使ってみてください。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">03 ｜ Deep Research 実践例</span>
+          <h2 class="slide-title">調べ物の時間を9割カット！Deep Research 実践例 4選</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <!-- 実践例1 -->
+            <div class="card" style="border-top: 4px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">🏛️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">実践例 ① ｜ 教育政策・研修準備</div>
+                  <h3 class="card-title">最新の教育動向・文科省通知の比較調査</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.48;">
+                生成AIガイドライン改訂や次期学習指導要領の議論など、複数ページにわたる最新動向を背景・要点・現場への影響で整理。
+              </p>
+              <div class="example-box">
+                💬 <strong>調査オーダー例</strong>：「文科省の生成AI利用ガイドライン最新版について、初版からの変更点と小学校で押さえるべきルールを比較表でまとめて」
+              </div>
+            </div>
+
+            <!-- 実践例2 -->
+            <div class="card" style="border-top: 4px solid var(--color-purple);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-purple-soft); color: #5B21B6;">🔬</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-purple);">実践例 ② ｜ 教材研究</div>
+                  <h3 class="card-title">総合・理科の教材研究バックグラウンド調査</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.48;">
+                SDGs・防災・食品ロス・地域の産業など、教科書に載り切らない最新データや専門家の知見を一気に収集。
+              </p>
+              <div class="example-box purple">
+                💬 <strong>調査オーダー例</strong>：「日本のプラスチックごみ削減の最新統計と、小学生でも取り組める企業・学校のユニークな工夫事例を5つ出典付きで調べて」
+              </div>
+            </div>
+
+            <!-- 実践例3 -->
+            <div class="card" style="border-top: 4px solid var(--color-success);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-success-soft); color: #0F6A4A;">🚌</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #059669;">実践例 ③ ｜ 行事計画・下見準備</div>
+                  <h3 class="card-title">修学旅行・校外学習の行き先・バリアフリー調査</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.48;">
+                複数施設の団体予約条件・大型バス駐車場・雨天代替スポット・車椅子トイレの有無などを一括比較表に！
+              </p>
+              <div class="example-box" style="background: #F0FDF7; border-color: #6EE7B7; color: #065F46;">
+                💬 <strong>調査オーダー例</strong>：「〇〇市の小学校社会科見学候補5施設について、団体料金・所要時間・雨天対応・バリアフリー設備を比較表にまとめて」
+              </div>
+            </div>
+
+            <!-- 実践例4 -->
+            <div class="card" style="border-top: 4px solid var(--color-accent);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45309;">🗺️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">実践例 ④ ｜ 校内研究・先進事例</div>
+                  <h3 class="card-title">地域や自治体の先進事例リサーチ</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.48;">
+                校内研究テーマ（個別最適な学び・不登校支援・ICT活用など）について、全国の先進校や自治体の公開実践を比較調査。
+              </p>
+              <div class="example-box" style="background: #FFFBEB; border-color: #FCD34D; color: #92400E;">
+                💬 <strong>調査オーダー例</strong>：「全国の公立小学校における『自由進度学習』の公開実践事例を6校調査し、導入手順・課題・解決の工夫を整理して」
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ Deep Research 実践例 4選</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：【カスタムGem深掘り】仕組みと作り方4ステップ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="カスタムGem深掘り：専用AI係の仕組みと作り方4ステップ"
+        data-notes="続いて2つ目のエース機能『カスタムGem（ジェム）』です。普段AIを使うたびに『あなたは小学校のベテラン教員です。やさしい日本語で、400字以内で…』と毎回打ち直すのは大変ですよね。カスタムGemは、その『役割・ルール・参考資料』をまるごと保存して、自分だけの専用AI係を何人でも作れる機能です。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">04 ｜ カスタムGem（専用AI係）深掘り</span>
+          <h2 class="slide-title">毎回同じ指示を書く手間ゼロ！「専用AI係」の作り方4ステップ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box purple">
+            <strong>カスタムGemとは？</strong> ➡ 「役割・口調・守ってほしいルール・参考ファイル」を記憶させておける<strong>あなた専用のAIアシスタント</strong>。呼び出したら<strong>素材（メモや原稿）をポンと貼るだけ</strong>で、いつもの理想の形で返してくれます！
+          </div>
+
+          <div class="grid-4" style="flex: 1;">
+            <!-- ステップ1 -->
+            <div class="card card-blue" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 26px; font-weight: 900; color: var(--color-primary); line-height: 1;">STEP 1</div>
+              <h3 class="card-title" style="font-size: 17px;">🏷️ 名前を決める</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                パッと見て何の係かすぐわかる名前をつけます。絵文字を入れると見分けやすい！
+              </p>
+              <div class="example-box">
+                例：<br>「💌 学級通信添削係」<br>「🧭 発問アイデア係」
+              </div>
+            </div>
+
+            <!-- ステップ2 -->
+            <div class="card card-purple" style="border-top: 5px solid var(--color-purple);">
+              <div style="font-size: 26px; font-weight: 900; color: var(--color-purple); line-height: 1;">STEP 2</div>
+              <h3 class="card-title" style="font-size: 17px;">🎭 役割・口調を設定</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                「誰として」「誰に向けて」「どんな雰囲気で」答えてほしいかをカスタム指示に書きます。
+              </p>
+              <div class="example-box purple">
+                例：<br>「小学校教諭として、保護者に温かく伝わる丁寧な言葉づかいで」
+              </div>
+            </div>
+
+            <!-- ステップ3 -->
+            <div class="card card-blue" style="border-top: 5px solid #2563EB;">
+              <div style="font-size: 26px; font-weight: 900; color: #2563EB; line-height: 1;">STEP 3</div>
+              <h3 class="card-title" style="font-size: 17px;">📏 ルール・形式を指定</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                禁止事項・文字数・出力フォーマット（箇条書き／表／3案など）を明確に決めます。
+              </p>
+              <div class="example-box">
+                例：<br>「専門用語は言い換える」「①修正案 ②改善ポイントの順で出力」
+              </div>
+            </div>
+
+            <!-- ステップ4 -->
+            <div class="card card-purple" style="border-top: 5px solid var(--color-purple-mid);">
+              <div style="font-size: 26px; font-weight: 900; color: var(--color-purple-mid); line-height: 1;">STEP 4</div>
+              <h3 class="card-title" style="font-size: 17px;">📎 参考ファイルを添付</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.5;">
+                「知識（ナレッジ）」欄に過去のおたより見本や学年配当漢字表、指導案ひな形を添付可能！
+              </p>
+              <div class="example-box purple">
+                ✨ <strong>超便利！</strong>：<br>毎回アップしなくても「いつもの文体・様式」を自動で真似してくれます！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner purple">
+            <span class="banner-badge">作成の秘訣</span>
+            <span>指示文を自分で長く書くのが面倒なときは、Gem作成画面の<strong>「✨ Geminiで指示を書き換える」ボタン</strong>を押せばプロ仕様の指示文に自動整形されます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ カスタムGem（専用AI係）の仕組みと作り方4ステップ</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：【コピペで使える！カスタムGem設計レシピ4選】（コピー機能内蔵）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="コピペで使える！先生・初心者向けカスタムGem設計レシピ 4選"
+        data-notes="実際に明日からそのまま使えるカスタムGemの設計レシピを4つ用意しました。仕事向けが3つ（学級通信添削係・発問アイデア壁打ち係・学年別漢字チェック係）、そしてプライベートでも楽しさを実感できる『冷蔵庫の時短献立係』が1つです。各カード右上の『コピー』ボタンを押すと、Gem作成画面にそのまま貼り付けられる指示文がコピーできます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">05 ｜ そのまま使えるレシピ（📋 コピーボタン付き！）</span>
+          <h2 class="slide-title">コピペで使える！先生・初心者向けカスタムGem設計レシピ 4選</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <!-- レシピ1 -->
+            <div class="card card-purple">
+              <div class="gem-recipe-header">
+                <h3 class="card-title" style="font-size: 17px; color: #5B21B6;">💌 ① やさしい言葉の学級通信添削係</h3>
+                <button
+                  class="copy-recipe-btn"
+                  type="button"
+                  data-copy-text="あなたは小学校の経験豊富な編集アシスタントです。私が貼る学級通信や保護者向けお知らせの原稿を、温かく誠実で誤解のない日本語に添削してください。【ルール】1.教育専門用語や硬い表現はやさしい言葉に言い換える 2.誤字脱字・日時や持ち物の抜け漏れを指摘する 3.出力は『①添削後の完成案 ②主な改善ポイント（3点以内） ③確認が必要な項目』の順にする。"
+                >📋 指示文をコピー</button>
+              </div>
+              <div class="recipe-code">
+                <strong>役割</strong>：小学校の編集アシスタント ／ <strong>ルール</strong>：①専門用語をやさしい言葉に言い換え ②誤字脱字・持ち物漏れ指摘 ③「完成案・改善点3つ・確認項目」の順で出力。<br>
+                <span style="color: #6D28D9; font-weight: 700;">📎 知識添付おすすめ</span>：過去のお気に入り学級通信（PDF/Doc）1〜2枚
+              </div>
+            </div>
+
+            <!-- レシピ2 -->
+            <div class="card card-blue">
+              <div class="gem-recipe-header">
+                <h3 class="card-title" style="font-size: 17px;">🧭 ② 単元計画・発問アイデア壁打ち係</h3>
+                <button
+                  class="copy-recipe-btn"
+                  type="button"
+                  data-copy-text="あなたは小学校の授業研究パートナーです。私が教科・学年・単元名を伝えたら、子どもが『えっ、なんで？』『やってみたい！』と身を乗り出す導入アイデアと発問案を一緒に考えてください。【ルール】1.導入案を3パターン（生活密着・驚き発見・クイズ体験）提案する 2.予想される児童の反応とつまずきも併記する 3.押し付けず『どの方向を深掘りしますか？』と最後に1つ質問して壁打ちを続ける。"
+                >📋 指示文をコピー</button>
+              </div>
+              <div class="recipe-code" style="background: #F4F7FF; border-color: #BFDBFE; color: #1E3A8A;">
+                <strong>役割</strong>：授業研究パートナー ／ <strong>ルール</strong>：①導入3案（生活密着・驚き・クイズ）を提案 ②児童の予想反応＆つまずきを併記 ③最後に1つ問いかけて壁打ちを継続。<br>
+                <span style="color: #2563EB; font-weight: 700;">📎 知識添付おすすめ</span>：学習指導要領の目標抜粋・学校の指導案フォーマット
+              </div>
+            </div>
+
+            <!-- レシピ3 -->
+            <div class="card card-blue">
+              <div class="gem-recipe-header">
+                <h3 class="card-title" style="font-size: 17px;">🔤 ③ 学年別漢字チェック＆ふりがな変換係</h3>
+                <button
+                  class="copy-recipe-btn"
+                  type="button"
+                  data-copy-text="あなたは小学校の国語教材チェック係です。私が『対象学年（例：小学3年生）』と文章を渡したら、文部科学省の学年別漢字配当表に基づきチェックしてください。【ルール】1.対象学年より上の未習漢字をリストアップする 2.未習漢字すべてに『漢字（ふりがな）』を付けた文章を出力する 3.一文が長すぎる箇所は小学生が読みやすい長さに分割したリライト案も添える。"
+                >📋 指示文をコピー</button>
+              </div>
+              <div class="recipe-code" style="background: #F4F7FF; border-color: #BFDBFE; color: #1E3A8A;">
+                <strong>役割</strong>：国語教材チェック係 ／ <strong>ルール</strong>：①対象学年の未習漢字を抽出 ②未習漢字に「漢字（ふりがな）」を付与 ③長い一文を読みやすく区切った案も併記。<br>
+                <span style="color: #2563EB; font-weight: 700;">💡 使いどき</span>：テスト問題・ワークシート・学級掲示・子ども向けスライド校正に！
+              </div>
+            </div>
+
+            <!-- レシピ4 -->
+            <div class="card card-purple">
+              <div class="gem-recipe-header">
+                <h3 class="card-title" style="font-size: 17px; color: #5B21B6;">🍳 ④ 冷蔵庫の食材で時短献立係（生活編）</h3>
+                <button
+                  class="copy-recipe-btn"
+                  type="button"
+                  data-copy-text="あなたは忙しい先生と家族を支える時短料理研究家です。私が冷蔵庫にある食材や写真を送ったら、洗い物が少なく20分以内で作れる夕食メニューを3案提案してください。【ルール】1.特殊な調味料は使わず家庭の基本調味料で作れること 2.各案に『所要時間・主な手順3ステップ・子ども向けアレンジ』を簡潔に書く 3.足りない食材が最小限になるように工夫する。"
+                >📋 指示文をコピー</button>
+              </div>
+              <div class="recipe-code">
+                <strong>役割</strong>：時短料理研究家 ／ <strong>ルール</strong>：①20分以内＆洗い物少なめで3案提案 ②基本調味料のみ使用 ③「所要時間・手順3ステップ・子ども向けアレンジ」で出力。<br>
+                <span style="color: #6D28D9; font-weight: 700;">📱 スマホワザ</span>：冷蔵庫の中をスマホで撮ってそのまま送信するだけでOK！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ コピペで使える！カスタムGem設計レシピ 4選</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：100万トークン（超大容量コンテキスト）との組み合わせワザ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="100万トークン（超大容量コンテキスト）との組み合わせワザ"
+        data-notes="ここで、Google AI Proならではの『100万トークン超』という超大容量記憶を、カスタムGemや通常チャットと組み合わせる上級ワザを紹介します。分厚い年間指導計画や1時間の会議録音など『これまでAIに入りきらなかった大きな素材』を丸ごと渡すことで、全体を見渡した高度な整理が可能になります。下の使い分け表も参考にしてください。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">06 ｜ 超大容量コンテキスト活用</span>
+          <h2 class="slide-title">100万トークン（約1,500ページ一気読み）との組み合わせワザ</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card card-blue" style="border-top: 4px solid var(--color-primary);">
+              <h3 class="card-title" style="font-size: 16.5px;">🎙️ ワザ①：長時間の会議録音</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                1時間以上の研修会・研究協議の音声ファイルを丸ごと添付し、<strong>議事録＋決定事項＋次回までの宿題リスト</strong>を一発抽出！
+              </p>
+            </div>
+            <div class="card card-purple" style="border-top: 4px solid var(--color-purple);">
+              <h3 class="card-title" style="font-size: 16.5px; color: #5B21B6;">📅 ワザ②：年間指導計画の横断チェック</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                国語・社会・総合など複数教科の年間指導計画PDFを一括投入し、<strong>教科横断（カリキュラム・マネジメント）</strong>できる時期を発見！
+              </p>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--color-success); background: linear-gradient(180deg, #F0FDF7 0%, #FFFFFF 45%);">
+              <h3 class="card-title" style="font-size: 16.5px; color: #065F46;">💎 ワザ③：Gem × 大容量資料</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">
+                「授業研究Gem」に指導書や校内研究紀要を丸ごと渡して、<strong>本校の研究テーマに沿った本時案</strong>を一貫して作成！
+              </p>
+            </div>
+          </div>
+
+          <!-- 3大機能の使い分け早見表 -->
+          <div>
+            <div style="font-size: 14px; font-weight: 800; color: var(--color-primary-dark); margin-bottom: 6px;">
+              🧭 迷ったらここを見る！「Deep Research ／ カスタムGem ／ 100万トークン ／ Notebook」使い分け早見表
+            </div>
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th style="width: 22%;">機能</th>
+                  <th style="width: 28%;">得意なこと</th>
+                  <th style="width: 50%;">こんなときに選ぶ！</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>🌐 Deep Research</strong></td>
+                  <td>外部Webの徹底調査＆比較</td>
+                  <td>最新動向・文科省通知・他校事例・見学先の比較レポートを作りたいとき</td>
+                </tr>
+                <tr>
+                  <td><strong>💎 カスタムGem</strong></td>
+                  <td>定型作業のルール化・自動化</td>
+                  <td>毎週のおたより添削・発問出し・漢字チェックなど「いつもの作業」を1クリック化したいとき</td>
+                </tr>
+                <tr>
+                  <td><strong>📚 100万トークン</strong></td>
+                  <td>超長文・長時間音声の一括処理</td>
+                  <td>1時間の会議録音や分厚い年間計画・複数資料を「1回のチャット」で横断分析したいとき</td>
+                </tr>
+                <tr>
+                  <td><strong>📓 Gemini Notebook</strong></td>
+                  <td>手元資料だけの厳密な根拠検索</td>
+                  <td>出典番号で原文確認したい規定・指導書や、音声概要（ラジオ解説）を作りたいとき</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ 100万トークン（超大容量コンテキスト）との組み合わせワザ</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：まとめ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="まとめ：調べる時間を削り、いつもの作業を自動化しよう"
+        data-notes="まとめです。Google AI Proの頭脳パワーは、単なる質問チャットで使うだけではもったいない！『Deep Researchで調べる時間を削る』そして『カスタムGemでいつもの作業を自動化する』。この2つを習慣にするだけで、毎週数時間のゆとりが生まれます。ぜひ今日、まず1つ目のマイGemを作ってみてください。"
+      >
+        <header class="slide-header">
+          <span class="section-pill purple">07 ｜ まとめ ＆ 今日からのチャレンジ</span>
+          <h2 class="slide-title">調べる時間を削り、いつもの作業を自動化しよう！</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：2大機能の総括 -->
+            <div class="card card-blue" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title" style="font-size: 20px;">🌐 Deep Research で「調べる時間」を削る</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li><span class="bullet-icon bullet-blue">✓</span><div>「調査計画」を確認・修正してからスタートするのが成功のコツ</div></li>
+                <li><span class="bullet-icon bullet-blue">✓</span><div>数百サイトの情報を<strong>出典リンク付き＆比較表</strong>で自動レポート化</div></li>
+                <li><span class="bullet-icon bullet-blue">✓</span><div>完成レポートは1クリックでGoogleドキュメントへ出力し即活用！</div></li>
+              </ul>
+              <div class="example-box">
+                🎯 <strong>今週のミニ目標</strong>：次の単元研究や校外学習の調べ物を1回だけDeep Researchに頼んでみる！
+              </div>
+            </div>
+
+            <!-- 右：カスタムGemの総括 -->
+            <div class="card card-purple" style="border-top: 6px solid var(--color-purple);">
+              <h3 class="card-title" style="font-size: 20px; color: #5B21B6;">💎 カスタムGem で「いつもの作業」を自動化</h3>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li><span class="bullet-icon bullet-purple">✓</span><div><strong>名前・役割・ルール・参考ファイル</strong>の4ステップで専用AI係が完成</div></li>
+                <li><span class="bullet-icon bullet-purple">✓</span><div>一度作れば、次からは素材をポンと貼るだけで理想の仕上がり</div></li>
+                <li><span class="bullet-icon bullet-purple">✓</span><div>使ってみてズレたら指示文を1行直すだけで、どんどん賢く育つ！</div></li>
+              </ul>
+              <div class="example-box purple">
+                🎯 <strong>今週のミニ目標</strong>：スライド6のレシピから1つコピーして「マイGem 1号」を作ってみる！
+              </div>
+            </div>
+          </div>
+
+          <!-- 安全利用メモ -->
+          <div style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 10px 16px; font-size: 13.8px; color: #334155; display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+            <span style="padding: 3px 10px; border-radius: 7px; background: #1A2E66; color: #FFFFFF; font-size: 12px; font-weight: 800; flex-shrink: 0;">🔒 安心運用の鉄則</span>
+            <span>Deep Researchの数値・最新ルールは<strong>必ず出典リンクを開いて確認</strong>しましょう。カスタムGemにも児童の氏名などの個人情報は入れずに使えば安心です。</span>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">Next Step</span>
+            <span>頭脳パワーを使いこなしたら、次は<strong>「プロンプト（頼み方）実践ドリル」</strong>で、AIの答えの質をさらに10倍引き上げよう！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ：Deep Research ＆ カスタムGem 徹底活用</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+      const copyRecipeButtons = Array.from(document.querySelectorAll(".copy-recipe-btn"));
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        /* 発表者メモを更新 */
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        /* 一覧モーダルのハイライト更新 */
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      /**
+       * テキストをクリップボードへコピーする（オフライン・ローカルファイル環境フォールバック対応）
+       * @param {string} text - コピーする文字列
+       * @param {HTMLButtonElement} buttonElement - 状態表示を更新するボタン
+       */
+      function copyPromptText(text, buttonElement) {
+        const originalLabel = "📋 指示文をコピー";
+        const onCopySuccess = function () {
+          buttonElement.textContent = "✅ コピー完了！";
+          buttonElement.classList.add("copied");
+          window.setTimeout(function () {
+            buttonElement.textContent = originalLabel;
+            buttonElement.classList.remove("copied");
+          }, 1800);
+        };
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(onCopySuccess).catch(function () {
+            fallbackCopy(text, onCopySuccess);
+          });
+        } else {
+          fallbackCopy(text, onCopySuccess);
+        }
+      }
+
+      /**
+       * textareaを使ったクリップボードコピーのフォールバック処理
+       * @param {string} text - コピーする文字列
+       * @param {Function} callback - 成功時コールバック
+       */
+      function fallbackCopy(text, callback) {
+        const helperArea = document.createElement("textarea");
+        helperArea.value = text;
+        helperArea.style.position = "fixed";
+        helperArea.style.opacity = "0";
+        document.body.appendChild(helperArea);
+        helperArea.select();
+        try {
+          document.execCommand("copy");
+          callback();
+        } catch (error) {
+          /* コピー不可環境では無視 */
+        }
+        document.body.removeChild(helperArea);
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /**
+       * 発表者メモの表示／非表示を切り替える
+       */
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      /**
+       * スライド一覧モーダルの表示／非表示を切り替える
+       */
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      /**
+       * 全画面表示を切り替える
+       */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {
+            /* ブラウザ制限時は無視 */
+          });
+        } else {
+          document.exitFullscreen().catch(function () {
+            /* 終了失敗時は無視 */
+          });
+        }
+      }
+
+      /* ボタンイベント登録 */
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      copyRecipeButtons.forEach(function (buttonElement) {
+        buttonElement.addEventListener("click", function () {
+          const promptText = buttonElement.getAttribute("data-copy-text") || "";
+          copyPromptText(promptText, buttonElement);
+        });
+      });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        const isInteractiveButton = event.target && event.target.closest(".copy-recipe-btn");
+        if (event.key === " " && isInteractiveButton) {
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* タッチスワイプ操作（iPad等向け） */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        updateStageScale();
+      });
+
+      /* 初期化 */
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

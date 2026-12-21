@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>瞬間スキャングリッド｜脳トレアプリ</title>
+<style>
+  :root {
+    --ink: #0f172a;
+    --muted: #64748b;
+    --accent: #0d9488;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #ccfbf1 0%, #f8fafc 55%, #e0f2fe 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+  .app {
+    position: relative;
+    width: 100%;
+    max-width: 680px;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 14px 32px rgba(15, 118, 110, 0.15);
+    padding: 18px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-self: flex-start;
+    overflow: hidden;
+  }
+  canvas.confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  header h1 { margin: 0; font-size: clamp(1.15rem, 3.8vw, 1.5rem); color: #115e59; }
+  header p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .icon-btn {
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .screen { display: none; flex-direction: column; gap: 14px; }
+  .screen.active { display: flex; }
+
+  .best-pill {
+    display: inline-block;
+    background: #ccfbf1;
+    color: #115e59;
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .mode-card {
+    border: 3px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 11px 13px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .mode-card.selected { border-color: var(--accent); background: #f0fdfa; }
+  .mode-card .name { font-weight: 900; font-size: 0.95rem; color: #134e4a; }
+  .mode-card .sub { font-size: 0.75rem; color: var(--muted); margin-top: 3px; line-height: 1.35; }
+
+  .toggle-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+  .toggle-chip {
+    border: 2px solid #cbd5e1;
+    background: #f8fafc;
+    border-radius: 999px;
+    padding: 7px 14px;
+    font-size: 0.82rem;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--ink);
+  }
+  .toggle-chip.on { border-color: #0d9488; background: #ccfbf1; color: #115e59; }
+
+  .primary-btn {
+    border: none;
+    border-radius: 18px;
+    padding: 15px 24px;
+    background: linear-gradient(135deg, #0d9488, #14b8a6);
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #115e59;
+  }
+  .primary-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #115e59; }
+  .sub-btn {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .hud {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 0.8fr;
+    gap: 10px;
+  }
+  .stat {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 8px;
+    text-align: center;
+  }
+  .stat.target-box { background: #0f172a; border-color: #0f172a; color: #fff; }
+  .stat.target-box .label { color: #5eead4; }
+  .stat .label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+  .stat .val { font-size: 1.25rem; font-weight: 900; }
+
+  .sub-rule {
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #0f766e;
+    background: #f0fdfa;
+    border: 2px solid #99f6e4;
+    border-radius: 12px;
+    padding: 6px 10px;
+  }
+
+  .progress-bar { height: 10px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #0d9488, #2dd4bf); transition: width 0.15s; }
+
+  .board-wrap { position: relative; width: 100%; max-width: 440px; margin: 0 auto; }
+  .grid-board { display: grid; gap: 8px; width: 100%; }
+  .cell-btn {
+    aspect-ratio: 1 / 1;
+    border: 3px solid #cbd5e1;
+    background: #ffffff;
+    border-radius: 16px;
+    font-size: clamp(1.15rem, 4.4vw, 1.7rem);
+    font-weight: 900;
+    color: var(--ink);
+    cursor: pointer;
+    box-shadow: 0 4px 0 #cbd5e1;
+    transition: transform 0.08s, background 0.12s, opacity 0.15s;
+  }
+  .cell-btn:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 1px 0 #cbd5e1; }
+  .cell-btn.done { background: #ccfbf1; border-color: #5eead4; color: #0f766e; opacity: 0.28; box-shadow: none; cursor: default; }
+  .cell-btn.wrong { background: #fee2e2; border-color: #ef4444; animation: shake 0.25s ease; }
+  .cell-btn.hint-glow { box-shadow: 0 0 0 4px #fbbf24, 0 4px 0 #d97706; border-color: #f59e0b; }
+  .cell-btn.blue-num { color: #2563eb; background: #eff6ff; border-color: #93c5fd; }
+  .cell-btn.red-num { color: #dc2626; background: #fef2f2; border-color: #fca5a5; }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 30%{transform:translateX(-6px);} 70%{transform:translateX(6px);} }
+
+  .cd-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.88);
+    border-radius: 20px;
+    color: #5eead4;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 3.4rem;
+    font-weight: 900;
+    z-index: 6;
+  }
+  .cd-overlay.show { display: flex; }
+
+  .result-box {
+    background: #f0fdfa;
+    border: 2px solid #99f6e4;
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+  }
+  .rank-pill {
+    display: inline-block;
+    background: linear-gradient(135deg, #0d9488, #0284c7);
+    color: #fff;
+    font-size: 1.5rem;
+    font-weight: 900;
+    padding: 6px 22px;
+    border-radius: 999px;
+    margin-bottom: 6px;
+  }
+  .row-actions { display: flex; gap: 10px; }
+  .row-actions > button { flex: 1; }
+  @media (max-width: 480px) {
+    .mode-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="appBox" class="app">
+  <canvas id="confettiCanvas" class="confetti"></canvas>
+  <header>
+    <div>
+      <h1>⚡ 瞬間スキャングリッド</h1>
+      <p>とびとびの大きい数字から、じゅんばんに素早く見つけよう！</p>
+    </div>
+    <button id="muteBtn" class="icon-btn" type="button">🔊 おと</button>
+  </header>
+
+  <section id="startScreen" class="screen active">
+    <div style="text-align:center;">
+      <span id="bestBanner" class="best-pill">🏆 ベストタイム：まだないよ</span>
+    </div>
+    <div class="mode-grid">
+      <button type="button" class="mode-card selected" data-mode="asc16">
+        <div class="name">🌟 4×4 小さいじゅん（1〜60）</div>
+        <div class="sub">16個から小さい順に12個タップ！（4個はえらばれないダミー）</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="asc25">
+        <div class="name">🔥 5×5 チャレンジ（1〜99）</div>
+        <div class="sub">25個から小さい順に18個タップ！（7個はえらばれないダミー）</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="desc16">
+        <div class="name">🔄 大きいじゅん（60→1）</div>
+        <div class="sub">16個から大きい順に12個タップ！（4個はのこるよ）</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="even12">
+        <div class="name">✌️ ぐうすう だけ（2〜80）</div>
+        <div class="sub">ぐうすうを小さい順に10個！（きすう＆大きい数はダミー）</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="blue12">
+        <div class="name">🔵 あおい数字だけ（1〜80）</div>
+        <div class="sub">赤いダミーを避けて青い数字を小さい順に10個！</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="kana16">
+        <div class="name">🇯🇵 ひらがな（あ〜ん）</div>
+        <div class="sub">46もじから16個出現！五十音順に12個タップ！</div>
+      </button>
+    </div>
+    <div class="toggle-row">
+      <button id="showNextBtn" type="button" class="toggle-chip on">🎯 つぎの数字を表示：ON</button>
+      <button id="hintModeBtn" type="button" class="toggle-chip">💡 3秒後ゆるヒント：OFF</button>
+    </div>
+    <button id="startBtn" type="button" class="primary-btn">スキャン開始！</button>
+  </section>
+
+  <section id="playScreen" class="screen">
+    <div class="hud">
+      <div class="stat target-box">
+        <div class="label" id="targetLabel">つぎのターゲット</div>
+        <div class="val" id="nextTargetVal">1</div>
+      </div>
+      <div class="stat">
+        <div class="label">タイム</div>
+        <div class="val" id="timeVal">0.00s</div>
+      </div>
+      <div class="stat">
+        <div class="label">ミス</div>
+        <div class="val" id="missVal">0</div>
+      </div>
+    </div>
+
+    <div id="subRule" class="sub-rule">のこり 12個（えらばれないダミーもまざっているよ！）</div>
+    <div class="progress-bar"><div id="progressFill" class="progress-fill"></div></div>
+
+    <div class="board-wrap">
+      <div id="gridBoard" class="grid-board"></div>
+      <div id="cdOverlay" class="cd-overlay">3</div>
+    </div>
+
+    <div style="text-align:right;">
+      <button id="quitBtn" type="button" class="icon-btn">🏠 もどる</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen">
+    <div class="result-box">
+      <div id="resRank" class="rank-pill">ランク A</div>
+      <h2 id="resTitle" style="margin:6px 0;">スキャンかんりょう！</h2>
+      <div id="resRecord" style="color:#0f766e;font-weight:900;min-height:1.4em;"></div>
+      <div class="hud" style="grid-template-columns:repeat(2,1fr);margin-top:14px;">
+        <div class="stat">
+          <div class="label">クリアタイム</div>
+          <div class="val" id="resTime">0.00s</div>
+        </div>
+        <div class="stat">
+          <div class="label">ミス回数</div>
+          <div class="val" id="resMiss">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button id="retryBtn" type="button" class="primary-btn">もういちど！</button>
+      <button id="homeBtn" type="button" class="sub-btn">タイトルへ</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'bt_scangrid_stats_v3';
+  const KANA_ALL = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん'.split('');
+
+  let mode = 'asc16';
+  let showNextTarget = true;
+  let softHint = false;
+  let sequence = [];
+  let cellButtons = [];
+  let seqIndex = 0, misses = 0, startTime = 0, penaltyMs = 0;
+  let rafId = null, cdTimer = null, hintTimer = null;
+  let running = false, muted = false, audioCtx = null;
+
+  const appBox = document.getElementById('appBox');
+  const confettiCanvas = document.getElementById('confettiCanvas');
+  const startScreen = document.getElementById('startScreen');
+  const playScreen = document.getElementById('playScreen');
+  const resultScreen = document.getElementById('resultScreen');
+  const bestBanner = document.getElementById('bestBanner');
+  const targetLabel = document.getElementById('targetLabel');
+  const nextTargetVal = document.getElementById('nextTargetVal');
+  const subRule = document.getElementById('subRule');
+  const timeVal = document.getElementById('timeVal');
+  const missVal = document.getElementById('missVal');
+  const progressFill = document.getElementById('progressFill');
+  const gridBoard = document.getElementById('gridBoard');
+  const cdOverlay = document.getElementById('cdOverlay');
+  const showNextBtn = document.getElementById('showNextBtn');
+  const hintModeBtn = document.getElementById('hintModeBtn');
+  const muteBtn = document.getElementById('muteBtn');
+
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveStats(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function updateBestBanner() {
+    const s = loadStats();
+    bestBanner.textContent = s[mode]
+      ? `🏆 ベストタイム：${s[mode].toFixed(2)}びょう`
+      : '🏆 ベストタイム：まだないよ';
+  }
+
+  function launchConfetti() {
+    const ctx = confettiCanvas.getContext('2d');
+    const w = confettiCanvas.width = appBox.clientWidth;
+    const h = confettiCanvas.height = appBox.clientHeight;
+    const parts = Array.from({ length: 50 }, () => ({
+      x: Math.random() * w, y: -10 - Math.random() * 50,
+      vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 3.5,
+      size: 6 + Math.random() * 6, rot: Math.random() * 360, vr: (Math.random() - 0.5) * 10,
+      color: ['#0d9488','#2563eb','#f59e0b','#16a34a','#ec4899'][Math.floor(Math.random()*5)]
+    }));
+    let frames = 0;
+    function step() {
+      ctx.clearRect(0, 0, w, h);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      if (++frames < 90) requestAnimationFrame(step);
+      else ctx.clearRect(0, 0, w, h);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq, dur, type = 'triangle') {
+    if (muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.13, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+
+  function shuffle(arr) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function pickUniqueNums(min, max, count, predicate = () => true) {
+    const pool = [];
+    for (let v = min; v <= max; v++) if (predicate(v)) pool.push(v);
+    return shuffle(pool).slice(0, count);
+  }
+
+  function clearHintGlow() {
+    clearTimeout(hintTimer);
+    cellButtons.forEach(b => b.el.classList.remove('hint-glow'));
+  }
+
+  function scheduleSoftHint() {
+    clearHintGlow();
+    if (!softHint || !running) return;
+    const expected = sequence[seqIndex];
+    if (!expected) return;
+    hintTimer = setTimeout(() => {
+      const match = cellButtons.find(b => b.tile.val === expected.val && b.tile.color === expected.color);
+      if (match) match.el.classList.add('hint-glow');
+    }, 3000);
+  }
+
+  function buildBoard() {
+    let cols = 4;
+    let tiles = [];
+    if (mode === 'asc16') {
+      cols = 4;
+      const picked = pickUniqueNums(1, 60, 16).sort((a, b) => a - b);
+      tiles = shuffle(picked.map(v => ({ val: v, color: 'normal' })));
+      // Only smallest 12 are selected during the game; largest 4 remain unselected!
+      sequence = picked.slice(0, 12).map(v => ({ val: v, color: 'normal' }));
+    } else if (mode === 'asc25') {
+      cols = 5;
+      const picked = pickUniqueNums(1, 99, 25).sort((a, b) => a - b);
+      tiles = shuffle(picked.map(v => ({ val: v, color: 'normal' })));
+      // Only smallest 18 are selected; 7 remain unselected!
+      sequence = picked.slice(0, 18).map(v => ({ val: v, color: 'normal' }));
+    } else if (mode === 'desc16') {
+      cols = 4;
+      const picked = pickUniqueNums(1, 60, 16).sort((a, b) => b - a);
+      tiles = shuffle(picked.map(v => ({ val: v, color: 'normal' })));
+      // Largest 12 are selected in descending order; smallest 4 remain unselected!
+      sequence = picked.slice(0, 12).map(v => ({ val: v, color: 'normal' }));
+    } else if (mode === 'even12') {
+      cols = 4;
+      const evens = pickUniqueNums(2, 80, 12, v => v % 2 === 0).sort((a, b) => a - b);
+      const odds = pickUniqueNums(1, 79, 4, v => v % 2 === 1);
+      tiles = shuffle([
+        ...evens.map(v => ({ val: v, color: 'normal' })),
+        ...odds.map(v => ({ val: v, color: 'normal' }))
+      ]);
+      // Tap smallest 10 even numbers; 2 largest evens + 4 odds remain unselected!
+      sequence = evens.slice(0, 10).map(v => ({ val: v, color: 'normal' }));
+    } else if (mode === 'kana16') {
+      cols = 4;
+      const indices = pickUniqueNums(0, KANA_ALL.length - 1, 16).sort((a, b) => a - b);
+      const picked = indices.map(i => KANA_ALL[i]);
+      tiles = shuffle(picked.map(ch => ({ val: ch, color: 'normal' })));
+      sequence = picked.slice(0, 12).map(ch => ({ val: ch, color: 'normal' }));
+    } else {
+      cols = 4;
+      const blues = pickUniqueNums(1, 80, 12).sort((a, b) => a - b);
+      const reds = pickUniqueNums(1, 80, 4, v => !blues.includes(v));
+      tiles = shuffle([
+        ...blues.map(v => ({ val: v, color: 'blue' })),
+        ...reds.map(v => ({ val: v, color: 'red' }))
+      ]);
+      sequence = blues.slice(0, 10).map(v => ({ val: v, color: 'blue' }));
+    }
+
+    gridBoard.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    gridBoard.innerHTML = '';
+    cellButtons = [];
+
+    tiles.forEach(tile => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'cell-btn' + (tile.color === 'blue' ? ' blue-num' : tile.color === 'red' ? ' red-num' : '');
+      btn.textContent = tile.val;
+      btn.addEventListener('click', () => handleTap(btn, tile));
+      gridBoard.appendChild(btn);
+      cellButtons.push({ el: btn, tile });
+    });
+
+    updateTargetUI();
+  }
+
+  function updateTargetUI() {
+    const t = sequence[seqIndex];
+    if (!t) return;
+    const rem = sequence.length - seqIndex;
+    subRule.textContent = `のこり ${rem}個（盤面にはえらばれない数字ものこるよ！）`;
+    if (showNextTarget) {
+      targetLabel.textContent = 'つぎのターゲット';
+      nextTargetVal.textContent = t.color === 'blue' ? `🔵 ${t.val}` : `${t.val}`;
+    } else {
+      targetLabel.textContent = '自分でさがせ！';
+      if (mode === 'desc16') nextTargetVal.textContent = 'いちばん大きい数';
+      else if (mode === 'even12') nextTargetVal.textContent = '最小のぐうすう';
+      else if (mode === 'blue12') nextTargetVal.textContent = '最小の🔵青い数';
+      else if (mode === 'kana16') nextTargetVal.textContent = '五十音でいちばん先';
+      else nextTargetVal.textContent = 'いちばん小さい数';
+    }
+    progressFill.style.width = `${Math.round((seqIndex / sequence.length) * 100)}%`;
+  }
+
+  function handleTap(btn, tile) {
+    if (!running || btn.disabled) return;
+    const expected = sequence[seqIndex];
+    if (tile.val === expected.val && tile.color === expected.color) {
+      clearHintGlow();
+      btn.classList.add('done');
+      btn.disabled = true;
+      seqIndex++;
+      beep(460 + seqIndex * 22, 0.06);
+      if (seqIndex >= sequence.length) {
+        progressFill.style.width = '100%';
+        finishGame();
+      } else {
+        updateTargetUI();
+        scheduleSoftHint();
+      }
+    } else {
+      misses++;
+      penaltyMs += 500;
+      missVal.textContent = misses;
+      btn.classList.remove('wrong');
+      void btn.offsetWidth;
+      btn.classList.add('wrong');
+      beep(190, 0.14, 'sawtooth');
+    }
+  }
+
+  function tick() {
+    if (!running) return;
+    const sec = (performance.now() - startTime + penaltyMs) / 1000;
+    timeVal.textContent = `${sec.toFixed(2)}s`;
+    rafId = requestAnimationFrame(tick);
+  }
+
+  function showScreen(el) {
+    [startScreen, playScreen, resultScreen].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function startGame() {
+    ensureAudio();
+    cancelAnimationFrame(rafId);
+    clearInterval(cdTimer);
+    clearHintGlow();
+
+    seqIndex = 0; misses = 0; penaltyMs = 0; running = false;
+    missVal.textContent = '0';
+    timeVal.textContent = '0.00s';
+    buildBoard();
+    showScreen(playScreen);
+
+    let n = 3;
+    cdOverlay.textContent = n;
+    cdOverlay.classList.add('show');
+    beep(440, 0.08);
+    cdTimer = setInterval(() => {
+      n--;
+      if (n > 0) {
+        cdOverlay.textContent = n;
+        beep(440, 0.08);
+      } else {
+        clearInterval(cdTimer);
+        cdOverlay.classList.remove('show');
+        beep(880, 0.12);
+        running = true;
+        startTime = performance.now();
+        scheduleSoftHint();
+        rafId = requestAnimationFrame(tick);
+      }
+    }, 600);
+  }
+
+  function finishGame() {
+    running = false;
+    cancelAnimationFrame(rafId);
+    clearHintGlow();
+    const totalSec = (performance.now() - startTime + penaltyMs) / 1000;
+    beep(659, 0.09);
+    setTimeout(() => beep(880, 0.16), 90);
+
+    const sLimit = mode === 'asc25' ? 24 : 14;
+    const aLimit = mode === 'asc25' ? 35 : 21;
+    const rank = totalSec <= sLimit ? 'S' : totalSec <= aLimit ? 'A' : 'B';
+
+    document.getElementById('resRank').textContent = `ランク ${rank}`;
+    document.getElementById('resTime').textContent = `${totalSec.toFixed(2)}s`;
+    document.getElementById('resMiss').textContent = `${misses}かい`;
+
+    const stats = loadStats();
+    const prev = stats[mode];
+    const isNew = !prev || totalSec < prev;
+    if (isNew) {
+      stats[mode] = totalSec;
+      saveStats(stats);
+    }
+    const diffText = prev && isNew ? `（前回より -${(prev - totalSec).toFixed(2)}s！）` : '';
+    document.getElementById('resRecord').textContent = isNew
+      ? `🎉 自己ベスト更新！${diffText}`
+      : `自己ベスト：${prev.toFixed(2)}s（あと +${(totalSec - prev).toFixed(2)}s）`;
+
+    updateBestBanner();
+    showScreen(resultScreen);
+    if (isNew || rank === 'S') launchConfetti();
+  }
+
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      mode = card.dataset.mode;
+      updateBestBanner();
+    });
+  });
+  showNextBtn.addEventListener('click', () => {
+    showNextTarget = !showNextTarget;
+    showNextBtn.classList.toggle('on', showNextTarget);
+    showNextBtn.textContent = showNextTarget ? '🎯 つぎの数字を表示：ON' : '🎯 つぎの数字を表示：OFF（自分で探す！）';
+  });
+  hintModeBtn.addEventListener('click', () => {
+    softHint = !softHint;
+    hintModeBtn.classList.toggle('on', softHint);
+    hintModeBtn.textContent = softHint ? '💡 3秒後ゆるヒント：ON' : '💡 3秒後ゆるヒント：OFF';
+  });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('retryBtn').addEventListener('click', startGame);
+  document.getElementById('homeBtn').addEventListener('click', () => showScreen(startScreen));
+  document.getElementById('quitBtn').addEventListener('click', () => {
+    running = false;
+    cancelAnimationFrame(rafId);
+    clearInterval(cdTimer);
+    clearHintGlow();
+    showScreen(startScreen);
+  });
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? '🔇 ミュート' : '🔊 おと';
+  });
+
+  updateBestBanner();
+})();
+</script>
+</body>
+</html>

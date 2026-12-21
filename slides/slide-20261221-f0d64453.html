@@ -1,0 +1,1967 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google AI Pro 深掘り②「Gemini Notebook（旧NotebookLM）＆ Google Workspace連携」徹底活用ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（オレンジ×ブルー基調）
+       ========================================================================== */
+    :root {
+      --color-primary: #2563EB;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF4FF;
+      --color-accent: #EA580C;
+      --color-accent-mid: #F59E0B;
+      --color-accent-light: #FDBA74;
+      --color-accent-soft: #FFF4E8;
+      --color-success: #10B981;
+      --color-success-soft: #ECFDF5;
+      --color-danger: #DC2626;
+      --color-danger-soft: #FEF2F2;
+      --color-bg: #FAFBFD;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #DCE4F2;
+      --color-border-warm: #FAD7B5;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #172033;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 18% 20%, #2A3452 0%, #141B2D 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    /* 各スライドの基本スタイル */
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 28px 46px 20px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -90px;
+      right: -90px;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(234, 88, 12, 0.09) 0%, rgba(234, 88, 12, 0) 70%);
+      pointer-events: none;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      bottom: -110px;
+      left: -100px;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.07) 0%, rgba(37, 99, 235, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-accent-soft);
+      color: #B44108;
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .section-pill.blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .section-pill.green {
+      background: var(--color-success-soft);
+      color: #0F6A4A;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 27px;
+      line-height: 1.28;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント（カード・グリッド・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 15px;
+      padding: 15px 18px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-warm {
+      border-color: var(--color-border-warm);
+      background: linear-gradient(180deg, #FFFBF6 0%, #FFFFFF 42%);
+    }
+
+    .card-blue {
+      border-color: #C7D8FC;
+      background: linear-gradient(180deg, #F5F8FF 0%, #FFFFFF 42%);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 18.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.3;
+      color: var(--color-primary-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 13px;
+      align-items: stretch;
+    }
+
+    .grid-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 14.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-orange {
+      background: var(--color-accent-soft);
+      color: #C2410C;
+    }
+
+    .bullet-blue {
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+    }
+
+    .bullet-green {
+      background: var(--color-success-soft);
+      color: #0F6A4A;
+    }
+
+    .lead-box {
+      background: #FFFFFF;
+      border-left: 6px solid var(--color-accent);
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.05);
+      flex-shrink: 0;
+    }
+
+    .lead-box.blue {
+      border-left-color: var(--color-primary);
+    }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #FFF4E8 0%, #EEF4FF 100%);
+      border: 2px solid var(--color-accent);
+      border-radius: 13px;
+      padding: 10px 18px;
+      font-size: 15px;
+      font-weight: 700;
+      color: #7C2D12;
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.blue {
+      background: linear-gradient(90deg, #EEF4FF 0%, #F8FAFF 100%);
+      border-color: var(--color-primary);
+      color: var(--color-primary-dark);
+    }
+
+    .key-banner.navy {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.blue .banner-badge {
+      background: var(--color-primary);
+    }
+
+    .key-banner.navy .banner-badge {
+      background: var(--color-accent-mid);
+      color: #1E293B;
+    }
+
+    .example-box {
+      margin-top: auto;
+      background: #FFF9F2;
+      border: 1px dashed #F5B073;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #9A3412;
+    }
+
+    .example-box.blue {
+      background: #F4F8FF;
+      border-color: #A8C4FA;
+      color: #1E3A8A;
+    }
+
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .cite-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      height: 20px;
+      border-radius: 5px;
+      background: #DBEAFE;
+      color: #1D4ED8;
+      font-size: 12px;
+      font-weight: 800;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+
+    /* ==========================================================================
+       表紙スタイル
+       ========================================================================== */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #FFF4E8 48%, #EAF1FF 100%);
+      padding: 36px 50px 22px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.18fr 1.02fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 18px;
+      border-radius: 999px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .cover-title {
+      margin: 0 0 14px 0;
+      font-size: 37px;
+      line-height: 1.28;
+      font-weight: 900;
+      color: var(--color-primary-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .accent-orange {
+      color: var(--color-accent);
+    }
+
+    .cover-title .accent-blue {
+      color: var(--color-primary);
+    }
+
+    .cover-subtitle {
+      margin: 0 0 18px 0;
+      font-size: 18px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.94);
+      border: 1.5px solid var(--color-border-warm);
+      border-radius: 14px;
+      padding: 13px 18px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid var(--color-border);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 16px 36px rgba(30, 58, 138, 0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pillar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .pillar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--color-border);
+      background: #FAFCFF;
+    }
+
+    .pillar-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: var(--color-accent);
+      color: #FFFFFF;
+      font-weight: 900;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       スライド6：インタラクティブ Workspace タブパネル
+       ========================================================================== */
+    .ws-tabs {
+      display: flex;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .ws-tab-btn {
+      flex: 1;
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-text);
+      font-family: var(--font-base);
+      font-size: 15px;
+      font-weight: 800;
+      padding: 11px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+    }
+
+    .ws-tab-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+
+    .ws-tab-btn.active {
+      background: var(--color-primary-dark);
+      border-color: var(--color-primary-dark);
+      color: #FFFFFF;
+      box-shadow: 0 6px 16px rgba(30, 58, 138, 0.22);
+    }
+
+    .ws-panels-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .ws-panel {
+      display: none;
+      flex: 1;
+      background: #FFFFFF;
+      border: 2px solid #C7D8FC;
+      border-radius: 16px;
+      padding: 18px 22px;
+      box-shadow: 0 6px 20px rgba(30, 58, 138, 0.07);
+      grid-template-columns: 1.05fr 1.15fr;
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .ws-panel.active {
+      display: grid;
+    }
+
+    .ws-prompt-card {
+      background: #F4F8FF;
+      border: 1.5px solid #BFDBFE;
+      border-radius: 13px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .ws-prompt-quote {
+      background: #FFFFFF;
+      border-left: 4px solid var(--color-accent);
+      border-radius: 8px;
+      padding: 10px 13px;
+      font-size: 14.5px;
+      line-height: 1.5;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    /* 印刷時はタブバーを隠し、4アプリの概要カード一覧を1枚にスッキリ収める */
+    .ws-print-grid {
+      display: none;
+    }
+
+    /* ==========================================================================
+       スライド7：実践ワークフロー横流れ
+       ========================================================================== */
+    .flow-row {
+      display: grid;
+      grid-template-columns: 1fr 34px 1fr 34px 1fr;
+      gap: 8px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--color-accent);
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+      width: fit-content;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(20, 29, 51, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.1);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.96);
+    }
+
+    .ctrl-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    .ctrl-btn.primary {
+      background: var(--color-accent);
+    }
+
+    .ctrl-btn.primary:hover {
+      background: #D94E08;
+    }
+
+    .ctrl-btn.active-toggle {
+      background: var(--color-accent-mid);
+      color: #1E293B;
+    }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 68px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 発表者メモパネル */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(18, 25, 45, 0.95);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent-light);
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    /* スライド一覧モーダル */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(13, 19, 36, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open {
+      display: flex;
+    }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+
+    .overview-item.current {
+      border-color: var(--color-accent);
+      background: #FFF9F2;
+    }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-accent);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .ws-tabs,
+      .ws-panels-wrap {
+        display: none !important;
+      }
+
+      .ws-print-grid {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 13px;
+        flex: 1;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：Gemini Notebook ＆ Google Workspace連携 徹底活用ガイド"
+        data-notes="こんにちは。Google AI Pro 深掘りシリーズの第2弾として、日々の仕事や校務で『一番すぐに時短効果を実感できる』2大機能、Gemini Notebook（旧NotebookLM）とGoogle Workspace連携を徹底解説します。まずはこの2つを覚えるだけで、資料整理やメール・文書作成のスピードが劇的に変わります。"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">🔥 Google AI Pro 深掘りシリーズ ②</div>
+            <h1 class="cover-title">
+              <span class="accent-orange">Gemini Notebook</span><br>
+              （旧 NotebookLM）<br>
+              ＆ <span class="accent-blue">Workspace連携</span><br>
+              徹底活用ガイド
+            </h1>
+            <p class="cover-subtitle">
+              「嘘をつきにくい専用AIノート」と「いつものアプリに常駐する✨AI」で、<br>
+              資料読み・文書作成・メール対応をまるごと時短する実践テクニック！
+            </p>
+            <div class="cover-meta">
+              <div>🎯 <strong>対象</strong>：先生・職員・Google AI Proをもっと仕事に活かしたい初心者の方</div>
+              <div>⏱️ <strong>ゴール</strong>：手元のPDFをNotebookで整理し、ドキュメント＆Gmailまで一気通貫で使えるようになる</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <div style="font-size: 15.5px; font-weight: 800; color: #1E3A8A; text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #DCE4F2;">
+              📌 本スライドでマスターする4つのポイント
+            </div>
+            <div class="pillar-list">
+              <div class="pillar-item">
+                <div class="pillar-num">1</div>
+                <div>
+                  <strong style="font-size: 15px; color: #9A3412;">Gemini Notebookの「嘘をつきにくい」仕組み</strong>
+                  <div style="font-size: 13px; color: #4B5563;">自分の資料だけを根拠に、出典番号付きで正確に回答</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #F59E0B;">2</div>
+                <div>
+                  <strong style="font-size: 15px; color: #92400E;">音声概要 ＆ 学習ガイド・FAQ自動生成</strong>
+                  <div style="font-size: 13px; color: #4B5563;">ラジオ風対話で耳学問！想定問答や年表も1クリック</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #2563EB;">3</div>
+                <div>
+                  <strong style="font-size: 15px; color: #1E3A8A;">Google Workspaceの「✨ボタン」徹底活用</strong>
+                  <div style="font-size: 13px; color: #4B5563;">Gmail・ドキュメント・シート・スライド＆Vidsで即作業</div>
+                </div>
+              </div>
+              <div class="pillar-item">
+                <div class="pillar-num" style="background: #10B981;">4</div>
+                <div>
+                  <strong style="font-size: 15px; color: #065F46;">Notebook ➡ ドキュメント ➡ Gmail 連携術</strong>
+                  <div style="font-size: 13px; color: #4B5563;">バラバラの資料から連絡完了までシームレスに時短！</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ Google AI Pro 深掘り②：Gemini Notebook ＆ Workspace連携</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：なぜこの2つが一番すぐ仕事に効くのか？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="なぜこの2つが一番すぐ仕事に効くのか？"
+        data-notes="Google AI Proには動画生成や開発支援などたくさんの機能がありますが、忙しい現場の先生やビジネスパーソンが『明日から一番ラクになる』のは、間違いなくこの2つです。理由は、普段の仕事のボトルネックである『資料を探す・読む』と『文章を書く・返信する』の2大ストレスを、コピペなしで解消してくれるからです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ はじめに（効果絶大の理由）</span>
+          <h2 class="slide-title">なぜこの2つが一番すぐ仕事に効くのか？</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box">
+            これまでのAI活用でありがちだった<strong>「いちいちコピペするのが面倒」「ネットの不確かな情報が混ざる」</strong>という2大悩みを、この2つの機能がまとめて解決します。
+          </div>
+
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：Workspace連携 -->
+            <div class="card card-blue" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">✨</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">効く理由 ①：いつもの場所で動く</div>
+                  <h3 class="card-title">コピペ不要の Google Workspace 連携</h3>
+                </div>
+              </div>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-blue">1</span>
+                  <div><strong>画面の切り替えゼロ</strong>：メールや文書を開いたまま、右側の✨ボタンを押すだけでAIが内容を読み取って作業開始。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">2</span>
+                  <div><strong>「白紙の恐怖」が消える</strong>：案内文・議事録・返信メールのたたき台を数秒で作り、人間は仕上げに集中できる。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">3</span>
+                  <div><strong>ドライブ内の資料も参照</strong>：「@ファイル名」で自分のGoogleドライブ上の資料を呼んで文章化できる。</div>
+                </li>
+              </ul>
+              <div class="example-box blue">
+                ⏱️ <strong>時短イメージ</strong>：毎日10件のメール返信＆案内文作成 → 合計30分〜1時間が約10分に短縮！
+              </div>
+            </div>
+
+            <!-- 右：Gemini Notebook -->
+            <div class="card card-warm" style="border-top: 5px solid var(--color-accent);">
+              <div style="display: flex; align-items: center; gap: 12px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #C2410C;">📓</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-accent);">効く理由 ②：自分の資料だけで答える</div>
+                  <h3 class="card-title">嘘をつきにくい専用ノート「Gemini Notebook」</h3>
+                </div>
+              </div>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li>
+                  <span class="bullet-icon bullet-orange">1</span>
+                  <div><strong>勝手な創作（ハルシネーション）が激減</strong>：ネットの雑多な情報ではなく、自分が渡したPDFや資料だけを根拠に回答。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-orange">2</span>
+                  <div><strong>すべての答えに出典番号付き</strong>：「どの資料のどこに書いてあるか」を1クリックで原文ジャンプして即確認できる。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-orange">3</span>
+                  <div><strong>読む時間を「聞く時間」に変換</strong>：分厚い要領や会議資料も、音声対話や要点メモにしてスキマ時間にインプット！</div>
+                </li>
+              </ul>
+              <div class="example-box">
+                ⏱️ <strong>時短イメージ</strong>：50ページの指導書・規定PDFから該当箇所を探す作業 → 15分がわずか10秒に！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">最強タッグ</span>
+            <span><strong>「読む・調べる・整理する」は Notebook</strong>、<strong>「書く・まとめる・送る」は Workspace</strong> に任せると、毎日の校務・事務が劇的に軽くなります！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ なぜこの2つが一番すぐ仕事に効くのか？</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：【Gemini Notebook深掘り①】通常のGeminiと何が違う？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="Gemini Notebook深掘り①：出典番号付きの仕組みとPro版5倍拡張"
+        data-notes="『普通のGeminiチャットとGemini Notebookは何が違うの？』という質問をよくいただきます。普通のGeminiはインターネット全体の広い知識から答えてくれますが、そのぶん手元の学校独自のルールとはズレることがあります。一方Notebookは『あなたが指定した資料の本棚だけ』を読んで答えるため、業務の正確さが段違いです。さらにGoogle AI Proでは上限が最大5倍に広がります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">02 ｜ Gemini Notebook 深掘り ①</span>
+          <h2 class="slide-title">通常のGeminiと何が違う？「自分の資料だけ」＆ Pro版5倍拡張</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：仕組みの比較 -->
+            <div class="card" style="gap: 10px;">
+              <h3 class="card-title">🔍 通常のGemini vs Gemini Notebook の違い</h3>
+
+              <div style="background: #F8FAFC; border: 1.5px solid #CBD5E1; border-radius: 12px; padding: 11px 14px;">
+                <div style="font-size: 13px; font-weight: 800; color: #475569; margin-bottom: 4px;">💬 通常の Gemini チャット</div>
+                <div style="font-size: 14px; line-height: 1.48;">
+                  <strong>世界中の知識＋Web検索</strong>から幅広く回答。<br>
+                  アイデア出しや一般常識には最強だが、<strong>手元の学校独自ルールにない推測</strong>が混ざることがある。
+                </div>
+              </div>
+
+              <div style="background: #FFF7ED; border: 2px solid var(--color-accent); border-radius: 12px; padding: 12px 14px;">
+                <div style="font-size: 13px; font-weight: 800; color: #C2410C; margin-bottom: 5px;">📓 Gemini Notebook（旧 NotebookLM）</div>
+                <div style="font-size: 14px; line-height: 1.5;">
+                  <strong>アップロードした資料（ソース）『だけ』</strong>を根拠に回答！資料にないことは「記載がありません」と正直に教えてくれる。
+                </div>
+                <div style="margin-top: 8px; background: #FFFFFF; border: 1px solid #FDBA74; border-radius: 9px; padding: 9px 11px; font-size: 13.5px; line-height: 1.48;">
+                  <strong>実際の回答イメージ：</strong><br>
+                  「運動会の雨天順延は、当日午前6時30分に一斉メールで連絡します<span class="cite-chip">1</span>。持ち物は月曜時間割と弁当です<span class="cite-chip">2</span>。」
+                  <div style="font-size: 12px; color: #2563EB; margin-top: 4px; font-weight: 700;">👆 [1][2] をクリックすると、元PDFの該当行がハイライト表示！</div>
+                </div>
+              </div>
+
+              <div style="font-size: 13px; color: var(--color-text-sub); line-height: 1.45;">
+                📁 <strong>対応ソース例</strong>：PDF・Googleドキュメント・スライド・Web URL・YouTube動画・音声ファイル・テキスト貼り付け
+              </div>
+            </div>
+
+            <!-- 右：Google AI Proでの上限5倍拡張 -->
+            <div class="card card-blue" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: inline-block; padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 12.5px; font-weight: 800; width: fit-content;">
+                🌟 Google AI Pro の特権（上限が最大5倍！）
+              </div>
+              <h3 class="card-title">本格運用でも天井にぶつからない大容量枠</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li>
+                  <span class="bullet-icon bullet-blue">5×</span>
+                  <div><strong>ノートブック作成数・ソース上限が大幅UP</strong><br>1つのノートに最大300件の資料を投入でき、単元別・校務分掌別・学年別など大量の専用ノートを量産可能。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">5×</span>
+                  <div><strong>チャット質問＆音声概要の生成回数も5倍</strong><br>無料版で起きがちな「本日の上限に達しました」を気にせず、毎日たっぷり質問＆ラジオ解説を作成できる。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">⚙️</span>
+                  <div><strong>回答スタイル・長さのカスタム機能</strong><br>「小学生にもわかる言葉で」「箇条書きで簡潔に」など、ノートごとに標準の回答トーンを設定可能。</div>
+                </li>
+                <li>
+                  <span class="bullet-icon bullet-blue">🤝</span>
+                  <div><strong>チャット専用共有・利用分析</strong><br>同僚にノートを共有するとき、元の資料を編集させず「質問専用」として安全に渡すことも可能。</div>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner blue">
+            <span class="banner-badge">安心ポイント</span>
+            <span>「本当に資料にそう書いてある？」を<strong>出典番号 [1][2] で1秒チェック</strong>できるから、学校・職場の公式文書作成にも安心して使えます。</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ Gemini Notebook 深掘り ①：出典付き回答 ＆ Pro版5倍拡張</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：【Gemini Notebook深掘り②】音声概要＆自動生成機能
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="Gemini Notebook深掘り②：音声概要・学習ガイド・FAQ・タイムライン"
+        data-notes="Gemini Notebookのもう1つの大人気ポイントが『Studio（スタジオ）』パネルのワンクリック自動生成機能です。特に話題の『音声概要』は、難しい資料を入れると男女2人のパーソナリティが自然な日本語ラジオ番組のように掛け合いで解説してくれます。さらに学習ガイド、FAQ、タイムラインもボタン1つで完成します。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">03 ｜ Gemini Notebook 深掘り ②</span>
+          <h2 class="slide-title">大人気「音声概要」＆ ワンクリックで資料を4つの形に変身！</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 上段：音声概要フォーカスカード -->
+          <div class="card card-warm" style="border: 2px solid var(--color-accent); padding: 14px 20px;">
+            <div style="display: grid; grid-template-columns: 1.35fr 0.95fr; gap: 18px; align-items: center;">
+              <div>
+                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px; border-radius: 999px; background: var(--color-accent); color: #FFFFFF; font-size: 12.5px; font-weight: 800; margin-bottom: 6px;">
+                  🎧 大人気機能 ｜ 音声概要（Audio Overview）
+                </div>
+                <h3 class="card-title" style="font-size: 20px; color: #9A3412; margin-bottom: 6px;">
+                  難しい資料が「2人の掛け合いラジオ番組」に早変わり！
+                </h3>
+                <p style="margin: 0; font-size: 14.5px; line-height: 1.5; color: var(--color-text);">
+                  PDFや議事録を入れて生成ボタンを押すだけで、AIホスト2人が<strong>「なるほど！つまりこういうことですね？」と自然な日本語対話で要点を解説</strong>。さらに「この部分を中心にして」と<strong>フォーカス指示</strong>も出せます。
+                </p>
+              </div>
+              <div style="background: #FFFFFF; border: 1.5px solid #FDBA74; border-radius: 13px; padding: 12px 15px; display: flex; flex-direction: column; gap: 7px;">
+                <div style="font-size: 13px; font-weight: 800; color: #C2410C;">📻 こんな使い方がバズってます！</div>
+                <div style="font-size: 13.5px; line-height: 1.45;">✅ <strong>通勤・家事中の耳学問</strong>：スマホで流して難解な通知を5分で把握</div>
+                <div style="font-size: 13.5px; line-height: 1.45;">✅ <strong>カスタム指示</strong>：「小学5年生の指導ポイントを中心に解説して」</div>
+                <div style="font-size: 13.5px; line-height: 1.45;">✅ <strong>ダウンロード可</strong>：音声ファイル保存＆倍速再生でさらに時短！</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 下段：ワンクリック自動生成3大ツール -->
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">📖</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">自動生成 ①</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">学習ガイド</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                入れた資料から<strong>「確認小テスト（解答付き）」「論述問題」「重要用語集」</strong>をボタン1つで一括作成します。
+              </p>
+              <div class="example-box blue">
+                💡 研修資料の復習プリントや、単元末の確認問題づくりにそのまま活躍！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-accent-mid);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #B45D00;">❓</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">自動生成 ②</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">FAQ（よくある質問）</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                資料を読んだ人が疑問に思いそうな点を先回りして洗い出し、<strong>「Q＆A形式の問答集」</strong>を自動で組み上げます。
+              </p>
+              <div class="example-box">
+                💡 保護者説明会や行事案内の「質問されそうなポイント」を事前カバー！
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-success);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-success-soft); color: #0F6A4A;">🗓️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #059669;">自動生成 ③</div>
+                  <h3 class="card-title" style="font-size: 17.5px;">タイムライン＆概要書</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                複数の資料に散らばった日付・出来事・担当者を<strong>時系列（年表・進行表）</strong>や<strong>ブリーフィング資料</strong>に自動整理！
+              </p>
+              <div class="example-box" style="background: #F0FDF7; border-color: #6EE7B7; color: #065F46;">
+                💡 複数回の会議録から「いつ何が決まったか」を1枚の時系列表に集約！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ Gemini Notebook 深掘り ②：音声概要 ＆ 自動生成機能</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：【学校・仕事でのNotebook活用例4選】
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="学校・仕事でのGemini Notebook活用例 4選"
+        data-notes="実際に学校現場や日々の仕事で『これは助かる！』と評判のNotebook活用例を4つ厳選しました。指導書や学習指導要領の要点抽出、校内規定の検索係、保護者会の想定問答集、そして通勤中の耳学問です。どれも手元のPDFをドラッグ＆ドロップするだけで今日から始められます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ 現場ですぐ使える実例</span>
+          <h2 class="slide-title">学校・仕事での Gemini Notebook 活用例 4選</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2x2">
+            <!-- 活用例1 -->
+            <div class="card" style="border-left: 5px solid var(--color-primary);">
+              <div style="display: flex; align-items: center; gap: 11px;">
+                <div class="icon-badge" style="background: var(--color-primary-soft); color: var(--color-primary-dark);">📘</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">活用例 ① ｜ 教材研究</div>
+                  <h3 class="card-title">指導書・学習指導要領PDFから単元ポイント抽出</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                教科の学習指導要領解説や単元資料PDFをまとめて投入。評価規準の整理やつまずきやすいポイントを数秒で取り出せます。
+              </p>
+              <div class="example-box blue">
+                💬 <strong>頼み方例</strong>：「この単元の『思考・判断・表現』の評価ポイントと、児童がつまずきやすい箇所を表でまとめて」
+              </div>
+            </div>
+
+            <!-- 活用例2 -->
+            <div class="card" style="border-left: 5px solid var(--color-accent);">
+              <div style="display: flex; align-items: center; gap: 11px;">
+                <div class="icon-badge" style="background: var(--color-accent-soft); color: #C2410C;">🏫</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-accent);">活用例 ② ｜ 校務・事務</div>
+                  <h3 class="card-title">会議資料・校内規定・マニュアルの「検索係」</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                年度始めの学校要覧、危機管理マニュアル、職員会議の記録を1つのノートに集約。「あのルールどこだっけ？」を即解決！
+              </p>
+              <div class="example-box">
+                💬 <strong>頼み方例</strong>：「不審者対応と雷注意報が出たときの下校判断基準を、該当ページ番号つきで教えて」
+              </div>
+            </div>
+
+            <!-- 活用例3 -->
+            <div class="card" style="border-left: 5px solid var(--color-success);">
+              <div style="display: flex; align-items: center; gap: 11px;">
+                <div class="icon-badge" style="background: var(--color-success-soft); color: #0F6A4A;">👨‍👩‍👧</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #059669;">活用例 ③ ｜ 保護者対応・行事</div>
+                  <h3 class="card-title">保護者会・宿泊行事資料の「Q＆A想定問答集」</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                修学旅行や運動会のしおり原稿・過去のお知らせを入れ、説明漏れや保護者から出そうな質問を先回りチェック！
+              </p>
+              <div class="example-box" style="background: #F0FDF7; border-color: #6EE7B7; color: #065F46;">
+                💬 <strong>頼み方例</strong>：「このしおり案を見て、保護者が不安に思いそうな点や説明不足の項目を5つQ＆Aで挙げて」
+              </div>
+            </div>
+
+            <!-- 活用例4 -->
+            <div class="card" style="border-left: 5px solid #F59E0B;">
+              <div style="display: flex; align-items: center; gap: 11px;">
+                <div class="icon-badge" style="background: #FEF3C7; color: #B45309;">🚗</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: #D97706;">活用例 ④ ｜ インプット時短</div>
+                  <h3 class="card-title">通勤中・家事中の「耳学問（音声概要）」</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                文科省の長い通知PDFや教育ニュース、研究紀要を音声概要に変換。目を使えない移動時間を「聴く研修時間」に変えられます。
+              </p>
+              <div class="example-box" style="background: #FFFBEB; border-color: #FCD34D; color: #92400E;">
+                💬 <strong>カスタム指示</strong>：「小学校の担任目線で、明日の授業にすぐ関係する変更点3つに絞ってわかりやすく解説して」
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 学校・仕事での Gemini Notebook 活用例 4選</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：【Google Workspace連携深掘り】（タブ切替インタラクティブ）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="Google Workspace連携深掘り：アプリ別✨ボタン活用術"
+        data-notes="続いて、普段のアプリの中で動く『Gemini in Google Workspace』を深掘りします。このスライドでは上の4つのボタン（Gmail、ドキュメント、スプレッドシート、スライド＆Vids）をクリックして、それぞれのアプリでどんな頼み方をすると劇的に時短できるかを体験できます。ぜひ順番に切り替えてご覧ください。"
+      >
+        <header class="slide-header">
+          <span class="section-pill blue">05 ｜ Google Workspace 連携 深掘り（✨クリックして切替！）</span>
+          <h2 class="slide-title">いつものアプリに常駐！Workspace「✨ボタン」徹底活用術</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- インタラクティブ切替タブ（画面表示用） -->
+          <div class="ws-tabs" role="tablist" aria-label="Workspaceアプリ切り替え">
+            <button class="ws-tab-btn active" type="button" data-ws-tab="gmail" role="tab" aria-selected="true">✉️ Gmail</button>
+            <button class="ws-tab-btn" type="button" data-ws-tab="docs" role="tab" aria-selected="false">📄 ドキュメント</button>
+            <button class="ws-tab-btn" type="button" data-ws-tab="sheets" role="tab" aria-selected="false">📊 スプレッドシート</button>
+            <button class="ws-tab-btn" type="button" data-ws-tab="slides" role="tab" aria-selected="false">🎞️ スライド＆Vids</button>
+          </div>
+
+          <div class="ws-panels-wrap">
+            <!-- タブ1：Gmail -->
+            <div class="ws-panel active" data-ws-panel="gmail">
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 8px; background: #FEE2E2; color: #B91C1C; font-size: 13px; font-weight: 800; width: fit-content;">
+                  ✉️ Gmail の ✨ Gemini ボタン
+                </div>
+                <h3 class="card-title" style="font-size: 21px;">長文スレッドを一瞬で要約 ＆ 丁寧な返信を下書き</h3>
+                <ul class="clean-list">
+                  <li>
+                    <span class="bullet-icon bullet-orange">✓</span>
+                    <div><strong>「このメールを要約」ボタン</strong>：何往復も続いた長いやり取りから「結論・締切・自分がやるべきこと」を3行で抽出。</div>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-orange">✓</span>
+                    <div><strong>文章作成サポート</strong>：箇条書きメモを入れるだけで、相手との関係に合わせた丁寧な敬語メールに自動変換。</div>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-orange">✓</span>
+                    <div><strong>トーン調整ボタン</strong>：「フォーマルに」「短く簡潔に」「より親しみやすく」を1クリックで書き直し！</div>
+                  </li>
+                </ul>
+              </div>
+              <div class="ws-prompt-card">
+                <div style="font-size: 13.5px; font-weight: 800; color: var(--color-primary-dark);">💡 そのまま使える頼み方例（返信画面の✨）</div>
+                <div class="ws-prompt-quote">
+                  「社会科見学の受け入れ承諾へのお礼と、当日の到着予定（9:30）・児童数64名・雨天時の連絡方法を丁寧に伝える返信を下書きして」
+                </div>
+                <div class="ws-prompt-quote" style="border-left-color: var(--color-primary);">
+                  「先月の保護者会日程に関するやり取りのメールを探して、確定した時刻と持ち物を教えて」（右サイドパネルで検索！）
+                </div>
+                <div style="margin-top: auto; font-size: 13px; color: #0F6A4A; font-weight: 700; background: #ECFDF5; padding: 8px 12px; border-radius: 8px;">
+                  ⏱️ 効果：敬語や言い回しに悩む時間をカットし、メール処理時間を半分以下に！
+                </div>
+              </div>
+            </div>
+
+            <!-- タブ2：Googleドキュメント -->
+            <div class="ws-panel" data-ws-panel="docs">
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 8px; background: #DBEAFE; color: #1D4ED8; font-size: 13px; font-weight: 800; width: fit-content;">
+                  📄 Google ドキュメント の ✨ Gemini ボタン
+                </div>
+                <h3 class="card-title" style="font-size: 21px;">構成案づくり・清書・わかりやすい表現への推敲</h3>
+                <ul class="clean-list">
+                  <li>
+                    <span class="bullet-icon bullet-blue">✓</span>
+                    <div><strong>白紙からたたき台を一発作成</strong>：おたより・企画書・研究授業の挨拶文まで、構成と本文を数秒で提案。</div>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-blue">✓</span>
+                    <div><strong>選択範囲だけピンポイント推敲</strong>：文章をドラッグ選択して「やさしい言葉に」「箇条書きに」「誤字脱字チェック」を実行。</div>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-blue">✓</span>
+                    <div><strong>「@ファイル名」参照ワザ</strong>：ドライブ内の過去のおたよりやメモを引用して、今年度版の文書を作成できる！</div>
+                  </li>
+                </ul>
+              </div>
+              <div class="ws-prompt-card">
+                <div style="font-size: 13.5px; font-weight: 800; color: var(--color-primary-dark);">💡 そのまま使える頼み方例（ドキュメントの✨）</div>
+                <div class="ws-prompt-quote">
+                  「@去年の運動会案内 を参考にして、今年の学級通信の冒頭あいさつと持ち物チェックリストを、温かく読みやすい文体で作って」
+                </div>
+                <div class="ws-prompt-quote" style="border-left-color: var(--color-primary);">
+                  「この段落を、小学校3年生の保護者にも専門用語なしでスッと伝わるように3行以内で書き直して」
+                </div>
+                <div style="margin-top: auto; font-size: 13px; color: #0F6A4A; font-weight: 700; background: #ECFDF5; padding: 8px 12px; border-radius: 8px;">
+                  ⏱️ 効果：『最初の一文が出てこない…』を完全解消し、仕上げの質もアップ！
+                </div>
+              </div>
+            </div>
+
+            <!-- タブ3：Googleスプレッドシート -->
+            <div class="ws-panel" data-ws-panel="sheets">
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 8px; background: #D1FAE5; color: #065F46; font-size: 13px; font-weight: 800; width: fit-content;">
+                  📊 Google スプレッドシート の ✨ Gemini ボタン
+                </div>
+                <h3 class="card-title" style="font-size: 21px;">関数を暗記しなくてOK！表づくり・集計・傾向分析</h3>
+                <ul class="clean-list">
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <div><strong>日本語で頼むだけで表テンプレート作成</strong>：「運動会の係分担と進捗チェック表を作って」で見出し・プルダウン付き表が誕生。</div>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <div><strong>数式・関数を自動生成</strong>：COUNTIF や XLOOKUP を覚えなくても「◯◯の件数を数える数式を書いて」で即挿入。</div>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-green">✓</span>
+                    <div><strong>アンケートの傾向読み取り</strong>：自由記述や集計表を読み込ませて「多い意見トップ3とグラフ案を出して」と分析可能。</div>
+                  </li>
+                </ul>
+              </div>
+              <div class="ws-prompt-card">
+                <div style="font-size: 13.5px; font-weight: 800; color: var(--color-primary-dark);">💡 そのまま使える頼み方例（シート右側の✨）</div>
+                <div class="ws-prompt-quote">
+                  「校外学習の班分け・持ち物チェック・アレルギー確認欄・引率担当をまとめた管理表を作って」
+                </div>
+                <div class="ws-prompt-quote" style="border-left-color: var(--color-primary);">
+                  「B列が『未提出』でC列が『3年1組』の人数だけを数える関数を作って、どのセルに入れればいいか教えて」
+                </div>
+                <div style="margin-top: auto; font-size: 13px; color: #0F6A4A; font-weight: 700; background: #ECFDF5; padding: 8px 12px; border-radius: 8px;">
+                  ⏱️ 効果：関数エラーで止まるストレスが激減し、集計業務がサクサク進む！
+                </div>
+              </div>
+            </div>
+
+            <!-- タブ4：Googleスライド＆Vids -->
+            <div class="ws-panel" data-ws-panel="slides">
+              <div style="display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px; border-radius: 8px; background: #FEF3C7; color: #B45309; font-size: 13px; font-weight: 800; width: fit-content;">
+                  🎞️ Google スライド ＆ Google Vids の ✨ ボタン
+                </div>
+                <h3 class="card-title" style="font-size: 21px;">プレゼン構成・挿絵生成から「説明動画づくり」まで！</h3>
+                <ul class="clean-list">
+                  <li>
+                    <span class="bullet-icon bullet-orange">✓</span>
+                    <div><strong>スライドの自動生成＆要約</strong>：ドライブ内の企画書やメモから「保護者会向けスライド1枚を作って」と即レイアウト。</div>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-orange">✓</span>
+                    <div><strong>その場でオリジナル挿絵を作成</strong>：フリー素材を探さなくても「明るい水彩風で読書する小学生の絵」をスライド内に直接生成。</div>
+                  </li>
+                  <li>
+                    <span class="bullet-icon bullet-orange">✓</span>
+                    <div><strong>Google Vids（動画作成アプリ）</strong>：資料を渡すだけで「構成案・ナレーション台本・シーン割り」付きの解説動画を自動構築！</div>
+                  </li>
+                </ul>
+              </div>
+              <div class="ws-prompt-card">
+                <div style="font-size: 13.5px; font-weight: 800; color: var(--color-primary-dark);">💡 そのまま使える頼み方例（スライド＆Vidsの✨）</div>
+                <div class="ws-prompt-quote">
+                  「@遠足のしおり をもとに、子どもたちに前日指導で見せる『持ち物と約束』のスライドを1枚作って」
+                </div>
+                <div class="ws-prompt-quote" style="border-left-color: var(--color-primary);">
+                  「Google Vidsで：新転入生や保護者向けに、学校の1日の流れを1分で紹介する説明動画の構成と台本を作って」
+                </div>
+                <div style="margin-top: auto; font-size: 13px; color: #0F6A4A; font-weight: 700; background: #ECFDF5; padding: 8px 12px; border-radius: 8px;">
+                  ⏱️ 効果：デザインや動画編集の専門スキルがなくても、伝わる視覚資料が完成！
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PDF印刷時専用の4アプリ一覧グリッド（画面表示時は非表示） -->
+          <div class="ws-print-grid">
+            <div class="card" style="border-left: 5px solid #DC2626;">
+              <h3 class="card-title" style="font-size: 17px;">✉️ Gmail（長文要約＆返信下書き）</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">長いスレッドを3行で要約し、締切やタスクを抽出。箇条書きから丁寧な敬語メールを下書きし、「簡潔に・フォーマルに」を1クリック調整。</p>
+              <div class="example-box">例：「社会科見学のお礼と到着予定・児童数・雨天対応を丁寧に伝える返信を下書きして」</div>
+            </div>
+            <div class="card" style="border-left: 5px solid #2563EB;">
+              <h3 class="card-title" style="font-size: 17px;">📄 Google ドキュメント（構成案＆推敲）</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">白紙から案内文・企画書のたたき台を作成。「@ファイル名」で過去資料を参照でき、選択範囲だけ「やさしい言葉に」書き直しも自在。</p>
+              <div class="example-box blue">例：「@去年の案内 を参考に、今年の学級通信の冒頭あいさつと持ち物表を温かい文体で」</div>
+            </div>
+            <div class="card" style="border-left: 5px solid #10B981;">
+              <h3 class="card-title" style="font-size: 17px;">📊 スプレッドシート（表整理・関数）</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">日本語の指示だけで管理表のひな形や関数（COUNTIF等）を自動生成。アンケート集計の傾向読み取りやグラフ化提案も右パネルで完結。</p>
+              <div class="example-box" style="background: #F0FDF7; border-color: #6EE7B7; color: #065F46;">例：「B列が未提出でC列が3年1組の人数だけを数える関数を作って教えて」</div>
+            </div>
+            <div class="card" style="border-left: 5px solid #F59E0B;">
+              <h3 class="card-title" style="font-size: 17px;">🎞️ スライド ＆ Google Vids（資料・動画）</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.48;">既存文書からスライド作成・オリジナル挿絵の直接生成が可能。Google Vidsなら資料をもとにナレーション台本付きの解説動画まで自動構成！</p>
+              <div class="example-box">例：「@遠足のしおり から前日指導用の『持ち物と約束』スライドを1枚作って」</div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ Google Workspace 連携 深掘り（アプリ別✨ボタン活用術）</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：実践ワークフロー（Notebook ➡ ドキュメント ➡ Gmail）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="実践ワークフロー：Notebook ➡ ドキュメント ➡ Gmail シームレス時短連携"
+        data-notes="ここが一番のハイライトです。NotebookとWorkspaceを単体で使うだけでも便利ですが、この3ステップを『つなげて使う』と時短効果が掛け算で跳ね上がります。例として『保護者向け・林間学校（宿泊行事）の説明資料＆連絡メール作成』の流れを見てみましょう。従来2時間かかっていた作業が、確認を含めても約20分で終わります。"
+      >
+        <header class="slide-header">
+          <span class="section-pill green">06 ｜ 掛け算で時短！実践ワークフロー</span>
+          <h2 class="slide-title">Notebookで整理 ➡ ドキュメントで清書 ➡ Gmailで連絡！</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="lead-box blue">
+            例題：<strong>「複数の会議メモ・昨年度のしおり・施設パンフレットPDFから、保護者向け案内文書と送付メールを仕上げる」</strong>場合
+          </div>
+
+          <div class="flow-row">
+            <!-- STEP 1 -->
+            <div class="card card-warm" style="border-top: 5px solid var(--color-accent);">
+              <span class="step-badge" style="background: var(--color-accent); color: #FFFFFF;">STEP 1 ｜ 整理・抽出（約5分）</span>
+              <h3 class="card-title" style="color: #9A3412;">📓 Gemini Notebook</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li><span class="bullet-icon bullet-orange">①</span><div>昨年のしおり・施設PDF・今年の変更メモを丸ごと投入</div></li>
+                <li><span class="bullet-icon bullet-orange">②</span><div>「昨年からの変更点・持ち物・集合時刻・雨天対応を漏れなく箇条書きにして」と依頼</div></li>
+                <li><span class="bullet-icon bullet-orange">③</span><div>出典番号 [1][2] で事実ミスがないか即チェック！</div></li>
+              </ul>
+              <div class="example-box">
+                📤 <strong>次へつなぐ</strong>：整理したメモをGoogleドキュメントへエクスポート（またはコピー）
+              </div>
+            </div>
+
+            <div class="flow-arrow">➡</div>
+
+            <!-- STEP 2 -->
+            <div class="card card-blue" style="border-top: 5px solid var(--color-primary);">
+              <span class="step-badge" style="background: var(--color-primary); color: #FFFFFF;">STEP 2 ｜ 清書・仕上げ（約10分）</span>
+              <h3 class="card-title">📄 Google ドキュメント</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li><span class="bullet-icon bullet-blue">①</span><div>Notebookから移した要点をベースに、✨ボタンで「保護者向けの温かい案内文」に清書</div></li>
+                <li><span class="bullet-icon bullet-blue">②</span><div>持ち物やスケジュールを見やすい表に整形</div></li>
+                <li><span class="bullet-icon bullet-blue">③</span><div>最後に人間の目で日付・金額・固有名詞をダブルチェック！</div></li>
+              </ul>
+              <div class="example-box blue">
+                📤 <strong>次へつなぐ</strong>：完成したドキュメントをドライブに保存（ファイル名：『林間学校のご案内』）
+              </div>
+            </div>
+
+            <div class="flow-arrow">➡</div>
+
+            <!-- STEP 3 -->
+            <div class="card" style="border-top: 5px solid var(--color-success); background: linear-gradient(180deg, #F2FDF8 0%, #FFFFFF 42%);">
+              <span class="step-badge" style="background: var(--color-success); color: #FFFFFF;">STEP 3 ｜ 配信・連絡（約5分）</span>
+              <h3 class="card-title" style="color: #065F46;">✉️ Gmail（✨連携）</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li><span class="bullet-icon bullet-green">①</span><div>Gmailの✨パネルで「@林間学校のご案内 の要点を3行にまとめた連絡メールを書いて」と指示</div></li>
+                <li><span class="bullet-icon bullet-green">②</span><div>「提出物の締切」を太字で目立たせるよう微調整</div></li>
+                <li><span class="bullet-icon bullet-green">③</span><div>案内PDFを添付して送信完了！想定Q＆Aも手元に準備OK</div></li>
+              </ul>
+              <div class="example-box" style="background: #ECFDF5; border-color: #6EE7B7; color: #065F46;">
+                🎉 <strong>完了！</strong>：情報の転記ミスゼロで、すべての文書とメールが一貫した内容に！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">時短インパクト</span>
+            <span>従来：資料読み＋清書＋メール作成で<strong>約120分</strong> ➡ AI連携ワークフロー：<strong>約20分（約6分の1！）</strong>。浮いた時間を子どもと向き合う時間へ！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ 実践ワークフロー：Notebook ➡ ドキュメント ➡ Gmail</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：まとめ（明日から始める3ステップ）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="まとめ：明日から始める「まずPDFを1つNotebookに入れる」3ステップ"
+        data-notes="最後にまとめです。機能を全部一気に覚えようとする必要はありません。明日、まず1つだけ『手元にある公開PDFや指導書・マニュアル』をGemini Notebookに入れてみてください。それだけで『うわ、本当に自分の資料から正確に答えてくれる！』という感動体験が得られます。注意点として、児童の氏名や成績などの個人情報は入れない・最終確認は必ず人間が行う、という2点だけ守りましょう。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">07 ｜ まとめ ＆ 明日からのアクション</span>
+          <h2 class="slide-title">まずはこれだけ！明日から始める「最初の3ステップ」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <!-- STEP 1 -->
+            <div class="card card-warm" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 32px; font-weight: 900; color: var(--color-accent); line-height: 1;">STEP 01</div>
+              <h3 class="card-title">手元のPDFを「1つだけ」Notebookに入れる</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52;">
+                学習指導要領の抜粋、行事の案内、使い方の説明書など、<strong>個人情報を含まないPDF</strong>を1つドラッグ＆ドロップ！
+              </p>
+              <div class="example-box">
+                👉 まずは「この資料の大事なポイントを3つ教えて」とチャットしてみよう！
+              </div>
+            </div>
+
+            <!-- STEP 2 -->
+            <div class="card card-blue" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 32px; font-weight: 900; color: var(--color-primary); line-height: 1;">STEP 02</div>
+              <h3 class="card-title">「音声概要」または「FAQ」を1回だけ生成してみる</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52;">
+                右側パネルの生成ボタンをポチッと1回押すだけ。<strong>ラジオ風解説の自然さとわかりやすさ</strong>を体感してみてください！
+              </p>
+              <div class="example-box blue">
+                👉 帰り道にイヤホンで3分聴くだけで「耳学問」の威力に驚くはず！
+              </div>
+            </div>
+
+            <!-- STEP 3 -->
+            <div class="card" style="border-top: 6px solid var(--color-success); background: linear-gradient(180deg, #F2FDF8 0%, #FFFFFF 45%);">
+              <div style="font-size: 32px; font-weight: 900; color: var(--color-success); line-height: 1;">STEP 03</div>
+              <h3 class="card-title" style="color: #065F46;">Gmailかドキュメントの「✨ボタン」を1回押す</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.52;">
+                長いメールの「要約」ボタン、またはドキュメントの「文章作成サポート」を1回使えば、コピペ不要の快適さが定着します。
+              </p>
+              <div class="example-box" style="background: #ECFDF5; border-color: #6EE7B7; color: #065F46;">
+                👉 1日1回✨を使うだけで、1週間後には手放せない相棒に！
+              </div>
+            </div>
+          </div>
+
+          <!-- 安全利用の約束ボックス -->
+          <div style="background: #FEF2F2; border: 1.5px solid #FCA5A5; border-radius: 13px; padding: 11px 18px; display: flex; align-items: center; gap: 14px; font-size: 14px; color: #991B1B; flex-shrink: 0;">
+            <span style="padding: 4px 10px; border-radius: 8px; background: #DC2626; color: #FFFFFF; font-size: 12.5px; font-weight: 800; flex-shrink: 0;">⚠️ 安全ルール</span>
+            <span><strong>① 児童の氏名・成績・家庭の個人情報・機密文書は入力しない</strong>（自治体・学校の規定を必ず確認）　<strong>② 出典番号で原文を確認し、最終チェックは必ず人間が行う</strong></span>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">今日の合言葉</span>
+            <span><strong>「資料はNotebookにまとめて、書くのはWorkspaceの✨に頼む！」</strong>――まずは手元のPDFを1つ入れるところから始めましょう！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ ＆ 明日からのアクション</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      /* スライド6 Workspaceインタラクティブタブ要素 */
+      const workspaceTabButtons = Array.from(document.querySelectorAll("[data-ws-tab]"));
+      const workspacePanels = Array.from(document.querySelectorAll("[data-ws-panel]"));
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 のステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定した番号のスライドを表示する
+       * @param {number} targetIndex - 表示するスライドの0始まりインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        /* 発表者メモを更新 */
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        /* 一覧モーダルのハイライト更新 */
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      /**
+       * スライド6のWorkspaceアプリタブを切り替える
+       * @param {string} appKey - 表示対象のアプリ識別子
+       */
+      function selectWorkspaceTab(appKey) {
+        workspaceTabButtons.forEach(function (btn) {
+          const isSelected = btn.getAttribute("data-ws-tab") === appKey;
+          btn.classList.toggle("active", isSelected);
+          btn.setAttribute("aria-selected", String(isSelected));
+        });
+        workspacePanels.forEach(function (panel) {
+          const isTarget = panel.getAttribute("data-ws-panel") === appKey;
+          panel.classList.toggle("active", isTarget);
+        });
+      }
+
+      /**
+       * スライド一覧モーダルの中身を生成する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /**
+       * 発表者メモの表示／非表示を切り替える
+       */
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      /**
+       * スライド一覧モーダルの表示／非表示を切り替える
+       */
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      /**
+       * 全画面表示を切り替える
+       */
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {
+            /* ブラウザ制限時は無視 */
+          });
+        } else {
+          document.exitFullscreen().catch(function () {
+            /* 終了失敗時は無視 */
+          });
+        }
+      }
+
+      /* ボタンイベント登録 */
+      prevButton.addEventListener("click", function () {
+        showSlide(currentIndex - 1);
+      });
+
+      nextButton.addEventListener("click", function () {
+        showSlide(currentIndex + 1);
+      });
+
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () {
+        overviewModal.classList.remove("open");
+      });
+
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () {
+        window.print();
+      });
+
+      workspaceTabButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectWorkspaceTab(btn.getAttribute("data-ws-tab"));
+        });
+      });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        const isInteractiveButton = event.target && event.target.closest(".ws-tab-btn");
+        if (event.key === " " && isInteractiveButton) {
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* タッチスワイプ操作（iPad等向け） */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () {
+        stageElement.style.transform = "none";
+      });
+
+      window.addEventListener("afterprint", function () {
+        updateStageScale();
+      });
+
+      /* 初期化 */
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

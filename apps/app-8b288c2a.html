@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>回転ずしメモリー｜脳トレアプリ</title>
+<style>
+  :root {
+    --ink: #1e293b;
+    --muted: #64748b;
+    --accent: #ea580c;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; touch-action: manipulation; }
+  body {
+    margin: 0;
+    font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #ffedd5 0%, #fffbeb 55%, #fef2f2 100%);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 12px;
+  }
+  .app {
+    position: relative;
+    width: 100%;
+    max-width: 700px;
+    background: #fff;
+    border-radius: 28px;
+    box-shadow: 0 14px 32px rgba(124, 45, 18, 0.14);
+    padding: 18px 20px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    align-self: flex-start;
+    overflow: hidden;
+  }
+  canvas.confetti {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 20;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  header h1 {
+    margin: 0;
+    font-size: clamp(1.15rem, 3.8vw, 1.5rem);
+    color: #9a3412;
+  }
+  header p { margin: 2px 0 0; font-size: 0.82rem; color: var(--muted); }
+  .icon-btn {
+    border: 2px solid #fed7aa;
+    background: #fff7ed;
+    color: #9a3412;
+    border-radius: 14px;
+    padding: 8px 12px;
+    font-size: 0.92rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .screen { display: none; flex-direction: column; gap: 14px; }
+  .screen.active { display: flex; }
+
+  .best-pill {
+    display: inline-block;
+    background: #ffedd5;
+    color: #9a3412;
+    font-weight: 800;
+    font-size: 0.88rem;
+    padding: 6px 14px;
+    border-radius: 999px;
+  }
+  .mode-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .mode-card {
+    border: 3px solid #e2e8f0;
+    background: #f8fafc;
+    border-radius: 18px;
+    padding: 12px 10px;
+    text-align: center;
+    cursor: pointer;
+  }
+  .mode-card.selected { border-color: var(--accent); background: #fff7ed; }
+  .mode-card .name { font-weight: 900; font-size: 0.98rem; color: #7c2d12; }
+  .mode-card .sub { font-size: 0.76rem; color: var(--muted); margin-top: 4px; line-height: 1.35; }
+
+  .howto {
+    background: #fff7ed;
+    border: 2px dashed #fdba74;
+    border-radius: 18px;
+    padding: 13px 16px;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+  .primary-btn {
+    border: none;
+    border-radius: 18px;
+    padding: 15px 24px;
+    background: linear-gradient(135deg, #ea580c, #f97316);
+    color: #fff;
+    font-size: 1.15rem;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 0 #9a3412;
+  }
+  .primary-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #9a3412; }
+  .sub-btn {
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    color: var(--ink);
+    border-radius: 18px;
+    padding: 14px;
+    font-size: 1rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .hud {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .stat {
+    background: #f8fafc;
+    border: 2px solid #e2e8f0;
+    border-radius: 16px;
+    padding: 8px;
+    text-align: center;
+  }
+  .stat .label { font-size: 0.72rem; color: var(--muted); font-weight: 700; }
+  .stat .val { font-size: 1.25rem; font-weight: 900; }
+
+  .rule-chip {
+    background: #fef3c7;
+    border: 2px solid #f59e0b;
+    color: #92400e;
+    border-radius: 14px;
+    padding: 8px 14px;
+    text-align: center;
+    font-weight: 900;
+    font-size: 0.96rem;
+  }
+
+  .lane {
+    position: relative;
+    background: linear-gradient(180deg, #451a03 0%, #78350f 100%);
+    border-radius: 24px;
+    padding: 24px 16px 34px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    min-height: 224px;
+  }
+  .lane::after {
+    content: "";
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: 24px;
+    background: repeating-linear-gradient(90deg, #d6d3d1 0 26px, #a8a29e 26px 30px);
+  }
+  .plate-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .plate-wrap.slide-in { animation: slideIn 0.26s ease-out; }
+  @keyframes slideIn { from { transform: translateX(90px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  .plate-caption {
+    background: rgba(255,255,255,0.96);
+    color: #1e293b;
+    padding: 5px 16px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 1rem;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+  }
+  .feedback {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-weight: 900;
+    font-size: 0.92rem;
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .feedback.show { opacity: 1; }
+  .feedback.good { background: #dcfce7; color: #15803d; }
+  .feedback.bad { background: #fee2e2; color: #b91c1c; }
+
+  .miss-note {
+    position: absolute;
+    top: 12px;
+    left: 14px;
+    background: rgba(255,255,255,0.92);
+    color: #991b1b;
+    padding: 4px 10px;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    display: none;
+  }
+  .miss-note.show { display: block; }
+
+  .stack-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff7ed;
+    border: 2px solid #fed7aa;
+    border-radius: 14px;
+    padding: 6px 12px;
+    min-height: 36px;
+    flex-wrap: wrap;
+  }
+  .stack-label { font-size: 0.78rem; font-weight: 800; color: #9a3412; margin-right: 4px; }
+  .mini-plate {
+    width: 18px;
+    height: 10px;
+    border-radius: 999px;
+    border: 2px solid rgba(0,0,0,0.2);
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .ans-btn {
+    border: none;
+    border-radius: 20px;
+    padding: 18px 12px;
+    font-size: 1.25rem;
+    font-weight: 900;
+    color: #fff;
+    cursor: pointer;
+    box-shadow: 0 6px 0 rgba(0,0,0,0.2);
+  }
+  .ans-btn:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,0.2); }
+  .btn-same { background: #16a34a; }
+  .btn-diff { background: #e11d48; }
+  .btn-next { grid-column: 1 / -1; background: linear-gradient(135deg, #2563eb, #3b82f6); }
+
+  .result-box {
+    background: #fff7ed;
+    border: 2px solid #fed7aa;
+    border-radius: 22px;
+    padding: 20px;
+    text-align: center;
+  }
+  .row-actions { display: flex; gap: 10px; }
+  .row-actions > button { flex: 1; }
+  @media (max-width: 480px) {
+    .mode-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div id="appBox" class="app">
+  <canvas id="confettiCanvas" class="confetti"></canvas>
+  <header>
+    <div>
+      <h1>🍣 回転ずしメモリー</h1>
+      <p>まえのお皿をおぼえて「おなじ！」を当てよう</p>
+    </div>
+    <button id="muteBtn" class="icon-btn" type="button">🔊 おと</button>
+  </header>
+
+  <section id="startScreen" class="screen active">
+    <div style="text-align:center;">
+      <span id="bestBanner" class="best-pill">🏆 ハイスコア：0 てん</span>
+    </div>
+    <div class="mode-grid">
+      <button type="button" class="mode-card selected" data-mode="back1">
+        <div class="name">🌟 1つまえ</div>
+        <div class="sub">1つまえの「ネタ」と同じかな？</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="back1both">
+        <div class="name">🔥 ネタ＋おさら</div>
+        <div class="sub">1つまえとネタもお皿の色もピッタリ同じ？</div>
+      </button>
+      <button type="button" class="mode-card" data-mode="back2">
+        <div class="name">🧠 2つまえ</div>
+        <div class="sub">2つまえの「ネタ」と同じかな？上級！</div>
+      </button>
+    </div>
+    <div class="howto">
+      <strong>あそびかた：</strong><br>
+      流れてくるおすし（7しゅるい）をおぼえて「⭕ おなじ！」「❌ ちがう！」をえらぼう！<br>
+      正解するたびにお皿がどんどん積み上がるよ。キーボードの <strong>←（おなじ） / →（ちがう）</strong> でも遊べるよ。
+    </div>
+    <button id="startBtn" type="button" class="primary-btn">かいてんスタート！</button>
+  </section>
+
+  <section id="playScreen" class="screen">
+    <div class="hud">
+      <div class="stat">
+        <div class="label">のこり</div>
+        <div class="val" id="remVal">18</div>
+      </div>
+      <div class="stat">
+        <div class="label">スコア</div>
+        <div class="val" id="scoreVal">0</div>
+      </div>
+      <div class="stat">
+        <div class="label">コンボ</div>
+        <div class="val" id="comboVal">0</div>
+      </div>
+    </div>
+
+    <div id="ruleChip" class="rule-chip">1つまえの「ネタ」とおなじ？</div>
+
+    <div class="lane">
+      <div id="missNote" class="miss-note"></div>
+      <div id="feedback" class="feedback">⭕ せいかい！</div>
+      <div id="plateWrap" class="plate-wrap"></div>
+    </div>
+
+    <div id="stackBar" class="stack-bar">
+      <span class="stack-label">🍽️ たべたお皿：0まい</span>
+    </div>
+
+    <div id="actionRow" class="action-row"></div>
+
+    <div style="text-align:right;">
+      <button id="quitBtn" type="button" class="icon-btn">🏠 もどる</button>
+    </div>
+  </section>
+
+  <section id="resultScreen" class="screen">
+    <div class="result-box">
+      <div id="resEmoji" style="font-size:3rem;">🍣</div>
+      <h2 id="resTitle" style="margin:6px 0;">ごちそうさま！</h2>
+      <div id="resBest" style="color:#c2410c;font-weight:900;min-height:1.4em;"></div>
+      <div class="hud" style="margin-top:14px;">
+        <div class="stat">
+          <div class="label">スコア</div>
+          <div class="val" id="resScore">0</div>
+        </div>
+        <div class="stat">
+          <div class="label">せいかい率</div>
+          <div class="val" id="resAcc">0%</div>
+        </div>
+        <div class="stat">
+          <div class="label">最大コンボ</div>
+          <div class="val" id="resCombo">0</div>
+        </div>
+      </div>
+    </div>
+    <div class="row-actions">
+      <button id="retryBtn" type="button" class="primary-btn">もういちど！</button>
+      <button id="homeBtn" type="button" class="sub-btn">タイトルへ</button>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const STORAGE_KEY = 'bt_sushi_stats_v2';
+  const NETA = [
+    { id: 'maguro', name: 'まぐろ', color: '#dc2626', stripe: '#f87171', shape: 'nigiri' },
+    { id: 'salmon', name: 'サーモン', color: '#fb923c', stripe: '#fed7aa', shape: 'nigiri' },
+    { id: 'tamago', name: 'たまご', color: '#facc15', stripe: '#1e293b', shape: 'tamago' },
+    { id: 'ebi', name: 'えび', color: '#f43f5e', stripe: '#fda4af', shape: 'ebi' },
+    { id: 'kappa', name: 'かっぱ巻き', color: '#16a34a', stripe: '#1e293b', shape: 'maki' },
+    { id: 'ikura', name: 'いくら軍艦', color: '#ea580c', stripe: '#fb923c', shape: 'gunkan' },
+    { id: 'pudding', name: 'プリン', color: '#fde047', stripe: '#92400e', shape: 'pudding' }
+  ];
+  const PLATES = [
+    { id: 'red', name: 'あか皿', rim: '#ef4444', inner: '#fee2e2' },
+    { id: 'blue', name: 'あお皿', rim: '#2563eb', inner: '#dbeafe' },
+    { id: 'gold', name: 'きいろ皿', rim: '#eab308', inner: '#fef9c3' }
+  ];
+
+  let mode = 'back1';
+  let history = [];
+  let stackedPlates = [];
+  let step = 0;
+  const QUESTIONS = 18;
+  let score = 0, combo = 0, maxCombo = 0, correctCount = 0;
+  let playing = false, locked = false, muted = false;
+  let audioCtx = null;
+
+  const appBox = document.getElementById('appBox');
+  const confettiCanvas = document.getElementById('confettiCanvas');
+  const startScreen = document.getElementById('startScreen');
+  const playScreen = document.getElementById('playScreen');
+  const resultScreen = document.getElementById('resultScreen');
+  const bestBanner = document.getElementById('bestBanner');
+  const remVal = document.getElementById('remVal');
+  const scoreVal = document.getElementById('scoreVal');
+  const comboVal = document.getElementById('comboVal');
+  const ruleChip = document.getElementById('ruleChip');
+  const plateWrap = document.getElementById('plateWrap');
+  const stackBar = document.getElementById('stackBar');
+  const actionRow = document.getElementById('actionRow');
+  const feedback = document.getElementById('feedback');
+  const missNote = document.getElementById('missNote');
+  const muteBtn = document.getElementById('muteBtn');
+
+  function loadStats() {
+    try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; }
+    catch (e) { return {}; }
+  }
+  function saveStats(s) {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function updateBestBanner() {
+    const s = loadStats();
+    bestBanner.textContent = `🏆 ハイスコア：${s[mode] || 0} てん`;
+  }
+
+  function launchConfetti() {
+    const ctx = confettiCanvas.getContext('2d');
+    const w = confettiCanvas.width = appBox.clientWidth;
+    const h = confettiCanvas.height = appBox.clientHeight;
+    const parts = Array.from({ length: 50 }, () => ({
+      x: Math.random() * w, y: -10 - Math.random() * 50,
+      vx: (Math.random() - 0.5) * 4, vy: 2.5 + Math.random() * 3.5,
+      size: 6 + Math.random() * 6, rot: Math.random() * 360, vr: (Math.random() - 0.5) * 10,
+      color: ['#ea580c','#facc15','#16a34a','#ef4444','#2563eb'][Math.floor(Math.random()*5)]
+    }));
+    let frames = 0;
+    function stepAnim() {
+      ctx.clearRect(0, 0, w, h);
+      parts.forEach(p => {
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/2, p.size, p.size * 0.65);
+        ctx.restore();
+      });
+      if (++frames < 90) requestAnimationFrame(stepAnim);
+      else ctx.clearRect(0, 0, w, h);
+    }
+    requestAnimationFrame(stepAnim);
+  }
+
+  function ensureAudio() {
+    if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+  function beep(freq, dur, type = 'triangle') {
+    if (muted) return;
+    ensureAudio();
+    if (!audioCtx) return;
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.14, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }
+
+  function getNBack() { return mode === 'back2' ? 2 : 1; }
+
+  function renderSushiSVG(item) {
+    const { neta, plate } = item;
+    let topping = '';
+    if (neta.shape === 'nigiri') {
+      topping = `
+        <rect x="52" y="54" width="76" height="30" rx="14" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M44 62 Q90 30 136 62 Q130 74 90 72 Q50 74 44 62 Z" fill="${neta.color}"/>
+        <line x1="66" y1="48" x2="74" y2="66" stroke="${neta.stripe}" stroke-width="3" stroke-linecap="round"/>
+        <line x1="90" y1="44" x2="96" y2="66" stroke="${neta.stripe}" stroke-width="3" stroke-linecap="round"/>
+        <line x1="112" y1="48" x2="116" y2="66" stroke="${neta.stripe}" stroke-width="3" stroke-linecap="round"/>
+      `;
+    } else if (neta.shape === 'tamago') {
+      topping = `
+        <rect x="52" y="56" width="76" height="26" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+        <rect x="46" y="42" width="88" height="24" rx="8" fill="${neta.color}" stroke="#eab308" stroke-width="2"/>
+        <rect x="80" y="40" width="20" height="44" rx="3" fill="#1e293b"/>
+      `;
+    } else if (neta.shape === 'ebi') {
+      topping = `
+        <rect x="54" y="56" width="70" height="26" rx="12" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
+        <path d="M42 64 Q84 32 126 56 L142 46 L138 66 L124 64 Q84 72 42 64 Z" fill="${neta.color}"/>
+        <path d="M68 50 L74 64 M92 46 L96 64 M112 50 L114 62" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+      `;
+    } else if (neta.shape === 'gunkan') {
+      topping = `
+        <rect x="58" y="48" width="64" height="36" rx="12" fill="#1e293b"/>
+        <circle cx="72" cy="48" r="8" fill="#ea580c"/><circle cx="86" cy="45" r="8" fill="#f97316"/>
+        <circle cx="100" cy="47" r="8" fill="#ea580c"/><circle cx="79" cy="54" r="7" fill="#fb923c"/>
+        <circle cx="94" cy="54" r="7" fill="#ea580c"/><circle cx="108" cy="53" r="7" fill="#f97316"/>
+      `;
+    } else if (neta.shape === 'pudding') {
+      topping = `
+        <path d="M66 44 L114 44 L124 82 L56 82 Z" fill="${neta.color}" stroke="#eab308" stroke-width="2"/>
+        <path d="M66 44 L114 44 L117 55 Q90 62 63 55 Z" fill="${neta.stripe}"/>
+      `;
+    } else {
+      topping = `
+        <circle cx="70" cy="60" r="21" fill="#1e293b"/><circle cx="70" cy="60" r="15" fill="#ffffff"/><circle cx="70" cy="60" r="7" fill="${neta.color}"/>
+        <circle cx="110" cy="60" r="21" fill="#1e293b"/><circle cx="110" cy="60" r="15" fill="#ffffff"/><circle cx="110" cy="60" r="7" fill="${neta.color}"/>
+      `;
+    }
+    return `
+      <svg width="180" height="120" viewBox="0 0 180 120" aria-hidden="true">
+        <ellipse cx="90" cy="86" rx="76" ry="26" fill="${plate.rim}" />
+        <ellipse cx="90" cy="82" rx="64" ry="20" fill="${plate.inner}" />
+        ${topping}
+      </svg>
+    `;
+  }
+
+  function renderStack() {
+    const platesHtml = stackedPlates.map(c => `<span class="mini-plate" style="background:${c}"></span>`).join('');
+    stackBar.innerHTML = `<span class="stack-label">🍽️ たべたお皿：${stackedPlates.length}まい</span>${platesHtml}`;
+  }
+
+  function generateNextItem() {
+    const n = getNBack();
+    if (history.length < n) {
+      return {
+        neta: NETA[Math.floor(Math.random() * NETA.length)],
+        plate: PLATES[Math.floor(Math.random() * PLATES.length)]
+      };
+    }
+    const target = history[history.length - n];
+    const wantMatch = Math.random() < 0.46;
+    if (mode === 'back1both') {
+      if (wantMatch) return { neta: target.neta, plate: target.plate };
+      const otherNeta = NETA.filter(x => x.id !== target.neta.id)[Math.floor(Math.random() * (NETA.length - 1))];
+      const otherPlate = PLATES.filter(x => x.id !== target.plate.id)[Math.floor(Math.random() * (PLATES.length - 1))];
+      const r = Math.random();
+      if (r < 0.4) return { neta: target.neta, plate: otherPlate };
+      if (r < 0.8) return { neta: otherNeta, plate: target.plate };
+      return { neta: otherNeta, plate: otherPlate };
+    } else {
+      const plate = PLATES[Math.floor(Math.random() * PLATES.length)];
+      if (wantMatch) return { neta: target.neta, plate };
+      const otherNeta = NETA.filter(x => x.id !== target.neta.id)[Math.floor(Math.random() * (NETA.length - 1))];
+      return { neta: otherNeta, plate };
+    }
+  }
+
+  function renderTurn() {
+    locked = false;
+    missNote.classList.remove('show');
+    const n = getNBack();
+    const item = generateNextItem();
+    history.push(item);
+
+    const answered = Math.max(0, step - n);
+    remVal.textContent = QUESTIONS - answered;
+
+    plateWrap.classList.remove('slide-in');
+    void plateWrap.offsetWidth;
+    plateWrap.classList.add('slide-in');
+    const captionText = mode === 'back1both' ? `${item.neta.name}（${item.plate.name}）` : item.neta.name;
+    plateWrap.innerHTML = `${renderSushiSVG(item)}<div class="plate-caption">${captionText}</div>`;
+
+    actionRow.innerHTML = '';
+    if (step < n) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ans-btn btn-next';
+      btn.textContent = `👀 おぼえた！（${step + 1}さらめ）つぎへ →`;
+      btn.addEventListener('click', () => {
+        beep(520, 0.08);
+        step++;
+        renderTurn();
+      });
+      actionRow.appendChild(btn);
+    } else {
+      const bSame = document.createElement('button');
+      bSame.type = 'button';
+      bSame.className = 'ans-btn btn-same';
+      bSame.textContent = '⭕ おなじ！';
+      bSame.addEventListener('click', () => handleAnswer(true));
+
+      const bDiff = document.createElement('button');
+      bDiff.type = 'button';
+      bDiff.className = 'ans-btn btn-diff';
+      bDiff.textContent = '❌ ちがう！';
+      bDiff.addEventListener('click', () => handleAnswer(false));
+
+      actionRow.appendChild(bSame);
+      actionRow.appendChild(bDiff);
+    }
+  }
+
+  function handleAnswer(userSaysSame) {
+    if (!playing || locked) return;
+    locked = true;
+    const n = getNBack();
+    const cur = history[history.length - 1];
+    const prev = history[history.length - 1 - n];
+    const isActuallySame = mode === 'back1both'
+      ? (cur.neta.id === prev.neta.id && cur.plate.id === prev.plate.id)
+      : (cur.neta.id === prev.neta.id);
+
+    let delay = 480;
+    if (userSaysSame === isActuallySame) {
+      correctCount++;
+      combo++;
+      if (combo > maxCombo) maxCombo = combo;
+      const pts = 100 + combo * 15;
+      score += pts;
+      scoreVal.textContent = score;
+      comboVal.textContent = combo;
+      stackedPlates.push(cur.plate.rim);
+      renderStack();
+      feedback.textContent = `⭕ +${pts}`;
+      feedback.className = 'feedback show good';
+      beep(660, 0.08);
+      setTimeout(() => beep(880, 0.12), 60);
+    } else {
+      combo = 0;
+      comboVal.textContent = '0';
+      feedback.textContent = '❌ ざんねん…';
+      feedback.className = 'feedback show bad';
+      const prevDesc = mode === 'back1both' ? `${prev.neta.name}（${prev.plate.name}）` : prev.neta.name;
+      missNote.textContent = `${n}つまえは「${prevDesc}」だったよ`;
+      missNote.classList.add('show');
+      beep(200, 0.18, 'sawtooth');
+      delay = 1050;
+    }
+
+    setTimeout(() => {
+      feedback.classList.remove('show');
+      step++;
+      if (step - n >= QUESTIONS) finishGame();
+      else renderTurn();
+    }, delay);
+  }
+
+  function showScreen(el) {
+    [startScreen, playScreen, resultScreen].forEach(s => s.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function startGame() {
+    ensureAudio();
+    history = [];
+    stackedPlates = [];
+    step = 0;
+    score = 0; combo = 0; maxCombo = 0; correctCount = 0;
+    playing = true;
+    scoreVal.textContent = '0';
+    comboVal.textContent = '0';
+    renderStack();
+    ruleChip.textContent = mode === 'back1'
+      ? '🔍 1つまえの「ネタ」とおなじかな？'
+      : mode === 'back1both'
+      ? '🔍 1つまえと「ネタ」も「お皿の色」もピッタリ同じかな？'
+      : '🧠 2つまえの「ネタ」とおなじかな？';
+    showScreen(playScreen);
+    renderTurn();
+  }
+
+  function finishGame() {
+    playing = false;
+    const acc = Math.round((correctCount / QUESTIONS) * 100);
+    document.getElementById('resScore').textContent = score;
+    document.getElementById('resAcc').textContent = `${acc}%`;
+    document.getElementById('resCombo').textContent = maxCombo;
+    document.getElementById('resEmoji').textContent = acc >= 90 ? '🏆' : acc >= 70 ? '🍣' : '🍵';
+    document.getElementById('resTitle').textContent = acc === 100
+      ? 'かんぺき！すしメモリー名人！'
+      : acc >= 75 ? 'すごい記憶力だね！' : 'お皿のタワーをもっと高くしよう！';
+
+    const stats = loadStats();
+    const isNew = score > (stats[mode] || 0);
+    if (isNew) { stats[mode] = score; saveStats(stats); }
+    document.getElementById('resBest').textContent = isNew
+      ? '🎉 ハイスコア更新！'
+      : `ハイスコア：${stats[mode] || 0} てん`;
+    updateBestBanner();
+    showScreen(resultScreen);
+    if (isNew || acc >= 85) launchConfetti();
+  }
+
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.mode-card').forEach(c => c.classList.remove('selected'));
+      card.classList.add('selected');
+      mode = card.dataset.mode;
+      updateBestBanner();
+    });
+  });
+  document.getElementById('startBtn').addEventListener('click', startGame);
+  document.getElementById('retryBtn').addEventListener('click', startGame);
+  document.getElementById('homeBtn').addEventListener('click', () => { playing = false; showScreen(startScreen); });
+  document.getElementById('quitBtn').addEventListener('click', () => { playing = false; showScreen(startScreen); });
+  muteBtn.addEventListener('click', () => {
+    muted = !muted;
+    muteBtn.textContent = muted ? '🔇 ミュート' : '🔊 おと';
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!playing || locked) return;
+    if (step < getNBack()) {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        beep(520, 0.08);
+        step++;
+        renderTurn();
+      }
+    } else {
+      if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'o') handleAnswer(true);
+      if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'x') handleAnswer(false);
+    }
+  });
+
+  updateBestBanner();
+})();
+</script>
+</body>
+</html>

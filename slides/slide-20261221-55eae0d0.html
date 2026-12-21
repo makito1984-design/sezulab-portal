@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【小・中学生向け】作った人とみんなの権利を守ろう！生成AIと「著作権・肖像権」</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（子ども向け・明るく親しみやすいブルー×オレンジ×グリーン）
+       ========================================================================== */
+    :root {
+      --color-blue: #4F7CFF;
+      --color-blue-dark: #2346B8;
+      --color-blue-soft: #EDF2FF;
+      --color-orange: #FF9F1C;
+      --color-orange-dark: #B86200;
+      --color-orange-soft: #FFF5E5;
+      --color-green: #2EBD85;
+      --color-green-dark: #157A52;
+      --color-green-soft: #EAFBF3;
+      --color-red: #F04444;
+      --color-red-dark: #B42323;
+      --color-red-soft: #FFF0F0;
+      --color-bg: #F6FAFF;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2A44;
+      --color-text-sub: #4E5D78;
+      --color-border: #D5E2F8;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #1B2848;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    /* ふりがな（ルビ）の見やすさ調整 */
+    ruby { ruby-align: center; }
+    rt {
+      font-size: 0.56em;
+      font-weight: 700;
+      color: inherit;
+      opacity: 0.92;
+      letter-spacing: 0.02em;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #2C488C 0%, #15213D 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 22px 44px 18px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    /* ヘッダー・フッター */
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 8px;
+      border-bottom: 3px dashed var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: var(--color-blue-soft);
+      color: var(--color-blue-dark);
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .section-pill.orange { background: var(--color-orange-soft); color: var(--color-orange-dark); }
+    .section-pill.green { background: var(--color-green-soft); color: var(--color-green-dark); }
+    .section-pill.red { background: var(--color-red-soft); color: var(--color-red-dark); }
+
+    .slide-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.5;
+      font-weight: 900;
+      color: var(--color-blue-dark);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      min-height: 0;
+      padding: 6px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 2px solid var(--color-border);
+      padding-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 800;
+      color: var(--color-blue-dark);
+      background: var(--color-surface);
+      border: 2px solid var(--color-border);
+      padding: 2px 14px;
+      border-radius: 999px;
+    }
+
+    /* ポップで読みやすいカード・グリッド */
+    .card {
+      background: var(--color-surface);
+      border: 2.5px solid var(--color-border);
+      border-radius: 20px;
+      padding: 16px 20px;
+      box-shadow: 0 6px 16px rgba(79, 124, 255, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+      color: var(--color-blue-dark);
+      line-height: 1.5;
+    }
+
+    .kid-text {
+      margin: 0;
+      font-size: 15.5px;
+      line-height: 1.75;
+      font-weight: 600;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; align-items: stretch; }
+
+    /* たとえ話・メモボックス */
+    .speech-box {
+      margin-top: auto;
+      background: #F4F8FF;
+      border: 2px dashed #A8C1FF;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 14.5px;
+      line-height: 1.7;
+      font-weight: 700;
+      color: var(--color-blue-dark);
+    }
+
+    .speech-box.orange { background: #FFF8EC; border-color: #FFC97A; color: #8A4900; }
+    .speech-box.green { background: #EFFCF6; border-color: #84E2BA; color: #126142; }
+    .speech-box.red { background: #FFF2F2; border-color: #FFA8A8; color: #9E1C1C; }
+
+    /* キーバナー */
+    .key-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: linear-gradient(90deg, #EDF2FF 0%, #FFF5E5 50%, #EAFBF3 100%);
+      border: 2.5px solid var(--color-blue);
+      border-radius: 16px;
+      padding: 10px 18px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--color-blue-dark);
+      line-height: 1.65;
+      flex-shrink: 0;
+    }
+
+    .key-banner.cheer {
+      background: linear-gradient(90deg, #4F7CFF 0%, #2EBD85 100%);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    /* スライド4：ルール違反の公式パネル */
+    .formula-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: #FFFFFF;
+      border: 3px solid var(--color-border);
+      border-radius: 20px;
+      padding: 14px 20px;
+      flex-shrink: 0;
+    }
+
+    .formula-chip {
+      padding: 10px 20px;
+      border-radius: 16px;
+      text-align: center;
+      font-weight: 900;
+      line-height: 1.55;
+      min-width: 250px;
+    }
+
+    .formula-sign {
+      font-size: 32px;
+      font-weight: 900;
+      color: var(--color-blue-dark);
+    }
+
+    /* スライド5：頼み方チェンジタブ（インタラクティブ） */
+    .prompt-tabs {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .prompt-tab-btn {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-text-sub);
+      font-family: var(--font-base);
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 6px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .prompt-tab-btn.active {
+      background: var(--color-blue);
+      border-color: var(--color-blue);
+      color: #FFFFFF;
+      box-shadow: 0 4px 10px rgba(79, 124, 255, 0.28);
+    }
+
+    .prompt-panel {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .prompt-panel.active { display: flex; }
+
+    .compare-arrow-grid {
+      display: grid;
+      grid-template-columns: 1fr 56px 1fr;
+      gap: 10px;
+      align-items: stretch;
+      flex: 1;
+    }
+
+    .arrow-circle {
+      align-self: center;
+      justify-self: center;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--color-orange);
+      color: #FFFFFF;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(255, 159, 28, 0.35);
+    }
+
+    /* スライド6：参加型〇×クイズUI */
+    .quiz-topbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 15px;
+      border-radius: 999px;
+      background: var(--color-orange-soft);
+      border: 2px solid var(--color-orange);
+      color: var(--color-orange-dark);
+      font-size: 14.5px;
+      font-weight: 900;
+    }
+
+    .reset-quiz-btn {
+      appearance: none;
+      border: 2px solid var(--color-blue);
+      background: #FFFFFF;
+      color: var(--color-blue-dark);
+      font-family: var(--font-base);
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 5px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .reset-quiz-btn:hover { background: var(--color-blue-soft); }
+
+    .quiz-card {
+      background: #FFFFFF;
+      border: 2.5px solid var(--color-border);
+      border-radius: 20px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      box-shadow: 0 6px 14px rgba(79, 124, 255, 0.08);
+    }
+
+    .quiz-card.answered-correct { border-color: var(--color-green); background: #F8FFFC; }
+    .quiz-card.answered-wrong { border-color: var(--color-orange); background: #FFFCF6; }
+
+    .quiz-q-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .quiz-num-badge {
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: var(--color-blue);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+
+    .quiz-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 9px;
+    }
+
+    .quiz-choice-btn {
+      appearance: none;
+      border: 2.5px solid var(--color-border);
+      background: #F8FAFF;
+      color: var(--color-text);
+      font-family: var(--font-base);
+      font-size: 15.5px;
+      font-weight: 900;
+      padding: 9px 6px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .quiz-choice-btn:hover { transform: translateY(-2px); }
+    .quiz-choice-btn.btn-ok:hover { border-color: var(--color-green); background: var(--color-green-soft); color: var(--color-green-dark); }
+    .quiz-choice-btn.btn-ng:hover { border-color: var(--color-red); background: var(--color-red-soft); color: var(--color-red-dark); }
+
+    .quiz-choice-btn.selected-ok { background: var(--color-green); border-color: var(--color-green-dark); color: #FFFFFF; }
+    .quiz-choice-btn.selected-ng { background: var(--color-red); border-color: var(--color-red-dark); color: #FFFFFF; }
+
+    .quiz-feedback {
+      margin-top: auto;
+      border-radius: 13px;
+      padding: 9px 11px;
+      font-size: 14px;
+      line-height: 1.62;
+      font-weight: 700;
+      background: #F1F5FF;
+      color: var(--color-text-sub);
+      min-height: 88px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .quiz-feedback.is-correct { background: var(--color-green-soft); border: 2px solid var(--color-green); color: #115E3F; }
+    .quiz-feedback.is-wrong { background: var(--color-orange-soft); border: 2px solid var(--color-orange); color: #8A4900; }
+
+    .quiz-print-answer { display: none; }
+
+    /* 表紙スライド */
+    .slide-cover {
+      background: linear-gradient(135deg, #3562F0 0%, #4F7CFF 48%, #2EBD85 100%);
+      color: #FFFFFF;
+      padding: 32px 48px 20px;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.3);
+      color: rgba(255, 255, 255, 0.94);
+    }
+
+    /* 操作UI */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(24, 38, 74, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-blue); }
+    .ctrl-btn.active-toggle { background: var(--color-orange); color: #1F2A44; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    /* 発表者メモ */
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(880px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(24, 38, 74, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #FFD166; margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.68; color: #EEF4FF; }
+
+    /* 一覧モーダル */
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(18, 29, 58, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 14px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-orange); background: #FFFBF0; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-blue); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-blue-dark); }
+
+    /* 印刷設定（16:9・1スライド1ページ・クイズの正解＆解説も自動表示） */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .reset-quiz-btn, .score-pill, .prompt-tabs { display: none !important; }
+      .quiz-feedback-dynamic { display: none !important; }
+      .quiz-print-answer { display: block !important; }
+      .quiz-feedback { background: #EAFBF3 !important; border: 2px solid #2EBD85 !important; color: #115E3F !important; }
+      .quiz-choice-btn[data-is-correct="true"] { border-color: #157A52 !important; background: #EAFBF3 !important; color: #157A52 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：【小・中学生向け】作った人とみんなの権利を守ろう！生成AIと「著作権・肖像権」" data-notes="みなさん、こんにちは！今日は、絵や文章をあっという間に作ってくれる『生成AI』を楽しく安全に使うための大切なルール、『著作権（ちょさくけん）』と『肖像権（しょうぞうけん）』についていっしょに学びましょう。最後に画面で押せる〇×クイズもあるので、楽しみながら考えてみてくださいね！">
+        <div style="display: grid; grid-template-columns: 1.18fr 0.96fr; gap: 26px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 18px; border-radius: 999px; background: rgba(255,255,255,0.22); border: 2px solid rgba(255,255,255,0.45); font-size: 15px; font-weight: 900; margin-bottom: 14px;">
+              ✨ <ruby>小<rt>しょう</rt></ruby>・<ruby>中学生<rt>ちゅうがくせい</rt></ruby>むけ <ruby>情報<rt>じょうほう</rt></ruby>モラル
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 37px; line-height: 1.48; font-weight: 900;">
+              <ruby>作<rt>つく</rt></ruby>った<ruby>人<rt>ひと</rt></ruby>とみんなの<ruby>権利<rt>けんり</rt></ruby>をまもろう！<br>
+              <span style="color: #FFE066;"><ruby>生成<rt>せいせい</rt></ruby>AIと「<ruby>著作権<rt>ちょさくけん</rt></ruby>・<ruby>肖像権<rt>しょうぞうけん</rt></ruby>」</span>
+            </h1>
+            <p style="margin: 0 0 18px; font-size: 18px; line-height: 1.72; color: rgba(255,255,255,0.96); font-weight: 700;">
+              <ruby>絵<rt>え</rt></ruby>や<ruby>音楽<rt>おんがく</rt></ruby>をつくれるすごい<ruby>道具<rt>どうぐ</rt></ruby>「<ruby>生成<rt>せいせい</rt></ruby>AI」。<br>
+              みんなが<ruby>安心<rt>あんしん</rt></ruby>してオリジナルを<ruby>楽<rt>たの</rt></ruby>しむためのルールをまなぼう！
+            </p>
+            <div style="display: inline-flex; gap: 10px; flex-wrap: wrap;">
+              <span style="background: rgba(255,255,255,0.2); padding: 7px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 800;">🎨 マネしない</span>
+              <span style="background: rgba(255,255,255,0.2); padding: 7px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 800;">📸 <ruby>勝手<rt>かって</rt></ruby>につかわない</span>
+              <span style="background: rgba(255,255,255,0.2); padding: 7px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 800;">🌟 オリジナルを<ruby>楽<rt>たの</rt></ruby>しむ</span>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 24px; padding: 20px 22px; box-shadow: 0 18px 40px rgba(0,0,0,0.22); display: flex; flex-direction: column; gap: 10px;">
+            <div style="font-size: 17px; font-weight: 900; color: var(--color-blue-dark); text-align: center; padding-bottom: 8px; border-bottom: 2px dashed var(--color-border);">
+              📘 きょう まなぶ こと（ぜんぶで7まい）
+            </div>
+            <div style="background: #EDF2FF; border-radius: 12px; padding: 9px 14px; font-size: 15px; font-weight: 800; line-height: 1.65; color: var(--color-blue-dark);">
+              1. 「<ruby>著作権<rt>ちょさくけん</rt></ruby>」と「<ruby>肖像権<rt>しょうぞうけん</rt></ruby>」ってなに？
+            </div>
+            <div style="background: #FFF5E5; border-radius: 12px; padding: 9px 14px; font-size: 15px; font-weight: 800; line-height: 1.65; color: var(--color-orange-dark);">
+              2. どうしてマネや<ruby>勝手<rt>かって</rt></ruby>な<ruby>加工<rt>かこう</rt></ruby>はダメなの？
+            </div>
+            <div style="background: #EAFBF3; border-radius: 12px; padding: 9px 14px; font-size: 15px; font-weight: 800; line-height: 1.65; color: var(--color-green-dark);">
+              3. かっこいい「オリジナル」の<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby>
+            </div>
+            <div style="background: #FFF0F0; border-radius: 12px; padding: 9px 14px; font-size: 15px; font-weight: 800; line-height: 1.65; color: var(--color-red-dark);">
+              4. 【ちょうせん！】⭕❌クイズ ＆ 3つの<ruby>約束<rt>やくそく</rt></ruby>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span><ruby>教育<rt>きょういく</rt></ruby>AIカンパニー ｜ <ruby>生成<rt>せいせい</rt></ruby>AIと「<ruby>著作権<rt>ちょさくけん</rt></ruby>・<ruby>肖像権<rt>しょうぞうけん</rt></ruby>」</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：著作権と肖像権ってなに？（例え話でやさしく） -->
+      <section class="slide" data-title="01：著作権（ちょさくけん）と肖像権（しょうぞうけん）ってなに？" data-notes="ちょっとむずかしそうな『著作権』と『肖像権』という言葉ですが、じつはすごく身近なルールです。たとえば、自分ががんばって描いたポスターをだれかに『ぼくが描いたよ！』と勝手に使われたらイヤですよね。それが『著作権』。自分の写真を勝手に変顔に加工されてみんなに見られたら悲しいですよね。それが『肖像権』です。">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ ことばの<ruby>意味<rt>いみ</rt></ruby>をしろう</span>
+          <h2 class="slide-title">「<ruby>著作権<rt>ちょさくけん</rt></ruby>」と「<ruby>肖像権<rt>しょうぞうけん</rt></ruby>」ってなに？</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-color: var(--color-blue); border-top-width: 8px;">
+              <div style="font-size: 40px; text-align: center;">🎨🎮🎵</div>
+              <h3 class="card-title" style="text-align: center; font-size: 21px;">
+                <ruby>著作権<rt>ちょさくけん</rt></ruby><br>
+                <span style="font-size: 15px; color: var(--color-blue);">「<ruby>作<rt>つく</rt></ruby>った<ruby>人<rt>ひと</rt></ruby>をまもるルール」</span>
+              </h3>
+              <p class="kid-text">
+                マンガ・アニメ・ゲーム・<ruby>音楽<rt>おんがく</rt></ruby>・<ruby>物語<rt>ものがたり</rt></ruby>を<ruby>作<rt>つく</rt></ruby>った<ruby>人<rt>ひと</rt></ruby>の、<strong>「<ruby>勝手<rt>かって</rt></ruby>にマネしたりつかったりしないでね」</strong>という<ruby>大切<rt>たいせつ</rt></ruby>な<ruby>権利<rt>けんり</rt></ruby>だよ。
+              </p>
+              <div class="speech-box">
+                💬 <strong>たとえ<ruby>話<rt>ばなし</rt></ruby></strong>：じぶんが いっしょうけんめい かいたポスターを、<ruby>別<rt>べつ</rt></ruby>の<ruby>人<rt>ひと</rt></ruby>に「ぼくの<ruby>作品<rt>さくひん</rt></ruby>だよ！」と<ruby>勝手<rt>かって</rt></ruby>につかわれたらイヤだよね！
+              </div>
+            </div>
+
+            <div class="card" style="border-color: var(--color-orange); border-top-width: 8px;">
+              <div style="font-size: 40px; text-align: center;">😊📸✨</div>
+              <h3 class="card-title" style="text-align: center; font-size: 21px; color: var(--color-orange-dark);">
+                <ruby>肖像権<rt>しょうぞうけん</rt></ruby><br>
+                <span style="font-size: 15px; color: var(--color-orange);">「<ruby>顔<rt>かお</rt></ruby>や<ruby>姿<rt>すがた</rt></ruby>をまもるルール」</span>
+              </h3>
+              <p class="kid-text">
+                きみや 友だち、<ruby>有名人<rt>ゆうめいじん</rt></ruby>の<strong>「<ruby>顔<rt>かお</rt></ruby>や<ruby>写真<rt>しゃしん</rt></ruby>を<ruby>勝手<rt>かって</rt></ruby>にうつしたり、AIで<ruby>加工<rt>かこう</rt></ruby>したり、ネットにのせたりしないでね」</strong>という<ruby>権利<rt>けんり</rt></ruby>だよ。
+              </p>
+              <div class="speech-box orange">
+                💬 <strong>たとえ<ruby>話<rt>ばなし</rt></ruby></strong>：じぶんの<ruby>写真<rt>しゃしん</rt></ruby>をないしょで<ruby>変顔<rt>へんがお</rt></ruby>に<ruby>加工<rt>かこう</rt></ruby>されて、みんなに<ruby>見<rt>み</rt></ruby>られたら、とってもかなしいよね！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span>🤝 どちらも、<strong>「<ruby>相手<rt>あいて</rt></ruby>の<ruby>気持<rt>きも</rt></ruby>ちと<ruby>大切<rt>たいせつ</rt></ruby>なものをまもるルール」</strong>なんだね！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ <ruby>著作権<rt>ちょさくけん</rt></ruby>と<ruby>肖像権<rt>しょうぞうけん</rt></ruby>のきほん</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：どうして有名なアニメキャラや友だちの顔をAIで勝手に作っちゃダメなの？ -->
+      <section class="slide" data-title="02：どうして有名なアニメキャラや友だちの顔をAIで勝手に作っちゃダメなの？" data-notes="AIはとても上手なので、たのめば有名なアニメキャラや人の顔にそっくりな絵も作れてしまいます。でも『作れるからやっていい』わけではありません。作った人の努力をうばってしまうこと、顔は一生変えられない宝物であること、ネットにのせると世界中に広がってしまうこと、この3つの理由を覚えておきましょう。">
+        <header class="slide-header">
+          <span class="section-pill red">02 ｜ どうしてダメなの？（3つの<ruby>理由<rt>りゆう</rt></ruby>）</span>
+          <h2 class="slide-title">どうして「<ruby>有名<rt>ゆうめい</rt></ruby>アニメキャラ」や「友だちの<ruby>顔<rt>かお</rt></ruby>」をAIで<ruby>作<rt>つく</rt></ruby>っちゃダメ？</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-color: var(--color-orange); border-top-width: 8px;">
+              <div style="font-size: 38px; text-align: center;">🧑‍🎨💔</div>
+              <h3 class="card-title" style="color: var(--color-orange-dark); text-align: center; font-size: 18px;">
+                ① <ruby>作<rt>つく</rt></ruby>った<ruby>人<rt>ひと</rt></ruby>の<ruby>努力<rt>どりょく</rt></ruby>と<br><ruby>仕事<rt>しごと</rt></ruby>をうばうから
+              </h3>
+              <p class="kid-text">
+                アニメやゲームは、たくさんの<ruby>人<rt>ひと</rt></ruby>が<ruby>長<rt>なが</rt></ruby>い<ruby>時間<rt>じかん</rt></ruby>をかけてつくった<ruby>作品<rt>さくひん</rt></ruby>。AIでそっくりに<ruby>作<rt>つく</rt></ruby>ってくばるのはルール<ruby>違反<rt>いはん</rt></ruby>だよ！
+              </p>
+              <div class="speech-box orange">
+                📌 マンガ<ruby>家<rt>か</rt></ruby>やイラストレーターを<ruby>応援<rt>おうえん</rt></ruby>するためにもマネはストップ！
+              </div>
+            </div>
+
+            <div class="card" style="border-color: var(--color-red); border-top-width: 8px;">
+              <div style="font-size: 38px; text-align: center;">👧🛡️</div>
+              <h3 class="card-title" style="color: var(--color-red-dark); text-align: center; font-size: 18px;">
+                ② <ruby>顔<rt>かお</rt></ruby>は<ruby>一生<rt>いっしょう</rt></ruby>かえられない<br>「じぶんだけの<ruby>宝物<rt>たからもの</rt></ruby>」
+              </h3>
+              <p class="kid-text">
+                友だちや<ruby>有名人<rt>ゆうめいじん</rt></ruby>の<ruby>顔<rt>かお</rt></ruby>をAIで<ruby>勝手<rt>かって</rt></ruby>に<ruby>加工<rt>かこう</rt></ruby>すると、<ruby>心<rt>こころ</rt></ruby>をきずつけるよ。AIにいれた<ruby>写真<rt>しゃしん</rt></ruby>が<ruby>外<rt>そと</rt></ruby>にもれる<ruby>危険<rt>きけん</rt></ruby>もあるんだ。
+              </p>
+              <div class="speech-box red">
+                📌 じぶんの<ruby>顔写真<rt>かおしゃしん</rt></ruby>も、おうちの<ruby>人<rt>ひと</rt></ruby>の<ruby>許可<rt>きょか</rt></ruby>なくAIにいれちゃダメ！
+              </div>
+            </div>
+
+            <div class="card" style="border-color: var(--color-blue); border-top-width: 8px;">
+              <div style="font-size: 38px; text-align: center;">🌍📱</div>
+              <h3 class="card-title" style="text-align: center; font-size: 18px;">
+                ③ ネットにのせたら<br><ruby>世界中<rt>せかいじゅう</rt></ruby>にひろがるから
+              </h3>
+              <p class="kid-text">
+                SNSやゲームのアイコン、友だちグループに<ruby>送<rt>おく</rt></ruby>るのも「<ruby>公開<rt>こうかい</rt></ruby>」になるよ。<ruby>一度<rt>いちど</rt></ruby>ネットにでると<ruby>完全<rt>かんぜん</rt></ruby>には<ruby>消<rt>け</rt></ruby>せないんだ！
+              </p>
+              <div class="speech-box">
+                📌 「おもしろいから」で<ruby>送<rt>おく</rt></ruby>った1まいが、おおきなトラブルになることも。
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ <ruby>有名<rt>ゆうめい</rt></ruby>キャラや<ruby>顔写真<rt>かおしゃしん</rt></ruby>をAIで<ruby>勝手<rt>かって</rt></ruby>につくってはいけない<ruby>理由<rt>りゆう</rt></ruby></span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：「似ている（類似性）」＋「マネした（依拠性）」＝ルール違反 -->
+      <section class="slide" data-title="03：「似ている（類似性）」＋「マネした（依拠性）」＝ルール違反になる仕組み" data-notes="ここで、中学生や大人も知っている『著作権のルール違反になる仕組み』をわかりやすく見てみましょう。『そっくりに似ている（類似性）』と『もとの作品をマネした（依拠性）』の2つがそろうとルール違反になります。だから、AIに有名なキャラの名前を入れて頼むのは一発アウトになってしまうんです。">
+        <header class="slide-header">
+          <span class="section-pill orange">03 ｜ ルール<ruby>違反<rt>いはん</rt></ruby>になる<ruby>仕組<rt>しく</rt></ruby>み</span>
+          <h2 class="slide-title">「<ruby>似<rt>に</rt></ruby>ている（<ruby>類似性<rt>るいじせい</rt></ruby>）」＋「マネした（<ruby>依拠性<rt>いきょせい</rt></ruby>）」＝ルール<ruby>違反<rt>いはん</rt></ruby>！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="formula-row">
+            <div class="formula-chip" style="background: var(--color-blue-soft); border: 2.5px solid var(--color-blue); color: var(--color-blue-dark);">
+              <div style="font-size: 14px;">👀 その1</div>
+              <div style="font-size: 21px;"><ruby>似<rt>に</rt></ruby>ている（<ruby>類似性<rt>るいじせい</rt></ruby>）</div>
+            </div>
+            <div class="formula-sign">＋</div>
+            <div class="formula-chip" style="background: var(--color-orange-soft); border: 2.5px solid var(--color-orange); color: var(--color-orange-dark);">
+              <div style="font-size: 14px;">📋 その2</div>
+              <div style="font-size: 21px;">マネした（<ruby>依拠性<rt>いきょせい</rt></ruby>）</div>
+            </div>
+            <div class="formula-sign">＝</div>
+            <div class="formula-chip" style="background: var(--color-red-soft); border: 2.5px solid var(--color-red); color: var(--color-red-dark);">
+              <div style="font-size: 14px;">🚨 けっか</div>
+              <div style="font-size: 21px;"><ruby>著作権<rt>ちょさくけん</rt></ruby>のルール<ruby>違反<rt>いはん</rt></ruby>！</div>
+            </div>
+          </div>
+
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-color: var(--color-red);">
+              <h3 class="card-title" style="color: var(--color-red-dark);">❌ どうしてキャラ<ruby>名<rt>めい</rt></ruby>をいれるとアウト？</h3>
+              <p class="kid-text">
+                AIに「<ruby>人気<rt>にんき</rt></ruby>アニメの〇〇をかいて！」と<ruby>頼<rt>たの</rt></ruby>んだしゅんかん、<strong>「マネした（<ruby>依拠性<rt>いきょせい</rt></ruby>）」</strong>がはっきりわかるよ。そしてそっくりな<ruby>絵<rt>え</rt></ruby>（<strong><ruby>類似性<rt>るいじせい</rt></ruby></strong>）がでるので、2つがそろってルール<ruby>違反<rt>いはん</rt></ruby>に！
+              </p>
+              <div class="speech-box red">
+                ⚠️ ネットの<ruby>絵<rt>え</rt></ruby>をそのままAIによみこませるのも「マネした」になるよ！
+              </div>
+            </div>
+
+            <div class="card" style="border-color: var(--color-green);">
+              <h3 class="card-title" style="color: var(--color-green-dark);">⭕ じゃあ、どうすれば<ruby>安心<rt>あんしん</rt></ruby>なの？</h3>
+              <p class="kid-text">
+                <ruby>有名<rt>ゆうめい</rt></ruby>な<ruby>作品<rt>さくひん</rt></ruby>やキャラの<ruby>名前<rt>なまえ</rt></ruby>をいれず、<strong>じぶんのアイデア</strong>で<ruby>作<rt>つく</rt></ruby>ろう！もし<ruby>偶然<rt>ぐうぜん</rt></ruby>そっくりな<ruby>絵<rt>え</rt></ruby>がでてしまったら、<ruby>使<rt>つか</rt></ruby>わずに<ruby>作<rt>つく</rt></ruby>りなおせばバッチリ！
+              </p>
+              <div class="speech-box green">
+                👀 <strong>さいごのチェック</strong>：「これ、あのキャラにそっくりじゃないかな？」と<ruby>自分<rt>じぶん</rt></ruby>の<ruby>目<rt>め</rt></ruby>で<ruby>確認<rt>かくにん</rt></ruby>しよう！
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 「<ruby>類似性<rt>るいじせい</rt></ruby>」＋「<ruby>依拠性<rt>いきょせい</rt></ruby>」＝ルール<ruby>違反<rt>いはん</rt></ruby>の<ruby>仕組<rt>しく</rt></ruby>み</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：じぶんだけのオリジナルを作ろう！❌ダメな頼み方 ➡ ⭕かっこいい頼み方 -->
+      <section class="slide" data-title="04：じぶんだけのオリジナルを作ろう！❌ダメな頼み方 ➡ ⭕かっこいい頼み方" data-notes="では、どう頼めばルールを守ってかっこいいオリジナルが作れるでしょうか？上のボタンで『イラスト』『アイコン』『音楽』の3つの場面を切り替えながら見てみましょう！コツは、有名な名前を使う代わりに『色・かたち・もちもの・せいかく』を自分の言葉でくみあわせることです。">
+        <header class="slide-header">
+          <div class="header-row">
+            <span class="section-pill green">04 ｜ オリジナル<ruby>創作<rt>そうさく</rt></ruby>のコツ（ボタンで<ruby>例<rt>れい</rt></ruby>をきりかえよう！）</span>
+            <div class="prompt-tabs" role="tablist" aria-label="頼み方の例を切り替え">
+              <button type="button" class="prompt-tab-btn active" data-prompt-tab="illust" role="tab" aria-selected="true">🎨 イラスト</button>
+              <button type="button" class="prompt-tab-btn" data-prompt-tab="icon" role="tab" aria-selected="false">📱 アイコン</button>
+              <button type="button" class="prompt-tab-btn" data-prompt-tab="music" role="tab" aria-selected="false">🎵 <ruby>音楽<rt>おんがく</rt></ruby></button>
+            </div>
+          </div>
+          <h2 class="slide-title">じぶんだけのオリジナルを<ruby>作<rt>つく</rt></ruby>ろう！❌ダメな<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby> ➡ ⭕かっこいい<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby></h2>
+        </header>
+        <div class="slide-body">
+          <!-- タブ1：イラスト -->
+          <div class="prompt-panel active" id="promptPanel-illust">
+            <div class="compare-arrow-grid">
+              <div class="card" style="border-color: var(--color-red); background: #FFF8F8;">
+                <div style="font-size: 16px; font-weight: 900; color: var(--color-red-dark);">❌ ダメな<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby>（マネになる！）</div>
+                <div style="background: #FFFFFF; border: 2px solid #FFB3B3; border-radius: 14px; padding: 14px 16px; font-size: 17px; font-weight: 800; line-height: 1.75; color: var(--color-red-dark);">
+                  「<ruby>人気<rt>にんき</rt></ruby>アニメの〇〇（キャラ<ruby>名<rt>めい</rt></ruby>）が<ruby>空<rt>そら</rt></ruby>をとんでいる<ruby>絵<rt>え</rt></ruby>をかいて！」
+                </div>
+                <div class="speech-box red">
+                  🚨 <ruby>有名<rt>ゆうめい</rt></ruby>なキャラの<ruby>名前<rt>なまえ</rt></ruby>をいれると、<ruby>著作権<rt>ちょさくけん</rt></ruby>のルール<ruby>違反<rt>いはん</rt></ruby>になっちゃうよ！
+                </div>
+              </div>
+
+              <div class="arrow-circle">➡</div>
+
+              <div class="card" style="border-color: var(--color-green); background: #F4FDF8;">
+                <div style="font-size: 16px; font-weight: 900; color: var(--color-green-dark);">⭕ かっこいい<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby>（オリジナル！）</div>
+                <div style="background: #FFFFFF; border: 2px solid #84E2BA; border-radius: 14px; padding: 14px 16px; font-size: 17px; font-weight: 800; line-height: 1.75; color: var(--color-green-dark);">
+                  「<ruby>星<rt>ほし</rt></ruby>のぼうしをかぶった、<ruby>水色<rt>みずいろ</rt></ruby>の<ruby>小<rt>ちい</rt></ruby>さなネコが<ruby>虹<rt>にじ</rt></ruby>の<ruby>上<rt>うえ</rt></ruby>をとぶオリジナルイラストをかいて！」
+                </div>
+                <div class="speech-box green">
+                  ✨ <strong>いろ・もちもの・ばしょ</strong>をじぶんの<ruby>言葉<rt>ことば</rt></ruby>でくみあわせた、せかいに1つだけの<ruby>作品<rt>さくひん</rt></ruby>！
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- タブ2：アイコン -->
+          <div class="prompt-panel" id="promptPanel-icon">
+            <div class="compare-arrow-grid">
+              <div class="card" style="border-color: var(--color-red); background: #FFF8F8;">
+                <div style="font-size: 16px; font-weight: 900; color: var(--color-red-dark);">❌ ダメな<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby>（<ruby>肖像権<rt>しょうぞうけん</rt></ruby>アウト！）</div>
+                <div style="background: #FFFFFF; border: 2px solid #FFB3B3; border-radius: 14px; padding: 14px 16px; font-size: 17px; font-weight: 800; line-height: 1.75; color: var(--color-red-dark);">
+                  「友だちの<ruby>顔写真<rt>かおしゃしん</rt></ruby>をよみこませて、ゲームのキャラふうに<ruby>加工<rt>かこう</rt></ruby>してアイコンにして！」
+                </div>
+                <div class="speech-box red">
+                  🚨 友だちや<ruby>有名人<rt>ゆうめいじん</rt></ruby>の<ruby>顔写真<rt>かおしゃしん</rt></ruby>をAIにいれるのは<ruby>肖像権<rt>しょうぞうけん</rt></ruby>のルール<ruby>違反<rt>いはん</rt></ruby>だよ！
+                </div>
+              </div>
+
+              <div class="arrow-circle">➡</div>
+
+              <div class="card" style="border-color: var(--color-green); background: #F4FDF8;">
+                <div style="font-size: 16px; font-weight: 900; color: var(--color-green-dark);">⭕ かっこいい<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby>（オリジナル！）</div>
+                <div style="background: #FFFFFF; border: 2px solid #84E2BA; border-radius: 14px; padding: 14px 16px; font-size: 17px; font-weight: 800; line-height: 1.75; color: var(--color-green-dark);">
+                  「サッカーボールをもった、<ruby>元気<rt>げんき</rt></ruby>なロボットの<ruby>架空<rt>かくう</rt></ruby>キャラクターの丸いアイコンを<ruby>作<rt>つく</rt></ruby>って！」
+                </div>
+                <div class="speech-box green">
+                  ✨ じっさいの<ruby>人<rt>ひと</rt></ruby>の<ruby>顔<rt>かお</rt></ruby>をつかわない<strong><ruby>架空<rt>かくう</rt></ruby>キャラ</strong>なら、<ruby>安心<rt>あんしん</rt></ruby>してつかえるよ！
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- タブ3：音楽 -->
+          <div class="prompt-panel" id="promptPanel-music">
+            <div class="compare-arrow-grid">
+              <div class="card" style="border-color: var(--color-red); background: #FFF8F8;">
+                <div style="font-size: 16px; font-weight: 900; color: var(--color-red-dark);">❌ ダメな<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby>（<ruby>曲<rt>きょく</rt></ruby>や<ruby>声<rt>こえ</rt></ruby>のマネ！）</div>
+                <div style="background: #FFFFFF; border: 2px solid #FFB3B3; border-radius: 14px; padding: 14px 16px; font-size: 17px; font-weight: 800; line-height: 1.75; color: var(--color-red-dark);">
+                  「<ruby>有名<rt>ゆうめい</rt></ruby>な<ruby>歌手<rt>かしゅ</rt></ruby>〇〇の<ruby>声<rt>こえ</rt></ruby>とメロディにそっくりな<ruby>曲<rt>きょく</rt></ruby>を<ruby>作<rt>つく</rt></ruby>ってネットにのせて！」
+                </div>
+                <div class="speech-box red">
+                  🚨 <ruby>歌手<rt>かしゅ</rt></ruby>の<ruby>曲<rt>きょく</rt></ruby>や<ruby>声<rt>こえ</rt></ruby>を<ruby>勝手<rt>かって</rt></ruby>にマネして<ruby>公開<rt>こうかい</rt></ruby>するのはトラブルのもとだよ！
+                </div>
+              </div>
+
+              <div class="arrow-circle">➡</div>
+
+              <div class="card" style="border-color: var(--color-green); background: #F4FDF8;">
+                <div style="font-size: 16px; font-weight: 900; color: var(--color-green-dark);">⭕ かっこいい<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby>（オリジナル！）</div>
+                <div style="background: #FFFFFF; border: 2px solid #84E2BA; border-radius: 14px; padding: 14px 16px; font-size: 17px; font-weight: 800; line-height: 1.75; color: var(--color-green-dark);">
+                  「<ruby>運動会<rt>うんどうかい</rt></ruby>でみんなを<ruby>応援<rt>おうえん</rt></ruby>する、アップテンポで<ruby>明<rt>あか</rt></ruby>るいオリジナルのマーチ<ruby>曲<rt>きょく</rt></ruby>を<ruby>作<rt>つく</rt></ruby>って！」
+                </div>
+                <div class="speech-box green">
+                  ✨ <strong><ruby>場面<rt>ばめん</rt></ruby>・<ruby>気持<rt>きも</rt></ruby>ち・テンポ</strong>をつたえると、かっこいいオリジナル<ruby>曲<rt>きょく</rt></ruby>ができるよ！
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span>🪄 <strong>オリジナル<ruby>魔法<rt>まほう</rt></ruby>のコツ</strong>：「いろ」「かたち」「もちもの」「せいかく」をじぶんの<ruby>言葉<rt>ことば</rt></ruby>でつたえよう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ ❌ダメな<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby> ➡ ⭕かっこいい<ruby>頼<rt>たの</rt></ruby>み<ruby>方<rt>かた</rt></ruby></span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：【参加型ワーク】これって⭕？❌？著作権・肖像権クイズ（3問） -->
+      <section class="slide" data-title="05：【参加型ワーク】これって⭕？❌？著作権・肖像権クイズ（3問）" data-notes="さあ、お楽しみのクイズタイムです！3つの場面が『⭕いいよ！』なのか『❌ダメ！』なのか、みんなで考えて画面のボタンを押してみましょう。ボタンを押すと、その場で正解と解説が出ます。ぜんもん正解できるかな？みんなで話し合いながらチャレンジしてみてください！">
+        <header class="slide-header">
+          <div class="header-row">
+            <span class="section-pill orange">05 ｜ <ruby>参加型<rt>さんかがた</rt></ruby>ワーク（ボタンをおして<ruby>答<rt>こた</rt></ruby>えあわせ！）</span>
+            <div class="quiz-topbar">
+              <span class="score-pill" id="quizScoreBadge">🏆 せいかい：0 / 3</span>
+              <button type="button" class="reset-quiz-btn" id="resetQuizBtn">🔄 もういちど</button>
+            </div>
+          </div>
+          <h2 class="slide-title">これって ⭕いいよ？ ❌ダメ？ <ruby>著作権<rt>ちょさくけん</rt></ruby>・<ruby>肖像権<rt>しょうぞうけん</rt></ruby>クイズ！</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <div class="grid-3" style="flex: 1;" id="quizGrid">
+            <!-- Q1 -->
+            <div class="quiz-card" data-question-id="q1" data-correct="ng">
+              <div class="quiz-q-header">
+                <span class="quiz-num-badge">クイズ 1</span>
+                <span style="font-size: 26px;">🦸‍♂️📱</span>
+              </div>
+              <p class="kid-text" style="font-size: 15px;">
+                AIに「<ruby>人気<rt>にんき</rt></ruby>マンガの<ruby>主人公<rt>しゅじんこう</rt></ruby>をかいて！」とたのんで、できた<ruby>絵<rt>え</rt></ruby>をSNSのアイコンにした。
+              </p>
+              <div class="quiz-btn-row">
+                <button type="button" class="quiz-choice-btn btn-ok" data-choice="ok" data-is-correct="false">⭕ いいよ！</button>
+                <button type="button" class="quiz-choice-btn btn-ng" data-choice="ng" data-is-correct="true">❌ ダメ！</button>
+              </div>
+              <div class="quiz-feedback">
+                <div class="quiz-feedback-dynamic">👆 どっちかな？ ボタンをおしてみよう！</div>
+                <div class="quiz-print-answer"><strong>こたえ：❌ ダメ！</strong><br><ruby>有名<rt>ゆうめい</rt></ruby>キャラの<ruby>名前<rt>なまえ</rt></ruby>でマネして<ruby>公開<rt>こうかい</rt></ruby>するのは<ruby>著作権<rt>ちょさくけん</rt></ruby>のルール<ruby>違反<rt>いはん</rt></ruby>だよ！</div>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="quiz-card" data-question-id="q2" data-correct="ng">
+              <div class="quiz-q-header">
+                <span class="quiz-num-badge" style="background: var(--color-orange);">クイズ 2</span>
+                <span style="font-size: 26px;">📸😜</span>
+              </div>
+              <p class="kid-text" style="font-size: 15px;">
+                友だちととった<ruby>写真<rt>しゃしん</rt></ruby>を、ないしょでAIにいれて、おもしろい<ruby>変顔<rt>へんがお</rt></ruby>イラストに<ruby>加工<rt>かこう</rt></ruby>した。
+              </p>
+              <div class="quiz-btn-row">
+                <button type="button" class="quiz-choice-btn btn-ok" data-choice="ok" data-is-correct="false">⭕ いいよ！</button>
+                <button type="button" class="quiz-choice-btn btn-ng" data-choice="ng" data-is-correct="true">❌ ダメ！</button>
+              </div>
+              <div class="quiz-feedback">
+                <div class="quiz-feedback-dynamic">👆 どっちかな？ ボタンをおしてみよう！</div>
+                <div class="quiz-print-answer"><strong>こたえ：❌ ダメ！</strong><br><ruby>肖像権<rt>しょうぞうけん</rt></ruby>のルール<ruby>違反<rt>いはん</rt></ruby>！<ruby>顔写真<rt>かおしゃしん</rt></ruby>は<ruby>勝手<rt>かって</rt></ruby>にAIにいれたり<ruby>加工<rt>かこう</rt></ruby>したりしちゃダメだよ！</div>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="quiz-card" data-question-id="q3" data-correct="ok">
+              <div class="quiz-q-header">
+                <span class="quiz-num-badge" style="background: var(--color-green);">クイズ 3</span>
+                <span style="font-size: 26px;">🐉🌈</span>
+              </div>
+              <p class="kid-text" style="font-size: 15px;">
+                じぶんでかんがえた「<ruby>虹色<rt>にじいろ</rt></ruby>のハネをもつオリジナルドラゴン」をAIでつくり、<ruby>似<rt>に</rt></ruby>たキャラがないか<ruby>確認<rt>かくにん</rt></ruby>して<ruby>発表<rt>はっぴょう</rt></ruby>した。
+              </p>
+              <div class="quiz-btn-row">
+                <button type="button" class="quiz-choice-btn btn-ok" data-choice="ok" data-is-correct="true">⭕ いいよ！</button>
+                <button type="button" class="quiz-choice-btn btn-ng" data-choice="ng" data-is-correct="false">❌ ダメ！</button>
+              </div>
+              <div class="quiz-feedback">
+                <div class="quiz-feedback-dynamic">👆 どっちかな？ ボタンをおしてみよう！</div>
+                <div class="quiz-print-answer"><strong>こたえ：⭕ いいよ！</strong><br>じぶんの<ruby>発想<rt>はっそう</rt></ruby>でオリジナルを<ruby>作<rt>つく</rt></ruby>り、<ruby>似<rt>に</rt></ruby>ていないか<ruby>確認<rt>かくにん</rt></ruby>もできてバッチリ！</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner" id="quizResultBanner">
+            <span>🎯 3もん ぜんぶに チャレンジしてみよう！ みんなで <ruby>理由<rt>りゆう</rt></ruby>も はなしてみてね。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ ⭕❌ <ruby>著作権<rt>ちょさくけん</rt></ruby>・<ruby>肖像権<rt>しょうぞうけん</rt></ruby>クイズ</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：まとめ（みんなで守る3つの約束） -->
+      <section class="slide" data-title="06：まとめ｜みんなで守る3つの約束（マネしない・勝手に使わない・オリジナルを楽しむ）" data-notes="さいごに、みんなで守る3つの約束を大きな声でかくにんしましょう！ひとつめ『マネしない！』、ふたつめ『勝手につかわない！』、みっつめ『オリジナルを楽しむ！』。作った人とみんなの権利を大切にすれば、生成AIはみなさんの発想をぐんと広げてくれる最高の味方になります。これからも安全に楽しく使っていきましょう！">
+        <header class="slide-header">
+          <span class="section-pill green">06 ｜ きょうのまとめ</span>
+          <h2 class="slide-title">みんなで<ruby>守<rt>まも</rt></ruby>ろう！<ruby>生成<rt>せいせい</rt></ruby>AIの「3つの<ruby>約束<rt>やくそく</rt></ruby>」</h2>
+        </header>
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-color: var(--color-blue); border-top-width: 9px; text-align: center; padding: 18px 18px;">
+              <div style="display: inline-flex; margin: 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--color-blue); color: #FFFFFF; font-size: 22px; font-weight: 900; align-items: center; justify-content: center;">1</div>
+              <div style="font-size: 38px;">🚫🎨</div>
+              <h3 class="card-title" style="font-size: 22px;">マネしない！</h3>
+              <p class="kid-text" style="text-align: left;">
+                <ruby>有名<rt>ゆうめい</rt></ruby>なアニメやゲームのキャラ・<ruby>作品<rt>さくひん</rt></ruby>の<ruby>名前<rt>なまえ</rt></ruby>をAIにいれて、そっくりに<ruby>作<rt>つく</rt></ruby>らないよ。
+              </p>
+            </div>
+
+            <div class="card" style="border-color: var(--color-orange); border-top-width: 9px; text-align: center; padding: 18px 18px;">
+              <div style="display: inline-flex; margin: 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--color-orange); color: #FFFFFF; font-size: 22px; font-weight: 900; align-items: center; justify-content: center;">2</div>
+              <div style="font-size: 38px;">🚫📸</div>
+              <h3 class="card-title" style="font-size: 22px; color: var(--color-orange-dark);"><ruby>勝手<rt>かって</rt></ruby>につかわない！</h3>
+              <p class="kid-text" style="text-align: left;">
+                じぶんや友だち、<ruby>有名人<rt>ゆうめいじん</rt></ruby>の<ruby>顔写真<rt>かおしゃしん</rt></ruby>や<ruby>声<rt>こえ</rt></ruby>を<ruby>勝手<rt>かって</rt></ruby>にAIにいれない・<ruby>加工<rt>かこう</rt></ruby>しない・ネットにださないよ。
+              </p>
+            </div>
+
+            <div class="card" style="border-color: var(--color-green); border-top-width: 9px; text-align: center; padding: 18px 18px;">
+              <div style="display: inline-flex; margin: 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--color-green); color: #FFFFFF; font-size: 22px; font-weight: 900; align-items: center; justify-content: center;">3</div>
+              <div style="font-size: 38px;">🌟🚀</div>
+              <h3 class="card-title" style="font-size: 22px; color: var(--color-green-dark);">オリジナルを<ruby>楽<rt>たの</rt></ruby>しむ！</h3>
+              <p class="kid-text" style="text-align: left;">
+                じぶんの<ruby>想像力<rt>そうぞうりょく</rt></ruby>と<ruby>言葉<rt>ことば</rt></ruby>をつかって、<ruby>世界中<rt>せかいじゅう</rt></ruby>にひとつだけの<ruby>作品<rt>さくひん</rt></ruby>づくりを<ruby>楽<rt>たの</rt></ruby>しもう！
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner cheer" style="font-size: 18px; padding: 12px 22px;">
+            <span>✨ <ruby>作<rt>つく</rt></ruby>った<ruby>人<rt>ひと</rt></ruby>とみんなの<ruby>権利<rt>けんり</rt></ruby>をまもって、かっこいいAIマスターになろう！ ✨</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（みんなで<ruby>守<rt>まも</rt></ruby>る3つの<ruby>約束<rt>やくそく</rt></ruby>）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ引き出し -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 下部操作バー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <!-- 一覧モーダル -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* 主要DOM要素の取得 */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      /* スライド5：頼み方タブ切替要素 */
+      const promptTabButtons = Array.from(document.querySelectorAll("[data-prompt-tab]"));
+      const promptPanels = Array.from(document.querySelectorAll(".prompt-panel"));
+
+      /* スライド6：参加型〇×クイズ要素 */
+      const quizCards = Array.from(document.querySelectorAll(".quiz-card"));
+      const quizScoreBadge = document.getElementById("quizScoreBadge");
+      const resetQuizButton = document.getElementById("resetQuizBtn");
+      const quizResultBanner = document.getElementById("quizResultBanner");
+
+      /* クイズ解説データ（ふりがな付きHTML） */
+      const quizExplanations = {
+        q1: {
+          correctLabel: "こたえ：❌ ダメ！",
+          detail: "<ruby>有名<rt>ゆうめい</rt></ruby>キャラの<ruby>名前<rt>なまえ</rt></ruby>でマネして<ruby>公開<rt>こうかい</rt></ruby>するのは<ruby>著作権<rt>ちょさくけん</rt></ruby>のルール<ruby>違反<rt>いはん</rt></ruby>だよ！"
+        },
+        q2: {
+          correctLabel: "こたえ：❌ ダメ！",
+          detail: "<ruby>肖像権<rt>しょうぞうけん</rt></ruby>のルール<ruby>違反<rt>いはん</rt></ruby>！<ruby>顔写真<rt>かおしゃしん</rt></ruby>は<ruby>勝手<rt>かって</rt></ruby>にAIにいれたり<ruby>加工<rt>かこう</rt></ruby>したりしちゃダメだよ！"
+        },
+        q3: {
+          correctLabel: "こたえ：⭕ いいよ！",
+          detail: "じぶんの<ruby>発想<rt>はっそう</rt></ruby>でオリジナルを<ruby>作<rt>つく</rt></ruby>り、<ruby>似<rt>に</rt></ruby>ていないか<ruby>確認<rt>かくにん</rt></ruby>もできてバッチリ！"
+        }
+      };
+
+      const quizAnswersState = {};
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      /* 16:9 ステージ自動スケーリング */
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /* 指定スライドを表示 */
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      /* スライド一覧グリッド構築 */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* スライド5：頼み方タブ切替処理 */
+      promptTabButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          const targetKey = button.getAttribute("data-prompt-tab");
+          promptTabButtons.forEach(function (btn) {
+            const isActive = btn === button;
+            btn.classList.toggle("active", isActive);
+            btn.setAttribute("aria-selected", isActive ? "true" : "false");
+          });
+          promptPanels.forEach(function (panel) {
+            panel.classList.toggle("active", panel.id === "promptPanel-" + targetKey);
+          });
+        });
+      });
+
+      /* スライド6：クイズのスコア表示と下部メッセージ更新 */
+      function updateQuizSummary() {
+        const answeredIds = Object.keys(quizAnswersState);
+        const correctCount = answeredIds.filter(function (id) { return quizAnswersState[id] === true; }).length;
+        quizScoreBadge.textContent = "🏆 せいかい：" + correctCount + " / " + quizCards.length;
+
+        if (answeredIds.length === 0) {
+          quizResultBanner.className = "key-banner";
+          quizResultBanner.innerHTML = '<span>🎯 3もん ぜんぶに チャレンジしてみよう！ みんなで <ruby>理由<rt>りゆう</rt></ruby>も はなしてみてね。</span>';
+        } else if (answeredIds.length < quizCards.length) {
+          const remainCount = quizCards.length - answeredIds.length;
+          quizResultBanner.className = "key-banner";
+          quizResultBanner.innerHTML = '<span>✨ いいちょうし！ のこり <strong>' + remainCount + 'もん</strong> にも ちょうせんしてみよう！</span>';
+        } else if (correctCount === quizCards.length) {
+          quizResultBanner.className = "key-banner cheer";
+          quizResultBanner.innerHTML = '<span>🎊 ぜんもん せいかい！ きみは <ruby>著作権<rt>ちょさくけん</rt></ruby>・<ruby>肖像権<rt>しょうぞうけん</rt></ruby>マスターだね！ 🎊</span>';
+        } else {
+          quizResultBanner.className = "key-banner";
+          quizResultBanner.innerHTML = '<span>👏 3もん チャレンジ おつかれさま！ <ruby>解説<rt>かいせつ</rt></ruby>をよんで、もういちど ちょうせんしてみよう！</span>';
+        }
+      }
+
+      /* クイズ回答ボタンのイベント登録 */
+      quizCards.forEach(function (card) {
+        const questionId = card.getAttribute("data-question-id");
+        const correctChoice = card.getAttribute("data-correct");
+        const choiceButtons = Array.from(card.querySelectorAll(".quiz-choice-btn"));
+        const feedbackBox = card.querySelector(".quiz-feedback");
+        const dynamicArea = card.querySelector(".quiz-feedback-dynamic");
+
+        choiceButtons.forEach(function (button) {
+          button.addEventListener("click", function () {
+            const selectedChoice = button.getAttribute("data-choice");
+            const isCorrect = selectedChoice === correctChoice;
+            quizAnswersState[questionId] = isCorrect;
+
+            choiceButtons.forEach(function (btn) {
+              btn.classList.remove("selected-ok", "selected-ng");
+            });
+            button.classList.add(selectedChoice === "ok" ? "selected-ok" : "selected-ng");
+
+            card.classList.remove("answered-correct", "answered-wrong");
+            card.classList.add(isCorrect ? "answered-correct" : "answered-wrong");
+
+            feedbackBox.classList.remove("is-correct", "is-wrong");
+            feedbackBox.classList.add(isCorrect ? "is-correct" : "is-wrong");
+
+            const info = quizExplanations[questionId];
+            const headline = isCorrect ? "🎉 せいかい！（" + info.correctLabel + "）" : "💡 おしい！（" + info.correctLabel + "）";
+            dynamicArea.innerHTML = "<strong>" + headline + "</strong><br>" + info.detail;
+
+            updateQuizSummary();
+          });
+        });
+      });
+
+      /* クイズリセットボタン */
+      resetQuizButton.addEventListener("click", function () {
+        Object.keys(quizAnswersState).forEach(function (key) { delete quizAnswersState[key]; });
+        quizCards.forEach(function (card) {
+          card.classList.remove("answered-correct", "answered-wrong");
+          card.querySelectorAll(".quiz-choice-btn").forEach(function (btn) {
+            btn.classList.remove("selected-ok", "selected-ng");
+          });
+          const feedbackBox = card.querySelector(".quiz-feedback");
+          feedbackBox.classList.remove("is-correct", "is-wrong");
+          card.querySelector(".quiz-feedback-dynamic").textContent = "👆 どっちかな？ ボタンをおしてみよう！";
+        });
+        updateQuizSummary();
+      });
+
+      /* ナビゲーション操作イベント */
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      });
+      fullscreenButton.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      /* キーボード操作 */
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const isInteractiveFocus = activeTag === "BUTTON" || (document.activeElement && document.activeElement.getAttribute("role") === "button");
+
+        if (event.key === "ArrowRight" || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === " " && !isInteractiveFocus) {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          overviewModal.classList.toggle("open");
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          const isOpen = notesDrawer.classList.toggle("open");
+          notesButton.classList.toggle("active-toggle", isOpen);
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          fullscreenButton.click();
+        } else if (event.key === "Escape" && notesDrawer.classList.contains("open")) {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      /* iPad向けタッチスワイプ操作 */
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          touchStartX = event.changedTouches[0].screenX;
+          touchStartY = event.changedTouches[0].screenY;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          const deltaX = event.changedTouches[0].screenX - touchStartX;
+          const deltaY = event.changedTouches[0].screenY - touchStartY;
+          if (Math.abs(deltaX) > 48 && Math.abs(deltaX) > Math.abs(deltaY)) {
+            showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }
+      }, { passive: true });
+
+      /* 印刷前後の調整 */
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      /* 初期化 */
+      buildOverviewGrid();
+      updateQuizSummary();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

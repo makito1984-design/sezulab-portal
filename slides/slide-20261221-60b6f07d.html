@@ -1,0 +1,1684 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AIが何でもできる時代に「なぜ勉強するの？」これからの学びと仕事ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（未来感のあるロイヤルブルー×エメラルド×ゴールド配色）
+       ========================================================================== */
+    :root {
+      --color-royal: #1D4ED8;
+      --color-royal-dark: #172554;
+      --color-royal-soft: #EFF6FF;
+      --color-emerald: #059669;
+      --color-emerald-dark: #065F46;
+      --color-emerald-soft: #ECFDF5;
+      --color-gold: #D97706;
+      --color-gold-light: #F59E0B;
+      --color-gold-soft: #FFFBEB;
+      --color-slate: #475569;
+      --color-bg: #F6F9FC;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-sub: #475569;
+      --color-border: #CBD5E1;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #0B142B;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    ruby rt {
+      font-size: 0.56em;
+      font-weight: 700;
+      color: var(--color-text-sub);
+    }
+
+    /* ==========================================================================
+       画面表示用ステージ（16:9 自動スケーリング）
+       ========================================================================== */
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #172554 0%, #091024 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 26px 44px 20px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(5, 10, 28, 0.55);
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .slide::before {
+      content: "";
+      position: absolute;
+      top: -95px;
+      right: -95px;
+      width: 290px;
+      height: 290px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(29, 78, 216, 0.08) 0%, rgba(5, 150, 105, 0) 70%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       スライド共通ヘッダー・フッター
+       ========================================================================== */
+    .slide-header {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid #DBEAFE;
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-royal-soft);
+      color: var(--color-royal-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .section-pill.emerald { background: var(--color-emerald-soft); color: var(--color-emerald-dark); }
+    .section-pill.gold { background: var(--color-gold-soft); color: #92400E; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 26.5px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: var(--color-royal-dark);
+      letter-spacing: -0.01em;
+    }
+
+    .slide-body {
+      position: relative;
+      z-index: 1;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 12px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 800;
+      color: var(--color-royal-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       汎用コンポーネント
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid #DCE5F2;
+      border-radius: 16px;
+      padding: 14px 17px;
+      box-shadow: 0 4px 14px rgba(23, 37, 84, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      line-height: 1.32;
+      color: var(--color-royal-dark);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      align-items: stretch;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      font-size: 14.5px;
+      line-height: 1.48;
+    }
+
+    .bullet-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .bullet-royal { background: var(--color-royal-soft); color: var(--color-royal-dark); }
+    .bullet-emerald { background: var(--color-emerald-soft); color: var(--color-emerald-dark); }
+    .bullet-gold { background: var(--color-gold-soft); color: #92400E; }
+    .bullet-slate { background: #F1F5F9; color: #475569; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #EFF6FF 0%, #ECFDF5 100%);
+      border: 2px solid var(--color-royal);
+      border-radius: 14px;
+      padding: 9px 17px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--color-royal-dark);
+      line-height: 1.45;
+      flex-shrink: 0;
+    }
+
+    .key-banner.emerald {
+      background: linear-gradient(90deg, #ECFDF5 0%, #FFFBEB 100%);
+      border-color: var(--color-emerald);
+      color: var(--color-emerald-dark);
+    }
+
+    .key-banner.gold {
+      background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+      border-color: var(--color-gold);
+      color: #92400E;
+    }
+
+    .key-banner.royal-solid {
+      background: linear-gradient(90deg, #172554 0%, #1D4ED8 60%, #059669 100%);
+      border-color: #172554;
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-royal);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.emerald .banner-badge { background: var(--color-emerald); }
+    .key-banner.gold .banner-badge { background: var(--color-gold); }
+    .key-banner.royal-solid .banner-badge { background: #F59E0B; color: #172554; }
+
+    .example-box {
+      margin-top: auto;
+      background: #EFF6FF;
+      border: 1px dashed #93C5FD;
+      border-radius: 10px;
+      padding: 8px 11px;
+      font-size: 13.5px;
+      line-height: 1.46;
+      color: #1E3A8A;
+    }
+
+    .example-box.emerald { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+    .example-box.gold { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }
+
+    .icon-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 19px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       表紙スタイル
+       ========================================================================== */
+    .slide-cover {
+      background: linear-gradient(135deg, #FFFFFF 0%, #EFF6FF 48%, #ECFDF5 80%, #FFFBEB 100%);
+      padding: 34px 48px 22px;
+    }
+
+    .cover-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1.05fr;
+      gap: 26px;
+      align-items: center;
+      flex: 1;
+    }
+
+    .cover-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 17px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #172554 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      margin-bottom: 13px;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.25);
+    }
+
+    .cover-title {
+      margin: 0 0 13px 0;
+      font-size: 37px;
+      line-height: 1.28;
+      font-weight: 900;
+      color: var(--color-royal-dark);
+      letter-spacing: -0.02em;
+    }
+
+    .cover-title .emerald-word { color: var(--color-emerald); }
+    .cover-title .gold-word { color: var(--color-gold); }
+
+    .cover-subtitle {
+      margin: 0 0 16px 0;
+      font-size: 17px;
+      line-height: 1.55;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+
+    .cover-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.95);
+      border: 1.5px solid #BFDBFE;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 14px;
+      color: var(--color-text);
+      font-weight: 700;
+    }
+
+    .cover-visual {
+      background: #FFFFFF;
+      border: 2px solid #DBEAFE;
+      border-radius: 22px;
+      padding: 16px 18px;
+      box-shadow: 0 16px 36px rgba(23, 37, 84, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* ==========================================================================
+       参加型ミニ体験：強み発見インタラクティブUI（スライド7）
+       ========================================================================== */
+    .strength-selector-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .strength-btn {
+      appearance: none;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      border-radius: 14px;
+      padding: 11px 13px;
+      text-align: left;
+      font-family: var(--font-base);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: all 0.16s ease;
+      box-shadow: 0 3px 10px rgba(23, 37, 84, 0.05);
+    }
+
+    .strength-btn:hover {
+      border-color: var(--color-royal);
+      transform: translateY(-2px);
+      background: #F8FAFF;
+    }
+
+    .strength-btn.active {
+      border-color: var(--color-royal);
+      background: linear-gradient(135deg, #172554 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      box-shadow: 0 8px 20px rgba(29, 78, 216, 0.28);
+    }
+
+    .strength-btn.active .strength-btn-sub {
+      color: #DBEAFE;
+    }
+
+    .strength-btn-title {
+      font-size: 15px;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .strength-btn-sub {
+      font-size: 12px;
+      color: var(--color-text-sub);
+      line-height: 1.4;
+      font-weight: 700;
+    }
+
+    .strength-result-panel {
+      flex: 1;
+      background: #FFFFFF;
+      border: 2.5px solid var(--color-royal);
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 11px;
+      box-shadow: 0 10px 26px rgba(23, 37, 84, 0.08);
+    }
+
+    .strength-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      flex: 1;
+    }
+
+    .strength-detail-box {
+      border-radius: 12px;
+      padding: 11px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .print-strength-summary {
+      display: none;
+    }
+
+    /* ==========================================================================
+       操作UI（画面表示時のみ・印刷時は非表示）
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(11, 20, 43, 0.9);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ctrl-btn:active { transform: scale(0.96); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-royal); }
+    .ctrl-btn.primary:hover { background: #1E40AF; }
+    .ctrl-btn.active-toggle { background: var(--color-gold-light); color: #172554; }
+
+    .slide-counter {
+      font-size: 14px;
+      font-weight: 800;
+      padding: 0 8px;
+      min-width: 64px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(11, 20, 43, 0.95);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+
+    .notes-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #FBBF24;
+      margin-bottom: 6px;
+    }
+
+    .notes-content {
+      margin: 0;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #E2E8F0;
+    }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(9, 16, 36, 0.93);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+
+    .overview-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #FFFFFF;
+      margin-bottom: 20px;
+    }
+
+    .overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .overview-item {
+      background: #FFFFFF;
+      border-radius: 12px;
+      padding: 16px;
+      cursor: pointer;
+      border: 3px solid transparent;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .overview-item:hover { transform: translateY(-2px); border-color: var(--color-royal); }
+    .overview-item.current { border-color: var(--color-gold-light); background: #FFFBEB; }
+
+    .overview-num {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-royal);
+      margin-bottom: 6px;
+    }
+
+    .overview-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--color-royal-dark);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================================
+       PDF出力・印刷用スタイル（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page {
+      size: 13.3333in 7.5in;
+      margin: 0;
+    }
+
+    @media print {
+      html,
+      body {
+        width: auto !important;
+        height: auto !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #FFFFFF !important;
+        overflow: visible !important;
+      }
+
+      .presentation-viewport {
+        display: block !important;
+        width: auto !important;
+        height: auto !important;
+        background: none !important;
+        overflow: visible !important;
+      }
+
+      .stage {
+        display: block !important;
+        width: 1280px !important;
+        height: auto !important;
+        transform: none !important;
+      }
+
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .controls-bar,
+      .notes-drawer,
+      .overview-modal,
+      .strength-result-panel,
+      .strength-selector-grid {
+        display: none !important;
+      }
+
+      .print-strength-summary {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        gap: 12px;
+        flex: 1;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ===================================================================
+           スライド 1：表紙
+           =================================================================== -->
+      <section
+        class="slide slide-cover active"
+        data-title="表紙：AIが何でもできる時代に「なぜ勉強するの？」これからの学びと仕事ガイド"
+        data-notes="みなさん、こんにちは。中学生のみなさん、そして保護者の皆様。ニュースで『AIがすごい』『仕事がなくなるかも』という話を聞いて、不安になったり『翻訳も計算もAIがやってくれるなら、なぜ学校で勉強するの？』と疑問に思ったりしたことはありませんか？今日はその疑問にまっすぐ答えながら、AI時代にこそ輝く人間ならではの力と、これからの学び・進路のヒントを一緒に探っていきましょう！"
+      >
+        <div class="cover-layout">
+          <div>
+            <div class="cover-badge">🚀 中学生・保護者向け ｜ キャリア教育＆進路ガイダンス</div>
+            <h1 class="cover-title">
+              AIが何でもできる時代に<br>
+              「<span class="gold-word">なぜ勉強するの？</span>」<br>
+              これからの<span class="emerald-word">学びと仕事</span>ガイド
+            </h1>
+            <p class="cover-subtitle">
+              「AIに仕事をうばわれる」は本当？<br>
+              AIを最強の相棒にして、自分の未来を切り拓くヒントを親子で見つけよう！
+            </p>
+            <div class="cover-meta">
+              <div>🎓 <strong>中学生へ</strong>：学校の勉強がAI時代の「最強の武器」になる3つの理由＆強み発見診断</div>
+              <div>👨‍👩‍👧 <strong>保護者の方へ</strong>：変化する仕事のカタチと、これからの進路・家庭での応援ポイント</div>
+            </div>
+          </div>
+
+          <div class="cover-visual">
+            <!-- SVGイラスト：AIチームを指揮する未来の自分 -->
+            <svg viewBox="0 0 460 172" width="100%" height="158" role="img" aria-label="人間が指揮者となりAIチームを率いて未来を創るイラスト">
+              <defs>
+                <linearGradient id="futureBg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#EFF6FF"/>
+                  <stop offset="100%" stop-color="#ECFDF5"/>
+                </linearGradient>
+              </defs>
+              <rect x="4" y="4" width="452" height="164" rx="16" fill="url(#futureBg)" stroke="#BFDBFE" stroke-width="2"/>
+              <!-- 接続線 -->
+              <line x1="230" y1="78" x2="88" y2="48" stroke="#1D4ED8" stroke-width="2.5" stroke-dasharray="5 3"/>
+              <line x1="230" y1="78" x2="88" y2="124" stroke="#059669" stroke-width="2.5" stroke-dasharray="5 3"/>
+              <line x1="230" y1="78" x2="372" y2="48" stroke="#D97706" stroke-width="2.5" stroke-dasharray="5 3"/>
+              <line x1="230" y1="78" x2="372" y2="124" stroke="#1D4ED8" stroke-width="2.5" stroke-dasharray="5 3"/>
+
+              <!-- AIメンバー4つ -->
+              <rect x="20" y="24" width="124" height="44" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+              <text x="82" y="51" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">🌐 翻訳・調査AI</text>
+
+              <rect x="20" y="102" width="124" height="44" rx="10" fill="#FFFFFF" stroke="#6EE7B7" stroke-width="2"/>
+              <text x="82" y="129" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">📊 計算・分析AI</text>
+
+              <rect x="316" y="24" width="124" height="44" rx="10" fill="#FFFFFF" stroke="#FCD34D" stroke-width="2"/>
+              <text x="378" y="51" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400E">🎨 デザインAI</text>
+
+              <rect x="316" y="102" width="124" height="44" rx="10" fill="#FFFFFF" stroke="#93C5FD" stroke-width="2"/>
+              <text x="378" y="129" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">💻 開発サポートAI</text>
+
+              <!-- 中央：指揮者（あなた） -->
+              <circle cx="230" cy="84" r="54" fill="#172554" stroke="#F59E0B" stroke-width="3.5"/>
+              <text x="230" y="74" text-anchor="middle" font-size="28">🧭</text>
+              <text x="230" y="101" text-anchor="middle" font-size="13" font-weight="900" fill="#FFFFFF">指揮者＝あなた</text>
+              <text x="230" y="119" text-anchor="middle" font-size="10.5" font-weight="700" fill="#FDE047">問い・判断・共感</text>
+            </svg>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <div style="background: #EFF6FF; border: 1.5px solid #BFDBFE; border-radius: 10px; padding: 8px 11px;">
+                <strong style="font-size: 13.5px; color: #172554;">① 変わる仕事・伸びる仕事</strong>
+                <div style="font-size: 12px; color: #475569; margin-top: 2px;">作業と「人ならではの価値」の違い</div>
+              </div>
+              <div style="background: #FFFBEB; border: 1.5px solid #FDE68A; border-radius: 10px; padding: 8px 11px;">
+                <strong style="font-size: 13.5px; color: #92400E;">② なぜ勉強するの？</strong>
+                <div style="font-size: 12px; color: #475569; margin-top: 2px;">基礎学力がAIを10倍活かす理由</div>
+              </div>
+              <div style="background: #ECFDF5; border: 1.5px solid #A7F3D0; border-radius: 10px; padding: 8px 11px;">
+                <strong style="font-size: 13.5px; color: #065F46;">③ 人間ならではの5つの力</strong>
+                <div style="font-size: 12px; color: #475569; margin-top: 2px;">ディレクター型の働き方＆3つの学び方</div>
+              </div>
+              <div style="background: #EFF6FF; border: 1.5px solid #93C5FD; border-radius: 10px; padding: 8px 11px;">
+                <strong style="font-size: 13.5px; color: #1D4ED8;">④ 強み発見ミニ体験</strong>
+                <div style="font-size: 12px; color: #475569; margin-top: 2px;">4タイプから自分の未来アドバイスを見る</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 中学生・保護者向け「AI時代の学びと仕事ガイド」</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 2：社会はどう変わる？
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="01：社会はどう変わる？AIに置き換わりやすい作業 vs 価値が爆上がりする仕事"
+        data-notes="まず知っておきたいのは、AIによって『職業が丸ごと消える』というよりも、どの仕事の中にもある『決まったルールの作業』をAIが手伝うようになり、『人間にしかできない価値』の重要性がグンと上がるということです。左側と右側の違いを比べてみましょう。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ 社会と仕事の変化</span>
+          <h2 class="slide-title">社会はどう変わる？「AIに置き換わりやすい作業」vs「価値が爆上がりする仕事」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：AIに置き換わりやすい作業 -->
+            <div class="card" style="border: 2px solid #CBD5E1; background: linear-gradient(180deg, #F1F5F9 0%, #FFFFFF 36%);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: #334155;">🤖 AIに置き換わりやすい「<ruby>定型作業<rt>ていけいさぎょう</rt></ruby>」</h3>
+                <span style="background: #E2E8F0; color: #334155; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">AIが得意！</span>
+              </div>
+              <p style="margin: 0; font-size: 14.2px; color: #475569; line-height: 1.5;">
+                過去のパターンやマニュアルどおりに<strong>速く・正確にくり返す作業</strong>は、これからどんどんAIが引き受けてくれます。
+              </p>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li><span class="bullet-icon bullet-slate">1</span><div><strong>単なるデータ入力・集計・書類の清書</strong>（表づくり、議事録の文字起こし）</div></li>
+                <li><span class="bullet-icon bullet-slate">2</span><div><strong>定型文の作成や単純な翻訳</strong>（よくある問い合わせ返信、直訳）</div></li>
+                <li><span class="bullet-icon bullet-slate">3</span><div><strong>すでにある正解を調べる・まとめる作業</strong>（基本情報の要約、簡単なコード生成）</div></li>
+              </ul>
+              <div class="example-box" style="background: #F8FAFC; border-color: #CBD5E1; color: #475569;">
+                💡 これらは「なくなる」のではなく、<strong>人間がラクをしてAIに任せられる部分</strong>になる！
+              </div>
+            </div>
+
+            <!-- 右：AIと組んで価値が爆上がりする仕事 -->
+            <div class="card" style="border: 2.5px solid var(--color-emerald); background: linear-gradient(180deg, #ECFDF5 0%, #FFFFFF 38%);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: var(--color-emerald-dark);">✨ AIと組んで価値が爆上がりする仕事・役割</h3>
+                <span style="background: var(--color-emerald); color: #FFFFFF; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px;">人間が主役！</span>
+              </div>
+              <p style="margin: 0; font-size: 14.2px; color: #1E293B; line-height: 1.5;">
+                AIに作業を任せた分、<strong>人の心・現場・新しいアイデア・責任ある判断</strong>に向き合う仕事ほど価値が高まります！
+              </p>
+              <ul class="clean-list" style="margin-top: 4px;">
+                <li><span class="bullet-icon bullet-emerald">1</span><div><strong>相手の本当の悩みや願いをくみ取る仕事</strong>（医療・福祉・教育・カウンセリング・接客）</div></li>
+                <li><span class="bullet-icon bullet-emerald">2</span><div><strong>「こんな未来があったらいいな」を企画・設計する仕事</strong>（起業・デザイン・研究・地域づくり）</div></li>
+                <li><span class="bullet-icon bullet-emerald">3</span><div><strong>現場で体と五感を使い、臨機応変に対応する仕事</strong>（ものづくり・建築・農林水産業・エンターテインメント）</div></li>
+              </ul>
+              <div class="example-box emerald">
+                🚀 医師・教師・エンジニア・職人など、<strong>「専門性 × AI活用」</strong>で1人の力が何倍にも広がる！
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">大事な視点</span>
+            <span>AI時代は「仕事が減る」のではなく、<strong>「つまらない単純作業が減り、人間らしいクリエイティブな仕事が増える」</strong>チャンスの時代です！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>01 ｜ AIに置き換わりやすい作業 vs AIと組んで価値が爆上がりする仕事</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 3：なぜ学校で勉強するの？への3つの答え
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="02：よくある疑問「翻訳も計算もAIがやってくれるのに、なぜ勉強するの？」への3つの答え"
+        data-notes="中学生から一番よく出る本音の質問がこれです。『英語も数学も作文もAIが一瞬でやってくれるのに、なぜ毎日勉強するの？』。その答えは明確に3つあります。①基礎がないとAIのウソを見抜けない、②良い質問（プロンプト）は知識と語彙力から生まれる、③土台がある人ほどAIを10倍活かせるからです。"
+      >
+        <header class="slide-header">
+          <span class="section-pill gold">02 ｜ みんなの本音の疑問に答える</span>
+          <h2 class="slide-title">「翻訳も計算もAIがやってくれるのに、なぜ勉強するの？」への3つの答え</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- 疑問バナー -->
+          <div style="background: #172554; color: #FFFFFF; border-radius: 14px; padding: 10px 20px; display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 16px; font-weight: 800;">
+            <span style="font-size: 22px;">💬</span>
+            <span>「英単語も公式も歴史も、スマホでAIに聞けば3秒で出るよね…勉強する意味あるの？」</span>
+            <span style="color: #FDE047;">➡ 実は、AI時代ほど「基礎の勉強」が武器になります！</span>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 答え1 -->
+            <div class="card" style="border-top: 6px solid var(--color-royal);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-royal-soft); color: var(--color-royal);">🔍</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-royal);">答え ①</div>
+                  <h3 class="card-title">基礎がないとAIの「ウソ」を見抜けない！</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.3px; line-height: 1.54;">
+                AIはもっともらしいウソ（ハルシネーション）や計算ミス、おかしな訳を出すことがあります。<strong>「あれ、この数字おかしくない？」と気づけるのは、基礎知識がある人だけ</strong>です。
+              </p>
+              <div class="example-box">
+                📌 英語の基礎があれば「このAI翻訳、相手に失礼な表現になってるぞ！」と直せます。
+              </div>
+            </div>
+
+            <!-- 答え2 -->
+            <div class="card" style="border-top: 6px solid var(--color-emerald);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-emerald-soft); color: var(--color-emerald);">🗣️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-emerald);">答え ②</div>
+                  <h3 class="card-title" style="color: var(--color-emerald-dark);">良い質問（プロンプト）は知識と<ruby>語彙力<rt>ごいりょく</rt></ruby>から生まれる</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.3px; line-height: 1.54;">
+                AIは<strong>「あなたが知っている言葉のレベル」</strong>までしか引き出せません。国語・理科・社会の言葉や概念を学ぶほど、AIへの指示が具体的になり、神レベルの答えを引き出せます！
+              </p>
+              <div class="example-box emerald">
+                📌 「わかりやすく説明して」より「光合成の仕組みを中1の理科用語で比喩を使って説明して」が圧倒的に上手い！
+              </div>
+            </div>
+
+            <!-- 答え3 -->
+            <div class="card" style="border-top: 6px solid var(--color-gold);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-gold-soft); color: var(--color-gold);">🚀</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-gold);">答え ③</div>
+                  <h3 class="card-title" style="color: #92400E;">土台がある人ほど、AIを「10倍」活かせる！</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.3px; line-height: 1.54;">
+                AIの力は足し算ではなく<strong>かけ算</strong>です。自分の基礎力が0なら「0 × AI ＝ 0」ですが、<strong>自分の力 10 × AI ＝ 100</strong>！勉強はAIという最強の車を乗りこなす「操縦免許」になります。
+              </p>
+              <div class="example-box gold">
+                📌 テストで点数を取るためだけでなく、「自分の頭でAIを操縦するため」に学ぼう！
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>02 ｜ 「なぜ学校で勉強するの？」への3つの答え</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 4：これからの時代に輝く「人間ならではの5つの力」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="03：これからの時代に輝く「人間ならではの5つの力」"
+        data-notes="では、これから高校・大学・社会へと進んでいく中で、AIがどれだけ進化しても『人間だからこそ価値がある5つの力』を紹介します。①問いを立てる力、②実体験から感じる力、③共感・協働する力、④責任を持って決断する力、⑤やり抜く力・自己調整力です。実は学校の授業や部活、行事の中にこそ、これらを伸ばすチャンスが詰まっています！"
+      >
+        <header class="slide-header">
+          <span class="section-pill emerald">03 ｜ AIには真似できない価値</span>
+          <h2 class="slide-title">これからの時代に輝く「人間ならではの5つの力」</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 12px;">
+          <!-- 上段3つ -->
+          <div class="grid-3">
+            <div class="card" style="border-top: 5px solid var(--color-royal);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-royal);">力 ① ｜ スタートを生み出す</div>
+              <h3 class="card-title">💡 <ruby>問<rt>と</rt></ruby>いを立てる力</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                AIは「聞かれたことに答える」プロですが、<strong>「そもそも何が問題？」「こんなものがあったら嬉しいな」と最初の問いを立てる</strong>のは人間の仕事です。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-emerald);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-emerald);">力 ② ｜ リアルな五感と感動</div>
+              <h3 class="card-title" style="color: var(--color-emerald-dark);">🌱 実体験から感じる力</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                実験の驚き、試合で負けた悔しさ、旅先の匂いや人の温かさ。<strong>体と心で体験したリアルな実感</strong>は、文字データしか知らないAIには絶対に生み出せません。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-gold);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-gold);">力 ③ ｜ 信頼とチームワーク</div>
+              <h3 class="card-title" style="color: #92400E;">🤝 <ruby>共感<rt>きょうかん</rt></ruby>・<ruby>協働<rt>きょうどう</rt></ruby>する力</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.5;">
+                相手の表情から気持ちをくみ取り、違う意見の仲間と折り合いをつけて<strong>「この人と一緒にやりたい！」と信頼される力</strong>は、時代が変わっても一番大切です。
+              </p>
+            </div>
+          </div>
+
+          <!-- 下段2つ -->
+          <div class="grid-2">
+            <div class="card" style="border-left: 6px solid #172554; flex-direction: row; align-items: center; gap: 14px;">
+              <div style="font-size: 38px; flex-shrink: 0;">⚖️</div>
+              <div>
+                <div style="font-size: 12px; font-weight: 800; color: var(--color-royal);">力 ④ ｜ 最後の舵取り</div>
+                <h3 class="card-title" style="margin-bottom: 4px;">責任を持って決断する力</h3>
+                <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                  AIは「A案・B案」の選択肢は出せても、結果に責任を取ることはできません。<strong>「どれが人を幸せにするか」を自分の価値観で選び、覚悟を決める</strong>のは人間だけです。
+                </p>
+              </div>
+            </div>
+
+            <div class="card" style="border-left: 6px solid var(--color-emerald); flex-direction: row; align-items: center; gap: 14px;">
+              <div style="font-size: 38px; flex-shrink: 0;">🔥</div>
+              <div>
+                <div style="font-size: 12px; font-weight: 800; color: var(--color-emerald);">力 ⑤ ｜ 成長し続けるエンジン</div>
+                <h3 class="card-title" style="color: var(--color-emerald-dark); margin-bottom: 4px;">やり抜く力・自己調整力</h3>
+                <p style="margin: 0; font-size: 14px; line-height: 1.48;">
+                  変化が速い時代だからこそ、うまくいかない時に<strong>「次はどう工夫しよう？」と学び直し、目標に向かってコツコツ続けられる力</strong>が最強の武器になります。
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner emerald">
+            <span class="banner-badge">気づき</span>
+            <span>学校の<strong>総合学習・グループワーク・部活動・文化祭や体育祭</strong>は、まさにこの「人間ならではの5つの力」を鍛えるトレーニング場です！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>03 ｜ これからの時代に輝く「人間ならではの5つの力」</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 5：仕事のカタチの変化（SVG図解）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="04：仕事のカタチの変化「1人で全部こなす」から「AIチームを率いるディレクター」へ"
+        data-notes="これからの働き方がどう変わるのか、1枚の図で見てみましょう。これまでは1人の人間が調べものも翻訳も計算も資料づくりも全部手作業で行い、時間が足りなくなりがちでした。これからは、人間はオーケストラの『指揮者（ディレクター）』になります。それぞれの得意分野を持つAIチームを指揮し、より大きな価値を生み出す働き方へシフトしていきます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ 働き方の大シフト</span>
+          <h2 class="slide-title">仕事のカタチの変化：「1人で全部」から「AIチームを率いる指揮者」へ</h2>
+        </header>
+
+        <div class="slide-body">
+          <!-- SVG比較図解 -->
+          <div class="card" style="padding: 13px 18px; border: 2px solid #BFDBFE; flex: 1; justify-content: center;">
+            <svg viewBox="0 0 1120 315" width="100%" height="300" role="img" aria-label="1人で全部こなす働き方からAIチームを率いるディレクターへの変化図解">
+              <!-- 左パネル：これまでの働き方 -->
+              <rect x="8" y="8" width="465" height="298" rx="18" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2.5"/>
+              <rect x="24" y="22" width="188" height="28" rx="14" fill="#64748B"/>
+              <text x="118" y="41" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">BEFORE ｜ これまでの仕事</text>
+              <text x="240" y="76" text-anchor="middle" font-size="17" font-weight="900" fill="#334155">1人で全部の作業を抱え込む</text>
+
+              <!-- 苦労する人 -->
+              <circle cx="240" cy="176" r="46" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2"/>
+              <text x="240" y="182" text-anchor="middle" font-size="36">💦</text>
+              <text x="240" y="206" text-anchor="middle" font-size="12" font-weight="800" fill="#334155">自分1人</text>
+
+              <!-- 周囲の作業山積み -->
+              <rect x="30" y="102" width="128" height="36" rx="10" fill="#FFFFFF" stroke="#94A3B8"/>
+              <text x="94" y="125" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">📝 大量の清書</text>
+              <rect x="322" y="102" width="128" height="36" rx="10" fill="#FFFFFF" stroke="#94A3B8"/>
+              <text x="386" y="125" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">📊 手作業で集計</text>
+              <rect x="30" y="218" width="128" height="36" rx="10" fill="#FFFFFF" stroke="#94A3B8"/>
+              <text x="94" y="241" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">🌐 辞書で翻訳</text>
+              <rect x="322" y="218" width="128" height="36" rx="10" fill="#FFFFFF" stroke="#94A3B8"/>
+              <text x="386" y="241" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">🔍 基礎リサーチ</text>
+
+              <text x="240" y="286" text-anchor="middle" font-size="13" font-weight="800" fill="#64748B">「作業」だけで時間が終わり、考える余裕がない…</text>
+
+              <!-- 中央シフト矢印 -->
+              <polygon points="488,142 544,142 544,124 584,158 544,192 544,174 488,174" fill="#F59E0B"/>
+              <text x="530" y="114" text-anchor="middle" font-size="13.5" font-weight="900" fill="#B45309">SHIFT!</text>
+
+              <!-- 右パネル：これからの働き方 -->
+              <rect x="600" y="8" width="512" height="298" rx="18" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="3"/>
+              <rect x="618" y="22" width="232" height="28" rx="14" fill="#1D4ED8"/>
+              <text x="734" y="41" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">AFTER ｜ AI時代の新しい仕事</text>
+              <text x="856" y="76" text-anchor="middle" font-size="17.5" font-weight="900" fill="#172554">AIチームを率いる「ディレクター（指揮者）」</text>
+
+              <!-- 指揮者（中央上） -->
+              <rect x="742" y="92" width="228" height="68" rx="16" fill="#172554" stroke="#F59E0B" stroke-width="3"/>
+              <text x="856" y="121" text-anchor="middle" font-size="15.5" font-weight="900" fill="#FFFFFF">🎼 あなた（指揮者・ディレクター）</text>
+              <text x="856" y="144" text-anchor="middle" font-size="12.5" font-weight="700" fill="#FDE047">目的を決める・指示を出す・最終判断する</text>
+
+              <!-- 下向き指示線 -->
+              <line x1="780" y1="162" x2="682" y2="196" stroke="#1D4ED8" stroke-width="2.5"/>
+              <line x1="830" y1="162" x2="798" y2="196" stroke="#059669" stroke-width="2.5"/>
+              <line x1="882" y1="162" x2="914" y2="196" stroke="#D97706" stroke-width="2.5"/>
+              <line x1="932" y1="162" x2="1030" y2="196" stroke="#1D4ED8" stroke-width="2.5"/>
+
+              <!-- AIスタッフ4体 -->
+              <rect x="622" y="198" width="110" height="58" rx="12" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2"/>
+              <text x="677" y="222" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">🤖 調査AI</text>
+              <text x="677" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">資料収集・要約</text>
+
+              <rect x="742" y="198" width="110" height="58" rx="12" fill="#FFFFFF" stroke="#34D399" stroke-width="2"/>
+              <text x="797" y="222" text-anchor="middle" font-size="12.5" font-weight="800" fill="#065F46">🤖 分析AI</text>
+              <text x="797" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">計算・データ整理</text>
+
+              <rect x="862" y="198" width="110" height="58" rx="12" fill="#FFFFFF" stroke="#FBBF24" stroke-width="2"/>
+              <text x="917" y="222" text-anchor="middle" font-size="12.5" font-weight="800" fill="#92400E">🤖 制作AI</text>
+              <text x="917" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">下絵・動画・コード</text>
+
+              <rect x="982" y="198" width="110" height="58" rx="12" fill="#FFFFFF" stroke="#60A5FA" stroke-width="2"/>
+              <text x="1037" y="222" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1E3A8A">🤖 言語AI</text>
+              <text x="1037" y="242" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">多言語・校正支援</text>
+
+              <rect x="622" y="268" width="470" height="28" rx="8" fill="#ECFDF5"/>
+              <text x="857" y="287" text-anchor="middle" font-size="13" font-weight="800" fill="#065F46">✨ 人間は「人との対話・新しい挑戦・品質の仕上げ」に時間を使える！</text>
+            </svg>
+          </div>
+
+          <div class="key-banner gold">
+            <span class="banner-badge">指揮者の条件</span>
+            <span>オーケストラの指揮者が楽器の特徴を知っているように、<strong>「どの作業をAIに任せ、どこを自分が責任を持って作るか」</strong>を見極める力がカギ！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>04 ｜ 仕事のカタチの変化（AIチームを率いるディレクターへ）</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 6：中学・高校のうちに意識したい「3つの学び方」
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="05：中学・高校のうちに意識したい「3つの学び方」"
+        data-notes="それでは、中学生・高校生の時期にどんな学び方を意識すると将来の大きな財産になるでしょうか？3つのポイントにまとめました。①暗記だけで終わらず『なぜ？』を問うこと、②自分の『好き・得意』をかけ算すること、③AIを道具として使いこなしつつ実体験を積むことです。保護者の皆様も、ぜひ点数だけでなく『どんな問いを持ったか・何を面白がっているか』に注目して応援してあげてください。"
+      >
+        <header class="slide-header">
+          <span class="section-pill emerald">05 ｜ 今日から変えられる学習スタイル</span>
+          <h2 class="slide-title">中学・高校のうちに意識したい「3つの学び方」</h2>
+        </header>
+
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <!-- 学び方1 -->
+            <div class="card" style="border-top: 6px solid var(--color-royal);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-royal-soft); color: var(--color-royal);">❓</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-royal);">学び方 ①</div>
+                  <h3 class="card-title">答えを暗記するだけでなく「なぜ？」を問う</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.3px; line-height: 1.54;">
+                単語や年号を丸暗記するだけではAIに敵いません。<strong>「なぜこの出来事が起きたの？」「この公式は何の役に立つの？」</strong>と理由や仕組みを自分の言葉で説明してみよう。
+              </p>
+              <div class="example-box">
+                ✨ <strong>おすすめ習慣</strong>：勉強の終わりに「今日学んだことを小学生にもわかるように1分で説明」してみる！
+              </div>
+            </div>
+
+            <!-- 学び方2 -->
+            <div class="card" style="border-top: 6px solid var(--color-gold);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-gold-soft); color: var(--color-gold);">✖️</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-gold);">学び方 ②</div>
+                  <h3 class="card-title" style="color: #92400E;">自分の「好き・得意」をかけ算する</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.3px; line-height: 1.54;">
+                1つの分野で世界1位になるのは大変でも、<strong>2つ・3つの「好き・得意」をかけ算</strong>すれば、あなたにしかできない唯一無二の希少価値が生まれます！
+              </p>
+              <div class="example-box gold">
+                ✨ <strong>かけ算の例</strong>：「サッカー × データ分析」「イラスト × プログラミング」「料理 × 英語・地域発信」
+              </div>
+            </div>
+
+            <!-- 学び方3 -->
+            <div class="card" style="border-top: 6px solid var(--color-emerald);">
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <div class="icon-badge" style="background: var(--color-emerald-soft); color: var(--color-emerald);">🌍</div>
+                <div>
+                  <div style="font-size: 12px; font-weight: 800; color: var(--color-emerald);">学び方 ③</div>
+                  <h3 class="card-title" style="color: var(--color-emerald-dark);">AIを道具として使いこなしつつ、実体験を積む</h3>
+                </div>
+              </div>
+              <p style="margin: 0; font-size: 14.3px; line-height: 1.54;">
+                AIに宿題を丸投げせず<strong>「分からない所のヒント係・英会話の相手」</strong>として活用しよう。そして浮いた時間で、部活・制作・読書・人との対話などリアルな体験をどんどん増やそう！
+              </p>
+              <div class="example-box emerald">
+                ✨ <strong>NG vs OK</strong>：✕「レポートを書いて」 ➡ ⭕「自分の構成案に足りない視点を3つ教えて！」
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">保護者の方へ</span>
+            <span>テストの点数だけでなく、<strong>「最近どんなことに『なぜ？』と思った？」「何をしている時が一番ワクワクする？」</strong>という対話が、AI時代の進路を切り拓きます！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>05 ｜ 中学・高校のうちに意識したい「3つの学び方」</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 7：【参加型ミニ体験】AI時代のあなたの強み発見！（4タイプ診断）
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="06：参加型ミニ体験！AI時代のあなたの強み発見（4つのタイプ診断）"
+        data-notes="ここでミニ体験です！画面に4つのタイプボタンがあります。①アイデア探究型、②みんなをまとめる共感型、③コツコツ工夫・制作型、④鋭い検証・探偵型。自分に一番近いなと思うボタン、または気になるボタンをクリックしてみてください！そのタイプならではのAIとの最強タッグや、中高生のうちにおすすめのアクションが表示されます。"
+      >
+        <header class="slide-header">
+          <span class="section-pill gold">06 ｜ 参加型ミニ体験（タイプボタンをクリック！）</span>
+          <h2 class="slide-title">AI時代のあなたの<ruby>強<rt>つよ</rt></ruby>み発見！4つのタイプ別キャリアアドバイス</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 11px;">
+          <!-- 4つの選択ボタン（画面表示用） -->
+          <div class="strength-selector-grid" role="tablist" aria-label="強みタイプ選択">
+            <button class="strength-btn active" type="button" role="tab" aria-selected="true" data-type="explorer">
+              <div class="strength-btn-title">💡 ① アイデア探究型</div>
+              <div class="strength-btn-sub">「なんで？」「もっとこうしたら面白い！」と考えるのが好き</div>
+            </button>
+            <button class="strength-btn" type="button" role="tab" aria-selected="false" data-type="empathy">
+              <div class="strength-btn-title">🤝 ② みんなをまとめる共感型</div>
+              <div class="strength-btn-sub">人の相談に乗ったり、チームや行事を盛り上げるのが好き</div>
+            </button>
+            <button class="strength-btn" type="button" role="tab" aria-selected="false" data-type="creator">
+              <div class="strength-btn-title">🛠️ ③ コツコツ工夫・制作型</div>
+              <div class="strength-btn-sub">ものづくり・絵・動画・料理・コードなど形にするのが好き</div>
+            </button>
+            <button class="strength-btn" type="button" role="tab" aria-selected="false" data-type="detective">
+              <div class="strength-btn-title">🔍 ④ 鋭い<ruby>検証<rt>けんしょう</rt></ruby>・探偵型</div>
+              <div class="strength-btn-sub">矛盾に気づいたり、仕組みを分析・ルール整理するのが好き</div>
+            </button>
+          </div>
+
+          <!-- 動的アドバイス表示パネル（画面表示用） -->
+          <div class="strength-result-panel" id="strengthResultPanel" aria-live="polite">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1.5px solid #DBEAFE; padding-bottom: 8px;">
+              <div>
+                <div id="strengthBadge" style="font-size: 12.5px; font-weight: 800; color: #1D4ED8;">TYPE 01 ｜ 未来のイノベーター</div>
+                <h3 id="strengthHeadline" style="margin: 2px 0 0; font-size: 21px; font-weight: 900; color: #172554;">💡 アイデア探究型 ── 「問い」と「発想」で新しい価値を生む司令塔！</h3>
+              </div>
+              <span style="background: #EFF6FF; color: #1D4ED8; font-size: 12.5px; font-weight: 800; padding: 5px 12px; border-radius: 999px;">他のボタンも押してみよう！</span>
+            </div>
+
+            <div class="strength-detail-grid">
+              <div class="strength-detail-box" style="background: #EFF6FF; border: 1.5px solid #BFDBFE;">
+                <div style="font-size: 13px; font-weight: 800; color: #1E3A8A;">🌟 AIとの最強タッグ</div>
+                <p id="strengthAiTag" style="margin: 0; font-size: 14px; line-height: 1.54; color: #1E293B;">
+                  頭の中のアイデアをAIにぶつけて「10個の案に広げる壁打ち相手」にすると、1人では思いつかない企画や研究テーマが一気に形になります！
+                </p>
+              </div>
+              <div class="strength-detail-box" style="background: #ECFDF5; border: 1.5px solid #A7F3D0;">
+                <div style="font-size: 13px; font-weight: 800; color: #065F46;">🚀 未来の活躍フィールド例</div>
+                <p id="strengthCareer" style="margin: 0; font-size: 14px; line-height: 1.54; color: #1E293B;">
+                  研究者・商品企画・起業家・ゲーム／サービスプロデューサー・地域の課題解決デザイナーなど、「0から1」を生む仕事で大活躍！
+                </p>
+              </div>
+              <div class="strength-detail-box" style="background: #FFFBEB; border: 1.5px solid #FDE68A;">
+                <div style="font-size: 13px; font-weight: 800; color: #92400E;">🎯 中高生のうちのおすすめアクション</div>
+                <p id="strengthAction" style="margin: 0; font-size: 14px; line-height: 1.54; color: #1E293B;">
+                  日常の「ちょっと不便」「これ不思議！」をメモするクセをつけよう。自由研究や探究学習でAIと作戦会議しながら試作品を作ると最強！
+                </p>
+              </div>
+            </div>
+
+            <div id="strengthMessage" style="background: #172554; color: #FFFFFF; border-radius: 10px; padding: 8px 15px; font-size: 14px; font-weight: 700; text-align: center;">
+              ✨ 「なんでだろう？」という好奇心こそ、AIには生み出せない未来のエンジンです！
+            </div>
+          </div>
+
+          <!-- 印刷用4タイプ一覧サマリー（画面非表示・PDF印刷時のみ4タイプ全部を見やすく表示） -->
+          <div class="print-strength-summary">
+            <div class="card" style="border-top: 5px solid #1D4ED8; padding: 12px 15px;">
+              <h3 class="card-title">💡 ① アイデア探究型（問いと発想の司令塔）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;"><strong>AIタッグ</strong>：発想の壁打ち相手にして企画を広げる。<br><strong>活躍例</strong>：研究者・商品企画・起業家・地域課題デザイナー。<br><strong>アクション</strong>：日常の「不思議・不便」をメモして探究しよう！</p>
+            </div>
+            <div class="card" style="border-top: 5px solid #059669; padding: 12px 15px;">
+              <h3 class="card-title" style="color: #065F46;">🤝 ② みんなをまとめる共感型（人と人をつなぐリーダー）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;"><strong>AIタッグ</strong>：日程調整や資料作成をAIに任せ、人との対話に集中。<br><strong>活躍例</strong>：教師・医療福祉・プロジェクトリーダー・広報。<br><strong>アクション</strong>：行事やグループ活動で多様な人の声を聴く経験を積もう！</p>
+            </div>
+            <div class="card" style="border-top: 5px solid #D97706; padding: 12px 15px;">
+              <h3 class="card-title" style="color: #92400E;">🛠️ ③ コツコツ工夫・制作型（こだわりを形にするクリエイター）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;"><strong>AIタッグ</strong>：下準備や試作をAIで高速化し、最後のこだわりを磨く。<br><strong>活躍例</strong>：エンジニア・建築／工芸職人・映像クリエイター・料理人。<br><strong>アクション</strong>：作品やプログラムを1つ完成させて人に見てもらおう！</p>
+            </div>
+            <div class="card" style="border-top: 5px solid #172554; padding: 12px 15px;">
+              <h3 class="card-title">🔍 ④ 鋭い検証・探偵型（ウソや課題を見抜く品質の番人）</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48;"><strong>AIタッグ</strong>：AIのミス・バイアスを見抜き、正しい根拠で検証する。<br><strong>活躍例</strong>：データサイエンティスト・セキュリティ・法律・品質監査。<br><strong>アクション</strong>：ニュースやAIの回答の「根拠は何か？」を調べる習慣を！</p>
+            </div>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>06 ｜ 参加型ミニ体験「AI時代のあなたの強み発見！」</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- ===================================================================
+           スライド 8：まとめ｜未来はAIを味方にして自分で創る時代へ
+           =================================================================== -->
+      <section
+        class="slide"
+        data-title="07：まとめ｜未来は「AIに奪われる」のではなく、「AIを味方にして自分で創る」時代へ"
+        data-notes="最後のまとめです。AIの進化は決して『人間の未来を奪うもの』ではありません。基礎の学びを土台にして、自分の好き・得意とAIをかけ算し、人間ならではの問いや共感を大切にしていけば、これからの社会はみなさんにとってこれまで以上に面白い可能性に満ちています。親子で『どんな未来を創りたいか』ぜひ今日話してみてください！"
+      >
+        <header class="slide-header">
+          <span class="section-pill">07 ｜ まとめ ＆ 未来へのメッセージ</span>
+          <h2 class="slide-title">まとめ：未来は「AIに奪われる」のではなく、「AIを味方にして創る」時代へ</h2>
+        </header>
+
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-royal); justify-content: space-between;">
+              <div>
+                <div style="font-size: 32px; margin-bottom: 4px;">🎓</div>
+                <div style="font-size: 12.5px; font-weight: 800; color: var(--color-royal);">メッセージ ① ｜ 学びの意味</div>
+                <h3 class="card-title" style="margin: 4px 0 8px;">基礎の学びは<br>AI時代の「最強の操縦免許」</h3>
+                <p style="margin: 0; font-size: 14.2px; line-height: 1.54;">
+                  AIのウソを見抜き、的確な指示を出し、AIの力を10倍に引き出すのは、中学・高校でコツコツ積み上げた基礎知識と言葉の力です。
+                </p>
+              </div>
+              <div class="example-box">💡 暗記で止めず、「なぜ？」とつながりを学ぼう！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-emerald); justify-content: space-between;">
+              <div>
+                <div style="font-size: 32px; margin-bottom: 4px;">🧭</div>
+                <div style="font-size: 12.5px; font-weight: 800; color: var(--color-emerald);">メッセージ ② ｜ キャリアの創り方</div>
+                <h3 class="card-title" style="color: var(--color-emerald-dark); margin: 4px 0 8px;">「好き × 得意 × AI」で<br>自分だけの仕事が生まれる</h3>
+                <p style="margin: 0; font-size: 14.2px; line-height: 1.54;">
+                  これからの仕事はAIチームを率いる指揮者型へ。問い・実体験・共感・決断・やり抜く力を磨き、自分の個性をかけ算しよう。
+                </p>
+              </div>
+              <div class="example-box emerald">💡 どのタイプにも、AI時代に輝く役割が必ずある！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-gold); justify-content: space-between;">
+              <div>
+                <div style="font-size: 32px; margin-bottom: 4px;">👨‍👩‍👧‍👦</div>
+                <div style="font-size: 12.5px; font-weight: 800; color: var(--color-gold);">メッセージ ③ ｜ 親子で話そう</div>
+                <h3 class="card-title" style="color: #92400E; margin: 4px 0 8px;">変化を楽しむ<br>「対話」が一番の応援</h3>
+                <p style="margin: 0; font-size: 14.2px; line-height: 1.54;">
+                  正解が1つではない時代だからこそ、「こんなことに興味がある」「AIをこう使ってみた」と親子で語り合い、新しい挑戦を一緒に面白がろう。
+                </p>
+              </div>
+              <div class="example-box gold">💡 今日お家で「自分の強みはどのタイプ？」と話してみよう！</div>
+            </div>
+          </div>
+
+          <div class="key-banner royal-solid" style="justify-content: center; font-size: 18px; padding: 13px 24px;">
+            <span class="banner-badge">FUTURE</span>
+            <span>未来は「AIに奪われる」のではなく、「AIを味方にして、あなた自身が創る」時代へ！</span>
+          </div>
+        </div>
+
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ：AIを味方にして自分の未来を創る時代へ</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモ表示ドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header">
+      <span id="notesTitle">発表者メモ</span>
+      <span>[N] キーで閉じる</span>
+    </div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 画面下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button" title="前のスライド（←キー）">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button" title="次のスライド（→ / Spaceキー）">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button" title="スライド一覧（Gキー）">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button" title="発表者メモ表示（Nキー）">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button" title="全画面表示（Fキー）">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button" title="PDFとして保存・印刷">🖨 PDF保存</button>
+  </nav>
+
+  <!-- スライド一覧オーバーレイ -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         スライド基本制御（自動スケーリング・ナビゲーション・メモ・一覧・スワイプ）
+         ======================================================================== */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let touchEndX = 0;
+
+      /**
+       * 画面サイズに合わせて 1280x720 ステージを自動スケーリングする
+       */
+      function updateStageScale() {
+        const viewportWidth = window.innerWidth;
+        const viewportHeight = window.innerHeight;
+        const paddingRatio = 0.95;
+        const scaleX = (viewportWidth * paddingRatio) / 1280;
+        const scaleY = (viewportHeight * paddingRatio) / 720;
+        const scale = Math.min(scaleX, scaleY);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      /**
+       * 指定スライドを表示し、カウンターと発表者メモを更新する
+       * @param {number} targetIndex - 表示するスライドのインデックス
+       */
+      function showSlide(targetIndex) {
+        const safeIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        currentIndex = safeIndex;
+
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        const titleText = activeSlide.getAttribute("data-title") || ("スライド " + (currentIndex + 1));
+        const notesText = activeSlide.getAttribute("data-notes") || "メモはありません。";
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + titleText + "）";
+        notesContent.textContent = notesText;
+
+        const items = overviewGrid.querySelectorAll(".overview-item");
+        items.forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      /**
+       * 一覧モーダル用グリッドを構築する
+       */
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+
+          const numDiv = document.createElement("div");
+          numDiv.className = "overview-num";
+          numDiv.textContent = "SLIDE " + String(idx + 1).padStart(2, "0");
+
+          const titleDiv = document.createElement("div");
+          titleDiv.className = "overview-title";
+          titleDiv.textContent = slide.getAttribute("data-title") || ("スライド " + (idx + 1));
+
+          item.appendChild(numDiv);
+          item.appendChild(titleDiv);
+
+          item.addEventListener("click", function () {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          });
+
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              showSlide(idx);
+              overviewModal.classList.remove("open");
+            }
+          });
+
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      function toggleNotes() {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+      }
+
+      function toggleOverview() {
+        overviewModal.classList.toggle("open");
+      }
+
+      function toggleFullscreen() {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", toggleOverview);
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", toggleNotes);
+      fullscreenButton.addEventListener("click", toggleFullscreen);
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        const isInteractiveButton = event.target && event.target.classList &&
+          event.target.classList.contains("strength-btn");
+        if (isInteractiveButton && event.key === " ") {
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          toggleOverview();
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          toggleNotes();
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          toggleFullscreen();
+        } else if (event.key === "Escape") {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+        }
+      });
+
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length > 0) {
+          touchEndX = event.changedTouches[0].screenX;
+          const deltaX = touchEndX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            if (deltaX < 0) {
+              showSlide(currentIndex + 1);
+            } else {
+              showSlide(currentIndex - 1);
+            }
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", function () { updateStageScale(); });
+
+      /* ========================================================================
+         参加型ミニ体験：4タイプ別キャリアアドバイス切替ロジック（スライド7）
+         ======================================================================== */
+      const strengthProfiles = {
+        explorer: {
+          badge: "TYPE 01 ｜ 未来のイノベーター",
+          badgeColor: "#1D4ED8",
+          borderColor: "#1D4ED8",
+          headline: "💡 アイデア探究型 ── 「問い」と「発想」で新しい価値を生む司令塔！",
+          aiTag: "頭の中のアイデアをAIにぶつけて「10個の案に広げる壁打ち相手」にすると、1人では思いつかない企画や研究テーマが一気に形になります！",
+          career: "研究者・商品企画・起業家・ゲーム／サービスプロデューサー・地域の課題解決デザイナーなど、「0から1」を生む仕事で大活躍！",
+          action: "日常の「ちょっと不便」「これ不思議！」をメモするクセをつけよう。自由研究や探究学習でAIと作戦会議しながら試作品を作ると最強！",
+          message: "✨ 「なんでだろう？」という好奇心こそ、AIには生み出せない未来のエンジンです！"
+        },
+        empathy: {
+          badge: "TYPE 02 ｜ 人と人をつなぐリーダー",
+          badgeColor: "#059669",
+          borderColor: "#059669",
+          headline: "🤝 みんなをまとめる共感型 ── 「信頼」と「チーム力」を動かす中心人物！",
+          aiTag: "日程調整・議事録・案内文づくりなどの事務作業をAIに任せることで、一番大切な「人の話をじっくり聴き、心をつなぐ時間」を最大化できます！",
+          career: "教師・医師／看護師・カウンセラー・プロジェクトマネージャー・広報・コミュニティ運営など、人の心を支え動かす仕事で大活躍！",
+          action: "文化祭・部活・委員会などで、意見が違う人同士の橋渡しに挑戦してみよう。「相手の立場に立って言葉を選ぶ力」が一生の財産になります！",
+          message: "✨ AIがどれだけ賢くなっても、人の心を温め「一緒に頑張ろう！」と思わせるのは人間の力です！"
+        },
+        creator: {
+          badge: "TYPE 03 ｜ こだわりを形にするクリエイター",
+          badgeColor: "#D97706",
+          borderColor: "#D97706",
+          headline: "🛠️ コツコツ工夫・制作型 ── 「試作」と「こだわり」で感動を届ける職人！",
+          aiTag: "下絵の案出し・コードのエラー発見・素材の準備をAIでスピードアップし、最後の人を感動させる「細部のこだわり」に全力を注げます！",
+          career: "アプリ／ロボットエンジニア・建築家・伝統工芸職人・映像／音楽クリエイター・シェフなど、「自分の手で価値を創る」仕事で大活躍！",
+          action: "絵・動画・工作・料理・プログラミングなど、好きなジャンルで「1つの作品を最後まで完成させて誰かに見せる」経験をどんどん積もう！",
+          message: "✨ 「もっと良くしたい！」という粘り強い工夫とAIの組み合わせは、世界を驚かせる作品を生みます！"
+        },
+        detective: {
+          badge: "TYPE 04 ｜ 信頼と正確さを守る品質の番人",
+          badgeColor: "#172554",
+          borderColor: "#172554",
+          headline: "🔍 鋭い検証・探偵型 ── 「根拠」と「分析」でAIのミスを見抜くプロ！",
+          aiTag: "AIが出した大量のデータや文章の中から「ウソ・矛盾・バイアス」を鋭く見抜き、正しいルールや仕組みに整える最強のチェック役になれます！",
+          career: "データサイエンティスト・サイバーセキュリティ専門家・弁護士／公認会計士・品質保証エンジニア・ジャーナリストなど、社会の安心を守る仕事で大活躍！",
+          action: "ニュースやAIの答えを見たとき「元のデータはどれ？」「本当に正しい？」と根拠を確かめる習慣をつけよう。数学や論理の学びが最強の武器に！",
+          message: "✨ AIが便利になるほど、「本当に正しいか確かめ、ルールを守れる人」の価値はどんどん高まります！"
+        }
+      };
+
+      const strengthButtons = Array.from(document.querySelectorAll(".strength-btn"));
+      const resultPanel = document.getElementById("strengthResultPanel");
+      const badgeElement = document.getElementById("strengthBadge");
+      const headlineElement = document.getElementById("strengthHeadline");
+      const aiTagElement = document.getElementById("strengthAiTag");
+      const careerElement = document.getElementById("strengthCareer");
+      const actionElement = document.getElementById("strengthAction");
+      const messageElement = document.getElementById("strengthMessage");
+
+      /**
+       * 選択された強みタイプに応じてアドバイス表示パネルを更新する
+       * @param {string} typeKey - 強みタイプの識別キー
+       */
+      function renderStrengthProfile(typeKey) {
+        const profile = strengthProfiles[typeKey];
+        if (!profile) {
+          return;
+        }
+
+        strengthButtons.forEach(function (button) {
+          const isTarget = button.getAttribute("data-type") === typeKey;
+          button.classList.toggle("active", isTarget);
+          button.setAttribute("aria-selected", isTarget ? "true" : "false");
+        });
+
+        resultPanel.style.borderColor = profile.borderColor;
+        badgeElement.style.color = profile.badgeColor;
+        badgeElement.textContent = profile.badge;
+        headlineElement.textContent = profile.headline;
+        aiTagElement.textContent = profile.aiTag;
+        careerElement.textContent = profile.career;
+        actionElement.textContent = profile.action;
+        messageElement.textContent = profile.message;
+      }
+
+      strengthButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          renderStrengthProfile(button.getAttribute("data-type"));
+        });
+      });
+
+      buildOverviewGrid();
+      window.addEventListener("resize", updateStageScale);
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

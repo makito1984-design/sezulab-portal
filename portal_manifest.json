@@ -2,7 +2,7 @@
   "schema_version": 2,
   "portal_title": "せづくりてづくり 学習ポータル",
   "portal_subtitle": "がくしゅうアプリ・どうがシアター・HTMLスライド・新聞・まちがいさがし・4コマまんが",
-  "generated_at": "2026-12-20 20:34",
+  "generated_at": "2026-12-21 18:35",
   "sections": {
     "apps": true,
     "slides": true,
@@ -10,6 +10,11 @@
     "newspaper": true,
     "spot_diff": true,
     "manga": true
+  },
+  "teacher_gate": {
+    "enabled": true,
+    "hash": "359f299b57f97c025314300e6db1565f2138aeec5380b65c531b03dc4c242bc3",
+    "hint": "先生用のあいことばを入力してください"
   },
   "app_groups": {
     "kids": [
@@ -188,30 +193,6 @@
   },
   "apps": [
     {
-      "id": "app-a3bf6dc2",
-      "slug": "app-a3bf6dc2",
-      "title": "こっちゃんと まーちゃんの わすれもの そりれっしゃ（紙芝居＆印刷製本えほん）",
-      "grade": "全学年",
-      "grade_bands": [
-        "low",
-        "mid",
-        "high"
-      ],
-      "subject": "国語・道徳・学活",
-      "description": "こっちゃんと まーちゃんの 冬の学校ぼうけん絵本！よみあげや音つきで紙芝居のように楽しめて、印刷してミニ絵本も作れます。",
-      "created_date": "2026-12-20",
-      "audiences": [
-        "kids",
-        "parents",
-        "teachers"
-      ],
-      "featured": false,
-      "kids_group": "japanese",
-      "teacher_group": "materials",
-      "file": "apps/app-a3bf6dc2.html",
-      "local_path": "./apps/app-a3bf6dc2.html"
-    },
-    {
       "id": "app-7b9355c3",
       "slug": "app-7b9355c3",
       "title": "せづラボクエスト ～4人とちえのクリスタル～（DX完全版）",
@@ -223,16 +204,219 @@
       ],
       "subject": "算数・国語",
       "description": "マッキー先生たち4人と冒険しながら、算数と国語のクイズでモンスターと戦う本格RPG！レベルアップして伝説のアイテムを集めよう。",
-      "created_date": "2026-12-20",
+      "created_date": "2026-12-21",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
       "teacher_group": "materials",
       "file": "apps/app-7b9355c3.html",
       "local_path": "./apps/app-7b9355c3.html"
+    },
+    {
+      "id": "app-4c6ee25e",
+      "slug": "app-4c6ee25e",
+      "title": "あべこべ仕分けファクトリー｜脳トレアプリ",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学習アプリ",
+      "description": "あべこべ仕分けファクトリー｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-4c6ee25e.html",
+      "local_path": "./apps/app-4c6ee25e.html"
+    },
+    {
+      "id": "app-f004caab",
+      "slug": "app-f004caab",
+      "title": "かんたん動画リサイズとトリミング",
+      "grade": "先生用",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "校務・教材作成",
+      "description": "動画のリサイズ（元のまま・1280×720・960×540・854×480・640×360の5択・縦横比自動維持）と始点・終点トリミ…",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "materials",
+      "file": "apps/app-f004caab.html",
+      "local_path": "./apps/app-f004caab.html"
+    },
+    {
+      "id": "app-bf3eb194",
+      "slug": "app-bf3eb194",
+      "title": "くるくるシルエット鑑定｜脳トレアプリ",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学習アプリ",
+      "description": "くるくるシルエット鑑定｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-bf3eb194.html",
+      "local_path": "./apps/app-bf3eb194.html"
+    },
+    {
+      "id": "app-a3bf6dc2",
+      "slug": "app-a3bf6dc2",
+      "title": "こっちゃんと まーちゃんの わすれもの そりれっしゃ（紙芝居＆印刷製本えほん）",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学級経営",
+      "description": "こっちゃんと まーちゃんの 冬の学校ぼうけん絵本！よみあげや音つきで紙芝居のように楽しめて、印刷してミニ絵本も作れます。",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-a3bf6dc2.html",
+      "local_path": "./apps/app-a3bf6dc2.html"
+    },
+    {
+      "id": "app-967931ce",
+      "slug": "app-967931ce",
+      "title": "ひらめきコードブレイカー｜脳トレアプリ",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学習アプリ",
+      "description": "ひらめきコードブレイカー｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-967931ce.html",
+      "local_path": "./apps/app-967931ce.html"
+    },
+    {
+      "id": "app-8188ae5d",
+      "slug": "app-8188ae5d",
+      "title": "ふたつの窓口マスター｜脳トレアプリ",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学習アプリ",
+      "description": "ふたつの窓口マスター｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-8188ae5d.html",
+      "local_path": "./apps/app-8188ae5d.html"
+    },
+    {
+      "id": "app-8b288c2a",
+      "slug": "app-8b288c2a",
+      "title": "回転ずしメモリー｜脳トレアプリ",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学習アプリ",
+      "description": "回転ずしメモリー｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-8b288c2a.html",
+      "local_path": "./apps/app-8b288c2a.html"
+    },
+    {
+      "id": "app-c5ee889d",
+      "slug": "app-c5ee889d",
+      "title": "瞬間スキャングリッド｜脳トレアプリ",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学習アプリ",
+      "description": "瞬間スキャングリッド｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-c5ee889d.html",
+      "local_path": "./apps/app-c5ee889d.html"
+    },
+    {
+      "id": "app-a638169c",
+      "slug": "app-a638169c",
+      "title": "日本地図 47県庁所在地トレインすごろく",
+      "grade": "小4〜6",
+      "grade_bands": [
+        "mid",
+        "high"
+      ],
+      "subject": "社会",
+      "description": "サイコロをふって日本中を列車で旅しよう！47都道府県の県庁所在地や名産品を楽しみながら覚えられるすごろくゲームです。",
+      "created_date": "2026-12-20",
+      "audiences": [
+        "kids"
+      ],
+      "featured": false,
+      "kids_group": "science_social",
+      "teacher_group": "materials",
+      "file": "apps/app-a638169c.html",
+      "local_path": "./apps/app-a638169c.html"
     },
     {
       "id": "app-e9008c82",
@@ -244,16 +428,15 @@
         "mid",
         "high"
       ],
-      "subject": "学習アプリ",
+      "subject": "算数",
       "description": "めいろの中を動きまわって、お題に合うカードをどんどん食べよう！敵をよけながらクリアをめざす学習アクションゲームです。",
       "created_date": "2026-12-19",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
-      "kids_group": "support_fun",
-      "teacher_group": "class_mgmt",
+      "kids_group": "math",
+      "teacher_group": "materials",
       "file": "apps/app-e9008c82.html",
       "local_path": "./apps/app-e9008c82.html"
     },
@@ -267,17 +450,16 @@
         "mid",
         "high"
       ],
-      "subject": "国語・道徳・学活",
+      "subject": "学活・お楽しみ会",
       "description": "こっちゃんと まーちゃんの 学校ぼうけん絵本・第1話！よみあげや効果音つきで楽しめて、印刷して手づくり絵本にもできます。",
       "created_date": "2026-12-19",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
-      "kids_group": "japanese",
-      "teacher_group": "materials",
+      "kids_group": "support_fun",
+      "teacher_group": "pe_events",
       "file": "apps/app-03ff1898.html",
       "local_path": "./apps/app-03ff1898.html"
     },
@@ -285,6 +467,26 @@
       "id": "app-2b25284c",
       "slug": "app-2b25284c",
       "title": "なぞってつなごう！たして10チェーン",
+      "grade": "小1〜2",
+      "grade_bands": [
+        "low"
+      ],
+      "subject": "算数",
+      "description": "ならんだ数字をなぞってつなぎ、たして「10」をどんどん作ろう！リズムよく計算の力がつく爽快パズルゲームです。",
+      "created_date": "2026-12-19",
+      "audiences": [
+        "kids"
+      ],
+      "featured": false,
+      "kids_group": "math",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-2b25284c.html",
+      "local_path": "./apps/app-2b25284c.html"
+    },
+    {
+      "id": "app-d6987fa7",
+      "slug": "app-d6987fa7",
+      "title": "おみせやさんレジ打ちマスター",
       "grade": "全学年",
       "grade_bands": [
         "low",
@@ -292,17 +494,39 @@
         "high"
       ],
       "subject": "学習アプリ",
-      "description": "ならんだ数字をなぞってつなぎ、たして「10」をどんどん作ろう！リズムよく計算の力がつく爽快パズルゲームです。",
-      "created_date": "2026-12-19",
+      "description": "おみせやさんレジ打ちマスターを楽しく学んで体験できる学習アプリです。",
+      "created_date": "2026-12-18",
       "audiences": [
         "kids",
         "parents"
       ],
       "featured": false,
-      "kids_group": "math",
+      "kids_group": "support_fun",
       "teacher_group": "class_mgmt",
-      "file": "apps/app-2b25284c.html",
-      "local_path": "./apps/app-2b25284c.html"
+      "file": "apps/app-d6987fa7.html",
+      "local_path": "./apps/app-d6987fa7.html"
+    },
+    {
+      "id": "app-0db09829",
+      "slug": "app-0db09829",
+      "title": "なわとび検定ポータル",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "体育",
+      "description": "10級から1級までのなわとび技を、ゆっくり解説動画で練習しよう！合格スタンプを集めて検定クリアをめざせます。",
+      "created_date": "2026-12-12",
+      "audiences": [
+        "kids"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "pe_events",
+      "file": "apps/app-0db09829.html",
+      "local_path": "./apps/app-0db09829.html"
     },
     {
       "id": "app-fbf82fa8",
@@ -317,9 +541,7 @@
       "description": "サッカーやバスケなど5種目の3Dコートで作戦を考えよう！選手の動きをアニメーションで動かしたり、選手目線で見たりできます。",
       "created_date": "2026-12-12",
       "audiences": [
-        "kids",
-        "parents",
-        "teachers"
+        "kids"
       ],
       "featured": false,
       "kids_group": "support_fun",
@@ -341,8 +563,7 @@
       "description": "ステージを進みながら、算数・国語のクイズに答えて必殺技を放つアクションRPG！次々あらわれる敵やボスをたおそう。",
       "created_date": "2026-12-11",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -365,7 +586,6 @@
       "created_date": "2026-12-11",
       "audiences": [
         "kids",
-        "parents",
         "teachers"
       ],
       "featured": false,
@@ -389,8 +609,7 @@
       "created_date": "2026-12-08",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "kids_group": "support_fun",
@@ -413,8 +632,7 @@
       "created_date": "2026-12-08",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "kids_group": "support_fun",
@@ -437,8 +655,7 @@
       "created_date": "2026-12-08",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "kids_group": "support_fun",
@@ -484,8 +701,7 @@
       "description": "外わくの「かけ算の答え」と「たし算の答え」をヒントに数字を見つけるパズル！九九や約数の力が楽しく身につきます。",
       "created_date": "2026-12-06",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -507,8 +723,7 @@
       "description": "太わくの中の計算ルールとナンプレを組み合わせた算数パズル！ヒント機能つきで、1年生から6年生まで挑戦できます。",
       "created_date": "2026-12-06",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -530,8 +745,7 @@
       "description": "点線わくの合計をヒントに、どの数字が入るか推理するパズル！数の分け方・合わせ方のセンスがぐんぐん育ちます。",
       "created_date": "2026-12-06",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -553,8 +767,7 @@
       "description": "1〜9の数字カードを1回ずつ置いて、タテとヨコの計算式をぜんぶ完成させよう！ひらめくと気持ちいい計算クロスです。",
       "created_date": "2026-12-06",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -576,8 +789,7 @@
       "description": "大小マークや「差が1」「ちょうど2倍」などのヒントから数字を推理するパズル！論理的に考える力が楽しく鍛えられます。",
       "created_date": "2026-12-06",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -598,8 +810,7 @@
       "description": "分数や小数のタイルを置いて、合計をぴったり合わせるパズル！図を見ながら通分や大きさ比べが楽しくわかります。",
       "created_date": "2026-12-06",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -633,23 +844,46 @@
       "id": "app-f7740f88",
       "slug": "app-f7740f88",
       "title": "くしゃみやまの はる（かみしばい えほん）",
-      "grade": "小1〜2",
+      "grade": "全学年",
       "grade_bands": [
-        "low"
+        "low",
+        "mid",
+        "high"
       ],
-      "subject": "国語・道徳",
+      "subject": "学活・お楽しみ会",
       "description": "オリジナル昔話『くしゃみ山の春』を、やさしい水彩イラストと音声よみあげで楽しめる紙芝居絵本！みんなで一緒に鑑賞できます。",
       "created_date": "2026-12-01",
       "audiences": [
         "kids",
-        "parents",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "pe_events",
+      "file": "apps/app-f7740f88.html",
+      "local_path": "./apps/app-f7740f88.html"
+    },
+    {
+      "id": "app-51a2d7c3",
+      "slug": "app-51a2d7c3",
+      "title": "座席表カルテ＆机間指導ノート",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "校務・学級経営",
+      "description": "座席表の上からそのまま手書きメモや写真添削ができ、児童ごとの記録へ自動でまとまる先生向けサポートノートです。",
+      "created_date": "2026-11-28",
+      "audiences": [
         "teachers"
       ],
       "featured": false,
-      "kids_group": "japanese",
-      "teacher_group": "materials",
-      "file": "apps/app-f7740f88.html",
-      "local_path": "./apps/app-f7740f88.html"
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-51a2d7c3.html",
+      "local_path": "./apps/app-51a2d7c3.html"
     },
     {
       "id": "app-7cbf13a3",
@@ -666,7 +900,6 @@
       "created_date": "2026-11-28",
       "audiences": [
         "kids",
-        "parents",
         "teachers"
       ],
       "featured": false,
@@ -690,7 +923,6 @@
       "created_date": "2026-11-27",
       "audiences": [
         "kids",
-        "parents",
         "teachers"
       ],
       "featured": false,
@@ -722,6 +954,28 @@
       "local_path": "./apps/app-ce0bfcee.html"
     },
     {
+      "id": "app-3de7e481",
+      "slug": "app-3de7e481",
+      "title": "スマート週案＆毎日記録ノート",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "校務",
+      "description": "1年間の週案と毎日の授業記録・板書メモをiPadで手書き管理できる先生向けノート。写真貼り付けやPDF書き出しもできます。",
+      "created_date": "2026-11-26",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-3de7e481.html",
+      "local_path": "./apps/app-3de7e481.html"
+    },
+    {
       "id": "app-a87b9aa4",
       "slug": "app-a87b9aa4",
       "title": "とけい・時間マスター",
@@ -733,8 +987,7 @@
       "description": "とけいの針を動かしながら、何時何分や経過時間を楽しく学ぼう！よみかたクイズや針あわせクイズにも挑戦できます。",
       "created_date": "2026-11-26",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -752,16 +1005,14 @@
         "mid",
         "high"
       ],
-      "subject": "国語・情報",
+      "subject": "情報",
       "description": "流れてくるおすしやスイーツの名前をタイピングして注文をこなそう！光るキーボードガイドつきで、初めてでも楽しく上達します。",
       "created_date": "2026-11-26",
       "audiences": [
-        "kids",
-        "parents",
-        "teachers"
+        "kids"
       ],
       "featured": false,
-      "kids_group": "japanese",
+      "kids_group": "support_fun",
       "teacher_group": "materials",
       "file": "apps/app-41bd6d0e.html",
       "local_path": "./apps/app-41bd6d0e.html"
@@ -770,19 +1021,19 @@
       "id": "app-d7d3a175",
       "slug": "app-d7d3a175",
       "title": "ローマ字＆タイピングラボ",
-      "grade": "小3〜4",
+      "grade": "小3〜6",
       "grade_bands": [
-        "mid"
+        "mid",
+        "high"
       ],
-      "subject": "国語",
+      "subject": "情報",
       "description": "50音のローマ字表を見ながら、キーボードや画面タッチで練習しよう！訓令式とヘボン式のちがいもわかりやすく確認できます。",
       "created_date": "2026-11-26",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
-      "kids_group": "japanese",
+      "kids_group": "support_fun",
       "teacher_group": "materials",
       "file": "apps/app-d7d3a175.html",
       "local_path": "./apps/app-d7d3a175.html"
@@ -800,8 +1051,7 @@
       "description": "お買い物の値札を動かして「〇％引き」や「〇割」を体感しよう！グラフを見ながら割合のしくみとクイズに挑戦できます。",
       "created_date": "2026-11-26",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -823,8 +1073,7 @@
       "description": "さんずいやきへんなど、部首とパーツを合体させて漢字を作ろう！意味のヒミツを図鑑で学びながら漢字パズルに挑戦できます。",
       "created_date": "2026-11-26",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "japanese",
@@ -845,8 +1094,7 @@
       "description": "平行四辺形や三角形などを切って回して、長方形にへんしん！面積の公式がなぜそうなるのか、動かしながら発見できます。",
       "created_date": "2026-11-26",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -867,8 +1115,7 @@
       "description": "5×5マスで展開図を作って、パタンと折りたたんで3D立方体をチェック！どの面が向かい合うか、くるくる回して確かめよう。",
       "created_date": "2026-11-26",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -888,8 +1135,7 @@
       "description": "ピザやテープの図を動かしながら、分数の大きさ比べ・通分・たし算ひき算を目で見て理解しよう！クイズにも挑戦できます。",
       "created_date": "2026-11-26",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -911,8 +1157,7 @@
       "description": "文章題の数をテープ図や線分図にして、何算で解くか一目でわかるアプリ！「？」の場所を変えながら式の立て方を練習できます。",
       "created_date": "2026-11-26",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -934,8 +1179,7 @@
       "description": "1問ずつ大きく表示して集中できる学習サポートプリント！音声よみあげ・文字サイズ変更・背景色切替で読みやすく学べます。",
       "created_date": "2026-11-22",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "support_fun",
@@ -956,8 +1200,7 @@
       "description": "明石市の人口・天気・名産品などの本物データを使って地図やグラフを調べよう！ごみ削減実験やクイズで地域博士をめざせます。",
       "created_date": "2026-11-22",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "science_social",
@@ -977,8 +1220,7 @@
       "description": "1〜9のだんの九九を音声よみあげやタイムアタックで楽しくマスター！にがてな段をチェックして王冠カードを集めよう。",
       "created_date": "2026-11-22",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -987,46 +1229,26 @@
       "local_path": "./apps/app-c911faff.html"
     },
     {
-      "id": "app-fb372a17",
-      "slug": "app-fb372a17",
-      "title": "たぬきの 糸車 ものがたりラボ",
-      "grade": "小1",
+      "id": "app-4e5491f5",
+      "slug": "app-4e5491f5",
+      "title": "フリー配置 席替えメーカー",
+      "grade": "全学年",
       "grade_bands": [
-        "low"
+        "low",
+        "mid",
+        "high"
       ],
-      "subject": "国語",
-      "description": "いとぐるまを まわして しろい いとを つくってみよう！おはなしの ばめん ならべや きもちクイズで たのしく まなべます。",
+      "subject": "学級経営",
+      "description": "机を自由に並べて、ドラムロール演出つきで楽しく席替え発表できる先生向けアプリ！名簿の貼り付けや座席表の印刷もできます。",
       "created_date": "2026-11-22",
       "audiences": [
-        "kids",
-        "parents"
+        "teachers"
       ],
       "featured": false,
-      "kids_group": "japanese",
-      "teacher_group": "materials",
-      "file": "apps/app-fb372a17.html",
-      "local_path": "./apps/app-fb372a17.html"
-    },
-    {
-      "id": "app-75380283",
-      "slug": "app-75380283",
-      "title": "でんきラボ シミュレーター",
-      "grade": "小4",
-      "grade_bands": [
-        "mid"
-      ],
-      "subject": "理科",
-      "description": "かん電池を直列やへい列につないで、豆電球やモーターの動きを実験しよう！電気の流れが目で見えてクイズにも挑戦できます。",
-      "created_date": "2026-11-22",
-      "audiences": [
-        "kids",
-        "parents"
-      ],
-      "featured": false,
-      "kids_group": "science_social",
-      "teacher_group": "materials",
-      "file": "apps/app-75380283.html",
-      "local_path": "./apps/app-75380283.html"
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-4e5491f5.html",
+      "local_path": "./apps/app-4e5491f5.html"
     },
     {
       "id": "app-d4ac6059",
@@ -1041,8 +1263,7 @@
       "description": "算数や理科の考え方をステップ順に整理して、ミニ先生になって発表しよう！手書き図や紙芝居モードでわかりやすく説明できます。",
       "created_date": "2026-11-22",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -1065,7 +1286,6 @@
       "created_date": "2026-11-22",
       "audiences": [
         "kids",
-        "parents",
         "teachers"
       ],
       "featured": false,
@@ -1109,8 +1329,7 @@
       "description": "タイマーや分数入力で毎日の勉強時間を記録しよう！教科別グラフやスタンプカレンダーを見ながらレベルアップをめざせます。",
       "created_date": "2026-11-21",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "support_fun",
@@ -1132,9 +1351,7 @@
       "description": "サッカーやバスケなど6種目のコートで人形を動かして作戦会議しよう！動きを録画してリプレイ再生することもできます。",
       "created_date": "2026-11-21",
       "audiences": [
-        "kids",
-        "parents",
-        "teachers"
+        "kids"
       ],
       "featured": false,
       "kids_group": "support_fun",
@@ -1152,42 +1369,17 @@
         "mid",
         "high"
       ],
-      "subject": "国語・学活",
+      "subject": "全教科",
       "description": "天気や気分をえらんで、絵日記や写真つきの日記を楽しく残そう！書くテーマに迷ったときは「話題ガチャ」も使えます。",
       "created_date": "2026-11-21",
       "audiences": [
-        "kids",
-        "parents",
-        "teachers"
+        "kids"
       ],
       "featured": false,
-      "kids_group": "japanese",
-      "teacher_group": "materials",
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
       "file": "apps/app-f903de1c.html",
       "local_path": "./apps/app-f903de1c.html"
-    },
-    {
-      "id": "app-3a488ba1",
-      "slug": "app-3a488ba1",
-      "title": "せづくりてづくり 算数クエスト",
-      "grade": "小1〜6",
-      "grade_bands": [
-        "low",
-        "mid",
-        "high"
-      ],
-      "subject": "算数",
-      "description": "1年生から6年生までの算数クイズに答えてモンスターと戦う冒険RPG！問題を解いてレベルアップし、ボスをたおそう。",
-      "created_date": "2026-11-18",
-      "audiences": [
-        "kids",
-        "parents"
-      ],
-      "featured": false,
-      "kids_group": "math",
-      "teacher_group": "materials",
-      "file": "apps/app-3a488ba1.html",
-      "local_path": "./apps/app-3a488ba1.html"
     },
     {
       "id": "app-83c23bcf",
@@ -1204,7 +1396,6 @@
       "created_date": "2026-11-16",
       "audiences": [
         "kids",
-        "parents",
         "teachers"
       ],
       "featured": false,
@@ -1225,8 +1416,7 @@
       "description": "ひらがな・カタカナのかきじゅんを アニメで みて、ゆびや ペンで なぞって れんしゅうしよう！1ねんせいでも かんたんに つかえます。",
       "created_date": "2026-11-16",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "japanese",
@@ -1246,8 +1436,7 @@
       "description": "ブロックを うごかして 10を つくり、さくらんぼずで たしざん・ひきざんを れんしゅうしよう！ゲームのように たのしく わかります。",
       "created_date": "2026-11-15",
       "audiences": [
-        "kids",
-        "parents"
+        "kids"
       ],
       "featured": false,
       "kids_group": "math",
@@ -1258,13 +1447,216 @@
   ],
   "slides": [
     {
+      "id": "slide-20261221-4b679c99",
+      "slug": "slide-20261221-4b679c99",
+      "title": "「見たから本物」はもう古い！ディープフェイク・AI詐欺・SNSの罠から身を守るガイド",
+      "target": "保護者向け",
+      "category": "情報モラル",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-4b679c99.html",
+      "local_path": "./slides/slide-20261221-4b679c99.html"
+    },
+    {
+      "id": "slide-20261221-7142692e",
+      "slug": "slide-20261221-7142692e",
+      "title": "【教員・保護者向け】どの子も「わかった！できた！」へ。「特別支援・合理的配慮（UD）× 生成AI」活用ガイド",
+      "target": "保護者向け",
+      "category": "生成AI・ICT",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-7142692e.html",
+      "local_path": "./slides/slide-20261221-7142692e.html"
+    },
+    {
+      "id": "slide-20261221-49cefd11",
+      "slug": "slide-20261221-49cefd11",
+      "title": "【教員向け】AIに丸投げされない学びをつくる「AI時代のテスト・課題・評価設計」ガイド",
+      "target": "教員向け",
+      "category": "校務",
+      "created_date": "2026-12-21",
+      "description": "教員向け・校務のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-49cefd11.html",
+      "local_path": "./slides/slide-20261221-49cefd11.html"
+    },
+    {
+      "id": "slide-20261221-0eb7ea13",
+      "slug": "slide-20261221-0eb7ea13",
+      "title": "【教員向け】安全を守って残業を減らす！「先生の校務時短レシピ集（生成AIプロンプト付き）」",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
+      "created_date": "2026-12-21",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-0eb7ea13.html",
+      "local_path": "./slides/slide-20261221-0eb7ea13.html"
+    },
+    {
+      "id": "slide-20261221-a847af7c",
+      "slug": "slide-20261221-a847af7c",
+      "title": "【教員向け】校務・授業で迷わない「生成AIと著作権・肖像権」完全ガイド",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
+      "created_date": "2026-12-21",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-a847af7c.html",
+      "local_path": "./slides/slide-20261221-a847af7c.html"
+    },
+    {
+      "id": "slide-20261221-55eae0d0",
+      "slug": "slide-20261221-55eae0d0",
+      "title": "【小・中学生向け】作った人とみんなの権利を守ろう！生成AIと「著作権・肖像権」",
+      "target": "小中学生向け",
+      "category": "生成AI・ICT",
+      "created_date": "2026-12-21",
+      "description": "小中学生向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-55eae0d0.html",
+      "local_path": "./slides/slide-20261221-55eae0d0.html"
+    },
+    {
+      "id": "slide-20261221-737b50a0",
+      "slug": "slide-20261221-737b50a0",
+      "title": "【保護者向け】お家で気をつけたい「生成AIと著作権・肖像権」あんしんガイド",
+      "target": "保護者向け",
+      "category": "生成AI・ICT",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-737b50a0.html",
+      "local_path": "./slides/slide-20261221-737b50a0.html"
+    },
+    {
+      "id": "slide-20261221-60b6f07d",
+      "slug": "slide-20261221-60b6f07d",
+      "title": "AIが何でもできる時代に「なぜ勉強するの？」これからの学びと仕事ガイド",
+      "target": "保護者向け",
+      "category": "キャリア教育",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・キャリア教育のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-60b6f07d.html",
+      "local_path": "./slides/slide-20261221-60b6f07d.html"
+    },
+    {
+      "id": "slide-20261221-2b670d02",
+      "slug": "slide-20261221-2b670d02",
+      "title": "AIの答えはいつでも「中立」？AIのバイアス（偏見）とエコーチェンバー入門",
+      "target": "小中学生向け",
+      "category": "情報モラル",
+      "created_date": "2026-12-21",
+      "description": "小中学生向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-2b670d02.html",
+      "local_path": "./slides/slide-20261221-2b670d02.html"
+    },
+    {
+      "id": "slide-20261221-c95f4acd",
+      "slug": "slide-20261221-c95f4acd",
+      "title": "Google AI Pro 深掘り①「Deep Research ＆ カスタムGem（専用AI係）」徹底活用ガイド",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
+      "created_date": "2026-12-21",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-c95f4acd.html",
+      "local_path": "./slides/slide-20261221-c95f4acd.html"
+    },
+    {
+      "id": "slide-20261221-f0d64453",
+      "slug": "slide-20261221-f0d64453",
+      "title": "Google AI Pro 深掘り②「Gemini Notebook（旧NotebookLM）＆ Google Workspace連携」徹底活用ガイド",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
+      "created_date": "2026-12-21",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-f0d64453.html",
+      "local_path": "./slides/slide-20261221-f0d64453.html"
+    },
+    {
+      "id": "slide-20261221-e010d655",
+      "slug": "slide-20261221-e010d655",
+      "title": "教育AIカンパニー｜AIスライド図書館（全31本ポータル）",
+      "target": "全学年",
+      "category": "スライド",
+      "created_date": "2026-12-21",
+      "description": "全学年・スライドのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-e010d655.html",
+      "local_path": "./slides/slide-20261221-e010d655.html"
+    },
+    {
+      "id": "slide-20261221-123868da",
+      "slug": "slide-20261221-123868da",
+      "title": "初心者でもAIの答えが劇的に変わる！「プロンプト（頼み方）実践ドリル」",
+      "target": "全学年",
+      "category": "校務",
+      "created_date": "2026-12-21",
+      "description": "全学年・校務のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-123868da.html",
+      "local_path": "./slides/slide-20261221-123868da.html"
+    },
+    {
       "id": "slide-20261220-177701db",
       "slug": "slide-20261220-177701db",
       "title": "チャット型AIから「自律して動くAI社員」へ！AIエージェント完全ガイド",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
       "created_date": "2026-12-20",
-      "description": "全学年・校務（2026-12-20）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1276,10 +1668,10 @@
       "id": "slide-20261212-9daa6ed1",
       "slug": "slide-20261212-9daa6ed1",
       "title": "【教員向け】校務・授業で絶対に押さえたい「生成AIと個人情報保護」研修ガイド",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "情報モラル",
       "created_date": "2026-12-12",
-      "description": "全学年・校務（2026-12-12）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1294,7 +1686,7 @@
       "target": "小中学生向け",
       "category": "情報モラル",
       "created_date": "2026-12-12",
-      "description": "小中学生向け・情報モラル（2026-12-12）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "小中学生向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "kids",
         "parents",
@@ -1308,10 +1700,10 @@
       "id": "slide-20261212-71082dbd",
       "slug": "slide-20261212-71082dbd",
       "title": "【保護者向け】大切なお子さまを守る！「生成AIと個人情報」家庭あんしんガイド",
-      "target": "全学年",
-      "category": "校務",
+      "target": "保護者向け",
+      "category": "情報モラル",
       "created_date": "2026-12-12",
-      "description": "全学年・校務（2026-12-12）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "保護者向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1324,10 +1716,10 @@
       "id": "slide-20261208-8b7b41e2",
       "slug": "slide-20261208-8b7b41e2",
       "title": "「差分の差分法（DID）」入門｜経済の視点から教育現場での活用まで",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "研究・データ活用",
       "created_date": "2026-12-08",
-      "description": "全学年・校務（2026-12-08）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・研究・データ活用のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1339,10 +1731,10 @@
       "id": "slide-20261207-72ef13d9",
       "slug": "slide-20261207-72ef13d9",
       "title": "【教員向け】文科省ガイドライン Ver.2.0 準拠｜小・中学校における生成AIの学習活用＆授業設計ガイド",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "教員研修・授業づくり",
       "created_date": "2026-12-07",
-      "description": "全学年・校務（2026-12-07）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・教員研修・授業づくりのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1357,7 +1749,7 @@
       "target": "小中学生向け",
       "category": "情報モラル",
       "created_date": "2026-12-07",
-      "description": "小中学生向け・情報モラル（2026-12-07）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "小中学生向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "kids",
         "parents",
@@ -1371,10 +1763,10 @@
       "id": "slide-20261207-3903822b",
       "slug": "slide-20261207-3903822b",
       "title": "【保護者向け】ご家庭と学校で子どもを守る！文科省指針に基づく「生成AIと家庭学習」ガイド",
-      "target": "全学年",
-      "category": "校務",
+      "target": "保護者向け",
+      "category": "家庭学習・読書",
       "created_date": "2026-12-07",
-      "description": "全学年・校務（2026-12-07）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "保護者向け・家庭学習・読書のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1387,10 +1779,10 @@
       "id": "slide-20261207-be207a6d",
       "slug": "slide-20261207-be207a6d",
       "title": "科学的根拠で読み解く！「紙の読書」と「デジタルの読書」〜脳科学・メタ分析と賢い使い分け〜",
-      "target": "全学年",
-      "category": "校務",
+      "target": "保護者・教員向け",
+      "category": "家庭学習・読書",
       "created_date": "2026-12-07",
-      "description": "全学年・校務（2026-12-07）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "保護者・教員向け・家庭学習・読書のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1403,10 +1795,10 @@
       "id": "slide-20261206-a87b8cea",
       "slug": "slide-20261206-a87b8cea",
       "title": "生成AI時代の新しいプレゼン形式「HTMLスライド」の7つの利点ガイド",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
       "created_date": "2026-12-06",
-      "description": "全学年・校務（2026-12-06）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1418,10 +1810,10 @@
       "id": "slide-20261201-51cce092",
       "slug": "slide-20261201-51cce092",
       "title": "どうしてやるの？「宿題」と「自主学習」の意義とちがい完全ガイド",
-      "target": "全学年",
-      "category": "校務",
+      "target": "保護者・教員向け",
+      "category": "家庭学習・読書",
       "created_date": "2026-12-01",
-      "description": "全学年・校務（2026-12-01）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "保護者・教員向け・家庭学習・読書のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1437,7 +1829,7 @@
       "target": "小中学生向け",
       "category": "情報モラル",
       "created_date": "2026-11-28",
-      "description": "小中学生向け・情報モラル（2026-11-28）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "小中学生向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "kids",
         "parents",
@@ -1454,7 +1846,7 @@
       "target": "小中学生向け",
       "category": "情報モラル",
       "created_date": "2026-11-28",
-      "description": "小中学生向け・情報モラル（2026-11-28）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "小中学生向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "kids",
         "parents",
@@ -1468,10 +1860,10 @@
       "id": "slide-20261125-88b1cb9b",
       "slug": "slide-20261125-88b1cb9b",
       "title": "Google AI Pro「④ 開発者向け特典（モノづくり支援）」徹底深掘りガイド｜使い方と使用例",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
       "created_date": "2026-11-25",
-      "description": "全学年・校務（2026-11-25）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1483,10 +1875,10 @@
       "id": "slide-20261125-fff96527",
       "slug": "slide-20261125-fff96527",
       "title": "Google AI Pro「画像・動画生成」徹底深掘りガイド｜初心者でもわかるクリエイティブ全機能",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
       "created_date": "2026-11-25",
-      "description": "全学年・校務（2026-11-25）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1498,10 +1890,10 @@
       "id": "slide-20261125-e98e7590",
       "slug": "slide-20261125-e98e7590",
       "title": "初心者でもよくわかる！Google AI Pro（Gemini有料プラン）でできること完全ガイド",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
       "created_date": "2026-11-25",
-      "description": "全学年・校務（2026-11-25）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1513,10 +1905,10 @@
       "id": "slide-20261122-a837bdfd",
       "slug": "slide-20261122-a837bdfd",
       "title": "「聞くAI」から「動くAI」へ｜生成AIと生成AIエージェントの違い ＆ Google Antigravity 入門",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
       "created_date": "2026-11-22",
-      "description": "全学年・校務（2026-11-22）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1528,10 +1920,10 @@
       "id": "slide-20261122-4c77055c",
       "slug": "slide-20261122-4c77055c",
       "title": "生成AIって、中で何が起きているの？｜小学校教員のための生成AIの仕組み入門",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
       "created_date": "2026-11-22",
-      "description": "全学年・校務（2026-11-22）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1543,10 +1935,10 @@
       "id": "slide-20261122-2127fb03",
       "slug": "slide-20261122-2127fb03",
       "title": "生成AI時代の「家庭学習」と「宿題」｜小学校教員のための学びデザイン",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "家庭学習・読書",
       "created_date": "2026-11-22",
-      "description": "全学年・校務（2026-11-22）— ブラウザでそのままめくって全画面・印刷できるHTMLスライドです。",
+      "description": "教員向け・家庭学習・読書のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1567,11 +1959,9 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-12-19",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
-        "kids",
-        "parents",
-        "teachers"
+        "kids"
       ],
       "featured": false,
       "file": "theaters/theater-09ebc876.html",
@@ -1587,11 +1977,10 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-12-19",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "file": "theaters/theater-74073ac2.html",
@@ -1607,11 +1996,10 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-12-19",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "file": "theaters/theater-2160b788.html",
@@ -1627,11 +2015,10 @@
       "episode_count": 100,
       "episode_label": "全100首",
       "created_date": "2026-12-08",
-      "description": "全100首のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100首のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "file": "theaters/theater-f9941c1b.html",
@@ -1647,11 +2034,10 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-11-22",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "file": "theaters/theater-d7c6818c.html",
@@ -1667,11 +2053,10 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-11-22",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "file": "theaters/theater-8d58346a.html",
@@ -1687,11 +2072,10 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-11-22",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "file": "theaters/theater-d8ca0213.html",
@@ -1707,11 +2091,9 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-11-22",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
-        "kids",
-        "parents",
-        "teachers"
+        "kids"
       ],
       "featured": false,
       "file": "theaters/theater-2d62aa2f.html",
@@ -1727,11 +2109,10 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-11-22",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
         "kids",
-        "parents",
-        "teachers"
+        "parents"
       ],
       "featured": false,
       "file": "theaters/theater-6d0f6de0.html",
@@ -1747,11 +2128,9 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-11-22",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
-        "kids",
-        "parents",
-        "teachers"
+        "kids"
       ],
       "featured": false,
       "file": "theaters/theater-6cee9160.html",
@@ -1767,11 +2146,9 @@
       "episode_count": 100,
       "episode_label": "全100話",
       "created_date": "2026-11-22",
-      "description": "全100話のアニメーション＆クイズで楽しく学べるインタラクティブ動画シアターです。",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
       "audiences": [
-        "kids",
-        "parents",
-        "teachers"
+        "kids"
       ],
       "featured": false,
       "file": "theaters/theater-aa6768b2.html",
@@ -1781,10 +2158,10 @@
   "videos": [],
   "newspaper": {
     "title": "せづくりてづくり新聞",
-    "issue_count": 34,
-    "latest_issue_number": 34,
-    "latest_date": "2026-12-20",
-    "latest_headline": "1枚の手紙をちぎって届けろ！教室『パケット便リレー』授業と、パタッと組み立てて納得『展開図パタパタ3Dサイコロラボ』",
+    "issue_count": 35,
+    "latest_issue_number": 35,
+    "latest_date": "2026-12-21",
+    "latest_headline": "帰りの会5分の『情報モラル2択クイズ』3分作成AI術と、小学生へ拡大『総務省ILAS調査』が示す「低・高学年の弱点」",
     "local_path": "./newspaper/index.html"
   },
   "spot_diff": [

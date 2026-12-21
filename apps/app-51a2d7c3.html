@@ -1,0 +1,3622 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="座席表カルテ">
+  <meta name="theme-color" content="#1E293B">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22%231E293B%22%2F%3E%3Crect%20x%3D%2272%22%20y%3D%2272%22%20width%3D%22368%22%20height%3D%22368%22%20rx%3D%2228%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M72%20100%20C72%2084.5%2084.5%2072%20100%2072%20H412%20C427.5%2072%20440%2084.5%20440%20100%20V140%20H72%20Z%22%20fill%3D%22%23059669%22%2F%3E%3Crect%20x%3D%22104%22%20y%3D%22168%22%20width%3D%2290%22%20height%3D%2266%22%20rx%3D%2210%22%20fill%3D%22%23DCFCE7%22%20stroke%3D%22%2310B981%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22211%22%20y%3D%22168%22%20width%3D%2290%22%20height%3D%2266%22%20rx%3D%2210%22%20fill%3D%22%23DBEAFE%22%20stroke%3D%22%233B82F6%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22318%22%20y%3D%22168%22%20width%3D%2290%22%20height%3D%2266%22%20rx%3D%2210%22%20fill%3D%22%23FEF3C7%22%20stroke%3D%22%23F59E0B%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22104%22%20y%3D%22252%22%20width%3D%2290%22%20height%3D%2266%22%20rx%3D%2210%22%20fill%3D%22%23F3E8FF%22%20stroke%3D%22%23A855F7%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22211%22%20y%3D%22252%22%20width%3D%2290%22%20height%3D%2266%22%20rx%3D%2210%22%20fill%3D%22%23DCFCE7%22%20stroke%3D%22%2310B981%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22318%22%20y%3D%22252%22%20width%3D%2290%22%20height%3D%2266%22%20rx%3D%2210%22%20fill%3D%22%23E0F2FE%22%20stroke%3D%22%230284C7%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22156%22%20y%3D%22346%22%20width%3D%22200%22%20height%3D%2244%22%20rx%3D%2210%22%20fill%3D%22%2314532D%22%2F%3E%3C%2Fsvg%3E">
+  <link rel="apple-touch-icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22110%22%20fill%3D%22%231E293B%22%2F%3E%3Crect%20x%3D%2272%22%20y%3D%2272%22%20width%3D%22368%22%20height%3D%22368%22%20rx%3D%2228%22%20fill%3D%22%23FFFFFF%22%2F%3E%3Cpath%20d%3D%22M72%20100%20C72%2084.5%2084.5%2072%20100%2072%20H412%20C427.5%2072%20440%2084.5%20440%20100%20V140%20H72%20Z%22%20fill%3D%22%23059669%22%2F%3E%3Crect%20x%3D%22104%22%20y%3D%22168%22%20width%3D%2290%22%20height%3D%2266%22%20rx%3D%2210%22%20fill%3D%22%23DCFCE7%22%20stroke%3D%22%2310B981%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22211%22%20y%3D%22168%22%20width%3D%2290%22%20height%3D%2266%22%20rx%3D%2210%22%20fill%3D%22%23DBEAFE%22%20stroke%3D%22%233B82F6%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22318%22%20y%3D%22168%22%20width%3D%2290%22%20height%3D%2266%22%20rx%3D%2210%22%20fill%3D%22%23FEF3C7%22%20stroke%3D%22%23F59E0B%22%20stroke-width%3D%224%22%2F%3E%3Crect%20x%3D%22156%22%20y%3D%22346%22%20width%3D%22200%22%20height%3D%2244%22%20rx%3D%2210%22%20fill%3D%22%2314532D%22%2F%3E%3C%2Fsvg%3E">
+  <title>座席表カルテ＆机間指導ノート</title>
+  <style>
+    :root {
+      --navy-dark: #1E293B;
+      --navy-mid: #243B53;
+      --primary: #2563EB;
+      --emerald: #059669;
+      --emerald-bg: #ECFDF5;
+      --indigo: #4338CA;
+      --amber: #D97706;
+      --border-color: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #64748B;
+      --bg-app: #E2E8F0;
+      --card-bg: #FFFFFF;
+      --font-main: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-main);
+      font-size: 14px;
+      overscroll-behavior-y: none;
+    }
+
+    /* ===== 上部固定コントロールバー（Apple Pencilツール＆メインメニュー） ===== */
+    .app-topbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #0F172A 0%, #1E3A5F 100%);
+      color: #FFFFFF;
+      padding: max(8px, env(safe-area-inset-top)) 14px 8px;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pen-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 4px 8px;
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 35px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.08);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .tool-btn.active {
+      background: #FFFFFF;
+      color: #0F172A;
+      border-color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .color-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      border: 2px solid #FFFFFF;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .pen-mode-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: rgba(16, 185, 129, 0.25);
+      border: 1px solid #34D399;
+      color: #A7F3D0;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      min-height: 35px;
+      white-space: nowrap;
+    }
+
+    .pen-mode-toggle.all-touch {
+      background: rgba(245, 158, 11, 0.28);
+      border-color: #FBBF24;
+      color: #FDE68A;
+    }
+
+    .stamp-selector {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 8px;
+    }
+
+    .stamp-chip {
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.3);
+      background: rgba(255,255,255,0.15);
+      color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .stamp-chip.active {
+      background: #F59E0B;
+      color: #0F172A;
+      border-color: #FDE68A;
+    }
+
+    /* ===== メインシートコンテナ（机を並べるスペースを画面幅いっぱい広々と確保） ===== */
+    .sheet-container {
+      max-width: 1480px;
+      width: calc(100% - 16px);
+      margin: 8px auto 32px;
+      background: var(--card-bg);
+      border-radius: 14px;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.12);
+      padding: 12px 14px 22px;
+      position: relative;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .sheet-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0F172A;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    /* ナビゲーションバー */
+    .main-nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 2.5px solid #1E3A5F;
+      margin-bottom: 12px;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 34px;
+      padding: 5px 12px;
+      border-radius: 8px;
+      border: 1.5px solid #CBD5E1;
+      background: #F1F5F9;
+      color: #1E293B;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      white-space: nowrap;
+      line-height: 1.2;
+    }
+
+    .nav-pill:hover {
+      background: #E2E8F0;
+    }
+
+    .nav-pill.active-tab {
+      background: #1E3A5F;
+      border-color: #1E3A5F;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(30, 58, 95, 0.25);
+    }
+
+    .nav-pill.active-emerald {
+      background: #059669;
+      border-color: #059669;
+      color: #FFFFFF;
+    }
+
+    .nav-pill.active-indigo {
+      background: #4338CA;
+      border-color: #4338CA;
+      color: #FFFFFF;
+    }
+
+    /* ===== 机間指導セッション設定バー（日付・学期・校時・教科・目線反転・未記録ハイライト） ===== */
+    .session-control-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #F8FAFC;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+    }
+
+    .select-badge {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      font-size: 12.5px;
+      font-weight: 800;
+      border-radius: 7px;
+      padding: 5px 10px;
+      cursor: pointer;
+      font-family: var(--font-main);
+      line-height: 1.2;
+    }
+
+    /* 教科別の色分け */
+    .subj-国語 { background: #FEE2E2; color: #991B1B; border-color: #FCA5A5; }
+    .subj-社会 { background: #FFEDD5; color: #9A3412; border-color: #FDBA74; }
+    .subj-算数 { background: #DBEAFE; color: #1E40AF; border-color: #93C5FD; }
+    .subj-理科 { background: #DCFCE7; color: #166534; border-color: #86EFAC; }
+    .subj-音楽 { background: #FCE7F3; color: #9D174D; border-color: #F9A8D4; }
+    .subj-図工 { background: #F3E8FF; color: #6B21A8; border-color: #D8B4FE; }
+    .subj-体育 { background: #E0F2FE; color: #075985; border-color: #7DD3FC; }
+    .subj-道徳 { background: #ECFCCB; color: #3F6212; border-color: #BEF264; }
+    .subj-外国語 { background: #E0E7FF; color: #3730A3; border-color: #A5B4FC; }
+    .subj-総合 { background: #FEF9C3; color: #854D0E; border-color: #FDE047; }
+    .subj-学・特 { background: #E2E8F0; color: #1E293B; border-color: #94A3B8; }
+    .subj-日常・生活 { background: #ECFDF5; color: #065F46; border-color: #6EE7B7; }
+
+    /* ===== 黒板・教卓バー ===== */
+    .blackboard-bar {
+      width: 66%;
+      margin: 6px auto;
+      background: #14532D;
+      border: 4px solid #854D0E;
+      color: #FFFFFF;
+      text-align: center;
+      font-weight: 800;
+      font-size: 12.5px;
+      padding: 4px 12px;
+      border-radius: 6px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ===== 🪑 自由配列（フリー配置）教室フロアキャンバス ＆ 座席カード ===== */
+    .seating-grid {
+      display: grid;
+      gap: 8px;
+      width: 100%;
+      margin: 8px 0;
+    }
+
+    .classroom-floor-canvas {
+      position: relative;
+      width: 100%;
+      height: 980px;
+      margin: 8px 0;
+      background-color: #F8FAFC;
+      background-image:
+        linear-gradient(to right, rgba(148, 163, 184, 0.22) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.22) 1px, transparent 1px);
+      background-size: 24px 24px;
+      border: 2px solid #CBD5E1;
+      border-radius: 12px;
+      overflow: hidden;
+      transition: height 0.2s ease;
+    }
+
+    .classroom-floor-canvas.floor-size-standard {
+      height: 980px;
+    }
+
+    .classroom-floor-canvas.floor-size-wide {
+      height: 1220px;
+    }
+
+    .classroom-floor-canvas.floor-size-xwide {
+      height: 1480px;
+    }
+
+    .classroom-floor-canvas.free-move-active {
+      border-color: #2563EB;
+      background-color: #EFF6FF;
+      box-shadow: inset 0 0 0 2px rgba(37, 99, 235, 0.2);
+    }
+
+    /* 並び替え時に机を一時的に避けて置ける外周・下部余白ガイド */
+    .floor-staging-guide {
+      position: absolute;
+      left: 1%;
+      right: 1%;
+      bottom: 8px;
+      height: 118px;
+      border: 2px dashed rgba(37, 99, 235, 0.35);
+      border-radius: 10px;
+      background: rgba(219, 234, 254, 0.32);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1D4ED8;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .seat-card {
+      border: 1.5px solid #94A3B8;
+      border-radius: 10px;
+      background: #FFFFFF;
+      height: 110px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      z-index: 5;
+    }
+
+    .seat-card.free-positioned {
+      position: absolute;
+      width: 12.2%;
+      min-width: 98px;
+      height: 108px;
+    }
+
+    .seat-card.free-positioned.desk-size-compact {
+      width: 10.6%;
+      min-width: 86px;
+      height: 96px;
+    }
+
+    .seat-card.free-positioned.desk-size-standard {
+      width: 12.2%;
+      min-width: 98px;
+      height: 108px;
+    }
+
+    .seat-card.free-positioned.desk-size-large {
+      width: 14.0%;
+      min-width: 112px;
+      height: 120px;
+    }
+
+    .seat-card.free-draggable {
+      cursor: grab;
+      border: 2px dashed #2563EB;
+    }
+
+    .seat-card.free-draggable:active {
+      cursor: grabbing;
+      z-index: 40;
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.32);
+    }
+
+    .drag-handle-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 25;
+      background: rgba(37, 99, 235, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1E40AF;
+      backdrop-filter: blur(0.5px);
+      touch-action: none;
+    }
+
+    /* 配列テンプレート切替ツールバー */
+    .layout-preset-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: #EFF6FF;
+      border: 1.5px solid #93C5FD;
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 8px;
+    }
+
+    .seat-card.empty-desk {
+      background: #F8FAFC;
+      border: 1.5px dashed #CBD5E1;
+      opacity: 0.55;
+    }
+
+    /* 今週まだ記録が0件の児童の優しいハイライト */
+    .seat-card.unrecorded-highlight {
+      border: 2px dashed #F59E0B;
+      background: #FFFBEB;
+    }
+
+    /* 席替え選択中 */
+    .seat-card.swap-selected {
+      border: 3px solid #2563EB;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.25);
+    }
+
+    /* 座席カード最上部バー（出席番号・名前/カルテボタン・評価ランクボタン） */
+    .seat-header-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 3px 5px;
+      background: #F1F5F9;
+      border-bottom: 1px solid #E2E8F0;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .student-badge-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #FFFFFF;
+      border: 1px solid #CBD5E1;
+      border-radius: 5px;
+      padding: 2px 5px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #0F172A;
+      cursor: pointer;
+      max-width: 86px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .student-badge-btn:hover {
+      background: #DBEAFE;
+      border-color: #3B82F6;
+      color: #1E40AF;
+    }
+
+    .student-num-circle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1E3A5F;
+      color: #FFFFFF;
+      font-size: 9.5px;
+      font-weight: 800;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* 評価ランクワンタップ切替ボタン（未 → ◎ → 〇 → △ → 済） */
+    .rating-btn {
+      min-width: 26px;
+      height: 21px;
+      border-radius: 5px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #64748B;
+      font-size: 11.5px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0 4px;
+      transition: all 0.1s;
+    }
+
+    .rating-btn.rate-A { background: #DCFCE7; color: #166534; border-color: #22C55E; }
+    .rating-btn.rate-B { background: #DBEAFE; color: #1E40AF; border-color: #3B82F6; }
+    .rating-btn.rate-C { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
+    .rating-btn.rate-DONE { background: #F3E8FF; color: #6B21A8; border-color: #A855F7; }
+
+    /* 座席カード2段目サブバー（解法・観察タグ ＋ 写真サムネイル ＋ 📷 ＋ 🔍） */
+    .seat-sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 2px 4px;
+      border-bottom: 1px dotted #E2E8F0;
+      background: rgba(248, 250, 252, 0.85);
+      gap: 2px;
+      flex-shrink: 0;
+      min-height: 22px;
+    }
+
+    .tag-cycle-btn {
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+      color: #475569;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .tag-cycle-btn.tag-図 { background: #E0F2FE; color: #0369A1; border-color: #38BDF8; }
+    .tag-cycle-btn.tag-式 { background: #E0E7FF; color: #3730A3; border-color: #818CF8; }
+    .tag-cycle-btn.tag-言葉 { background: #FCE7F3; color: #9D174D; border-color: #F472B6; }
+    .tag-cycle-btn.tag-発表★ { background: #FEF9C3; color: #854D0E; border-color: #FACC15; }
+    .tag-cycle-btn.tag-キラリ✨ { background: #DCFCE7; color: #166534; border-color: #4ADE80; }
+    .tag-cycle-btn.tag-要支援 { background: #FEE2E2; color: #991B1B; border-color: #F87171; }
+
+    .mini-icon-btn {
+      width: 19px;
+      height: 19px;
+      border-radius: 4px;
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #475569;
+      font-size: 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+
+    .mini-icon-btn:hover {
+      background: #EFF6FF;
+      border-color: #3B82F6;
+      color: #1D4ED8;
+    }
+
+    .seat-photos-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .seat-photo-thumb {
+      width: 16px;
+      height: 15px;
+      object-fit: cover;
+      border-radius: 3px;
+      border: 1px solid #2563EB;
+      cursor: pointer;
+    }
+
+    /* 座席カード下部の純粋手書きキャンバス領域 */
+    .seat-ink-area {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      min-height: 36px;
+      overflow: hidden;
+    }
+
+    .ink-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      touch-action: pan-y;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    /* ===== 📗 児童別カルテ（時系列一覧）画面 ===== */
+    .karte-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .student-roster-sidebar {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      background: #F8FAFC;
+      max-height: 76vh;
+      overflow-y: auto;
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .roster-item-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 7px 9px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .roster-item-btn:hover {
+      background: #EFF6FF;
+    }
+
+    .roster-item-btn.active {
+      background: #1E3A5F;
+      color: #FFFFFF;
+      border-color: #1E3A5F;
+    }
+
+    .karte-main-panel {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      background: #FFFFFF;
+      padding: 14px 16px;
+    }
+
+    .karte-summary-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+
+    .karte-stat-pill {
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      border: 1px solid #CBD5E1;
+      background: #F8FAFC;
+    }
+
+    .karte-timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .karte-entry-card {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #FFFFFF;
+    }
+
+    .karte-entry-header {
+      background: #F1F5F9;
+      padding: 7px 12px;
+      border-bottom: 1px solid #CBD5E1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .karte-entry-body {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      padding: 10px 12px;
+      align-items: center;
+    }
+
+    .karte-ink-preview-box {
+      position: relative;
+      width: 100%;
+      height: 110px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.3) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.3) 1px, transparent 1px);
+      background-size: 20px 20px;
+      cursor: pointer;
+    }
+
+    /* ===== 📊 評価・記録集計表（名簿順） ===== */
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      text-align: center;
+    }
+
+    .matrix-table th {
+      background: #1E3A5F;
+      color: #FFFFFF;
+      padding: 7px 4px;
+      border: 1px solid #CBD5E1;
+      font-weight: 700;
+    }
+
+    .matrix-table td {
+      padding: 6px 4px;
+      border: 1px solid #CBD5E1;
+      font-weight: 700;
+    }
+
+    .matrix-table tr:nth-child(even) {
+      background: #F8FAFC;
+    }
+
+    /* ===== モーダル共通 ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .zoom-modal-card {
+      background: #FFFFFF;
+      width: 100%;
+      max-width: 880px;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      max-height: 92vh;
+    }
+
+    .zoom-modal-header {
+      background: var(--navy-dark);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .zoom-modal-body {
+      padding: 14px 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .zoom-canvas-box {
+      position: relative;
+      width: 100%;
+      max-width: 740px;
+      height: 350px;
+      margin: 0 auto;
+      border: 2.5px solid #2563EB;
+      border-radius: 10px;
+      background-color: #FFFFFF;
+      background-image:
+        linear-gradient(to right, rgba(203, 213, 225, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(203, 213, 225, 0.35) 1px, transparent 1px);
+      background-size: 24px 24px;
+      overflow: hidden;
+    }
+
+    .photo-gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 12px;
+    }
+
+    .photo-card {
+      border: 1.5px solid #CBD5E1;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #F8FAFC;
+      position: relative;
+    }
+
+    .photo-card img {
+      width: 100%;
+      height: 160px;
+      object-fit: contain;
+      background: #0F172A;
+      display: block;
+      cursor: pointer;
+    }
+
+    .photo-card-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .photo-modal-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      overflow-x: auto;
+      padding: 6px 8px;
+      background: rgba(15, 23, 42, 0.75);
+      border-radius: 10px;
+    }
+
+    .photo-strip-item {
+      position: relative;
+      width: 58px;
+      height: 44px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      flex-shrink: 0;
+      opacity: 0.7;
+    }
+
+    .photo-strip-item.active {
+      border-color: #38BDF8;
+      opacity: 1;
+      box-shadow: 0 0 0 2px #0284C7;
+      transform: scale(1.06);
+    }
+
+    .photo-strip-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .photo-strip-num {
+      position: absolute;
+      bottom: 1px;
+      right: 2px;
+      background: rgba(15, 23, 42, 0.85);
+      color: #FFFFFF;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 0 4px;
+      border-radius: 3px;
+    }
+
+    .photo-annotate-box {
+      position: relative;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0F172A;
+    }
+
+    .photo-annotate-box img {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+
+    .sheet-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      font-size: 11.5px;
+      color: #64748B;
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(15, 23, 42, 0.94);
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 500;
+    }
+
+    .toast-msg.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== 🖨️ 4種類のPDF一括書き出し用コンテナ ===== */
+    #pdfBatchPrintContainer {
+      display: none;
+    }
+
+    .pdf-print-page {
+      page-break-after: always;
+      break-after: page;
+      padding: 4mm 0;
+      background: #FFFFFF;
+    }
+
+    .pdf-print-page:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 8mm;
+      }
+      body {
+        background: #FFFFFF;
+      }
+      .app-topbar,
+      .no-print,
+      .modal-backdrop {
+        display: none !important;
+      }
+      .sheet-container {
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        max-width: 100%;
+      }
+      body.batch-printing #sheetContainer {
+        display: none !important;
+      }
+      body.batch-printing #pdfBatchPrintContainer {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ===== 上部固定：Apple Pencilツールバー＆操作バー ===== -->
+  <header class="app-topbar no-print">
+    <div class="topbar-row">
+      <div class="pen-toolbar" id="penToolbar">
+        <button type="button" class="pen-mode-toggle" id="btnPencilOnly" title="オンの時はApple Pencilでのみ描画し、指ではスクロールやボタン操作ができます">
+          🍎 Pencil専用: ON（指はスクロール）
+        </button>
+
+        <button type="button" class="tool-btn active" data-tool="pen" data-color="#0F172A" data-width="2.2">
+          <span class="color-dot" style="background:#0F172A;"></span>黒ペン
+        </button>
+        <button type="button" class="tool-btn" data-tool="pen" data-color="#DC2626" data-width="2.2">
+          <span class="color-dot" style="background:#DC2626;"></span>赤ペン
+        </button>
+        <button type="button" class="tool-btn" data-tool="pen" data-color="#2563EB" data-width="2.2">
+          <span class="color-dot" style="background:#2563EB;"></span>青ペン
+        </button>
+        <button type="button" class="tool-btn" data-tool="marker" data-color="rgba(250, 204, 21, 0.42)" data-width="14">
+          <span class="color-dot" style="background:#FACC15;"></span>黄マーカー
+        </button>
+        <button type="button" class="tool-btn" data-tool="marker" data-color="rgba(74, 222, 128, 0.38)" data-width="14">
+          <span class="color-dot" style="background:#4ADE80;"></span>緑マーカー
+        </button>
+        <button type="button" class="tool-btn" data-tool="eraser" data-color="eraser" data-width="20">
+          🧹 消しゴム
+        </button>
+
+        <div class="stamp-selector">
+          <span style="font-size:11px;color:#CBD5E1;margin-right:2px;">スタンプ:</span>
+          <button type="button" class="stamp-chip" data-stamp="◎">◎</button>
+          <button type="button" class="stamp-chip" data-stamp="発言★">発言★</button>
+          <button type="button" class="stamp-chip" data-stamp="ノート◎">ノート◎</button>
+          <button type="button" class="stamp-chip" data-stamp="キラリ">キラリ</button>
+          <button type="button" class="stamp-chip" data-stamp="済">済</button>
+        </div>
+
+        <button type="button" class="tool-btn" id="btnUndo" title="直前の手書きを1つ戻す">↩️ 戻す</button>
+      </div>
+
+      <div class="nav-group">
+        <button type="button" class="tool-btn" id="btnOpenBackupPdfModal" style="background:#7C3AED;border-color:#C4B5FD;">
+          🖨️ PDF書き出し / 保存
+        </button>
+        <input type="file" id="importFileInput" accept=".json" style="display:none;">
+      </div>
+    </div>
+  </header>
+
+  <!-- ===== メインシート ===== -->
+  <main class="sheet-container" id="sheetContainer">
+    <div class="sheet-header">
+      <h1 class="sheet-title" id="sheetTitle">座席表カルテ ＆ 机間指導ノート</h1>
+      <div style="font-size:12.5px;color:#475569;font-weight:700;" id="headerSummaryStats">
+        完全オフライン自動保存
+      </div>
+    </div>
+
+    <!-- 4つのメイン画面切替ナビバー -->
+    <nav class="main-nav-bar no-print" id="mainNavBar"></nav>
+
+    <!-- 画面描画領域 -->
+    <div id="viewContent"></div>
+
+    <div class="sheet-footer">
+      <div>💡 座席表で書いた机間指導メモ・評価（◎/〇/△）・解法タグ・ノート写真は、自動的に「📗 児童別カルテ」に時系列で集約されます。</div>
+      <div>完全オフライン動作</div>
+    </div>
+  </main>
+
+  <!-- ===== 🖨️ PDF一括書き出し用の専用印刷領域 ===== -->
+  <div id="pdfBatchPrintContainer"></div>
+
+  <!-- ===== 🔍 児童1コマ拡大手書きノート ＆ 📷 ノート・作品写真モーダル ===== -->
+  <div class="modal-backdrop" id="seatZoomModal">
+    <div class="zoom-modal-card">
+      <div class="zoom-modal-header">
+        <div>
+          <div style="font-size:12px;color:#93C5FD;font-weight:700;" id="zoomSeatSubTitle">2026-11-28 1校時【算数】</div>
+          <div style="font-size:18px;font-weight:800;" id="zoomSeatMainTitle">1番 児童の机間指導・エピソード拡大ノート</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="tool-btn" id="btnZoomOpenKarte" style="background:#059669;border-color:#6EE7B7;">📗 この子の時系列カルテを見る</button>
+          <label class="tool-btn" style="background:#0284C7;border-color:#7DD3FC;cursor:pointer;">
+            📷 ノート・作品写真を追加
+            <input type="file" id="seatPhotoInput" accept="image/*" multiple style="display:none;">
+          </label>
+          <button type="button" class="tool-btn" id="btnZoomClearInk">🗑️ 手書き消去</button>
+          <button type="button" class="tool-btn" id="btnCloseZoomModal" style="background:#EF4444;border-color:#FCA5A5;">✖ 閉じる</button>
+        </div>
+      </div>
+
+      <div class="zoom-modal-body">
+        <!-- 評価ランク・解法タグ・ワンタップ選択バー -->
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#F8FAFC;padding:10px 12px;border-radius:10px;border:1px solid #CBD5E1;">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-weight:800;font-size:13px;color:#1E293B;">評価ランク:</span>
+            <div id="zoomRatingButtons" style="display:inline-flex;gap:5px;"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-weight:800;font-size:13px;color:#1E293B;">解法・観察タグ:</span>
+            <div id="zoomTagButtons" style="display:inline-flex;gap:5px;flex-wrap:wrap;"></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="zoom-canvas-box" id="zoomCanvasBox">
+            <canvas id="zoomInkCanvas" class="ink-canvas"></canvas>
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+            <span style="font-size:13px;font-weight:800;color:#1E293B;">📷 この時間に撮影したノート・作品写真（タップで拡大＆赤ペン添削）</span>
+          </div>
+          <div class="photo-gallery-grid" id="zoomPhotoGallery"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 🙋‍♂️ 解法・タグ別の指名プランナーモーダル ===== -->
+  <div class="modal-backdrop" id="nominationPlannerModal" style="z-index:330;">
+    <div class="zoom-modal-card" style="max-width:920px;">
+      <div class="zoom-modal-header" style="background:#1E3A8A;">
+        <div>
+          <div style="font-size:12px;color:#93C5FD;font-weight:700;" id="nominationSubTitle">机間指導グループ分け</div>
+          <div style="font-size:18px;font-weight:800;">🙋‍♂️ 解法・評価タグ別の指名・発表順プランナー</div>
+        </div>
+        <button type="button" class="tool-btn" onclick="document.getElementById('nominationPlannerModal').classList.remove('open')" style="background:#EF4444;">✖ 閉じる</button>
+      </div>
+      <div class="zoom-modal-body" id="nominationPlannerBody"></div>
+    </div>
+  </div>
+
+  <!-- ===== 📷 写真拡大＆写真上へのApple Pencil赤ペン添削モーダル ===== -->
+  <div class="modal-backdrop" id="photoAnnotateModal" style="z-index:350;">
+    <div class="zoom-modal-card" style="max-width:920px;">
+      <div class="zoom-modal-header">
+        <div>
+          <div style="font-size:12px;color:#A7F3D0;font-weight:700;">📷 ノート・作品写真プレビュー ＆ Apple Pencil 赤ペン添削</div>
+          <div style="font-size:16px;font-weight:800;" id="photoModalTitle">写真の上に赤ペン・マーカーで丸つけやコメントが書けます</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button type="button" class="tool-btn" id="btnPrevPhoto">◀ 前の写真</button>
+          <span id="photoPageIndicator" style="font-size:13px;font-weight:800;padding:0 6px;color:#FDE68A;">1 / 1 枚目</span>
+          <button type="button" class="tool-btn" id="btnNextPhoto">次の写真 ▶</button>
+          <label class="tool-btn" style="background:#0284C7;border-color:#38BDF8;cursor:pointer;">
+            📷 追加
+            <input type="file" id="modalAddPhotoInput" accept="image/*" multiple style="display:none;">
+          </label>
+          <button type="button" class="tool-btn" id="btnClearPhotoInk">🧹 手書き消去</button>
+          <button type="button" class="tool-btn" id="btnDeleteCurrentPhoto" style="background:#DC2626;border-color:#FCA5A5;">🗑️ 写真削除</button>
+          <button type="button" class="tool-btn" id="btnClosePhotoModal" style="background:#10B981;border-color:#6EE7B7;">✅ 保存して閉じる</button>
+        </div>
+      </div>
+      <div class="zoom-modal-body" style="align-items:center;background:#1E293B;gap:10px;">
+        <div class="photo-modal-strip" id="photoModalStrip"></div>
+        <div class="photo-annotate-box" id="photoAnnotateBox">
+          <img id="photoAnnotateImg" src="" alt="添付写真">
+          <canvas id="photoAnnotateCanvas" class="ink-canvas"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 🖨️ 4種類のPDF書き出し ＆ バックアップ保存モーダル ===== -->
+  <div class="modal-backdrop" id="backupPdfModal" style="z-index:380;">
+    <div class="zoom-modal-card" style="max-width:720px;">
+      <div class="zoom-modal-header" style="background:#4C1D95;">
+        <div>
+          <div style="font-size:12px;color:#DDD6FE;font-weight:700;">🖨️ 選べるPDF書き出し ＆ データバックアップ</div>
+          <div style="font-size:18px;font-weight:800;">PDF書き出し（4種類）とバックアップ保存</div>
+        </div>
+        <button type="button" class="tool-btn" onclick="document.getElementById('backupPdfModal').classList.remove('open')" style="background:#EF4444;">✖ 閉じる</button>
+      </div>
+      <div class="zoom-modal-body" style="gap:14px;">
+        <div style="font-size:12.5px;color:#475569;font-weight:700;">
+          💡 書き出したい範囲を選んでボタンを押すと、手書きメモ・評価ランク・写真も含めてA4縦レイアウトに自動整形され、iPadの印刷／PDF保存画面が開きます。
+        </div>
+
+        <!-- ① この時間の座席表（机間指導シート）のみをPDFで書き出す -->
+        <div style="border:1.5px solid #CBD5E1;border-radius:10px;padding:12px 14px;background:#F8FAFC;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:800;font-size:15px;color:#1E3A8A;">① この時間の「座席表（机間指導シート）」のみをPDFで書き出す</div>
+            <div style="font-size:12px;color:#64748B;" id="pdfCurrentSessionLabel">現在表示中の座席表の手書き・評価をA4 1枚に出力します</div>
+          </div>
+          <button type="button" class="nav-pill" style="background:#2563EB;color:#FFFFFF;border-color:#1D4ED8;padding:8px 16px;" onclick="exportPdfCurrentSeating()">
+            🖨️ 座席表をPDF出力
+          </button>
+        </div>
+
+        <!-- ② 選択した児童の「個人カルテ（時系列記録）」のみをPDFで書き出す -->
+        <div style="border:1.5px solid #CBD5E1;border-radius:10px;padding:12px 14px;background:#F0FDF4;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:800;font-size:15px;color:#065F46;">② 対象の児童の「個人カルテ（時系列記録）」のみをPDFで書き出す</div>
+            <div style="font-size:12px;color:#047857;">個人懇談や通知表（所見）作成用に、指定した児童の全手書き記録・写真を時系列で出力します</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <select id="pdfSelectStudent" class="select-badge"></select>
+            <button type="button" class="nav-pill" style="background:#059669;color:#FFFFFF;border-color:#047857;padding:8px 16px;" onclick="exportPdfSingleStudentKarte()">
+              🖨️ 個人カルテをPDF出力
+            </button>
+          </div>
+        </div>
+
+        <!-- ③ 対象の学期の「全児童カルテ一覧」をPDFで書き出す -->
+        <div style="border:1.5px solid #CBD5E1;border-radius:10px;padding:12px 14px;background:#F8FAFC;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:800;font-size:15px;color:#0369A1;">③ 対象の学期の「全児童カルテ一覧」を一括PDFで書き出す</div>
+            <div style="font-size:12px;color:#64748B;">選択した学期に記録があるクラス全児童の時系列カルテをまとめてPDF出力します</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <select id="pdfSelectTermKarte" class="select-badge">
+              <option value="0">年間すべて（1〜3学期）</option>
+              <option value="1">1学期のみ</option>
+              <option value="2" selected>2学期のみ</option>
+              <option value="3">3学期のみ</option>
+            </select>
+            <button type="button" class="nav-pill" style="background:#0284C7;color:#FFFFFF;border-color:#0369A1;padding:8px 16px;" onclick="exportPdfAllStudentsKarte()">
+              🖨️ 全児童カルテをPDF出力
+            </button>
+          </div>
+        </div>
+
+        <!-- ④ 対象の学期の「評価・記録集計一覧表（名簿順）」をPDFで書き出す -->
+        <div style="border:1.5px solid #CBD5E1;border-radius:10px;padding:12px 14px;background:#F8FAFC;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div style="font-weight:800;font-size:15px;color:#4338CA;">④ 名簿順の「評価・記録集計一覧表」をPDFで書き出す</div>
+            <div style="font-size:12px;color:#64748B;">出席番号順の評価（◎/〇/△/済）と記録件数の集計表をA4縦でPDF出力します</div>
+          </div>
+          <button type="button" class="nav-pill" style="background:#4338CA;color:#FFFFFF;border-color:#3730A3;padding:8px 16px;" onclick="exportPdfMatrixTable()">
+            🖨️ 評価集計表をPDF出力
+          </button>
+        </div>
+
+        <hr style="border:none;border-top:1px solid #CBD5E1;margin:2px 0;">
+
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#EEF2FF;border:1px solid #A5B4FC;border-radius:10px;padding:10px 14px;">
+          <div>
+            <div style="font-weight:800;font-size:14px;color:#312E81;">💾 全データ（座席表・手書きカルテ・写真）のファイル保存・復元</div>
+            <div style="font-size:11.5px;color:#4338CA;">いつでも丸ごと復元できるバックアップファイル（.json）を書き出せます</div>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <button type="button" class="nav-pill" style="background:#4338CA;color:#FFFFFF;border-color:#3730A3;" id="btnExportJson">
+              💾 バックアップ保存
+            </button>
+            <button type="button" class="nav-pill" id="btnImportJson">
+              📂 バックアップ読込
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 共通の隠しファイル入力 -->
+  <input type="file" id="directPhotoInput" accept="image/*" multiple style="display:none;">
+
+  <!-- トースト通知 -->
+  <div class="toast-msg" id="toastMsg">保存しました</div>
+
+  <script>
+    /**
+     * 座席表カルテ＆机間指導ノート（完全オフライン単一HTMLアプリ）
+     * - ① 座席表連動の児童カルテ＆毎日エピソード記録（時系列自動集約）
+     * - ② 机間指導での座席表チェック（◎/〇/△/済）・解法タグ・指名プランナー・ノート写真赤ペン添削・名簿順評価集計
+     */
+
+    // ===== 1. 定数・マスター定義 =====
+    const SUBJECTS = [
+      "国語", "算数", "理科", "社会", "音楽", "図工", "体育", "道徳", "外国語", "総合", "学・特", "日常・生活"
+    ];
+
+    const PERIODS = [
+      "朝・モジュール", "1校時", "2校時", "3校時", "4校時", "5校時", "6校時", "休み時間・放課後"
+    ];
+
+    const RATINGS = [
+      { key: "",     label: "評価", className: "" },
+      { key: "A",    label: "◎",   className: "rate-A" },
+      { key: "B",    label: "〇",   className: "rate-B" },
+      { key: "C",    label: "△",   className: "rate-C" },
+      { key: "DONE", label: "済",   className: "rate-DONE" }
+    ];
+
+    const TAGS = [
+      "", "図", "式", "言葉", "発表★", "キラリ✨", "要支援"
+    ];
+
+    const TERMS = {
+      1: { id: 1, name: "1学期" },
+      2: { id: 2, name: "2学期" },
+      3: { id: 3, name: "3学期" }
+    };
+
+    // ===== 2. アプリ状態と永続化データベース構造 =====
+    let appState = {
+      currentTab: "seating",    // "seating" | "karte" | "matrix" | "setup"
+      sessionDate: "2026-11-28",
+      sessionTerm: 2,
+      sessionPeriod: "1校時",
+      sessionSubject: "算数",
+      teacherViewPerspective: false, // false: 黒板が上 / true: 教卓（先生目線）が下→座席を180度反転表示
+      highlightUnrecorded: false,
+      freeMoveMode: false,           // true: 座席カードを指やペンで教室フロア上の好きな位置へ自由ドラッグ移動できるモード
+      swapMode: false,
+      swapFirstSeatIndex: null,
+
+      // 児童別カルテ画面で選択中の児童番号(1..40)
+      selectedStudentId: 1,
+      karteFilterTerm: "all",
+      karteFilterSubject: "all",
+
+      // 集計表画面のフィルタ
+      matrixFilterTerm: "all",
+      matrixFilterSubject: "all",
+
+      // Apple Pencil 描画ツール状態
+      pencilOnly: true,
+      activeTool: "pen",
+      activeColor: "#0F172A",
+      activeWidth: 2.2,
+      activeStamp: ""
+    };
+
+    // 永続化データ
+    let karteDB = {
+      gridCols: 6,
+      gridRows: 5,
+      studentCount: 30,
+      // students[id] = { id: 1, label: "1番" }
+      students: {},
+      // seatMap: 各座席スロットに座っている studentId (1..40)
+      seatMap: [],
+      // seatCoords: 各座席スロットの自由配置座標 [{ x: パーセント(0..87.5), y: パーセント(0..88.5) }, ...]
+      seatCoords: [],
+      // currentPresetName: 現在の配列名
+      currentPresetName: "grid",
+      // floorSizeMode: 教室フロアの広さ ("standard": 980px, "wide": 1220px, "xwide": 1480px)
+      floorSizeMode: "wide",
+      // deskSizeMode: 机カードの大きさ ("compact" | "standard" | "large")
+      deskSizeMode: "standard",
+      // sessionMeta["2026-11-28__1校時"] = { date: "2026-11-28", term: 2, period: "1校時", subject: "算数" }
+      sessionMeta: {},
+      // records["2026-11-28__1校時__s1"] = {
+      //   sessionId: "2026-11-28__1校時", date: "2026-11-28", term: 2, period: "1校時", subject: "算数",
+      //   studentId: 1, rating: "A", tag: "図", photos: [ {id, dataUrl, annotatedDataUrl, ink:[]} ], updatedAt: ...
+      // }
+      records: {},
+      // inks["inkKey"] = [ { tool, color, width, aspect, points:[{x,y}], stampText } ]
+      inks: {}
+    };
+
+    let undoStack = [];
+    let activeZoomStudentId = null;
+    let activeZoomRecordKey = null;
+    let activePhotoIndex = null;
+    let directPhotoStudentId = null;
+
+    // 現在の机間指導セッションID
+    function getCurrentSessionId() {
+      return `${appState.sessionDate}__${appState.sessionPeriod}`;
+    }
+
+    function getRecordKey(sessionId, studentId) {
+      return `${sessionId}__s${studentId}`;
+    }
+
+    function initDefaultRosterAndSeatsIfNeeded() {
+      if (!karteDB.gridCols) karteDB.gridCols = 6;
+      if (!karteDB.gridRows) karteDB.gridRows = 5;
+      if (!karteDB.studentCount) karteDB.studentCount = 30;
+      if (!karteDB.floorSizeMode) karteDB.floorSizeMode = "wide";
+      if (!karteDB.deskSizeMode) karteDB.deskSizeMode = "standard";
+
+      for (let i = 1; i <= 40; i++) {
+        if (!karteDB.students[i]) {
+          karteDB.students[i] = { id: i, label: `${i}番` };
+        }
+      }
+
+      const totalSeats = karteDB.gridCols * karteDB.gridRows;
+      if (!Array.isArray(karteDB.seatMap) || karteDB.seatMap.length !== totalSeats) {
+        const newMap = [];
+        for (let idx = 0; idx < totalSeats; idx++) {
+          const sId = idx + 1;
+          newMap.push(sId <= karteDB.studentCount ? sId : 0);
+        }
+        karteDB.seatMap = newMap;
+      }
+
+      if (!Array.isArray(karteDB.seatCoords) || karteDB.seatCoords.length !== totalSeats) {
+        karteDB.seatCoords = computePresetCoordinates("grid", karteDB.gridCols, karteDB.gridRows, karteDB.studentCount);
+      }
+    }
+
+    // 机の大きさに応じた座標上限（右端・下端からはみ出さない最大%値）を返す
+    function getCoordinateBounds() {
+      const deskMode = karteDB.deskSizeMode || "standard";
+      const maxX = deskMode === "compact" ? 89.0 : (deskMode === "large" ? 85.6 : 87.4);
+      const maxY = deskMode === "compact" ? 90.0 : (deskMode === "large" ? 87.2 : 88.6);
+      return { maxX, maxY };
+    }
+
+    /**
+     * 授業形態に合わせた座席の自由配列プリセット座標（通路と退避スペースを広く確保）を生成する
+     * - "grid": 通常の一斉授業（縦横整列・下部にゆとりの通路＆一時置き場スペースを確保）
+     * - "groups4": 4人班（島型グループ配置・班どうしの間の通路を広く確保）
+     * - "pairs": 2人ペア列（通路あき配置）
+     * - "ushape": コの字型（討論・道徳・学級会配置）
+     */
+    function computePresetCoordinates(presetType, cols, rows, studentCount) {
+      const total = cols * rows;
+      const coords = [];
+      const { maxX, maxY } = getCoordinateBounds();
+      const cardW = 12.2;
+      const cardH = 11.2;
+
+      if (presetType === "groups4") {
+        // 4人班（2×2の島）を横に3班×縦に3段でゆったり配置（班と班の間に広い通路を確保）
+        const groupCentersX = [17.5, 50.0, 82.5];
+        const groupCentersY = [15.5, 45.0, 74.5];
+        const dx = 6.35;
+        const dy = 5.8;
+        for (let idx = 0; idx < total; idx++) {
+          const groupIdx = Math.floor(idx / 4);
+          const memberIdx = idx % 4;
+          const gx = groupIdx % 3;
+          const gy = Math.floor(groupIdx / 3);
+          const cx = groupCentersX[gx] || 50.0;
+          const cy = groupCentersY[Math.min(gy, 2)] || 74.5;
+          const offsetX = (memberIdx % 2 === 0) ? -dx : dx;
+          const offsetY = (memberIdx < 2) ? -dy : dy;
+          coords.push({
+            x: Math.max(0.5, Math.min(maxX, Number((cx + offsetX - cardW / 2).toFixed(2)))),
+            y: Math.max(0.5, Math.min(maxY, Number((cy + offsetY - cardH / 2 + (gy >= 3 ? 6 : 0)).toFixed(2))))
+          });
+        }
+        return coords;
+      }
+
+      if (presetType === "pairs") {
+        // 2人ペア×3列（ペア間は少し寄せ、ペアとペアの間に広い通路を空ける）
+        const pairX = [2.0, 15.0, 35.5, 48.5, 69.0, 82.0];
+        const usableHeight = 72; // 下部15%以上を退避・通路スペースとして空けておく
+        for (let idx = 0; idx < total; idx++) {
+          const c = idx % 6;
+          const r = Math.floor(idx / 6);
+          const x = pairX[c] !== undefined ? pairX[c] : (2.0 + c * 14.5);
+          const y = 2.0 + r * (usableHeight / Math.max(rows - 1, 1));
+          coords.push({
+            x: Math.max(0.5, Math.min(maxX, Number(x.toFixed(2)))),
+            y: Math.max(0.5, Math.min(maxY, Number(y.toFixed(2))))
+          });
+        }
+        return coords;
+      }
+
+      if (presetType === "ushape") {
+        // コの字型（外周の左・奥・右＋内側の左・奥・右の二重コの字、中央と下部にゆとりを確保）
+        const uPositions = [
+          // 外周左列（上から下へ5席）
+          { x: 2.0, y: 2.5 }, { x: 2.0, y: 17.5 }, { x: 2.0, y: 32.5 }, { x: 2.0, y: 47.5 }, { x: 2.0, y: 62.5 },
+          // 外周奥（左から右へ4席）
+          { x: 18.5, y: 74.0 }, { x: 35.5, y: 74.0 }, { x: 52.5, y: 74.0 }, { x: 69.5, y: 74.0 },
+          // 外周右列（下から上へ5席）
+          { x: 84.5, y: 62.5 }, { x: 84.5, y: 47.5 }, { x: 84.5, y: 32.5 }, { x: 84.5, y: 17.5 }, { x: 84.5, y: 2.5 },
+          // 内側左列（4席）
+          { x: 17.5, y: 6.5 }, { x: 17.5, y: 21.5 }, { x: 17.5, y: 36.5 }, { x: 17.5, y: 51.5 },
+          // 内側奥（2席）
+          { x: 35.5, y: 56.5 }, { x: 52.5, y: 56.5 },
+          // 内側右列（4席）
+          { x: 69.5, y: 51.5 }, { x: 69.5, y: 36.5 }, { x: 69.5, y: 21.5 }, { x: 69.5, y: 6.5 },
+          // 中央島（6席）
+          { x: 35.5, y: 10.5 }, { x: 52.5, y: 10.5 }, { x: 35.5, y: 25.0 }, { x: 52.5, y: 25.0 }, { x: 35.5, y: 39.5 }, { x: 52.5, y: 39.5 }
+        ];
+        for (let idx = 0; idx < total; idx++) {
+          if (uPositions[idx]) {
+            coords.push({
+              x: Math.min(maxX, uPositions[idx].x),
+              y: Math.min(maxY, uPositions[idx].y)
+            });
+          } else {
+            const c = idx % cols;
+            const r = Math.floor(idx / cols);
+            coords.push({
+              x: Number((2.0 + c * (82 / Math.max(cols - 1, 1))).toFixed(2)),
+              y: Number((2.5 + r * (70 / Math.max(rows - 1, 1))).toFixed(2))
+            });
+          }
+        }
+        return coords;
+      }
+
+      // デフォルト "grid"（縦横整列：左右・上下の通路を広く取り、下部に一時退避スペースを空ける）
+      const spanX = Math.min(82.0, maxX - 3.5);
+      const spanY = 70.0; // 下部約18%を並び替え用の一時退避・余白エリアとして広く空ける
+      for (let idx = 0; idx < total; idx++) {
+        const c = idx % cols;
+        const r = Math.floor(idx / cols);
+        const x = 2.5 + c * (spanX / Math.max(cols - 1, 1));
+        const y = 2.5 + r * (spanY / Math.max(rows - 1, 1));
+        coords.push({
+          x: Number(x.toFixed(2)),
+          y: Number(y.toFixed(2))
+        });
+      }
+      return coords;
+    }
+
+    // ===== 3. オフライン大容量データベース（IndexedDB + localStorage） =====
+    const DB_NAME = "SeatingObservationKarteDB_v1";
+    const STORE_NAME = "karteStore";
+    let dbInstance = null;
+
+    function openDatabase() {
+      return new Promise((resolve) => {
+        if (!window.indexedDB) {
+          resolve(null);
+          return;
+        }
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME);
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = () => resolve(null);
+      });
+    }
+
+    async function loadSavedData() {
+      await openDatabase();
+      if (dbInstance) {
+        await new Promise((resolve) => {
+          const tx = dbInstance.transaction(STORE_NAME, "readonly");
+          const store = tx.objectStore(STORE_NAME);
+          const req = store.get("mainData");
+          req.onsuccess = () => {
+            if (req.result) {
+              karteDB = Object.assign(karteDB, req.result);
+            } else {
+              loadFromLocalStorageFallback();
+            }
+            resolve();
+          };
+          req.onerror = () => {
+            loadFromLocalStorageFallback();
+            resolve();
+          };
+        });
+      } else {
+        loadFromLocalStorageFallback();
+      }
+      initDefaultRosterAndSeatsIfNeeded();
+    }
+
+    function loadFromLocalStorageFallback() {
+      try {
+        const raw = localStorage.getItem("seating_observation_karte_v1");
+        if (raw) {
+          karteDB = Object.assign(karteDB, JSON.parse(raw));
+        }
+      } catch (e) {}
+    }
+
+    let saveTimer = null;
+    function scheduleSave(showToastFlag = false) {
+      if (saveTimer) clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        saveNow(showToastFlag);
+      }, 250);
+    }
+
+    function saveNow(showToastFlag = false) {
+      if (dbInstance) {
+        try {
+          const tx = dbInstance.transaction(STORE_NAME, "readwrite");
+          tx.objectStore(STORE_NAME).put(karteDB, "mainData");
+        } catch (e) {}
+      }
+      try {
+        localStorage.setItem("seating_observation_karte_v1", JSON.stringify(karteDB));
+      } catch (e) {}
+      if (showToastFlag) showToast("💾 自動保存しました");
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    // ===== 4. レコード取得・作成ヘルパー =====
+    function ensureCurrentSessionMeta() {
+      const sid = getCurrentSessionId();
+      karteDB.sessionMeta[sid] = {
+        sessionId: sid,
+        date: appState.sessionDate,
+        term: appState.sessionTerm,
+        period: appState.sessionPeriod,
+        subject: appState.sessionSubject
+      };
+      return sid;
+    }
+
+    function ensureRecord(sessionId, studentId, metaOverride = null) {
+      const rKey = getRecordKey(sessionId, studentId);
+      const meta = metaOverride || karteDB.sessionMeta[sessionId] || {
+        date: appState.sessionDate,
+        term: appState.sessionTerm,
+        period: appState.sessionPeriod,
+        subject: appState.sessionSubject
+      };
+      if (!karteDB.records[rKey]) {
+        karteDB.records[rKey] = {
+          recordKey: rKey,
+          sessionId: sessionId,
+          date: meta.date,
+          term: meta.term,
+          period: meta.period,
+          subject: meta.subject,
+          studentId: studentId,
+          rating: "",
+          tag: "",
+          photos: [],
+          updatedAt: Date.now()
+        };
+      } else {
+        // 教科や学期が後から変更された場合は同期
+        karteDB.records[rKey].subject = meta.subject;
+        karteDB.records[rKey].term = meta.term;
+      }
+      if (!Array.isArray(karteDB.records[rKey].photos)) {
+        karteDB.records[rKey].photos = [];
+      }
+      return karteDB.records[rKey];
+    }
+
+    function hasInkStrokes(inkId) {
+      const arr = karteDB.inks[inkId];
+      return Array.isArray(arr) && arr.length > 0;
+    }
+
+    function isRecordNonEmpty(rKey) {
+      const rec = karteDB.records[rKey];
+      const hasInk = hasInkStrokes(`ink_${rKey}`);
+      if (hasInk) return true;
+      if (!rec) return false;
+      return Boolean(rec.rating || rec.tag || (Array.isArray(rec.photos) && rec.photos.length > 0));
+    }
+
+    // ある児童のこれまでの全時系列記録件数を返す
+    function collectStudentAllRecords(studentId) {
+      const list = [];
+      // recordsに登録されているもの＋手書きだけ描かれたキーを走査
+      const allKeys = new Set(Object.keys(karteDB.records));
+      Object.keys(karteDB.inks).forEach(k => {
+        if (k.startsWith("ink_") && k.endsWith(`__s${studentId}`)) {
+          allKeys.add(k.slice(4));
+        }
+      });
+
+      allKeys.forEach(rKey => {
+        if (!rKey.endsWith(`__s${studentId}`)) return;
+        if (!isRecordNonEmpty(rKey)) return;
+        const parts = rKey.split("__");
+        const sid = `${parts[0]}__${parts[1]}`;
+        const rec = ensureRecord(sid, studentId);
+        list.push(rec);
+      });
+
+      // 日付・校時の新しい順（または時系列順）にソート
+      list.sort((a, b) => a.recordKey.localeCompare(b.recordKey));
+      return list;
+    }
+
+    // ===== 5. ナビゲーション＆全体レンダリング =====
+    function renderAll() {
+      ensureCurrentSessionMeta();
+      renderMainNavBar();
+
+      const container = document.getElementById("viewContent");
+      container.innerHTML = "";
+
+      if (appState.currentTab === "seating") {
+        renderSeatingView(container);
+      } else if (appState.currentTab === "karte") {
+        renderStudentKarteView(container);
+      } else if (appState.currentTab === "matrix") {
+        renderMatrixView(container);
+      } else if (appState.currentTab === "setup") {
+        renderSetupView(container);
+      }
+
+      initAllInkCanvases();
+      updateHeaderSummaryStats();
+    }
+
+    function updateHeaderSummaryStats() {
+      let totalActiveRecords = 0;
+      Object.keys(karteDB.records).forEach(rKey => {
+        if (isRecordNonEmpty(rKey)) totalActiveRecords++;
+      });
+      const el = document.getElementById("headerSummaryStats");
+      if (el) {
+        el.textContent = `クラス: ${karteDB.studentCount}名（${karteDB.gridCols}列×${karteDB.gridRows}行）｜蓄積カルテ記録: ${totalActiveRecords}件`;
+      }
+    }
+
+    function renderMainNavBar() {
+      const nav = document.getElementById("mainNavBar");
+      const titleEl = document.getElementById("sheetTitle");
+
+      if (appState.currentTab === "seating") {
+        titleEl.textContent = `🪑 座席表（机間指導・毎日エピソード記録）｜${appState.sessionDate} ${appState.sessionPeriod}【${appState.sessionSubject}】`;
+      } else if (appState.currentTab === "karte") {
+        titleEl.textContent = `📗 児童別カルテ（時系列記録・所見＆個人懇談資料）｜${appState.selectedStudentId}番`;
+      } else if (appState.currentTab === "matrix") {
+        titleEl.textContent = `📊 評価・記録集計一覧表（出席番号順マトリクス）`;
+      } else {
+        titleEl.textContent = `⚙️ 座席表レイアウト・席替え・手書き名札設定`;
+      }
+
+      nav.innerHTML = `
+        <div class="nav-group">
+          <button type="button" class="nav-pill ${appState.currentTab === 'seating' ? 'active-tab' : ''}" onclick="switchTab('seating')">
+            🪑 座席表（机間指導・記録）
+          </button>
+          <button type="button" class="nav-pill ${appState.currentTab === 'karte' ? 'active-emerald' : ''}" onclick="switchTab('karte')">
+            📗 児童別カルテ（時系列一覧）
+          </button>
+          <button type="button" class="nav-pill ${appState.currentTab === 'matrix' ? 'active-indigo' : ''}" onclick="switchTab('matrix')">
+            📊 評価・記録集計表（名簿順）
+          </button>
+          <button type="button" class="nav-pill ${appState.currentTab === 'setup' ? 'active-tab' : ''}" onclick="switchTab('setup')">
+            ⚙️ 席替え・座席設定
+          </button>
+        </div>
+        <div class="nav-group">
+          ${appState.currentTab === "seating" ? `
+            <button type="button" class="nav-pill" style="background:#EFF6FF;border-color:#60A5FA;color:#1D4ED8;" onclick="openNominationPlannerModal()">
+              🙋‍♂️ 解法・タグ別の指名プランナー
+            </button>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    window.switchTab = function(tabName) {
+      appState.currentTab = tabName;
+      appState.swapMode = false;
+      appState.freeMoveMode = false;
+      appState.swapFirstSeatIndex = null;
+      renderAll();
+    };
+
+    window.openStudentKarte = function(studentId) {
+      appState.selectedStudentId = studentId;
+      appState.currentTab = "karte";
+      renderAll();
+    };
+
+    // ===== 6. ① 🪑 座席表（机間指導・毎日記録）画面 =====
+    function renderSeatingView(container) {
+      const sid = ensureCurrentSessionMeta();
+
+      // 日付選択オプション（今日前後＋記録がある日付）
+      const dateList = buildAvailableDatesList();
+
+      let html = `
+        <!-- 机間指導セッション設定バー -->
+        <div class="session-control-bar no-print">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-weight:800;font-size:12.5px;color:#1E293B;">📅 記録する時間:</span>
+
+            <select class="select-badge" onchange="changeSessionTerm(Number(this.value))">
+              ${[1, 2, 3].map(t => `<option value="${t}" ${appState.sessionTerm === t ? "selected" : ""}>${TERMS[t].name}</option>`).join("")}
+            </select>
+
+            <input type="date" class="select-badge" value="${appState.sessionDate}"
+              onchange="changeSessionDate(this.value)">
+
+            <select class="select-badge" onchange="changeSessionPeriod(this.value)">
+              ${PERIODS.map(p => `<option value="${p}" ${appState.sessionPeriod === p ? "selected" : ""}>${p}</option>`).join("")}
+            </select>
+
+            <select class="select-badge subj-${appState.sessionSubject}" onchange="changeSessionSubject(this.value)">
+              ${SUBJECTS.map(s => `<option value="${s}" ${appState.sessionSubject === s ? "selected" : ""}>${s}</option>`).join("")}
+            </select>
+          </div>
+
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="nav-pill" style="min-height:30px;padding:3px 9px;font-size:11.5px;${appState.teacherViewPerspective ? 'background:#1E3A5F;color:#fff;' : ''}"
+              onclick="togglePerspective()">
+              ${appState.teacherViewPerspective ? "👨‍🏫 先生目線（教卓が下）" : "🏫 黒板が上（児童目線）"}
+            </button>
+
+            <button type="button" class="nav-pill" style="min-height:30px;padding:3px 9px;font-size:11.5px;${appState.highlightUnrecorded ? 'background:#FEF3C7;border-color:#F59E0B;color:#92400E;' : ''}"
+              onclick="toggleHighlightUnrecorded()">
+              💡 未記録ハイライト: ${appState.highlightUnrecorded ? "ON" : "OFF"}
+            </button>
+
+            <button type="button" class="nav-pill" style="min-height:30px;padding:3px 9px;font-size:11.5px;${appState.freeMoveMode ? 'background:#0284C7;border-color:#0369A1;color:#fff;' : ''}"
+              onclick="toggleFreeMoveMode()">
+              ✋ 机を自由に移動: ${appState.freeMoveMode ? "ON（ドラッグで自由配置）" : "OFF"}
+            </button>
+
+            <button type="button" class="nav-pill" style="min-height:30px;padding:3px 9px;font-size:11.5px;${appState.swapMode ? 'background:#2563EB;color:#fff;' : ''}"
+              onclick="toggleQuickSwapMode()">
+              🔄 児童の席替え: ${appState.swapMode ? "ON（2席タップ）" : "OFF"}
+            </button>
+          </div>
+        </div>
+
+        <!-- 📐 自由配列＆ワンタップ座席レイアウトひな形 ＋ フロアの広さ・机サイズ調整バー -->
+        <div class="layout-preset-bar no-print">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:12px;font-weight:800;color:#1E3A8A;">📐 配列ひな形:</span>
+            <button type="button" class="nav-pill" style="min-height:28px;padding:3px 9px;font-size:11.5px;${karteDB.currentPresetName === 'grid' ? 'background:#1E3A8A;color:#fff;' : 'background:#fff;'}"
+              onclick="applySeatingPreset('grid')">
+              🏫 通常整列（縦横）
+            </button>
+            <button type="button" class="nav-pill" style="min-height:28px;padding:3px 9px;font-size:11.5px;${karteDB.currentPresetName === 'groups4' ? 'background:#1E3A8A;color:#fff;' : 'background:#fff;'}"
+              onclick="applySeatingPreset('groups4')">
+              👥 4人班（島型）
+            </button>
+            <button type="button" class="nav-pill" style="min-height:28px;padding:3px 9px;font-size:11.5px;${karteDB.currentPresetName === 'pairs' ? 'background:#1E3A8A;color:#fff;' : 'background:#fff;'}"
+              onclick="applySeatingPreset('pairs')">
+              👫 2人ペア列
+            </button>
+            <button type="button" class="nav-pill" style="min-height:28px;padding:3px 9px;font-size:11.5px;${karteDB.currentPresetName === 'ushape' ? 'background:#1E3A8A;color:#fff;' : 'background:#fff;'}"
+              onclick="applySeatingPreset('ushape')">
+              🗣️ コの字型
+            </button>
+            ${karteDB.currentPresetName === "custom" ? `
+              <span style="font-size:11.5px;font-weight:800;color:#0284C7;background:#FFFFFF;padding:2px 8px;border-radius:6px;border:1px solid #38BDF8;">
+                ✨ 自由カスタム配列中
+              </span>
+            ` : ""}
+          </div>
+
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:11.5px;font-weight:800;color:#1E3A8A;">📏 場の広さ:</span>
+            <select class="select-badge" style="padding:3px 8px;font-size:11.5px;" onchange="changeFloorSizeMode(this.value)">
+              <option value="standard" ${karteDB.floorSizeMode === 'standard' ? 'selected' : ''}>標準フロア (980px)</option>
+              <option value="wide" ${(!karteDB.floorSizeMode || karteDB.floorSizeMode === 'wide') ? 'selected' : ''}>広いフロア (1220px・推奨)</option>
+              <option value="xwide" ${karteDB.floorSizeMode === 'xwide' ? 'selected' : ''}>特大フロア＋退避余白 (1480px)</option>
+            </select>
+
+            <span style="font-size:11.5px;font-weight:800;color:#1E3A8A;">🪑 机の大きさ:</span>
+            <select class="select-badge" style="padding:3px 8px;font-size:11.5px;" onchange="changeDeskSizeMode(this.value)">
+              <option value="compact" ${karteDB.deskSizeMode === 'compact' ? 'selected' : ''}>コンパクト（通路特大）</option>
+              <option value="standard" ${(!karteDB.deskSizeMode || karteDB.deskSizeMode === 'standard') ? 'selected' : ''}>標準サイズ（通路ゆったり）</option>
+              <option value="large" ${karteDB.deskSizeMode === 'large' ? 'selected' : ''}>大きめ（手書き広め）</option>
+            </select>
+          </div>
+        </div>
+      `;
+
+      // 黒板が上モードのときは上部に黒板バーを表示
+      if (!appState.teacherViewPerspective) {
+        html += `<div class="blackboard-bar">🏫 【黒板・電子黒板】（前）</div>`;
+      } else {
+        html += `<div style="text-align:center;font-size:11.5px;font-weight:800;color:#64748B;margin:2px 0;">⬆️ 教室の後ろ（ロッカー・一時置き場スペース側）</div>`;
+      }
+
+      const totalSeats = karteDB.gridCols * karteDB.gridRows;
+      if (!Array.isArray(karteDB.seatCoords) || karteDB.seatCoords.length !== totalSeats) {
+        karteDB.seatCoords = computePresetCoordinates("grid", karteDB.gridCols, karteDB.gridRows, karteDB.studentCount);
+      }
+
+      const floorSizeClass = `floor-size-${karteDB.floorSizeMode || 'wide'}`;
+
+      html += `
+        <div class="classroom-floor-canvas ${floorSizeClass} ${appState.freeMoveMode ? 'free-move-active' : ''}" id="classroomFloorCanvas">
+          ${appState.freeMoveMode ? `
+            <div class="floor-staging-guide">
+              📦 並び替え用・ゆとり＆机の一時退避スペース（机をドラッグしてここへ仮置きしながら自由にレイアウトできます）
+            </div>
+          ` : ""}
+          ${Array.from({ length: totalSeats }, (_, seatIdx) => renderSingleSeatCard(seatIdx, sid)).join("")}
+        </div>
+      `;
+
+      if (appState.teacherViewPerspective) {
+        html += `<div class="blackboard-bar">👨‍🏫 【教卓・黒板】（先生の手元側から見た向き）</div>`;
+      } else {
+        html += `<div style="text-align:center;font-size:11.5px;font-weight:800;color:#64748B;margin:2px 0;">⬇️ 教室の後ろ（ロッカー側）</div>`;
+      }
+
+      container.innerHTML = html;
+      bindFreeSeatDragEvents();
+    }
+
+    function renderSingleSeatCard(seatIdx, sessionId) {
+      const studentId = karteDB.seatMap[seatIdx] || 0;
+      const isSwapSel = (appState.swapMode && appState.swapFirstSeatIndex === seatIdx);
+      const { maxX, maxY } = getCoordinateBounds();
+      const deskSizeClass = `desk-size-${karteDB.deskSizeMode || 'standard'}`;
+
+      // 自由配置の座標（%）。先生目線（180度反転）のときは (maxX - x, maxY - y) に自動反転
+      const rawCoord = karteDB.seatCoords[seatIdx] || { x: 2, y: 2 };
+      const clampedX = Math.max(0.2, Math.min(maxX, rawCoord.x));
+      const clampedY = Math.max(0.2, Math.min(maxY, rawCoord.y));
+      const dispX = appState.teacherViewPerspective ? Number((maxX - clampedX).toFixed(2)) : clampedX;
+      const dispY = appState.teacherViewPerspective ? Number((maxY - clampedY).toFixed(2)) : clampedY;
+      const posStyle = `left:${dispX}%; top:${dispY}%;`;
+
+      if (studentId === 0) {
+        if (!appState.freeMoveMode && !appState.swapMode) {
+          return ""; // 普段の机間指導中は空席を非表示にして教室フロアをすっきり見せる
+        }
+        return `
+          <div class="seat-card free-positioned ${deskSizeClass} empty-desk ${isSwapSel ? 'swap-selected' : ''} ${appState.freeMoveMode ? 'free-draggable' : ''}"
+            style="${posStyle}"
+            data-seat-index="${seatIdx}"
+            onclick="${appState.swapMode ? `handleSeatSwapTap(${seatIdx})` : ''}">
+            <div style="margin:auto;font-size:11px;color:#94A3B8;font-weight:700;text-align:center;">
+              予備机（空席）<br>${appState.freeMoveMode ? "✋ドラッグで移動" : "(タップで席替え)"}
+            </div>
+          </div>
+        `;
+      }
+
+      const rKey = getRecordKey(sessionId, studentId);
+      const rec = karteDB.records[rKey] || { rating: "", tag: "", photos: [] };
+      const ratingObj = RATINGS.find(r => r.key === rec.rating) || RATINGS[0];
+      const totalStudentRecords = collectStudentAllRecords(studentId).length;
+      const isUnrecordedHighlight = appState.highlightUnrecorded && totalStudentRecords === 0;
+
+      const modalTitle = `${studentId}番｜${appState.sessionDate} ${appState.sessionPeriod}【${appState.sessionSubject}】`;
+
+      return `
+        <div class="seat-card free-positioned ${deskSizeClass} ${isUnrecordedHighlight ? 'unrecorded-highlight' : ''} ${isSwapSel ? 'swap-selected' : ''} ${appState.freeMoveMode ? 'free-draggable' : ''}"
+          style="${posStyle}"
+          id="seat_card_${studentId}"
+          data-seat-index="${seatIdx}"
+          onclick="${appState.swapMode ? `handleSeatSwapTap(${seatIdx})` : ''}">
+          ${appState.freeMoveMode ? `
+            <div class="drag-handle-overlay" data-drag-seat="${seatIdx}">
+              ✋ ドラッグで好きな位置へ移動（${studentId}番）
+            </div>
+          ` : ""}
+          <!-- 1段目：出席番号＆カルテ直行ボタン ＋ 評価ランク切替ボタン -->
+          <div class="seat-header-bar">
+            <button type="button" class="student-badge-btn"
+              onclick="event.stopPropagation(); openStudentKarte(${studentId})"
+              title="タップして${studentId}番の時系列カルテを開く（累積記録: ${totalStudentRecords}件）">
+              <span class="student-num-circle">${studentId}</span>
+              <span>${karteDB.students[studentId]?.label || (studentId + "番")}</span>
+              <span style="font-size:9.5px;color:#059669;">(${totalStudentRecords})</span>
+            </button>
+
+            <button type="button" class="rating-btn ${ratingObj.className}"
+              onclick="event.stopPropagation(); cycleSeatRating(${studentId})"
+              title="タップで評価ランク切替（評価なし → ◎ → 〇 → △ → 済）">
+              ${ratingObj.label}
+            </button>
+          </div>
+
+          <!-- 2段目：解法・観察タグ ＋ 写真サムネイル ＋ カメラ ＋ 拡大 -->
+          <div class="seat-sub-bar no-print">
+            <button type="button" class="tag-cycle-btn ${rec.tag ? 'tag-' + rec.tag : ''}"
+              onclick="event.stopPropagation(); cycleSeatTag(${studentId})"
+              title="タップで解法・観察タグを切替（図 → 式 → 言葉 → 発表★ → キラリ✨ → 要支援）">
+              ${rec.tag ? `#${rec.tag}` : "+タグ"}
+            </button>
+
+            <div style="display:flex;align-items:center;gap:2px;">
+              ${renderSeatPhotoThumbs(rKey, studentId, modalTitle)}
+              <button type="button" class="mini-icon-btn"
+                onclick="event.stopPropagation(); triggerDirectPhotoAdd(${studentId})"
+                title="ノート・作品写真を追加">📷</button>
+              <button type="button" class="mini-icon-btn"
+                onclick="event.stopPropagation(); openSeatZoomModal(${studentId})"
+                title="この児童のマスを拡大して手書き">🔍</button>
+            </div>
+          </div>
+
+          <!-- 3段目：純粋手書きキャンバス領域（拡大画面と見切れゼロ100%全体フィット同期） -->
+          <div class="seat-ink-area">
+            <canvas class="ink-canvas" data-ink-id="ink_${rKey}"></canvas>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSeatPhotoThumbs(rKey, studentId, modalTitle) {
+      const rec = karteDB.records[rKey];
+      if (!rec || !Array.isArray(rec.photos) || rec.photos.length === 0) return "";
+      const visible = rec.photos.slice(0, 2);
+      return `
+        <span class="seat-photos-wrap">
+          ${visible.map((p, idx) => `
+            <img src="${p.annotatedDataUrl || p.dataUrl}" class="seat-photo-thumb"
+              onclick="event.stopPropagation(); openPhotoAnnotateModal('${rKey}', ${idx}, '${modalTitle}')"
+              title="${idx + 1}枚目の写真を開く（全${rec.photos.length}枚）">
+          `).join("")}
+          ${rec.photos.length > 2 ? `
+            <span style="font-size:9px;font-weight:800;background:#2563EB;color:#fff;padding:1px 3px;border-radius:3px;cursor:pointer;"
+              onclick="event.stopPropagation(); openPhotoAnnotateModal('${rKey}', 2, '${modalTitle}')">+${rec.photos.length - 2}</span>
+          ` : ""}
+        </span>
+      `;
+    }
+
+    function buildAvailableDatesList() {
+      const s = new Set([appState.sessionDate]);
+      Object.values(karteDB.sessionMeta).forEach(m => {
+        if (m && m.date) s.add(m.date);
+      });
+      return Array.from(s).sort();
+    }
+
+    // セッション条件の切り替え
+    window.changeSessionTerm = function(termNum) {
+      appState.sessionTerm = termNum;
+      ensureCurrentSessionMeta();
+      scheduleSave();
+      renderAll();
+    };
+
+    window.changeSessionDate = function(dateStr) {
+      if (!dateStr) return;
+      appState.sessionDate = dateStr;
+      const m = Number(dateStr.split("-")[1] || 11);
+      appState.sessionTerm = ([4,5,6,7,8].includes(m)) ? 1 : (([9,10,11,12].includes(m)) ? 2 : 3);
+      ensureCurrentSessionMeta();
+      renderAll();
+    };
+
+    window.changeSessionPeriod = function(periodStr) {
+      appState.sessionPeriod = periodStr;
+      ensureCurrentSessionMeta();
+      renderAll();
+    };
+
+    window.changeSessionSubject = function(subjStr) {
+      appState.sessionSubject = subjStr;
+      ensureCurrentSessionMeta();
+      scheduleSave();
+      renderAll();
+    };
+
+    window.togglePerspective = function() {
+      appState.teacherViewPerspective = !appState.teacherViewPerspective;
+      renderAll();
+      showToast(appState.teacherViewPerspective
+        ? "👨‍🏫 先生目線（教卓が下・教室の後ろが上）に反転しました"
+        : "🏫 黒板が上の向きに戻しました");
+    };
+
+    window.toggleHighlightUnrecorded = function() {
+      appState.highlightUnrecorded = !appState.highlightUnrecorded;
+      renderAll();
+    };
+
+    window.toggleQuickSwapMode = function() {
+      appState.swapMode = !appState.swapMode;
+      if (appState.swapMode) appState.freeMoveMode = false;
+      appState.swapFirstSeatIndex = null;
+      renderAll();
+      if (appState.swapMode) {
+        showToast("🔄 席替えモード：入れ替えたい2つの座席を順にタップしてください");
+      }
+    };
+
+    window.toggleFreeMoveMode = function() {
+      appState.freeMoveMode = !appState.freeMoveMode;
+      if (appState.freeMoveMode) {
+        appState.swapMode = false;
+        appState.swapFirstSeatIndex = null;
+      }
+      renderAll();
+      showToast(appState.freeMoveMode
+        ? "✋ 机の自由移動モードON：座席カードを指やペンでドラッグして好きな場所へ配置できます！"
+        : "✋ 机の位置を固定しました（通常の手書き机間指導モード）");
+    };
+
+    window.applySeatingPreset = function(presetType) {
+      karteDB.currentPresetName = presetType;
+      karteDB.seatCoords = computePresetCoordinates(presetType, karteDB.gridCols, karteDB.gridRows, karteDB.studentCount);
+      scheduleSave();
+      renderAll();
+      const names = {
+        grid: "🏫 通常整列（縦横）",
+        groups4: "👥 4人班（グループ島型）",
+        pairs: "👫 2人ペア列（通路あき）",
+        ushape: "🗣️ コの字型（討論・道徳）"
+      };
+      showToast(`${names[presetType] || "座席配列"} に並べ替えました！（「✋机を自由に移動」でさらに微調整できます）`);
+    };
+
+    window.changeFloorSizeMode = function(mode) {
+      karteDB.floorSizeMode = mode || "wide";
+      scheduleSave();
+      renderAll();
+      const labels = {
+        standard: "標準フロア (980px)",
+        wide: "広いフロア (1220px)",
+        xwide: "特大フロア＋退避余白 (1480px)"
+      };
+      showToast(`📏 教室フロアを「${labels[karteDB.floorSizeMode] || "広いフロア"}」に広げました`);
+    };
+
+    window.changeDeskSizeMode = function(mode) {
+      karteDB.deskSizeMode = mode || "standard";
+      scheduleSave();
+      renderAll();
+      const labels = {
+        compact: "コンパクト（通路・余白が特大）",
+        standard: "標準サイズ（通路ゆったり）",
+        large: "大きめサイズ"
+      };
+      showToast(`🪑 机のサイズを「${labels[karteDB.deskSizeMode] || "標準サイズ"}」に変更しました`);
+    };
+
+    // 自由ドラッグ移動イベントのバインド
+    function bindFreeSeatDragEvents() {
+      if (!appState.freeMoveMode) return;
+      const floor = document.getElementById("classroomFloorCanvas");
+      if (!floor) return;
+
+      const { maxX, maxY } = getCoordinateBounds();
+      const cards = floor.querySelectorAll(".seat-card.free-draggable[data-seat-index]");
+      cards.forEach(card => {
+        let dragging = false;
+        let startClientX = 0;
+        let startClientY = 0;
+        let startLeftPct = 0;
+        let startTopPct = 0;
+        const seatIdx = Number(card.getAttribute("data-seat-index"));
+
+        card.addEventListener("pointerdown", (e) => {
+          if (!appState.freeMoveMode) return;
+          e.preventDefault();
+          e.stopPropagation();
+          card.setPointerCapture(e.pointerId);
+          dragging = true;
+          startClientX = e.clientX;
+          startClientY = e.clientY;
+          const raw = karteDB.seatCoords[seatIdx] || { x: 2, y: 2 };
+          const clampedX = Math.max(0.2, Math.min(maxX, raw.x));
+          const clampedY = Math.max(0.2, Math.min(maxY, raw.y));
+          startLeftPct = appState.teacherViewPerspective ? (maxX - clampedX) : clampedX;
+          startTopPct = appState.teacherViewPerspective ? (maxY - clampedY) : clampedY;
+          card.style.zIndex = "50";
+        });
+
+        card.addEventListener("pointermove", (e) => {
+          if (!dragging) return;
+          e.preventDefault();
+          const rect = floor.getBoundingClientRect();
+          const dxPct = ((e.clientX - startClientX) / Math.max(rect.width, 1)) * 100;
+          const dyPct = ((e.clientY - startClientY) / Math.max(rect.height, 1)) * 100;
+
+          // 0.5% 刻みの心地よいスナップで端数のガタつきを防ぎつつ、広いフロアのどこにでも自由配置可能
+          const newDispX = Math.max(0.2, Math.min(maxX, Math.round((startLeftPct + dxPct) * 2) / 2));
+          const newDispY = Math.max(0.2, Math.min(maxY, Math.round((startTopPct + dyPct) * 2) / 2));
+
+          card.style.left = newDispX + "%";
+          card.style.top = newDispY + "%";
+
+          const canonicalX = appState.teacherViewPerspective ? Number((maxX - newDispX).toFixed(2)) : newDispX;
+          const canonicalY = appState.teacherViewPerspective ? Number((maxY - newDispY).toFixed(2)) : newDispY;
+          karteDB.seatCoords[seatIdx] = { x: canonicalX, y: canonicalY };
+          karteDB.currentPresetName = "custom";
+        });
+
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          card.style.zIndex = "";
+          scheduleSave();
+        };
+
+        card.addEventListener("pointerup", endDrag);
+        card.addEventListener("pointercancel", endDrag);
+      });
+    }
+
+    window.handleSeatSwapTap = function(seatIdx) {
+      if (!appState.swapMode) return;
+      if (appState.swapFirstSeatIndex === null) {
+        appState.swapFirstSeatIndex = seatIdx;
+        renderAll();
+      } else {
+        const firstIdx = appState.swapFirstSeatIndex;
+        if (firstIdx !== seatIdx) {
+          const tmp = karteDB.seatMap[firstIdx];
+          karteDB.seatMap[firstIdx] = karteDB.seatMap[seatIdx];
+          karteDB.seatMap[seatIdx] = tmp;
+          scheduleSave();
+          showToast("🪑 座席を入れ替えました！");
+        }
+        appState.swapFirstSeatIndex = null;
+        renderAll();
+      }
+    };
+
+    // 評価ランクのワンタップ巡回
+    window.cycleSeatRating = function(studentId) {
+      const sid = ensureCurrentSessionMeta();
+      const rec = ensureRecord(sid, studentId);
+      const curIdx = RATINGS.findIndex(r => r.key === rec.rating);
+      const nextObj = RATINGS[(curIdx + 1) % RATINGS.length];
+      rec.rating = nextObj.key;
+      rec.updatedAt = Date.now();
+      scheduleSave();
+      renderAll();
+    };
+
+    // 解法・観察タグのワンタップ巡回
+    window.cycleSeatTag = function(studentId) {
+      const sid = ensureCurrentSessionMeta();
+      const rec = ensureRecord(sid, studentId);
+      const curIdx = TAGS.indexOf(rec.tag || "");
+      const nextTag = TAGS[(curIdx + 1) % TAGS.length];
+      rec.tag = nextTag;
+      rec.updatedAt = Date.now();
+      scheduleSave();
+      renderAll();
+    };
+
+    // ===== 7. 🙋‍♂️ 解法・評価タグ別の指名・発表順プランナー =====
+    window.openNominationPlannerModal = function() {
+      const sid = ensureCurrentSessionMeta();
+      document.getElementById("nominationSubTitle").textContent =
+        `${appState.sessionDate} ${appState.sessionPeriod}【${appState.sessionSubject}】の机間指導まとめ`;
+
+      const groups = [];
+      // タグ別グループ
+      TAGS.filter(Boolean).forEach(tag => {
+        const members = [];
+        for (let sId = 1; sId <= karteDB.studentCount; sId++) {
+          const rKey = getRecordKey(sid, sId);
+          const rec = karteDB.records[rKey];
+          if (rec && rec.tag === tag) {
+            members.push({ studentId: sId, rKey, rec });
+          }
+        }
+        if (members.length > 0) {
+          groups.push({ title: `🏷️ タグ「#${tag}」の児童（${members.length}名）`, color: "#1D4ED8", bg: "#EFF6FF", members });
+        }
+      });
+
+      // 評価ランク◎(A)の児童
+      const rateAMembers = [];
+      for (let sId = 1; sId <= karteDB.studentCount; sId++) {
+        const rKey = getRecordKey(sid, sId);
+        const rec = karteDB.records[rKey];
+        if (rec && rec.rating === "A") {
+          rateAMembers.push({ studentId: sId, rKey, rec });
+        }
+      }
+      if (rateAMembers.length > 0) {
+        groups.push({ title: `🌟 評価「◎」の児童（${rateAMembers.length}名）`, color: "#166534", bg: "#DCFCE7", members: rateAMembers });
+      }
+
+      // 手書きメモまたは写真がある全児童
+      const anyNoteMembers = [];
+      for (let sId = 1; sId <= karteDB.studentCount; sId++) {
+        const rKey = getRecordKey(sid, sId);
+        if (isRecordNonEmpty(rKey)) {
+          anyNoteMembers.push({ studentId: sId, rKey, rec: ensureRecord(sid, sId) });
+        }
+      }
+
+      const bodyEl = document.getElementById("nominationPlannerBody");
+      if (groups.length === 0 && anyNoteMembers.length === 0) {
+        bodyEl.innerHTML = `
+          <div style="padding:28px;text-align:center;color:#475569;background:#F8FAFC;border-radius:10px;border:1.5px dashed #CBD5E1;">
+            💡 座席表の各児童マスで<strong>「+タグ（図・式・言葉・発表★・要支援）」</strong>や<strong>「評価（◎・〇・△）」</strong>、または<strong>手書きメモ</strong>を記入すると、ここに解法グループ別の指名リストが自動作成されます！
+          </div>
+        `;
+      } else {
+        const displayGroups = groups.length > 0 ? groups : [
+          { title: `📝 この時間に記録がある児童一覧（${anyNoteMembers.length}名）`, color: "#1E293B", bg: "#F1F5F9", members: anyNoteMembers }
+        ];
+
+        bodyEl.innerHTML = displayGroups.map(g => `
+          <div style="border:1.5px solid #CBD5E1;border-radius:10px;overflow:hidden;">
+            <div style="background:${g.bg};color:${g.color};font-weight:800;font-size:14px;padding:8px 12px;border-bottom:1px solid #CBD5E1;">
+              ${g.title}
+            </div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(240px, 1fr));gap:10px;padding:10px;">
+              ${g.members.map(m => {
+                const inkImg = renderInkToDataUrl(`ink_${m.rKey}`, 240, 100, true);
+                const rObj = RATINGS.find(r => r.key === m.rec.rating) || RATINGS[0];
+                return `
+                  <div style="border:1px solid #CBD5E1;border-radius:8px;padding:8px;background:#FFFFFF;cursor:pointer;"
+                    onclick="document.getElementById('nominationPlannerModal').classList.remove('open'); openSeatZoomModal(${m.studentId});">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+                      <span style="font-weight:800;font-size:13px;">${m.studentId}番（${karteDB.students[m.studentId]?.label || ""}）</span>
+                      <div style="display:flex;gap:4px;">
+                        ${m.rec.tag ? `<span class="tag-cycle-btn tag-${m.rec.tag}">#${m.rec.tag}</span>` : ""}
+                        ${m.rec.rating ? `<span class="rating-btn ${rObj.className}">${rObj.label}</span>` : ""}
+                      </div>
+                    </div>
+                    <div style="height:64px;background:#F8FAFC;border-radius:6px;border:1px dotted #CBD5E1;display:flex;align-items:center;justify-content:center;">
+                      ${inkImg ? `<img src="${inkImg}" style="width:100%;height:100%;object-fit:contain;">` : `<span style="font-size:11px;color:#94A3B8;">手書きメモなし</span>`}
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `).join("");
+      }
+
+      document.getElementById("nominationPlannerModal").classList.add("open");
+    };
+
+    // ===== 8. ② 📗 児童別カルテ（時系列一覧＆日常エピソード追記）画面 =====
+    function renderStudentKarteView(container) {
+      const sId = appState.selectedStudentId;
+      const allRecords = collectStudentAllRecords(sId);
+
+      const filtered = allRecords.filter(rec => {
+        if (appState.karteFilterTerm !== "all" && String(rec.term) !== String(appState.karteFilterTerm)) return false;
+        if (appState.karteFilterSubject !== "all" && rec.subject !== appState.karteFilterSubject) return false;
+        return true;
+      });
+
+      // 評価集計カウント
+      let countA = 0, countB = 0, countC = 0, countDone = 0, countPhotos = 0;
+      allRecords.forEach(r => {
+        if (r.rating === "A") countA++;
+        if (r.rating === "B") countB++;
+        if (r.rating === "C") countC++;
+        if (r.rating === "DONE") countDone++;
+        if (Array.isArray(r.photos)) countPhotos += r.photos.length;
+      });
+
+      let html = `
+        <div class="karte-layout">
+          <!-- 左サイドバー：出席番号1番〜の児童切替リスト -->
+          <div class="student-roster-sidebar no-print">
+            <div style="font-size:12px;font-weight:800;color:#475569;padding:4px 6px;">👥 児童を選択（記録件数）</div>
+            ${Array.from({ length: karteDB.studentCount }, (_, i) => i + 1).map(id => {
+              const cnt = collectStudentAllRecords(id).length;
+              return `
+                <button type="button" class="roster-item-btn ${id === sId ? 'active' : ''}"
+                  onclick="openStudentKarte(${id})">
+                  <span><strong style="margin-right:4px;">${id}.</strong>${karteDB.students[id]?.label || (id + "番")}</span>
+                  <span style="font-size:11px;padding:1px 6px;border-radius:99px;background:${cnt > 0 ? '#10B981' : '#CBD5E1'};color:#fff;">
+                    ${cnt}件
+                  </span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <!-- 右メインパネル：選択した児童の個人カルテ＆時系列記録一覧 -->
+          <div class="karte-main-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;border-bottom:2px solid #059669;padding-bottom:10px;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="student-num-circle" style="width:32px;height:32px;font-size:15px;background:#059669;">${sId}</span>
+                <div>
+                  <div style="font-size:19px;font-weight:800;color:#0F172A;">
+                    出席番号 ${sId}番（${karteDB.students[sId]?.label || ""}）の時系列カルテ
+                  </div>
+                  <div style="font-size:12px;color:#64748B;font-weight:700;">
+                    座席表での机間指導メモ・評価・ノート写真・日常エピソードが時系列で自動集約されています
+                  </div>
+                </div>
+              </div>
+
+              <!-- 手書き名札ミニキャンバス -->
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span style="font-size:11.5px;font-weight:700;color:#475569;">手書き名札:</span>
+                <div style="width:140px;height:36px;border:1.5px solid #94A3B8;border-radius:6px;background:#F8FAFC;position:relative;">
+                  <canvas class="ink-canvas" data-ink-id="student_name_${sId}"></canvas>
+                </div>
+                <button type="button" class="mini-icon-btn no-print" onclick="clearCanvasById('student_name_${sId}')" title="手書き名札を消去">🗑️</button>
+              </div>
+            </div>
+
+            <!-- 累積サマリーバッジ ＆ 新規エピソード追加バー -->
+            <div class="karte-summary-badges">
+              <span class="karte-stat-pill" style="background:#ECFDF5;border-color:#6EE7B7;color:#065F46;">📚 累積記録: ${allRecords.length} 件</span>
+              <span class="karte-stat-pill" style="background:#DCFCE7;border-color:#4ADE80;color:#166534;">◎: ${countA} 回</span>
+              <span class="karte-stat-pill" style="background:#DBEAFE;border-color:#60A5FA;color:#1E40AF;">〇: ${countB} 回</span>
+              <span class="karte-stat-pill" style="background:#FEF3C7;border-color:#FBBF24;color:#92400E;">△: ${countC} 回</span>
+              <span class="karte-stat-pill" style="background:#F3E8FF;border-color:#C084FC;color:#6B21A8;">済: ${countDone} 回</span>
+              <span class="karte-stat-pill">📷 写真: ${countPhotos} 枚</span>
+
+              <div style="margin-left:auto;display:flex;gap:6px;" class="no-print">
+                <button type="button" class="nav-pill" style="background:#059669;color:#FFFFFF;border-color:#047857;"
+                  onclick="addDailyEpisodeForStudent(${sId})">
+                  ＋ 今日の日中エピソード・所見メモを手書き追加
+                </button>
+              </div>
+            </div>
+
+            <!-- 絞り込みバー -->
+            <div class="no-print" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#F8FAFC;padding:8px 12px;border-radius:8px;border:1px solid #CBD5E1;margin-bottom:12px;">
+              <span style="font-size:12.5px;font-weight:800;">🔍 絞り込み:</span>
+              <select class="select-badge" onchange="updateKarteFilter('term', this.value)">
+                <option value="all" ${appState.karteFilterTerm === 'all' ? 'selected' : ''}>全学期（1〜3学期）</option>
+                <option value="1" ${appState.karteFilterTerm === '1' ? 'selected' : ''}>1学期</option>
+                <option value="2" ${appState.karteFilterTerm === '2' ? 'selected' : ''}>2学期</option>
+                <option value="3" ${appState.karteFilterTerm === '3' ? 'selected' : ''}>3学期</option>
+              </select>
+
+              <select class="select-badge" onchange="updateKarteFilter('subject', this.value)">
+                <option value="all" ${appState.karteFilterSubject === 'all' ? 'selected' : ''}>全教科・日常</option>
+                ${SUBJECTS.map(s => `<option value="${s}" ${appState.karteFilterSubject === s ? 'selected' : ''}>${s}</option>`).join("")}
+              </select>
+
+              <span style="margin-left:auto;font-size:12px;font-weight:800;color:#059669;">表示中: ${filtered.length} 件</span>
+            </div>
+
+            <!-- 時系列カルテ一覧 -->
+            ${filtered.length === 0 ? `
+              <div style="padding:32px;text-align:center;color:#64748B;border:2px dashed #CBD5E1;border-radius:10px;background:#F8FAFC;">
+                まだこの児童の記録がありません。<br>
+                「🪑 座席表」で机間指導メモを書くか、右上の「＋ 今日の日中エピソード・所見メモを手書き追加」を押すと時系列でここに蓄積されます。
+              </div>
+            ` : `
+              <div class="karte-timeline-list">
+                ${filtered.map(rec => {
+                  const rObj = RATINGS.find(r => r.key === rec.rating) || RATINGS[0];
+                  const modalTitle = `${sId}番｜${rec.date} ${rec.period}【${rec.subject}】`;
+                  return `
+                    <div class="karte-entry-card">
+                      <div class="karte-entry-header">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                          <span style="font-weight:800;font-size:14px;color:#0F172A;">📅 ${rec.date}（${TERMS[rec.term || 2].name}）${rec.period}</span>
+                          <span class="select-badge subj-${rec.subject}" style="padding:2px 8px;font-size:11.5px;">${rec.subject}</span>
+                          ${rec.rating ? `<span class="rating-btn ${rObj.className}">${rObj.label}</span>` : ""}
+                          ${rec.tag ? `<span class="tag-cycle-btn tag-${rec.tag}">#${rec.tag}</span>` : ""}
+                        </div>
+                        <div class="no-print" style="display:flex;align-items:center;gap:6px;">
+                          <button type="button" class="nav-pill" style="min-height:26px;padding:2px 9px;font-size:11.5px;"
+                            onclick="openRecordZoomDirectly('${rec.sessionId}', ${sId})">
+                            🖋️ 拡大して手書き・写真追加
+                          </button>
+                          <button type="button" class="nav-pill" style="min-height:26px;padding:2px 9px;font-size:11.5px;"
+                            onclick="jumpToSeatingSession('${rec.date}', ${rec.term || 2}, '${rec.period}', '${rec.subject}')">
+                            🪑 この時間の座席表を開く
+                          </button>
+                        </div>
+                      </div>
+                      <div class="karte-entry-body">
+                        <div class="karte-ink-preview-box" onclick="openRecordZoomDirectly('${rec.sessionId}', ${sId})" title="タップで拡大編集">
+                          <canvas class="ink-canvas" data-ink-id="ink_${rec.recordKey}" data-readonly="1"></canvas>
+                        </div>
+                        ${(rec.photos && rec.photos.length > 0) ? `
+                          <div style="display:flex;gap:6px;flex-wrap:wrap;max-width:240px;">
+                            ${rec.photos.map((p, idx) => `
+                              <img src="${p.annotatedDataUrl || p.dataUrl}"
+                                style="width:100px;height:78px;object-fit:cover;border-radius:6px;border:2px solid #2563EB;cursor:pointer;"
+                                onclick="openPhotoAnnotateModal('${rec.recordKey}', ${idx}, '${modalTitle}')"
+                                title="タップで写真を拡大・赤ペン添削">
+                            `).join("")}
+                          </div>
+                        ` : ""}
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = html;
+    }
+
+    window.updateKarteFilter = function(kind, val) {
+      if (kind === "term") appState.karteFilterTerm = val;
+      if (kind === "subject") appState.karteFilterSubject = val;
+      renderAll();
+    };
+
+    window.addDailyEpisodeForStudent = function(studentId) {
+      appState.sessionPeriod = "休み時間・放課後";
+      appState.sessionSubject = "日常・生活";
+      const sid = ensureCurrentSessionMeta();
+      ensureRecord(sid, studentId);
+      openRecordZoomDirectly(sid, studentId);
+    };
+
+    window.jumpToSeatingSession = function(dateStr, termNum, periodStr, subjStr) {
+      appState.sessionDate = dateStr;
+      appState.sessionTerm = termNum;
+      appState.sessionPeriod = periodStr;
+      appState.sessionSubject = subjStr;
+      appState.currentTab = "seating";
+      renderAll();
+    };
+
+    // ===== 9. ③ 📊 評価・記録集計表（名簿順マトリクス）画面 =====
+    function renderMatrixView(container) {
+      let html = `
+        <div class="no-print" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:#F8FAFC;padding:10px 12px;border-radius:10px;border:1.5px solid #CBD5E1;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-weight:800;font-size:13.5px;">🔍 集計対象:</span>
+            <select class="select-badge" onchange="updateMatrixFilter('term', this.value)">
+              <option value="all" ${appState.matrixFilterTerm === 'all' ? 'selected' : ''}>年間すべて（1〜3学期）</option>
+              <option value="1" ${appState.matrixFilterTerm === '1' ? 'selected' : ''}>1学期</option>
+              <option value="2" ${appState.matrixFilterTerm === '2' ? 'selected' : ''}>2学期</option>
+              <option value="3" ${appState.matrixFilterTerm === '3' ? 'selected' : ''}>3学期</option>
+            </select>
+
+            <select class="select-badge" onchange="updateMatrixFilter('subject', this.value)">
+              <option value="all" ${appState.matrixFilterSubject === 'all' ? 'selected' : ''}>全教科合計</option>
+              ${SUBJECTS.map(s => `<option value="${s}" ${appState.matrixFilterSubject === s ? 'selected' : ''}>${s}</option>`).join("")}
+            </select>
+          </div>
+          <span style="font-size:12px;color:#475569;font-weight:700;">※各行をタップするとその児童の時系列カルテが開きます</span>
+        </div>
+
+        <table class="matrix-table">
+          <thead>
+            <tr>
+              <th style="width:64px;">番号</th>
+              <th style="width:140px;">児童（手書き名札）</th>
+              <th>総記録数</th>
+              <th style="background:#166534;">◎ (A)</th>
+              <th style="background:#1E40AF;">〇 (B)</th>
+              <th style="background:#92400E;">△ (C)</th>
+              <th style="background:#6B21A8;">済</th>
+              <th>手書きメモ</th>
+              <th>📷 写真数</th>
+              <th>主な解法・観察タグ</th>
+              <th class="no-print" style="width:110px;">カルテ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${Array.from({ length: karteDB.studentCount }, (_, i) => i + 1).map(sId => {
+              const recs = collectStudentAllRecords(sId).filter(r => {
+                if (appState.matrixFilterTerm !== "all" && String(r.term) !== String(appState.matrixFilterTerm)) return false;
+                if (appState.matrixFilterSubject !== "all" && r.subject !== appState.matrixFilterSubject) return false;
+                return true;
+              });
+              let cA = 0, cB = 0, cC = 0, cDone = 0, cInk = 0, cPhoto = 0;
+              const tagsSet = new Set();
+              recs.forEach(r => {
+                if (r.rating === "A") cA++;
+                if (r.rating === "B") cB++;
+                if (r.rating === "C") cC++;
+                if (r.rating === "DONE") cDone++;
+                if (hasInkStrokes(`ink_${r.recordKey}`)) cInk++;
+                if (Array.isArray(r.photos)) cPhoto += r.photos.length;
+                if (r.tag) tagsSet.add(`#${r.tag}`);
+              });
+
+              return `
+                <tr style="cursor:pointer;" onclick="openStudentKarte(${sId})">
+                  <td><strong>${sId}番</strong></td>
+                  <td>
+                    <div style="width:120px;height:28px;margin:0 auto;position:relative;">
+                      <canvas class="ink-canvas" data-ink-id="student_name_${sId}" data-readonly="1"></canvas>
+                    </div>
+                  </td>
+                  <td style="color:${recs.length === 0 ? '#DC2626' : '#0F172A'};">${recs.length} 件</td>
+                  <td style="color:#166534;background:#F0FDF4;">${cA}</td>
+                  <td style="color:#1E40AF;background:#EFF6FF;">${cB}</td>
+                  <td style="color:#92400E;background:#FFFBEB;">${cC}</td>
+                  <td style="color:#6B21A8;background:#FAF5FF;">${cDone}</td>
+                  <td>${cInk} 件</td>
+                  <td>${cPhoto} 枚</td>
+                  <td style="font-size:11px;color:#1D4ED8;">${Array.from(tagsSet).join(" ") || "ー"}</td>
+                  <td class="no-print">
+                    <button type="button" class="nav-pill" style="min-height:24px;padding:2px 8px;font-size:11px;">📗 カルテ</button>
+                  </td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      container.innerHTML = html;
+    }
+
+    window.updateMatrixFilter = function(kind, val) {
+      if (kind === "term") appState.matrixFilterTerm = val;
+      if (kind === "subject") appState.matrixFilterSubject = val;
+      renderAll();
+    };
+
+    // ===== 10. ④ ⚙️ 座席表レイアウト・席替え・クラス人数設定画面 =====
+    function renderSetupView(container) {
+      let html = `
+        <div style="background:#F8FAFC;border:1.5px solid #CBD5E1;border-radius:12px;padding:14px 16px;margin-bottom:14px;">
+          <div style="font-weight:800;font-size:15.5px;color:#0F172A;margin-bottom:10px;">
+            ⚙️ クラスの座席グリッド（列数×行数）と児童数の設定
+          </div>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+            <label style="font-weight:700;font-size:13px;">横の列数:</label>
+            <select class="select-badge" onchange="updateGridDimensions(Number(this.value), karteDB.gridRows, karteDB.studentCount)">
+              ${[4, 5, 6, 7].map(c => `<option value="${c}" ${karteDB.gridCols === c ? 'selected' : ''}>${c} 列</option>`).join("")}
+            </select>
+
+            <label style="font-weight:700;font-size:13px;">縦の行数:</label>
+            <select class="select-badge" onchange="updateGridDimensions(karteDB.gridCols, Number(this.value), karteDB.studentCount)">
+              ${[4, 5, 6, 7].map(r => `<option value="${r}" ${karteDB.gridRows === r ? 'selected' : ''}>${r} 行</option>`).join("")}
+            </select>
+
+            <label style="font-weight:700;font-size:13px;">クラスの児童数:</label>
+            <select class="select-badge" onchange="updateGridDimensions(karteDB.gridCols, karteDB.gridRows, Number(this.value))">
+              ${Array.from({ length: 40 }, (_, i) => i + 1).map(n => `<option value="${n}" ${karteDB.studentCount === n ? 'selected' : ''}>${n} 名</option>`).join("")}
+            </select>
+
+            <button type="button" class="nav-pill" onclick="resetSeatsInNumberOrder()">
+              🔄 出席番号順（1番〜）に座席を並べ直す
+            </button>
+          </div>
+        </div>
+
+        <div style="background:#FFFFFF;border:1.5px solid #CBD5E1;border-radius:12px;padding:14px 16px;">
+          <div style="font-weight:800;font-size:15px;color:#0F172A;margin-bottom:4px;">
+            🖊️ 児童ごとの手書き名札登録（Apple Pencilで名前を手書きしておくとカルテや集計表にも表示されます）
+          </div>
+          <div style="font-size:12px;color:#64748B;margin-bottom:12px;">
+            ※個人情報をキーボード入力しなくても、ペンで下の枠に苗字や下の名前をサッと手書きしておくだけで使えます。
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fill, minmax(200px, 1fr));gap:10px;">
+            ${Array.from({ length: karteDB.studentCount }, (_, i) => i + 1).map(sId => `
+              <div style="border:1px solid #CBD5E1;border-radius:8px;padding:6px 8px;background:#F8FAFC;display:flex;align-items:center;gap:6px;">
+                <span class="student-num-circle">${sId}</span>
+                <div style="flex:1;height:36px;border:1px solid #94A3B8;border-radius:6px;background:#FFFFFF;position:relative;">
+                  <canvas class="ink-canvas" data-ink-id="student_name_${sId}"></canvas>
+                </div>
+                <button type="button" class="mini-icon-btn" onclick="clearCanvasById('student_name_${sId}')" title="消去">🗑️</button>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+      container.innerHTML = html;
+    }
+
+    window.updateGridDimensions = function(cols, rows, count) {
+      karteDB.gridCols = cols;
+      karteDB.gridRows = rows;
+      karteDB.studentCount = Math.min(count, cols * rows);
+      karteDB.seatCoords = computePresetCoordinates(
+        karteDB.currentPresetName === "custom" ? "grid" : (karteDB.currentPresetName || "grid"),
+        cols,
+        rows,
+        karteDB.studentCount
+      );
+      resetSeatsInNumberOrder();
+    };
+
+    window.resetSeatsInNumberOrder = function() {
+      const total = karteDB.gridCols * karteDB.gridRows;
+      const newMap = [];
+      for (let i = 0; i < total; i++) {
+        const sId = i + 1;
+        newMap.push(sId <= karteDB.studentCount ? sId : 0);
+      }
+      karteDB.seatMap = newMap;
+      scheduleSave();
+      renderAll();
+      showToast("🪑 座席を出席番号順に配置しました");
+    };
+
+    // ===== 11. 🔍 児童1コマ拡大ノート ＆ 📷 写真貼り付け・赤ペン添削モーダル =====
+    window.openSeatZoomModal = function(studentId) {
+      const sid = ensureCurrentSessionMeta();
+      openRecordZoomDirectly(sid, studentId);
+    };
+
+    window.openRecordZoomDirectly = function(sessionId, studentId) {
+      activeZoomStudentId = studentId;
+      const rec = ensureRecord(sessionId, studentId);
+      activeZoomRecordKey = rec.recordKey;
+
+      document.getElementById("zoomSeatSubTitle").textContent = `${rec.date}（${TERMS[rec.term || 2].name}）${rec.period}【${rec.subject}】`;
+      document.getElementById("zoomSeatMainTitle").textContent = `${studentId}番 机間指導・エピソード拡大手書きノート`;
+
+      renderZoomRatingAndTagButtons(rec);
+
+      document.getElementById("seatZoomModal").classList.add("open");
+
+      const zoomCanvas = document.getElementById("zoomInkCanvas");
+      zoomCanvas.setAttribute("data-ink-id", `ink_${rec.recordKey}`);
+      setupSingleInkCanvas(zoomCanvas);
+
+      renderZoomPhotoGallery();
+    };
+
+    function renderZoomRatingAndTagButtons(rec) {
+      const rWrap = document.getElementById("zoomRatingButtons");
+      rWrap.innerHTML = RATINGS.map(r => `
+        <button type="button" class="rating-btn ${r.className}"
+          style="min-width:44px;height:30px;font-size:13px;${rec.rating === r.key ? 'box-shadow:0 0 0 2.5px #0F172A;' : 'opacity:0.65;'}"
+          onclick="setZoomRating('${r.key}')">
+          ${r.key === "" ? "なし" : r.label}
+        </button>
+      `).join("");
+
+      const tWrap = document.getElementById("zoomTagButtons");
+      tWrap.innerHTML = TAGS.map(t => `
+        <button type="button" class="tag-cycle-btn ${t ? 'tag-' + t : ''}"
+          style="padding:4px 9px;font-size:12px;${rec.tag === t ? 'box-shadow:0 0 0 2px #0F172A;' : 'opacity:0.68;'}"
+          onclick="setZoomTag('${t}')">
+          ${t ? `#${t}` : "タグなし"}
+        </button>
+      `).join("");
+    }
+
+    window.setZoomRating = function(rKey) {
+      if (!activeZoomRecordKey) return;
+      const rec = karteDB.records[activeZoomRecordKey];
+      if (!rec) return;
+      rec.rating = rKey;
+      rec.updatedAt = Date.now();
+      scheduleSave();
+      renderZoomRatingAndTagButtons(rec);
+    };
+
+    window.setZoomTag = function(tagStr) {
+      if (!activeZoomRecordKey) return;
+      const rec = karteDB.records[activeZoomRecordKey];
+      if (!rec) return;
+      rec.tag = tagStr;
+      rec.updatedAt = Date.now();
+      scheduleSave();
+      renderZoomRatingAndTagButtons(rec);
+    };
+
+    document.getElementById("btnZoomOpenKarte").addEventListener("click", () => {
+      const sId = activeZoomStudentId;
+      document.getElementById("seatZoomModal").classList.remove("open");
+      activeZoomRecordKey = null;
+      if (sId) openStudentKarte(sId);
+    });
+
+    document.getElementById("btnZoomClearInk").addEventListener("click", () => {
+      if (!activeZoomRecordKey) return;
+      clearCanvasById(`ink_${activeZoomRecordKey}`);
+      const zoomCanvas = document.getElementById("zoomInkCanvas");
+      redrawInkCanvas(zoomCanvas, `ink_${activeZoomRecordKey}`);
+    });
+
+    document.getElementById("btnCloseZoomModal").addEventListener("click", () => {
+      document.getElementById("seatZoomModal").classList.remove("open");
+      activeZoomRecordKey = null;
+      renderAll();
+    });
+
+    // 写真アップロード処理
+    window.triggerDirectPhotoAdd = function(studentId) {
+      const sid = ensureCurrentSessionMeta();
+      const rec = ensureRecord(sid, studentId);
+      directPhotoStudentId = rec.recordKey;
+      const input = document.getElementById("directPhotoInput");
+      input.value = "";
+      input.click();
+    };
+
+    document.getElementById("directPhotoInput").addEventListener("change", async (e) => {
+      if (!directPhotoStudentId || !e.target.files.length) return;
+      await handlePhotoFilesForRecord(directPhotoStudentId, e.target.files);
+      renderAll();
+    });
+
+    document.getElementById("seatPhotoInput").addEventListener("change", async (e) => {
+      if (!activeZoomRecordKey || !e.target.files.length) return;
+      await handlePhotoFilesForRecord(activeZoomRecordKey, e.target.files);
+      renderZoomPhotoGallery();
+      renderAll();
+    });
+
+    async function handlePhotoFilesForRecord(recordKey, fileList) {
+      const rec = karteDB.records[recordKey];
+      if (!rec) return;
+      if (!Array.isArray(rec.photos)) rec.photos = [];
+      for (const file of Array.from(fileList)) {
+        if (!file.type.startsWith("image/")) continue;
+        const dataUrl = await compressImageFile(file, 1100, 0.82);
+        rec.photos.push({
+          id: "photo_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+          addedAt: new Date().toLocaleString("ja-JP"),
+          dataUrl: dataUrl,
+          annotatedDataUrl: "",
+          ink: []
+        });
+      }
+      rec.updatedAt = Date.now();
+      scheduleSave();
+      showToast(`📷 写真を ${fileList.length} 枚貼り付けました！`);
+    }
+
+    function compressImageFile(file, maxSide = 1100, quality = 0.82) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxSide || h > maxSide) {
+              if (w > h) {
+                h = Math.round((h * maxSide) / w);
+                w = maxSide;
+              } else {
+                w = Math.round((w * maxSide) / h);
+                h = maxSide;
+              }
+            }
+            const cvs = document.createElement("canvas");
+            cvs.width = w;
+            cvs.height = h;
+            const ctx = cvs.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(cvs.toDataURL("image/jpeg", quality));
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function renderZoomPhotoGallery() {
+      const gallery = document.getElementById("zoomPhotoGallery");
+      if (!activeZoomRecordKey) return;
+      const rec = karteDB.records[activeZoomRecordKey];
+      if (!rec || !Array.isArray(rec.photos) || rec.photos.length === 0) {
+        gallery.innerHTML = `
+          <div style="grid-column:1/-1;padding:16px;border:1.5px dashed #CBD5E1;border-radius:10px;text-align:center;color:#64748B;font-size:13px;">
+            📷 右上の「ノート・作品写真を追加」から、iPadで児童のノートや作品を撮影・選択して貼り付けられます。
+          </div>
+        `;
+        return;
+      }
+
+      const modalTitle = `${rec.studentId}番｜${rec.date} ${rec.period}【${rec.subject}】`;
+      gallery.innerHTML = rec.photos.map((p, idx) => `
+        <div class="photo-card">
+          <img src="${p.annotatedDataUrl || p.dataUrl}" alt="添付写真"
+            onclick="openPhotoAnnotateModal('${activeZoomRecordKey}', ${idx}, '${modalTitle}')">
+          <div class="photo-card-bar">
+            <button type="button" class="nav-pill" style="min-height:26px;padding:2px 8px;font-size:11.5px;"
+              onclick="openPhotoAnnotateModal('${activeZoomRecordKey}', ${idx}, '${modalTitle}')">
+              🖋️ 拡大・赤ペン添削
+            </button>
+            <button type="button" class="mini-icon-btn" style="color:#DC2626;"
+              onclick="deleteRecordPhoto('${activeZoomRecordKey}', ${idx})" title="削除">🗑️</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    window.deleteRecordPhoto = function(recordKey, photoIdx) {
+      const rec = karteDB.records[recordKey];
+      if (!rec || !rec.photos) return;
+      rec.photos.splice(photoIdx, 1);
+      scheduleSave();
+      renderZoomPhotoGallery();
+      renderAll();
+      showToast("写真を削除しました");
+    };
+
+    // ===== 12. 📷 複数写真切替＆赤ペン添削モーダル =====
+    let activeAnnotateRecordKey = null;
+    let activePhotoModalTitleText = "";
+
+    async function saveCurrentPhotoAnnotationIfNeeded() {
+      if (!activeAnnotateRecordKey || activePhotoIndex === null) return;
+      const rec = karteDB.records[activeAnnotateRecordKey];
+      if (!rec || !rec.photos || !rec.photos[activePhotoIndex]) return;
+      const photoObj = rec.photos[activePhotoIndex];
+      const inkKey = `photo_ink_${photoObj.id}`;
+      photoObj.ink = karteDB.inks[inkKey] || [];
+      photoObj.annotatedDataUrl = await buildAnnotatedPhotoDataUrl(photoObj.dataUrl, photoObj.ink);
+      scheduleSave();
+    }
+
+    window.openPhotoAnnotateModal = function(recordKey, photoIdx, titleText) {
+      activeAnnotateRecordKey = recordKey;
+      activePhotoModalTitleText = titleText || "ノート写真記録";
+      const rec = karteDB.records[recordKey];
+      if (!rec || !rec.photos || !rec.photos.length) return;
+      activePhotoIndex = Math.max(0, Math.min(photoIdx, rec.photos.length - 1));
+
+      document.getElementById("photoAnnotateModal").classList.add("open");
+      loadActivePhotoIntoAnnotateModal();
+    };
+
+    function loadActivePhotoIntoAnnotateModal() {
+      if (!activeAnnotateRecordKey || activePhotoIndex === null) return;
+      const rec = karteDB.records[activeAnnotateRecordKey];
+      const total = (rec && rec.photos) ? rec.photos.length : 0;
+      if (total === 0) {
+        document.getElementById("photoAnnotateModal").classList.remove("open");
+        activePhotoIndex = null;
+        renderAll();
+        return;
+      }
+      if (activePhotoIndex >= total) activePhotoIndex = total - 1;
+      const photoObj = rec.photos[activePhotoIndex];
+
+      document.getElementById("photoModalTitle").textContent = `${activePhotoModalTitleText}｜写真（${activePhotoIndex + 1} / ${total} 枚目）`;
+      document.getElementById("photoPageIndicator").textContent = `${activePhotoIndex + 1} / ${total} 枚目`;
+
+      const prevBtn = document.getElementById("btnPrevPhoto");
+      const nextBtn = document.getElementById("btnNextPhoto");
+      prevBtn.disabled = (total <= 1);
+      nextBtn.disabled = (total <= 1);
+      prevBtn.style.opacity = (total <= 1) ? "0.4" : "1";
+      nextBtn.style.opacity = (total <= 1) ? "0.4" : "1";
+
+      const stripEl = document.getElementById("photoModalStrip");
+      stripEl.innerHTML = rec.photos.map((p, idx) => `
+        <div class="photo-strip-item ${idx === activePhotoIndex ? 'active' : ''}"
+          onclick="switchPhotoInModal(${idx})">
+          <img src="${p.annotatedDataUrl || p.dataUrl}" alt="${idx + 1}枚目">
+          <span class="photo-strip-num">${idx + 1}</span>
+        </div>
+      `).join("");
+
+      const imgEl = document.getElementById("photoAnnotateImg");
+      const cvsEl = document.getElementById("photoAnnotateCanvas");
+      const inkKey = `photo_ink_${photoObj.id}`;
+
+      if (!karteDB.inks[inkKey]) {
+        karteDB.inks[inkKey] = photoObj.ink || [];
+      }
+
+      imgEl.onload = () => {
+        cvsEl.setAttribute("data-ink-id", inkKey);
+        setupSingleInkCanvas(cvsEl);
+      };
+      imgEl.src = photoObj.dataUrl;
+    }
+
+    window.switchPhotoInModal = async function(targetIdx) {
+      if (!activeAnnotateRecordKey) return;
+      const rec = karteDB.records[activeAnnotateRecordKey];
+      if (!rec || targetIdx < 0 || targetIdx >= rec.photos.length || targetIdx === activePhotoIndex) return;
+      await saveCurrentPhotoAnnotationIfNeeded();
+      activePhotoIndex = targetIdx;
+      loadActivePhotoIntoAnnotateModal();
+    };
+
+    document.getElementById("btnPrevPhoto").addEventListener("click", async () => {
+      if (!activeAnnotateRecordKey || activePhotoIndex === null) return;
+      const rec = karteDB.records[activeAnnotateRecordKey];
+      if (!rec || rec.photos.length <= 1) return;
+      await saveCurrentPhotoAnnotationIfNeeded();
+      activePhotoIndex = (activePhotoIndex - 1 + rec.photos.length) % rec.photos.length;
+      loadActivePhotoIntoAnnotateModal();
+    });
+
+    document.getElementById("btnNextPhoto").addEventListener("click", async () => {
+      if (!activeAnnotateRecordKey || activePhotoIndex === null) return;
+      const rec = karteDB.records[activeAnnotateRecordKey];
+      if (!rec || rec.photos.length <= 1) return;
+      await saveCurrentPhotoAnnotationIfNeeded();
+      activePhotoIndex = (activePhotoIndex + 1) % rec.photos.length;
+      loadActivePhotoIntoAnnotateModal();
+    });
+
+    document.getElementById("modalAddPhotoInput").addEventListener("change", async (e) => {
+      if (!activeAnnotateRecordKey || !e.target.files.length) return;
+      await saveCurrentPhotoAnnotationIfNeeded();
+      const rec = karteDB.records[activeAnnotateRecordKey];
+      const prevLen = rec.photos.length;
+      await handlePhotoFilesForRecord(activeAnnotateRecordKey, e.target.files);
+      activePhotoIndex = prevLen;
+      loadActivePhotoIntoAnnotateModal();
+      if (document.getElementById("seatZoomModal").classList.contains("open")) {
+        renderZoomPhotoGallery();
+      }
+      renderAll();
+    });
+
+    document.getElementById("btnDeleteCurrentPhoto").addEventListener("click", () => {
+      if (!activeAnnotateRecordKey || activePhotoIndex === null) return;
+      const rec = karteDB.records[activeAnnotateRecordKey];
+      if (!rec || !rec.photos[activePhotoIndex]) return;
+      rec.photos.splice(activePhotoIndex, 1);
+      scheduleSave();
+      showToast("🗑️ 写真を削除しました");
+      if (rec.photos.length === 0) {
+        document.getElementById("photoAnnotateModal").classList.remove("open");
+        activePhotoIndex = null;
+      } else {
+        activePhotoIndex = Math.min(activePhotoIndex, rec.photos.length - 1);
+        loadActivePhotoIntoAnnotateModal();
+      }
+      if (document.getElementById("seatZoomModal").classList.contains("open")) {
+        renderZoomPhotoGallery();
+      }
+      renderAll();
+    });
+
+    document.getElementById("btnClearPhotoInk").addEventListener("click", () => {
+      if (!activeAnnotateRecordKey || activePhotoIndex === null) return;
+      const rec = karteDB.records[activeAnnotateRecordKey];
+      const photoObj = rec?.photos?.[activePhotoIndex];
+      if (!photoObj) return;
+      const inkKey = `photo_ink_${photoObj.id}`;
+      karteDB.inks[inkKey] = [];
+      photoObj.ink = [];
+      photoObj.annotatedDataUrl = "";
+      const cvsEl = document.getElementById("photoAnnotateCanvas");
+      redrawInkCanvas(cvsEl, inkKey);
+      scheduleSave();
+    });
+
+    document.getElementById("btnClosePhotoModal").addEventListener("click", async () => {
+      await saveCurrentPhotoAnnotationIfNeeded();
+      document.getElementById("photoAnnotateModal").classList.remove("open");
+      activePhotoIndex = null;
+      if (document.getElementById("seatZoomModal").classList.contains("open")) {
+        renderZoomPhotoGallery();
+      }
+      renderAll();
+    });
+
+    function buildAnnotatedPhotoDataUrl(baseDataUrl, strokes) {
+      return new Promise((resolve) => {
+        if (!strokes || strokes.length === 0) {
+          resolve("");
+          return;
+        }
+        const img = new Image();
+        img.onload = () => {
+          const cvs = document.createElement("canvas");
+          cvs.width = img.width;
+          cvs.height = img.height;
+          const ctx = cvs.getContext("2d");
+          ctx.drawImage(img, 0, 0);
+          renderStrokesToContext(ctx, cvs.width, cvs.height, strokes, false);
+          resolve(cvs.toDataURL("image/jpeg", 0.85));
+        };
+        img.src = baseDataUrl;
+      });
+    }
+
+    // ===== 13. 🖨️ 4種類の選べるPDF書き出しエンジン =====
+    window.openBackupPdfModal = function() {
+      document.getElementById("pdfCurrentSessionLabel").textContent =
+        `対象: ${appState.sessionDate}（${TERMS[appState.sessionTerm].name}）${appState.sessionPeriod}【${appState.sessionSubject}】の座席表`;
+
+      const stuSel = document.getElementById("pdfSelectStudent");
+      stuSel.innerHTML = Array.from({ length: karteDB.studentCount }, (_, i) => i + 1).map(id => {
+        const cnt = collectStudentAllRecords(id).length;
+        return `<option value="${id}" ${id === appState.selectedStudentId ? 'selected' : ''}>${id}番（記録 ${cnt}件）</option>`;
+      }).join("");
+
+      document.getElementById("backupPdfModal").classList.add("open");
+    };
+
+    function renderInkToDataUrl(inkId, widthPx, heightPx, isSmallCell = true) {
+      const strokes = karteDB.inks[inkId];
+      if (!Array.isArray(strokes) || strokes.length === 0) return "";
+      const cvs = document.createElement("canvas");
+      cvs.width = widthPx * 2;
+      cvs.height = heightPx * 2;
+      const ctx = cvs.getContext("2d");
+      renderStrokesToContext(ctx, cvs.width, cvs.height, strokes, isSmallCell);
+      return cvs.toDataURL("image/png");
+    }
+
+    function executeBatchPrint(htmlPagesContent) {
+      document.getElementById("backupPdfModal").classList.remove("open");
+      const container = document.getElementById("pdfBatchPrintContainer");
+      container.innerHTML = htmlPagesContent;
+      document.body.classList.add("batch-printing");
+
+      setTimeout(() => {
+        window.print();
+        setTimeout(() => {
+          document.body.classList.remove("batch-printing");
+          container.innerHTML = "";
+        }, 600);
+      }, 250);
+    }
+
+    // ① この時間の座席表（机間指導シート）をPDF出力
+    window.exportPdfCurrentSeating = function() {
+      appState.currentTab = "seating";
+      renderAll();
+      document.getElementById("backupPdfModal").classList.remove("open");
+      setTimeout(() => window.print(), 200);
+    };
+
+    function buildSingleStudentKartePrintPageHtml(studentId, termFilter = 0) {
+      const recs = collectStudentAllRecords(studentId).filter(r => {
+        if (termFilter > 0 && Number(r.term) !== termFilter) return false;
+        return true;
+      });
+      const nameImg = renderInkToDataUrl(`student_name_${studentId}`, 140, 36, true);
+
+      const cardsHtml = recs.map(r => {
+        const inkUrl = renderInkToDataUrl(`ink_${r.recordKey}`, 480, 110, true);
+        const rObj = RATINGS.find(x => x.key === r.rating) || RATINGS[0];
+        const photosHtml = (r.photos || []).slice(0, 3).map(p =>
+          `<img src="${p.annotatedDataUrl || p.dataUrl}" style="width:95px;height:72px;object-fit:cover;border-radius:6px;border:1px solid #3B82F6;">`
+        ).join("");
+        return `
+          <div style="border:1.5px solid #94A3B8;border-radius:8px;padding:8px 10px;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #E2E8F0;padding-bottom:4px;margin-bottom:6px;font-size:12.5px;font-weight:800;">
+              <span>📅 ${r.date}（${TERMS[r.term || 2].name}）${r.period}【${r.subject}】</span>
+              <span>${r.rating ? `評価: ${rObj.label}` : ""} ${r.tag ? ` #${r.tag}` : ""}</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="flex:1;height:85px;border:1px dotted #CBD5E1;border-radius:6px;">
+                ${inkUrl ? `<img src="${inkUrl}" style="width:100%;height:100%;object-fit:contain;">` : ""}
+              </div>
+              ${photosHtml ? `<div style="display:flex;gap:4px;">${photosHtml}</div>` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="pdf-print-page">
+          <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:2.5px solid #059669;padding-bottom:6px;margin-bottom:10px;">
+            <div style="font-size:18px;font-weight:800;color:#0F172A;">📗 児童個人カルテ（時系列記録）｜出席番号 ${studentId}番</div>
+            <div style="width:140px;height:32px;border-bottom:1px solid #475569;">
+              ${nameImg ? `<img src="${nameImg}" style="width:100%;height:100%;object-fit:contain;">` : ""}
+            </div>
+          </div>
+          ${cardsHtml || `<div style="padding:20px;color:#64748B;">記録なし</div>`}
+        </div>
+      `;
+    }
+
+    // ② 対象の児童の「個人カルテ」のみをPDF出力
+    window.exportPdfSingleStudentKarte = function() {
+      const sId = Number(document.getElementById("pdfSelectStudent").value || appState.selectedStudentId);
+      const html = buildSingleStudentKartePrintPageHtml(sId, 0);
+      executeBatchPrint(html);
+    };
+
+    // ③ 対象の学期の「全児童カルテ一覧」を一括PDF出力
+    window.exportPdfAllStudentsKarte = function() {
+      const termFilter = Number(document.getElementById("pdfSelectTermKarte").value || 0);
+      const pages = [];
+      for (let sId = 1; sId <= karteDB.studentCount; sId++) {
+        const recs = collectStudentAllRecords(sId).filter(r => termFilter === 0 || Number(r.term) === termFilter);
+        if (recs.length > 0) {
+          pages.push(buildSingleStudentKartePrintPageHtml(sId, termFilter));
+        }
+      }
+      if (pages.length === 0) {
+        showToast("💡 該当する学期に記録がある児童がまだいません");
+        return;
+      }
+      executeBatchPrint(pages.join(""));
+    };
+
+    // ④ 名簿順の「評価・記録集計一覧表」をPDF出力
+    window.exportPdfMatrixTable = function() {
+      appState.currentTab = "matrix";
+      renderAll();
+      document.getElementById("backupPdfModal").classList.remove("open");
+      setTimeout(() => window.print(), 200);
+    };
+
+    // ===== 14. Apple Pencil対応・見切れゼロ全体バウンディングフィット手書きエンジン =====
+    function initAllInkCanvases() {
+      const canvases = document.querySelectorAll("canvas.ink-canvas[data-ink-id]");
+      canvases.forEach(cvs => setupSingleInkCanvas(cvs));
+    }
+
+    // ===== iPad Safari対策：ペン（Apple Pencil）で書いている間に画面がスクロールしないようにする =====
+    // SafariはpointerdownのpreventDefaultだけではスクロールを止められないため、touchイベント側でも止める
+    let inkStrokeActive = false;
+
+    // 書いている最中にペンがキャンバス外へはみ出しても、ページ全体がスクロールしないようにする
+    document.addEventListener("touchmove", (e) => {
+      if (inkStrokeActive && e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    function bindStylusScrollGuard(canvas) {
+      const guardHandler = (e) => {
+        // 席替えモード中はタップ（click）を生かすため止めない
+        if (typeof appState.swapMode !== "undefined" && appState.swapMode) return;
+        if (!canvas.getAttribute("data-ink-id")) return;
+        const touchList = Array.from(e.changedTouches || []);
+        const isStylus = touchList.some(t => t.touchType === "stylus");
+        // ペンのときは常にスクロール禁止。指で書く設定（ペン専用OFF）のときは指もスクロール禁止
+        // ペン専用ONのときの指はそのままスクロールできる
+        if (isStylus || !appState.pencilOnly) {
+          if (e.cancelable) e.preventDefault();
+        }
+      };
+      canvas.addEventListener("touchstart", guardHandler, { passive: false });
+      canvas.addEventListener("touchmove", guardHandler, { passive: false });
+    }
+
+    function setupSingleInkCanvas(canvas) {
+      const inkId = canvas.getAttribute("data-ink-id");
+      if (!inkId) return;
+
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(rect.width, 40);
+      const h = Math.max(rect.height, 20);
+
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      canvas.style.width = w + "px";
+      canvas.style.height = h + "px";
+
+      redrawInkCanvas(canvas, inkId);
+
+      if (canvas.dataset.readonly === "1") return;
+      if (canvas.dataset.bound === "1") return;
+      canvas.dataset.bound = "1";
+      bindStylusScrollGuard(canvas);
+
+      let isDrawing = false;
+      let currentStroke = null;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        if (appState.swapMode) return;
+        const currentInkId = canvas.getAttribute("data-ink-id");
+        if (!currentInkId) return;
+
+        if (appState.pencilOnly && e.pointerType === "touch") {
+          return;
+        }
+
+        e.preventDefault();
+        e.stopPropagation();
+        canvas.setPointerCapture(e.pointerId);
+        inkStrokeActive = true;
+
+        // もし座席の手書きキャンバス（ink_YYYY-MM-DD__1校時__s1）ならレコードのメタ情報を自動確定させる
+        if (currentInkId.startsWith("ink_")) {
+          const rKey = currentInkId.slice(4);
+          const parts = rKey.split("__");
+          if (parts.length === 3 && parts[2].startsWith("s")) {
+            const sId = Number(parts[2].slice(1));
+            const sid = `${parts[0]}__${parts[1]}`;
+            ensureRecord(sid, sId);
+          }
+        }
+
+        const box = canvas.getBoundingClientRect();
+        const nx = (e.clientX - box.left) / Math.max(box.width, 1);
+        const ny = (e.clientY - box.top) / Math.max(box.height, 1);
+
+        if (!karteDB.inks[currentInkId]) {
+          karteDB.inks[currentInkId] = [];
+        }
+
+        if (appState.activeTool === "stamp" && appState.activeStamp) {
+          karteDB.inks[currentInkId].push({
+            tool: "stamp",
+            stampText: appState.activeStamp,
+            x: nx,
+            y: ny
+          });
+          undoStack.push(currentInkId);
+          redrawAllCanvasesWithId(currentInkId);
+          scheduleSave();
+          return;
+        }
+
+        if (appState.activeTool === "eraser") {
+          isDrawing = true;
+          eraseNearPoint(currentInkId, nx, ny);
+          redrawAllCanvasesWithId(currentInkId);
+          scheduleSave();
+          return;
+        }
+
+        isDrawing = true;
+        const pressureBoost = (e.pointerType === "pen" && e.pressure > 0) ? (0.75 + e.pressure * 0.55) : 1.0;
+        currentStroke = {
+          tool: appState.activeTool,
+          color: appState.activeColor,
+          width: appState.activeWidth * pressureBoost,
+          aspect: box.width / Math.max(box.height, 1),
+          points: [{ x: nx, y: ny }]
+        };
+        karteDB.inks[currentInkId].push(currentStroke);
+        undoStack.push(currentInkId);
+        redrawInkCanvas(canvas, currentInkId, false);
+      });
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (!isDrawing) return;
+        const currentInkId = canvas.getAttribute("data-ink-id");
+        if (!currentInkId) return;
+
+        e.preventDefault();
+        const box = canvas.getBoundingClientRect();
+        const nx = (e.clientX - box.left) / Math.max(box.width, 1);
+        const ny = (e.clientY - box.top) / Math.max(box.height, 1);
+
+        if (appState.activeTool === "eraser") {
+          eraseNearPoint(currentInkId, nx, ny);
+          redrawAllCanvasesWithId(currentInkId);
+          return;
+        }
+
+        if (currentStroke) {
+          currentStroke.points.push({ x: nx, y: ny });
+          redrawInkCanvas(canvas, currentInkId, false);
+        }
+      });
+
+      const endDraw = () => {
+        inkStrokeActive = false;
+        if (!isDrawing) return;
+        isDrawing = false;
+        currentStroke = null;
+        const currentInkId = canvas.getAttribute("data-ink-id");
+        if (currentInkId) {
+          redrawAllCanvasesWithId(currentInkId);
+        }
+        updateHeaderSummaryStats();
+        scheduleSave();
+      };
+
+      canvas.addEventListener("pointerup", endDraw);
+      canvas.addEventListener("pointercancel", endDraw);
+    }
+
+    function eraseNearPoint(inkId, nx, ny) {
+      const list = karteDB.inks[inkId];
+      if (!Array.isArray(list) || !list.length) return;
+      const threshold = 0.06;
+      karteDB.inks[inkId] = list.filter(stroke => {
+        if (stroke.tool === "stamp") {
+          return Math.hypot(stroke.x - nx, stroke.y - ny) > threshold;
+        }
+        if (!stroke.points) return false;
+        return !stroke.points.some(pt => Math.hypot(pt.x - nx, pt.y - ny) <= threshold);
+      });
+    }
+
+    function redrawAllCanvasesWithId(inkId) {
+      const targets = document.querySelectorAll(`canvas.ink-canvas[data-ink-id="${inkId}"]`);
+      targets.forEach(cvs => redrawInkCanvas(cvs, inkId));
+    }
+
+    function redrawInkCanvas(canvas, inkId, autoFitCell = null) {
+      const ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const strokes = karteDB.inks[inkId];
+      if (!Array.isArray(strokes) || strokes.length === 0) return;
+
+      const isLargeModalCanvas = ["zoomInkCanvas", "photoAnnotateCanvas"].includes(canvas.id);
+      const isSmallCell = (autoFitCell !== null) ? autoFitCell : !isLargeModalCanvas;
+
+      renderStrokesToContext(ctx, canvas.width, canvas.height, strokes, isSmallCell);
+    }
+
+    function renderStrokesToContext(ctx, width, height, strokes, isSmallCell = true) {
+      const dpr = window.devicePixelRatio || 1;
+      const cssW = width / dpr;
+      const cssH = height / dpr;
+
+      const sizeRatio = Math.min(cssW / 320, cssH / 115);
+      const lineScale = Math.max(0.38, Math.min(1.35, sizeRatio)) * dpr;
+
+      let minX = 0, minY = 0, maxX = 1, maxY = 1;
+      if (isSmallCell) {
+        strokes.forEach(st => {
+          if (st.tool === "stamp") {
+            minX = Math.min(minX, st.x - 0.08);
+            maxX = Math.max(maxX, st.x + 0.08);
+            minY = Math.min(minY, st.y - 0.08);
+            maxY = Math.max(maxY, st.y + 0.08);
+          } else if (Array.isArray(st.points)) {
+            st.points.forEach(pt => {
+              minX = Math.min(minX, pt.x);
+              maxX = Math.max(maxX, pt.x);
+              minY = Math.min(minY, pt.y);
+              maxY = Math.max(maxY, pt.y);
+            });
+          }
+        });
+      }
+
+      const pad = isSmallCell ? 0.04 : 0.0;
+      const spanX = Math.max(maxX - minX, 1);
+      const spanY = Math.max(maxY - minY, 1);
+
+      const targetAspect = width / Math.max(height, 1);
+      const sampleAspectStroke = strokes.find(s => s && s.aspect > 0);
+      const recordedAspect = sampleAspectStroke ? sampleAspectStroke.aspect : targetAspect;
+
+      let usableW = width * (1 - pad * 2);
+      let usableH = height * (1 - pad * 2);
+      let offsetX = width * pad;
+      let offsetY = height * pad;
+
+      if (isSmallCell && Math.abs(recordedAspect - targetAspect) > 0.15) {
+        if (recordedAspect > targetAspect) {
+          const fitH = usableW / recordedAspect;
+          offsetY += (usableH - fitH) / 2;
+          usableH = fitH;
+        } else {
+          const fitW = usableH * recordedAspect;
+          offsetX += (usableW - fitW) / 2;
+          usableW = fitW;
+        }
+      }
+
+      const mapX = (nx) => offsetX + ((nx - minX) / spanX) * usableW;
+      const mapY = (ny) => offsetY + ((ny - minY) / spanY) * usableH;
+
+      strokes.forEach(st => {
+        ctx.save();
+        if (st.tool === "stamp" && st.stampText) {
+          const sx = mapX(st.x);
+          const sy = mapY(st.y);
+          const fontSize = Math.max(9 * dpr, Math.round(11 * lineScale));
+          ctx.font = `800 ${fontSize}px "BIZ UDPGothic", sans-serif`;
+          const textW = ctx.measureText(st.stampText).width;
+          const padX = 4 * lineScale;
+          const padY = 2.5 * lineScale;
+
+          ctx.fillStyle = "rgba(254, 242, 242, 0.92)";
+          ctx.strokeStyle = "#DC2626";
+          ctx.lineWidth = Math.max(1 * dpr, 1.4 * lineScale);
+          ctx.beginPath();
+          ctx.roundRect(sx - textW / 2 - padX, sy - fontSize / 2 - padY, textW + padX * 2, fontSize + padY * 2, 4 * lineScale);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = "#DC2626";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(st.stampText, sx, sy);
+          ctx.restore();
+          return;
+        }
+
+        if (!st.points || st.points.length === 0) {
+          ctx.restore();
+          return;
+        }
+
+        ctx.strokeStyle = st.color || "#0F172A";
+        ctx.lineWidth = (st.width || 2.2) * lineScale;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        ctx.beginPath();
+        const p0 = st.points[0];
+        ctx.moveTo(mapX(p0.x), mapY(p0.y));
+
+        if (st.points.length === 1) {
+          ctx.lineTo(mapX(p0.x) + 0.5, mapY(p0.y) + 0.5);
+        } else {
+          for (let i = 1; i < st.points.length - 1; i++) {
+            const p1 = st.points[i];
+            const p2 = st.points[i + 1];
+            const midX = (mapX(p1.x) + mapX(p2.x)) / 2;
+            const midY = (mapY(p1.y) + mapY(p2.y)) / 2;
+            ctx.quadraticCurveTo(mapX(p1.x), mapY(p1.y), midX, midY);
+          }
+          const last = st.points[st.points.length - 1];
+          ctx.lineTo(mapX(last.x), mapY(last.y));
+        }
+        ctx.stroke();
+        ctx.restore();
+      });
+    }
+
+    window.clearCanvasById = function(inkId) {
+      karteDB.inks[inkId] = [];
+      redrawAllCanvasesWithId(inkId);
+      scheduleSave();
+      showToast("🗑️ 手書きを消去しました");
+    };
+
+    // ===== 15. ツールバーイベント＆起動処理 =====
+    function initToolbarEvents() {
+      const btnPencilOnly = document.getElementById("btnPencilOnly");
+      btnPencilOnly.addEventListener("click", () => {
+        appState.pencilOnly = !appState.pencilOnly;
+        if (appState.pencilOnly) {
+          btnPencilOnly.textContent = "🍎 Pencil専用: ON（指はスクロール）";
+          btnPencilOnly.classList.remove("all-touch");
+          showToast("🍎 Apple Pencil専用モード：指で触れるとスクロールやボタン操作になります");
+        } else {
+          btnPencilOnly.textContent = "👆 指でも手書き: ON";
+          btnPencilOnly.classList.add("all-touch");
+          showToast("👆 指でも手書きモード：指やタッチペンでも描画できます");
+        }
+      });
+
+      const toolBtns = document.querySelectorAll("#penToolbar .tool-btn[data-tool]");
+      const stampChips = document.querySelectorAll("#penToolbar .stamp-chip[data-stamp]");
+
+      toolBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          toolBtns.forEach(b => b.classList.remove("active"));
+          stampChips.forEach(s => s.classList.remove("active"));
+          btn.classList.add("active");
+          appState.activeTool = btn.dataset.tool;
+          appState.activeColor = btn.dataset.color;
+          appState.activeWidth = parseFloat(btn.dataset.width || "2.2");
+          appState.activeStamp = "";
+        });
+      });
+
+      stampChips.forEach(chip => {
+        chip.addEventListener("click", () => {
+          toolBtns.forEach(b => b.classList.remove("active"));
+          stampChips.forEach(s => s.classList.remove("active"));
+          chip.classList.add("active");
+          appState.activeTool = "stamp";
+          appState.activeStamp = chip.dataset.stamp;
+          showToast(`スタンプ「${appState.activeStamp}」：置きたい座席マスをタップしてください`);
+        });
+      });
+
+      document.getElementById("btnUndo").addEventListener("click", () => {
+        while (undoStack.length > 0) {
+          const lastInkId = undoStack.pop();
+          if (karteDB.inks[lastInkId] && karteDB.inks[lastInkId].length > 0) {
+            karteDB.inks[lastInkId].pop();
+            redrawAllCanvasesWithId(lastInkId);
+            scheduleSave();
+            showToast("↩️ 直前の手書きを1つ戻しました");
+            return;
+          }
+        }
+        showToast("戻せる手書き履歴がありません");
+      });
+
+      document.getElementById("btnOpenBackupPdfModal").addEventListener("click", () => {
+        openBackupPdfModal();
+      });
+
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const dataStr = JSON.stringify(karteDB);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `座席表カルテ_バックアップ_${appState.sessionDate}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("💾 バックアップファイルを保存しました");
+      });
+
+      const importInput = document.getElementById("importFileInput");
+      document.getElementById("btnImportJson").addEventListener("click", () => {
+        importInput.value = "";
+        importInput.click();
+      });
+      importInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            karteDB = Object.assign(karteDB, parsed);
+            initDefaultRosterAndSeatsIfNeeded();
+            saveNow(true);
+            renderAll();
+            showToast("📂 バックアップデータを復元しました！");
+          } catch (err) {
+            showToast("⚠️ ファイルの読み込みに失敗しました");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      window.addEventListener("resize", () => {
+        initAllInkCanvases();
+      });
+    }
+
+    (async function bootstrap() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      appState.sessionDate = `${y}-${m}-${d}`;
+      const mNum = now.getMonth() + 1;
+      appState.sessionTerm = ([4,5,6,7,8].includes(mNum)) ? 1 : (([9,10,11,12].includes(mNum)) ? 2 : 3);
+
+      await loadSavedData();
+      initToolbarEvents();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>

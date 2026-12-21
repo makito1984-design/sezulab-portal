@@ -1,0 +1,1707 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>なわとび検定ポータル（10級〜1級＆難関技とっくん）</title>
+  <style>
+    /* =====================================================================
+       デザインシステム準拠スタイル（UD丸ゴシック・高コントラスト・タッチ対応）
+       ===================================================================== */
+    :root {
+      --main: #4F7CFF;
+      --accent: #FFB547;
+      --pass: #2EBD85;
+      --danger: #FF6B6B;
+      --bg: #F7F9FF;
+      --card: #FFFFFF;
+      --text: #2B2D42;
+      --muted: #5C6378;
+      --border: #DCE3F2;
+      --shadow: 0 6px 20px rgba(31, 45, 92, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      font-family: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 18px;
+      line-height: 1.5;
+    }
+
+    body.mode-kana {
+      font-size: 19px;
+    }
+
+    ruby rt {
+      font-size: 56%;
+      color: inherit;
+    }
+
+    /* ヘッダー */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: linear-gradient(135deg, #1E3A8A 0%, #3B5BDB 100%);
+      color: #FFFFFF;
+      padding: 12px 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.18);
+    }
+
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: #FFB547;
+      color: #1E293B;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 900;
+      flex-shrink: 0;
+      box-shadow: 0 3px 0 #C9821E;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: #DBEAFE;
+      font-weight: bold;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      min-height: 48px;
+      padding: 8px 14px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: transform 0.1s ease, background 0.15s ease, box-shadow 0.15s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-ghost.is-active {
+      background: #FFB547;
+      color: #1E293B;
+      border-color: #FDE68A;
+    }
+
+    .btn-primary {
+      background: var(--main);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #3156C6;
+    }
+
+    .btn-primary:hover {
+      background: #3D6BFF;
+    }
+
+    .btn-pass {
+      background: var(--pass);
+      color: #FFFFFF;
+      box-shadow: 0 3px 0 #1F9164;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #1E293B;
+      box-shadow: 0 3px 0 #C9821E;
+    }
+
+    .btn-outline {
+      background: #FFFFFF;
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .btn-outline:hover {
+      background: #F1F5F9;
+    }
+
+    .btn-outline.is-active {
+      background: #EEF2FF;
+      color: #3730A3;
+      border-color: #4F46E5;
+    }
+
+    .btn-danger-outline {
+      background: #FFFFFF;
+      color: #B91C1C;
+      border-color: #FECACA;
+      font-size: 13px;
+      min-height: 40px;
+      padding: 6px 12px;
+    }
+
+    /* メインコンテナ */
+    .main-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    /* 進捗＆特訓バナーエリア */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .progress-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .progress-title {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .stamp-score {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 2px solid #F59E0B;
+      border-radius: 999px;
+      padding: 4px 14px;
+      font-size: 16px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .progress-bar-track {
+      width: 100%;
+      height: 18px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2EBD85, #10B981);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* 難関技とっくん特設カード */
+    .special-banner {
+      background: linear-gradient(135deg, #EEF2FF 0%, #FDF2F8 100%);
+      border: 3px solid #6366F1;
+      border-radius: 16px;
+      padding: 16px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .special-badge {
+      display: inline-block;
+      background: #4F46E5;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 6px;
+    }
+
+    .special-title {
+      margin: 0 0 4px;
+      font-size: 19px;
+      font-weight: 900;
+      color: #1E1B4B;
+    }
+
+    .special-desc {
+      margin: 0;
+      font-size: 14px;
+      color: #475569;
+    }
+
+    /* ステージセクション */
+    .stage-block {
+      margin-bottom: 22px;
+    }
+
+    .stage-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 0 12px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 18px;
+      font-weight: 900;
+      border-left: 7px solid currentColor;
+    }
+
+    .stage-beg {
+      background: #E0F2FE;
+      color: #0369A1;
+    }
+
+    .stage-mid {
+      background: #FFE4E6;
+      color: #BE123C;
+    }
+
+    .stage-adv {
+      background: #FEF3C7;
+      color: #B45309;
+    }
+
+    .stage-note {
+      font-size: 13px;
+      font-weight: bold;
+      opacity: 0.9;
+    }
+
+    /* 級カード一覧 */
+    .grade-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 14px;
+    }
+
+    .grade-card {
+      background: #FFFFFF;
+      border: 3px solid var(--g-accent, #0EA5E9);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+      text-align: left;
+      padding: 0;
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .grade-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px rgba(31, 45, 92, 0.14);
+    }
+
+    .grade-card:active {
+      transform: scale(0.98);
+    }
+
+    .grade-card-head {
+      background: var(--g-accent, #0EA5E9);
+      color: #FFFFFF;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grade-label {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .grade-status {
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.28);
+      color: #FFFFFF;
+      white-space: nowrap;
+    }
+
+    .grade-status.is-passed {
+      background: #2EBD85;
+      color: #FFFFFF;
+      box-shadow: 0 0 0 2px #FFFFFF;
+    }
+
+    .grade-card-body {
+      padding: 12px 14px 14px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .grade-summary {
+      font-size: 15px;
+      font-weight: bold;
+      color: #1E293B;
+      margin: 0;
+    }
+
+    .grade-new-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .mini-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: bold;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background: var(--g-soft, #F0F9FF);
+      color: var(--g-accent, #0EA5E9);
+      border: 1px solid var(--g-accent, #0EA5E9);
+    }
+
+    .grade-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+      border-top: 1px dashed #CBD5E1;
+      padding-top: 8px;
+      margin-top: 2px;
+    }
+
+    /* 印刷用リンク帯 */
+    .print-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 2px dashed #94A3B8;
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-top: 10px;
+    }
+
+    .print-links-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: #1E293B;
+    }
+
+    /* =====================================================================
+       練習画面（動画プレイヤー＆チャプター＆チェックリスト）
+       ===================================================================== */
+    .view-hidden {
+      display: none !important;
+    }
+
+    .practice-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .practice-nav-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .practice-layout {
+      display: grid;
+      grid-template-columns: 1.55fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    body.big-screen .practice-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .player-card {
+      background: #FFFFFF;
+      border: 3px solid var(--g-accent, #4F7CFF);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .player-head {
+      background: var(--g-accent, #4F7CFF);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .player-head-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 900;
+    }
+
+    .player-mirror-pill {
+      background: rgba(255, 255, 255, 0.92);
+      color: #0F172A;
+      font-size: 13px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot-r, .dot-b {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      vertical-align: -1px;
+      margin-right: 3px;
+    }
+
+    .dot-r { background: #EF4444; }
+    .dot-b { background: #2563EB; }
+
+    .video-stage {
+      position: relative;
+      background: #0F172A;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+    }
+
+    .video-stage video {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: contain;
+    }
+
+    .video-fallback {
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      gap: 12px;
+    }
+
+    .player-controls {
+      padding: 14px 16px;
+      background: #F8FAFC;
+      border-top: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .speed-group {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .chapter-box {
+      padding: 14px 16px 16px;
+      border-top: 2px solid var(--border);
+    }
+
+    .chapter-title {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chapter-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chapter-btn {
+      min-height: 48px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 2px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #1E293B;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .chapter-btn:hover {
+      background: #F1F5F9;
+    }
+
+    .chapter-btn.is-current {
+      background: var(--g-accent, #4F7CFF);
+      color: #FFFFFF;
+      border-color: #0F172A;
+    }
+
+    .chapter-time {
+      font-size: 12px;
+      opacity: 0.85;
+    }
+
+    /* 右側：技チェック・コツ・スタンプカード */
+    .side-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .tip-box {
+      background: #FFFBEB;
+      border: 2px solid #F59E0B;
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #78350F;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    .move-check-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .move-check-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      background: #FFFFFF;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: bold;
+      min-height: 48px;
+    }
+
+    .move-check-item.is-done {
+      background: #ECFDF5;
+      border-color: #2EBD85;
+      color: #065F46;
+    }
+
+    .move-check-item input[type="checkbox"] {
+      width: 24px;
+      height: 24px;
+      accent-color: #2EBD85;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .record-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stamp-display {
+      text-align: center;
+      padding: 12px;
+      border-radius: 14px;
+      background: #F8FAFC;
+      border: 2px dashed #94A3B8;
+      font-weight: 900;
+      font-size: 16px;
+      color: #475569;
+    }
+
+    .stamp-display.is-passed {
+      background: #ECFDF5;
+      border: 3px solid #2EBD85;
+      color: #047857;
+    }
+
+    /* 紙ふぶき演出（軽量CSSアニメーション） */
+    .confetti-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -16px;
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      animation: confettiFall 1.1s ease-out forwards;
+    }
+
+    @keyframes confettiFall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(85vh) rotate(520deg); opacity: 0; }
+    }
+
+    /* レスポンシブ（タブレット縦・スマホ幅対応） */
+    @media (max-width: 960px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .practice-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .special-banner {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .brand-title {
+        font-size: 18px;
+      }
+
+      .record-actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- ヘッダー -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0" aria-label="トップへもどる">
+        <div class="brand-icon">★</div>
+        <div>
+          <h1 class="brand-title" id="headerTitle">なわとび<ruby>検定<rt>けんてい</rt></ruby> ポータル</h1>
+          <div class="brand-sub" id="headerSub">10級〜1級 ゆっくりステップ解説＆とっくん道場</div>
+        </div>
+      </div>
+      <div class="header-controls">
+        <button type="button" class="btn btn-ghost is-active" id="btnModeRuby">漢字＋ふりがな</button>
+        <button type="button" class="btn btn-ghost" id="btnModeKana">ひらがな</button>
+        <button type="button" class="btn btn-ghost is-active" id="btnSound">🔊 音 ON</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <!-- ==================== トップ画面（全10級マップ） ==================== -->
+    <section id="viewHome">
+      <div class="hero-grid">
+        <!-- 進捗カード -->
+        <div class="card">
+          <div class="progress-head">
+            <h2 class="progress-title" id="progressTitle">きみの <ruby>合格<rt>ごうかく</rt></ruby>スタンプ</h2>
+            <span class="stamp-score" id="stampScore">0 / 10 きゅう</span>
+          </div>
+          <div class="progress-bar-track" aria-hidden="true">
+            <div class="progress-bar-fill" id="progressFill"></div>
+          </div>
+          <div class="progress-meta">
+            <span id="totalPracticeText">ぜんぶの れんしゅう：0 かい</span>
+            <button type="button" class="btn btn-danger-outline" id="btnReset">きろくを リセット</button>
+          </div>
+        </div>
+
+        <!-- 難関技とっくん動画 特設バナー -->
+        <div class="special-banner">
+          <div>
+            <span class="special-badge" id="specialBadge">★ 3してん じっくり解説！</span>
+            <h2 class="special-title" id="specialTitle">「<ruby>側振跳<rt>そくしんと</rt></ruby>び」＆「<ruby>返<rt>かえ</rt></ruby>し<ruby>横振<rt>よこふ</rt></ruby>り<ruby>跳<rt>と</rt></ruby>び」とっくん動画</h2>
+            <p class="special-desc" id="specialDesc">正面・真上・真横の3方向＋NG/OK比較＋手だけ→足だけ→合体でわかりやすく分解！</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnOpenSpecial" style="white-space:nowrap;">▶ とっくん動画を みる</button>
+        </div>
+      </div>
+
+      <!-- 初級（10〜7級） -->
+      <section class="stage-block">
+        <h3 class="stage-heading stage-beg" id="stageHeadBeg">
+          <span>● <ruby>初級<rt>しょきゅう</rt></ruby>（10<ruby>級<rt>きゅう</rt></ruby>〜7<ruby>級<rt>きゅう</rt></ruby>）：<ruby>両足跳<rt>りょうあしと</rt></ruby>びベース</span>
+          <span class="stage-note">まずは10級からチャレンジ！</span>
+        </h3>
+        <div class="grade-grid" id="gridBeg"></div>
+      </section>
+
+      <!-- 中級（6〜4級） -->
+      <section class="stage-block">
+        <h3 class="stage-heading stage-mid" id="stageHeadMid">
+          <span>▲ <ruby>中級<rt>ちゅうきゅう</rt></ruby>（6<ruby>級<rt>きゅう</rt></ruby>〜4<ruby>級<rt>きゅう</rt></ruby>）：<ruby>駆<rt>か</rt></ruby>け<ruby>足<rt>あし</rt></ruby>＆<ruby>手<rt>て</rt></ruby>さばき</span>
+          <span class="stage-note">あや・交差サイクル＆側振・返し！</span>
+        </h3>
+        <div class="grade-grid" id="gridMid"></div>
+      </section>
+
+      <!-- 上級（3〜1級） -->
+      <section class="stage-block">
+        <h3 class="stage-heading stage-adv" id="stageHeadAdv">
+          <span>★ <ruby>上級<rt>じょうきゅう</rt></ruby>（3<ruby>級<rt>きゅう</rt></ruby>〜1<ruby>級<rt>きゅう</rt></ruby>）：<ruby>二重跳<rt>にじゅうと</rt></ruby>び＆<ruby>複合技<rt>ふくごうわざ</rt></ruby></span>
+          <span class="stage-note">二重跳び・はやぶさ・返し横振り！</span>
+        </h3>
+        <div class="grade-grid" id="gridAdv"></div>
+      </section>
+
+      <!-- 印刷用教材リンク -->
+      <section class="print-links">
+        <div class="print-links-title" id="printLinksTitle">🖨️ <ruby>印刷<rt>いんさつ</rt></ruby>して つかえる プリント（ポスター・検定カード）</div>
+        <div class="practice-nav-group">
+          <a class="btn btn-outline" target="_blank" rel="noopener" href="../../worksheets/全学年_体育_なわとび検定/2026-12-12_全学年_体育_なわとび検定_全級一覧ポスター.html">📋 全級一覧ポスター（A4横）</a>
+          <a class="btn btn-outline" target="_blank" rel="noopener" href="../../worksheets/全学年_体育_なわとび検定/2026-12-12_全学年_体育_なわとび検定_児童用検定カード.html">📝 児童用検定カード（A4縦）</a>
+        </div>
+      </section>
+    </section>
+
+    <!-- ==================== 練習画面（プレイヤー＆記録） ==================== -->
+    <section id="viewPractice" class="view-hidden">
+      <div class="practice-topbar">
+        <button type="button" class="btn btn-outline" id="btnBackHome">◀ ぜんぶの 級へ もどる</button>
+        <div class="practice-nav-group">
+          <button type="button" class="btn btn-outline" id="btnPrevGrade">← まえの級</button>
+          <button type="button" class="btn btn-outline" id="btnNextGrade">つぎの級 →</button>
+          <button type="button" class="btn btn-outline" id="btnBigScreen">🖥️ おおきく みる</button>
+        </div>
+      </div>
+
+      <div class="practice-layout">
+        <!-- 左：動画プレイヤー＋操作＋チャプター -->
+        <div class="player-card" id="playerCard">
+          <div class="player-head">
+            <h2 class="player-head-title" id="practiceTitle">なわとび検定 10級</h2>
+            <span class="player-mirror-pill" id="mirrorPill">
+              <span><i class="dot-b"></i>ひだり＝あお</span>
+              <span><i class="dot-r"></i>みぎ＝あか</span>
+            </span>
+          </div>
+
+          <div class="video-stage">
+            <video id="videoPlayer" controls playsinline preload="metadata"></video>
+            <div class="video-fallback view-hidden" id="videoFallback">
+              <div style="font-size:18px;font-weight:bold;">動画ファイルが見つかりませんでした</div>
+              <div style="font-size:14px;color:#CBD5E1;" id="fallbackHint">同じフォルダ構成（output/media/videos/）にMP4があるか確認するか、下のボタンから手元のMP4ファイルを選んでください。</div>
+              <label class="btn btn-accent" style="cursor:pointer;">
+                📂 手元のMP4をえらぶ
+                <input type="file" id="manualVideoInput" accept="video/mp4,video/*" style="display:none;">
+              </label>
+            </div>
+          </div>
+
+          <!-- 大きな操作コントロール -->
+          <div class="player-controls">
+            <div class="control-row">
+              <button type="button" class="btn btn-primary" id="btnPlayPause">▶ さいせい</button>
+              <button type="button" class="btn btn-outline" id="btnBack5">⏪ 5びょう もどる</button>
+              <button type="button" class="btn btn-outline" id="btnRepeat">🔁 この技くりかえし：OFF</button>
+            </div>
+            <div class="control-row">
+              <span style="font-size:14px;font-weight:bold;color:#475569;" id="speedLabel">はやさ：</span>
+              <div class="speed-group">
+                <button type="button" class="btn btn-outline" data-speed="0.75">🐢 0.75ばい（ゆっくり）</button>
+                <button type="button" class="btn btn-outline is-active" data-speed="1">▶ 1.0ばい（ふつう）</button>
+                <button type="button" class="btn btn-outline" data-speed="1.25">🐇 1.25ばい（はやめ）</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- チャプタージャンプ -->
+          <div class="chapter-box">
+            <div class="chapter-title">
+              <span id="chapterHeading">🎯 みたい ところへ ジャンプ！（タップで すぐ さいせい）</span>
+              <span id="repeatStatusText" style="font-size:13px;color:#4F46E5;"></span>
+            </div>
+            <div class="chapter-list" id="chapterList"></div>
+          </div>
+        </div>
+
+        <!-- 右：コツ＆技チェック＆スタンプ -->
+        <aside class="side-panel">
+          <div class="card">
+            <h3 style="margin:0 0 10px;font-size:18px;" id="tipHeading">★ ごうかくの コツ</h3>
+            <div class="tip-box" id="practiceTip"></div>
+            <div id="specialShortcutWrap" style="margin-top:10px;" class="view-hidden">
+              <button type="button" class="btn btn-accent" id="btnJumpSpecialFromGrade" style="width:100%;">💡 むずかしい時は「3視点とっくん動画」をみる！</button>
+            </div>
+          </div>
+
+          <div class="card" id="checkCard">
+            <h3 style="margin:0 0 10px;font-size:18px;" id="checkHeading">✅ わざ チェック（できたら タップ！）</h3>
+            <ul class="move-check-list" id="moveCheckList"></ul>
+          </div>
+
+          <div class="card" id="recordCard">
+            <h3 style="margin:0 0 10px;font-size:18px;" id="recordHeading">🏅 れんしゅう きろく</h3>
+            <div class="stamp-display" id="stampDisplay">まだ チャレンジちゅう！（れんしゅう：0かい）</div>
+            <div class="record-actions" style="margin-top:12px;">
+              <button type="button" class="btn btn-accent" id="btnAddPractice">🔥 れんしゅうした！ ＋1</button>
+              <button type="button" class="btn btn-pass" id="btnTogglePass">★ ごうかくスタンプ！</button>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+  <script>
+    // =========================================================================
+    // 安全なローカル保存ラッパー（端末内のみ・外部送信一切なし）
+    // =========================================================================
+    const STORAGE_KEY = "nawatobi_kentei_portal_v1";
+    const memoryFallback = {};
+    const safeStorage = {
+      get(key) {
+        try { return window.localStorage.getItem(key); } catch (e) { return memoryFallback[key] || null; }
+      },
+      set(key, val) {
+        try { window.localStorage.setItem(key, val); } catch (e) { memoryFallback[key] = val; }
+      }
+    };
+
+    // =========================================================================
+    // 全10級＋難関技特訓動画 マスターデータ（実測動画・チャプター秒数に完全準拠）
+    // =========================================================================
+    const COURSES = [
+      {
+        id: "g10", grade: 10, stage: "beg", accent: "#0EA5E9", soft: "#F0F9FF",
+        video: "../../media/videos/なわとび検定10級_解説動画/2026-12-12/なわとび検定10級_ゆっくりステップ解説.mp4",
+        titleR: "10級", titleK: "10きゅう", beatsR: "全24回（初級）", beatsK: "ぜんぶで 24かい",
+        summaryR: "両足跳び → けんけん（右4・左4）→ 両足跳び",
+        summaryK: "りょうあし → けんけん（みぎ4・ひだり4）→ りょうあし",
+        tags: ["けんけん（右4・左4）", "つまさき止め"],
+        tipR: "右足4回から左足4回へスッと踏みかえるのがカギ！ 最後は右足を半歩前に出してつま先でピタッと止めよう。",
+        tipK: "みぎ4かい から ひだり4かい へ チェンジ！ さいごは みぎあしを すこし まえに だして ピタッと とめよう！",
+        movesR: ["① 両足跳び（8回）", "② けんけん跳び・右足（4回）", "③ けんけん跳び・左足（4回）", "④ 両足跳び（8回）→ つま先ピタッ！"],
+        movesK: ["① りょうあし とび（8かい）", "② けんけん・みぎあし（4かい）", "③ けんけん・ひだりあし（4かい）", "④ りょうあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "ながれ", labelK: "ながれ", start: 4, end: 10 },
+          { labelR: "わざ1 両足", labelK: "わざ1 りょうあし", start: 10, end: 18 },
+          { labelR: "わざ2 けんけん右", labelK: "わざ2 みぎ4", start: 18, end: 26 },
+          { labelR: "わざ3 右→左切替", labelK: "わざ3 チェンジ", start: 26, end: 34 },
+          { labelR: "わざ4 決めポーズ", labelK: "わざ4 ピタッ", start: 34, end: 42 },
+          { labelR: "★通し練習(24回)", labelK: "★とおし(24かい)", start: 42, end: 66 }
+        ]
+      },
+      {
+        id: "g9", grade: 9, stage: "beg", accent: "#10B981", soft: "#ECFDF5",
+        video: "../../media/videos/なわとび検定9級_解説動画/2026-12-12/なわとび検定9級_ゆっくりステップ解説.mp4",
+        titleR: "9級", titleK: "9きゅう", beatsR: "全32回（初級）", beatsK: "ぜんぶで 32かい",
+        summaryR: "両足 → グーパー → 交互けんけん（右2左2）→ 両足",
+        summaryK: "りょうあし → グーパー → こうごけんけん → りょうあし",
+        tags: ["グーパー跳び", "交互けんけん(2回ずつ)"],
+        tipR: "グーパー跳びは「パー（開く）→グー（閉じる）」の順で入ろう！ 交互けんけんは2回ごとにリズムよく軸足をチェンジ！",
+        tipK: "グーパーは「パー → グー」の じゅんばん！ けんけんは みぎ2かい・ひだり2かい で チェンジしよう！",
+        movesR: ["① 両足跳び（8回）", "② グーパー跳び（パー・グー×4）", "③ 交互けんけん跳び（右2・左2×2）", "④ 両足跳び（8回）→ つま先ピタッ！"],
+        movesK: ["① りょうあし とび（8かい）", "② グーパー とび（パー・グー×4）", "③ こうご けんけん（みぎ2・ひだり2）", "④ りょうあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "ながれ", labelK: "ながれ", start: 4, end: 10 },
+          { labelR: "わざ1 両足", labelK: "わざ1 りょうあし", start: 10, end: 18 },
+          { labelR: "わざ2 グーパー", labelK: "わざ2 グーパー", start: 18, end: 26 },
+          { labelR: "わざ3 交互けんけん", labelK: "わざ3 けんけん", start: 26, end: 34 },
+          { labelR: "わざ4 決めポーズ", labelK: "わざ4 ピタッ", start: 34, end: 42 },
+          { labelR: "★通し練習(32回)", labelK: "★とおし(32かい)", start: 42, end: 72 }
+        ]
+      },
+      {
+        id: "g8", grade: 8, stage: "beg", accent: "#0284C7", soft: "#F0F9FF",
+        video: "../../media/videos/なわとび検定8級_解説動画/2026-12-12/なわとび検定8級_ゆっくりステップ解説.mp4",
+        titleR: "8級", titleK: "8きゅう", beatsR: "全32回（初級）", beatsK: "ぜんぶで 32かい",
+        summaryR: "両足 → 横振り（両足）→ グーチョキ → 両足",
+        summaryK: "りょうあし → よこふり → グーチョキ → りょうあし",
+        tags: ["横振り跳び(両足)", "グーチョキ跳び"],
+        tipR: "横振り跳びは肩と頭をまっすぐ保って両足を左右の振り子に！ グーチョキは前足を左右交互に軽く出そう。",
+        tipK: "よこふりは りょうあし そろえて ふりこ！ グーチョキは まえあしを さゆう こうごに だそう！",
+        movesR: ["① 両足跳び（8回）", "② 横振り跳び・両足揃え（右左×4）", "③ グーチョキ跳び（チョキ・グー×4）", "④ 両足跳び（8回）→ つま先ピタッ！"],
+        movesK: ["① りょうあし とび（8かい）", "② よこふり とび（りょうあし×8）", "③ グーチョキ とび（チョキ・グー×4）", "④ りょうあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "ながれ", labelK: "ながれ", start: 4, end: 10 },
+          { labelR: "わざ1 両足", labelK: "わざ1 りょうあし", start: 10, end: 18 },
+          { labelR: "わざ2 横振り", labelK: "わざ2 よこふり", start: 18, end: 26 },
+          { labelR: "わざ3 グーチョキ", labelK: "わざ3 グーチョキ", start: 26, end: 34 },
+          { labelR: "わざ4 決めポーズ", labelK: "わざ4 ピタッ", start: 34, end: 42 },
+          { labelR: "★通し練習(32回)", labelK: "★とおし(32かい)", start: 42, end: 72 }
+        ]
+      },
+      {
+        id: "g7", grade: 7, stage: "beg", accent: "#8B5CF6", soft: "#F5F3FF",
+        video: "../../media/videos/なわとび検定7級_解説動画/2026-12-12/なわとび検定7級_ゆっくりステップ解説.mp4",
+        titleR: "7級", titleK: "7きゅう", beatsR: "全40回（初級まとめ）", beatsK: "ぜんぶで 40かい",
+        summaryR: "両足 → じゃんけん跳び2（16回）→ あや跳び → 両足",
+        summaryK: "りょうあし → じゃんけん(16) → あやとび → りょうあし",
+        tags: ["じゃんけん跳び(16回)", "初の腕技：あや跳び"],
+        tipR: "じゃんけん跳びは「グー・グー・チョキ・パー！」の4拍を4回！ あや跳びは赤・青の手首がおへその前で深くすれ違うまでクロス！",
+        tipK: "「グー・グー・チョキ・パー！」を 4かい！ あやとびは おへその まえで ふかく クロスしよう！",
+        movesR: ["① 両足跳び（8回）", "② じゃんけん跳び2（4拍×4＝16回）", "③ あや跳び（クロス・開き×4）", "④ 両足跳び（8回）→ 両足揃えピタッ！"],
+        movesK: ["① りょうあし とび（8かい）", "② じゃんけん とび（16かい）", "③ あや とび（クロス・ひらく×4）", "④ りょうあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "ながれ", labelK: "ながれ", start: 4, end: 10 },
+          { labelR: "わざ1 両足", labelK: "わざ1 りょうあし", start: 10, end: 18 },
+          { labelR: "わざ2 じゃんけん(16)", labelK: "わざ2 じゃんけん", start: 18, end: 26 },
+          { labelR: "わざ3 あや跳び", labelK: "わざ3 あやとび", start: 26, end: 34 },
+          { labelR: "わざ4 決めポーズ", labelK: "わざ4 ピタッ", start: 34, end: 42 },
+          { labelR: "★通し練習(40回)", labelK: "★とおし(40かい)", start: 42, end: 78 }
+        ]
+      },
+      {
+        id: "g6", grade: 6, stage: "mid", accent: "#0D9488", soft: "#F0FDFA",
+        video: "../../media/videos/なわとび検定6級_解説動画/2026-12-12/なわとび検定6級_ゆっくりステップ解説.mp4",
+        titleR: "6級", titleK: "6きゅう", beatsR: "全40回（中級）", beatsK: "ぜんぶで 40かい",
+        summaryR: "駆け足 → 片足横振り → あやサイクル → 交差サイクル → 駆け足",
+        summaryK: "かけあし → かたあしよこふり → あや＆こうさ → かけあし",
+        tags: ["駆け足ベース", "あやサイクル(1・3)", "交差サイクル(2・2)"],
+        tipR: "あやサイクルは「クロス1・ひらき3」、交差サイクルは「クロス2連続・ひらき2」！ 腕を交差しても駆け足を止めないのがコツ。",
+        tipK: "あやは クロス1かい、こうさは クロス2れんぞく！ うでを クロスしても かけあしを とめないよ！",
+        movesR: ["① 駆け足跳び（8回）", "② 横振り跳び・片足（8回）", "③ あやサイクル（クロス1・開き3×2）", "④ 交差サイクル（クロス2・開き2×2）", "⑤ 駆け足跳び（8回）→ ピタッ！"],
+        movesK: ["① かけあし とび（8かい）", "② よこふり とび（かたあし×8）", "③ あや サイクル（1・3×2）", "④ こうさ サイクル（2・2×2）", "⑤ かけあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "ながれ", labelK: "ながれ", start: 4, end: 10 },
+          { labelR: "わざ1 駆け足", labelK: "わざ1 かけあし", start: 10, end: 18 },
+          { labelR: "わざ2 片足横振り", labelK: "わざ2 よこふり", start: 18, end: 26 },
+          { labelR: "わざ3 あやサイクル", labelK: "わざ3 あや", start: 26, end: 34 },
+          { labelR: "わざ4 交差サイクル", labelK: "わざ4 こうさ", start: 34, end: 42 },
+          { labelR: "わざ5 決めポーズ", labelK: "わざ5 ピタッ", start: 42, end: 50 },
+          { labelR: "★通し練習(40回)", labelK: "★とおし(40かい)", start: 50, end: 86 }
+        ]
+      },
+      {
+        id: "g5", grade: 5, stage: "mid", accent: "#E11D48", soft: "#FFF1F2",
+        video: "../../media/videos/なわとび検定5級_解説動画/2026-12-12/なわとび検定5級_ゆっくりステップ解説.mp4",
+        titleR: "5級", titleK: "5きゅう", beatsR: "全48回（中級）", beatsK: "ぜんぶで 48かい",
+        summaryR: "駆け足 → けんけん → 前振り → あや → 交差 → 駆け足",
+        summaryK: "かけあし → けんけん → まえふり → あや → こうさ → かけあし",
+        tags: ["けんけん(2回ずつ)", "前振り／振り出し跳び"],
+        tipR: "②けんけん（右右・左左）と同じ「2拍軸足キープ」のまま、③前振りは浮かせた足を「うしろ→まえへピーン！」と振り出そう！",
+        tipK: "けんけんの 2かいずつに あわせて、まえふりは「うしろ → まえへ ピーン！」と ふりだそう！",
+        movesR: ["① 駆け足跳び（8回）", "② けんけん跳び（右2・左2×2）", "③ 前振り／振り出し跳び（8回）", "④ あやサイクル（8回）", "⑤ 交差サイクル（8回）", "⑥ 駆け足跳び（8回）→ ピタッ！"],
+        movesK: ["① かけあし とび（8かい）", "② けんけん（みぎ2・ひだり2）", "③ まえふり（うしろ→まえ×4）", "④ あや サイクル（8かい）", "⑤ こうさ サイクル（8かい）", "⑥ かけあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "ながれ", labelK: "ながれ", start: 4, end: 10 },
+          { labelR: "わざ1 駆け足", labelK: "わざ1 かけあし", start: 10, end: 18 },
+          { labelR: "わざ2 けんけん", labelK: "わざ2 けんけん", start: 18, end: 26 },
+          { labelR: "わざ3 前振り", labelK: "わざ3 まえふり", start: 26, end: 34 },
+          { labelR: "わざ4 あや", labelK: "わざ4 あや", start: 34, end: 42 },
+          { labelR: "わざ5 交差", labelK: "わざ5 こうさ", start: 42, end: 50 },
+          { labelR: "わざ6 決め", labelK: "わざ6 ピタッ", start: 50, end: 58 },
+          { labelR: "★通し練習(48回)", labelK: "★とおし(48かい)", start: 58, end: 100 }
+        ]
+      },
+      {
+        id: "g4", grade: 4, stage: "mid", accent: "#2563EB", soft: "#EFF6FF", hasSpecialHelp: true,
+        video: "../../media/videos/なわとび検定4級_解説動画/2026-12-12/なわとび検定4級_ゆっくりステップ解説.mp4",
+        titleR: "4級", titleK: "4きゅう", beatsR: "全56拍（中級まとめ）", beatsK: "ぜんぶで 56はく",
+        summaryR: "両足 → じゃんけん(16) → 側振跳び → 返し跳び(16) → 両足",
+        summaryK: "りょうあし → じゃんけん → そくしん → かえし(16) → りょうあし",
+        tags: ["側振跳び", "返し跳び(跳ばない!)"],
+        tipR: "側振跳びは「跳ばずに横振り→そのまま深くクロス」！ 返し跳びはジャンプせず片手を背中へ回してパッと開く手さばきワザだよ！",
+        tipK: "そくしんは「とばずに よこ→クロス」！ かえしとびは とばずに かたてを せなかへ まわして パッと ひらくよ！",
+        movesR: ["① 両足跳び（8回）", "② じゃんけん跳び2（16回）", "③ 側振跳び（横振り→クロス×4）", "④ 返し跳び（跳ばずに左右×8＝16拍）", "⑤ 両足跳び（8回）→ ピタッ！"],
+        movesK: ["① りょうあし とび（8かい）", "② じゃんけん とび（16かい）", "③ そくしん とび（よこ→クロス×4）", "④ かえし とび（とばずに 16はく）", "⑤ りょうあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "ながれ", labelK: "ながれ", start: 4, end: 10 },
+          { labelR: "わざ1 じゃんけん", labelK: "わざ1 じゃんけん", start: 10, end: 18 },
+          { labelR: "わざ2 側振跳び", labelK: "わざ2 そくしん", start: 18, end: 26 },
+          { labelR: "わざ3 返し跳び", labelK: "わざ3 かえし", start: 26, end: 34 },
+          { labelR: "わざ4 決め", labelK: "わざ4 ピタッ", start: 34, end: 42 },
+          { labelR: "★通し練習(56拍)", labelK: "★とおし(56はく)", start: 42, end: 90 }
+        ]
+      },
+      {
+        id: "g3", grade: 3, stage: "adv", accent: "#D97706", soft: "#FFFBEB", hasSpecialHelp: true,
+        video: "../../media/videos/なわとび検定3級_解説動画/2026-12-12/なわとび検定3級_ゆっくりステップ解説.mp4",
+        titleR: "3級", titleK: "3きゅう", beatsR: "全64拍（上級）", beatsK: "ぜんぶで 64はく",
+        summaryR: "前半4技(32) → 二重跳び(8) → 駆け足(8) → 側振(8) → 駆け足(8)",
+        summaryK: "ぜんはん32 → にじゅう8 → かけあし8 → そくしん8 → かけ8",
+        tags: ["二重跳び 8回!", "テンポ切替", "側振跳び"],
+        tipR: "二重跳びは音がゆったりに変わるよ！ 太鼓の「ドン！」に合わせて真上に高く跳び、空中で手首を2回転。直後の駆け足8で呼吸を整えよう。",
+        tipK: "にじゅうとびは ゆったり「ドン！」に あわせて たかく 2かいてん！ あとの かけあし8で こきゅうを ととのえよう！",
+        movesR: ["① 駆け足(8) → ② 横振り(8)", "③ あや(8) → ④ 交差サイクル(8)", "⑤ 二重跳び（8回連続！）", "⑥ 駆け足跳び（8回・立て直し）", "⑦ 側振跳び（8拍）", "⑧ 駆け足跳び（8回）→ ピタッ！"],
+        movesK: ["① かけあし(8) → ② よこふり(8)", "③ あや(8) → ④ こうさサイクル(8)", "⑤ にじゅう とび（8かい！）", "⑥ かけあし（8かい・たてなおし）", "⑦ そくしん とび（8はく）", "⑧ かけあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "ながれ", labelK: "ながれ", start: 4, end: 10 },
+          { labelR: "わざ1 駆・横", labelK: "わざ1 かけ・よこ", start: 10, end: 18 },
+          { labelR: "わざ2 あや・交差", labelK: "わざ2 あや・こうさ", start: 18, end: 26 },
+          { labelR: "わざ3 二重跳び8", labelK: "わざ3 にじゅう", start: 26, end: 34 },
+          { labelR: "わざ4 駆→側振", labelK: "わざ4 そくしん", start: 34, end: 42 },
+          { labelR: "わざ5 決め", labelK: "わざ5 ピタッ", start: 42, end: 50 },
+          { labelR: "★通し練習(64拍)", labelK: "★とおし(64はく)", start: 50, end: 106 }
+        ]
+      },
+      {
+        id: "g2", grade: 2, stage: "adv", accent: "#4F46E5", soft: "#EEF2FF", hasSpecialHelp: true,
+        video: "../../media/videos/なわとび検定2級_解説動画/2026-12-12/なわとび検定2級_ゆっくりステップ解説.mp4",
+        titleR: "2級", titleK: "2きゅう", beatsR: "全64拍（上級）", beatsK: "ぜんぶで 64はく",
+        summaryR: "前半4技(32) → 二重(8) → 即 側振(8) → 返し駆け足(8) → 駆け足(8)",
+        summaryK: "ぜんはん32 → にじゅう8 → すぐそくしん → かえしかけあし → かけ8",
+        tags: ["二重→即 側振!", "返し駆け足跳び"],
+        tipR: "2級最大の関門は「二重跳び8回→駆け足なしですぐ側振跳び」！ 続く返し駆け足跳びは「手＝4級の返し、足＝ずっと駆け足」だよ！",
+        tipK: "にじゅう8から すぐ そくしん！ かえし かけあしは「て＝せなか＆ひらく、あし＝ずっと かけあし」だよ！",
+        movesR: ["① 駆け足(8) → ② 前振り(8)", "③ あや(8) → ④ 交差サイクル(8)", "⑤ 二重跳び（8回）", "⑥ 側振跳び（ノンストップ8拍！）", "⑦ 返し駆け足跳び（8拍）", "⑧ 駆け足跳び（8回）→ ピタッ！"],
+        movesK: ["① かけあし(8) → ② まえふり(8)", "③ あや(8) → ④ こうさサイクル(8)", "⑤ にじゅう とび（8かい）", "⑥ すぐ そくしん とび（8はく）", "⑦ かえし かけあし とび（8はく）", "⑧ かけあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "ながれ", labelK: "ながれ", start: 4, end: 10 },
+          { labelR: "わざ1 駆・前振", labelK: "わざ1 かけ・まえふり", start: 10, end: 18 },
+          { labelR: "わざ2 あや・交差", labelK: "わざ2 あや・こうさ", start: 18, end: 26 },
+          { labelR: "わざ3 二重→側振", labelK: "わざ3 にじゅう→そくしん", start: 26, end: 34 },
+          { labelR: "わざ4 返し駆け足", labelK: "わざ4 かえしかけあし", start: 34, end: 42 },
+          { labelR: "わざ5 決め", labelK: "わざ5 ピタッ", start: 42, end: 50 },
+          { labelR: "★通し練習(64拍)", labelK: "★とおし(64はく)", start: 50, end: 106 }
+        ]
+      },
+      {
+        id: "g1", grade: 1, stage: "adv", accent: "#B91C1C", soft: "#FEF2F2", hasSpecialHelp: true,
+        video: "../../media/videos/なわとび検定1級_解説動画/2026-12-09/なわとび検定1級_ゆっくりステップ解説.mp4",
+        titleR: "1級", titleK: "1きゅう", beatsR: "全72拍（最高峰👑）", beatsK: "ぜんぶで 72はく👑",
+        summaryR: "前半4技 → 二重(8)＋はやぶさ(8) → 駆け足 → 返し横振り → 駆け足",
+        summaryK: "ぜんはん → にじゅう8＋はやぶさ8 → かけ → かえしよこふり → かけ",
+        tags: ["16連続二重(はやぶさ!)", "返し横振り跳び"],
+        tipR: "山場は「二重8回→はやぶさ8回」の16連続！ 返し横振り跳びは「4級の返し（手）＋6級の片足横振り（足）」の合体ワザ。特訓動画も活用しよう！",
+        tipK: "にじゅう8→はやぶさ8 の 16れんぞく！ かえしよこふりは「て＝かえし、あし＝かたあしよこふり」の がったいだよ！",
+        movesR: ["① 駆け足(8) → ② 前振り(8)", "③ あや(8) → ④ 交差サイド(8)", "⑤ 二重跳び（8回）", "⑥ はやぶさ跳び（8回連続！）", "⑦ 駆け足(8) → ⑧ 返し横振り(8)", "⑨ 駆け足跳び（8回）→ ピタッ！"],
+        movesK: ["① かけあし(8) → ② まえふり(8)", "③ あや(8) → ④ こうさサイド(8)", "⑤ にじゅう とび（8かい）", "⑥ はやぶさ とび（8かい！）", "⑦ かけ(8) → ⑧ かえしよこふり(8)", "⑨ かけあし（8かい）→ ピタッ！"],
+        chapters: [
+          { labelR: "全体マップ", labelK: "ぜんたいマップ", start: 4, end: 9 },
+          { labelR: "わざ① 駆け足", labelK: "わざ① かけあし", start: 9, end: 17 },
+          { labelR: "わざ② 前振り", labelK: "わざ② まえふり", start: 17, end: 25 },
+          { labelR: "わざ③ あや", labelK: "わざ③ あや", start: 25, end: 33 },
+          { labelR: "わざ④ 交差サイド", labelK: "わざ④ こうさ", start: 33, end: 41 },
+          { labelR: "わざ⑤ 二重8", labelK: "わざ⑤ にじゅう", start: 41, end: 49 },
+          { labelR: "わざ⑥ はやぶさ8", labelK: "わざ⑥ はやぶさ", start: 49, end: 57 },
+          { labelR: "わざ⑦ 返し横振り", labelK: "わざ⑦ かえしよこ", start: 57, end: 67 },
+          { labelR: "★通し練習(72拍)", labelK: "★とおし(72はく)", start: 67, end: 87 }
+        ]
+      }
+    ];
+
+    const SPECIAL_COURSE = {
+      id: "special",
+      grade: 0,
+      accent: "#4F46E5",
+      soft: "#EEF2FF",
+      video: "../../media/videos/なわとび検定_難関技特訓動画/2026-12-12/側振跳び・返し横振り跳び_多角的ステップ特訓.mp4",
+      titleR: "難関技とっくん：側振跳び＆返し横振り跳び",
+      titleK: "なんかんわざ とっくん：そくしん＆かえしよこふり",
+      tipR: "「正面・真上・真横」の3方向から縄の軌道をチェック！ 側振は「跳ばずに横→深くクロス」、返し横振りは「跳ばない手さばき（4級）＋片足横振り（6級）」と分けて覚えると一気に上達するよ！",
+      tipK: "しょうめん・まうえ・まよこ の 3ほうこう で なわの みちを チェック！ まず「て だけ」おぼえてから あしを たすと かんたんだよ！",
+      movesR: [
+        "① 側振跳び：跳ばずに横で1周できた",
+        "② 側振跳び：おへその前で深くクロスして跳べた",
+        "③ 返し系：跳ばずに片手を背中へ回してパッと開けた",
+        "④ 返し横振り：手（返し）＋足（片足横振り）を合体できた！"
+      ],
+      movesK: [
+        "① そくしん：とばずに よこで 1しゅう できた",
+        "② そくしん：おへその まえで ふかく クロスできた",
+        "③ かえし：とばずに かたてを せなかへ まわして ひらけた",
+        "④ かえしよこふり：て と あし を がったい できた！"
+      ],
+      chapters: [
+        { labelR: "そくしん① 3視点解説", labelK: "そくしん① 3してん", start: 4, end: 16 },
+        { labelR: "そくしん② NG・OK比較", labelK: "そくしん② NG・OK", start: 16, end: 28 },
+        { labelR: "そくしん③ 4段階練習", labelK: "そくしん③ 4だんかい", start: 28, end: 44 },
+        { labelR: "かえし① たしざんの秘密", labelK: "かえし① ひみつ", start: 44, end: 52 },
+        { labelR: "かえし② 3視点 超スロー", labelK: "かえし② 3してん", start: 52, end: 72 },
+        { labelR: "かえし③ NG・OK比較", labelK: "かえし③ NG・OK", start: 72, end: 84 },
+        { labelR: "かえし④ 分解→合体練習", labelK: "かえし④ とっくん", start: 84, end: 104 }
+      ]
+    };
+
+    // =========================================================================
+    // アプリ状態管理
+    // =========================================================================
+    const defaultState = {
+      langMode: "ruby",   // "ruby" | "kana"
+      soundOn: true,
+      passed: {},         // { g10: true, ... }
+      practiceCount: {},  // { g10: 3, ... }
+      moveChecks: {}      // { "g10_0": true, ... }
+    };
+
+    let appState = loadState();
+    let currentCourse = null;
+    let activeChapterIdx = -1;
+    let repeatOn = false;
+    let currentSpeed = 1.0;
+
+    function loadState() {
+      try {
+        const raw = safeStorage.get(STORAGE_KEY);
+        if (!raw) return JSON.parse(JSON.stringify(defaultState));
+        return Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+      } catch (e) {
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+    }
+
+    function saveState() {
+      safeStorage.set(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    // 控えめなWeb Audio効果音（外部ファイル不要）
+    let audioCtx = null;
+    function playBeep(notes, step = 0.07, gainVal = 0.08) {
+      if (!appState.soundOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime;
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(freq, now + idx * step);
+          g.gain.setValueAtTime(0.001, now + idx * step);
+          g.gain.exponentialRampToValueAtTime(gainVal, now + idx * step + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.001, now + idx * step + 0.22);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(now + idx * step);
+          osc.stop(now + idx * step + 0.25);
+        });
+      } catch (e) { /* 音声ブロック時は無音で継続 */ }
+    }
+
+    // 合格時の小さな紙ふぶきアニメーション
+    function launchConfetti() {
+      const layer = document.getElementById("confettiLayer");
+      layer.innerHTML = "";
+      const colors = ["#4F7CFF", "#FFB547", "#2EBD85", "#FF6B6B", "#8B5CF6", "#FDE047"];
+      for (let i = 0; i < 34; i++) {
+        const p = document.createElement("div");
+        p.className = "confetti-piece";
+        p.style.left = Math.random() * 100 + "vw";
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.25) + "s";
+        p.style.width = (8 + Math.random() * 8) + "px";
+        p.style.height = (8 + Math.random() * 8) + "px";
+        layer.appendChild(p);
+      }
+      setTimeout(() => { layer.innerHTML = ""; }, 1500);
+    }
+
+    function fmtSec(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return m + ":" + (s < 10 ? "0" + s : s);
+    }
+
+    // =========================================================================
+    // トップ画面（全10級マップ）描画
+    // =========================================================================
+    function renderHome() {
+      const isKana = appState.langMode === "kana";
+      document.body.classList.toggle("mode-kana", isKana);
+
+      // ヘッダー・見出しの表記切替
+      document.getElementById("headerTitle").innerHTML = isKana
+        ? "なわとび けんてい ポータル"
+        : 'なわとび<ruby>検定<rt>けんてい</rt></ruby> ポータル';
+      document.getElementById("headerSub").textContent = isKana
+        ? "10きゅう〜1きゅう ゆっくり かいせつ＆とっくん"
+        : "10級〜1級 ゆっくりステップ解説＆とっくん道場";
+      document.getElementById("progressTitle").innerHTML = isKana
+        ? "きみの ごうかく スタンプ"
+        : 'きみの <ruby>合格<rt>ごうかく</rt></ruby>スタンプ';
+      document.getElementById("specialBadge").textContent = isKana
+        ? "★ 3ほうこう じっくり かいせつ！"
+        : "★ 3視点 じっくり解説！";
+      document.getElementById("specialTitle").innerHTML = isKana
+        ? "「そくしん とび」＆「かえし よこふり」とっくん動画"
+        : '「<ruby>側振跳<rt>そくしんと</rt></ruby>び」＆「<ruby>返<rt>かえ</rt></ruby>し<ruby>横振<rt>よこふ</rt></ruby>り<ruby>跳<rt>と</rt></ruby>び」とっくん動画';
+      document.getElementById("specialDesc").textContent = isKana
+        ? "しょうめん・まうえ・まよこ の 3ほうこう＋NG・OK ひかく＋て だけ→あし だけ→がったい！"
+        : "正面・真上・真横の3方向＋NG/OK比較＋手だけ→足だけ→合体でわかりやすく分解！";
+      document.getElementById("stageHeadBeg").innerHTML = isKana
+        ? '<span>● しょきゅう（10きゅう〜7きゅう）：りょうあし ベース</span><span class="stage-note">まずは 10きゅう から！</span>'
+        : '<span>● <ruby>初級<rt>しょきゅう</rt></ruby>（10<ruby>級<rt>きゅう</rt></ruby>〜7<ruby>級<rt>きゅう</rt></ruby>）：<ruby>両足跳<rt>りょうあしと</rt></ruby>びベース</span><span class="stage-note">まずは10級からチャレンジ！</span>';
+      document.getElementById("stageHeadMid").innerHTML = isKana
+        ? '<span>▲ ちゅうきゅう（6きゅう〜4きゅう）：かけあし＆てさばき</span><span class="stage-note">サイクル＆そくしん・かえし！</span>'
+        : '<span>▲ <ruby>中級<rt>ちゅうきゅう</rt></ruby>（6<ruby>級<rt>きゅう</rt></ruby>〜4<ruby>級<rt>きゅう</rt></ruby>）：<ruby>駆<rt>か</rt></ruby>け<ruby>足<rt>あし</rt></ruby>＆<ruby>手<rt>て</rt></ruby>さばき</span><span class="stage-note">あや・交差サイクル＆側振・返し！</span>';
+      document.getElementById("stageHeadAdv").innerHTML = isKana
+        ? '<span>★ じょうきゅう（3きゅう〜1きゅう）：にじゅうとび＆ふくごう</span><span class="stage-note">にじゅうとび・はやぶさ！</span>'
+        : '<span>★ <ruby>上級<rt>じょうきゅう</rt></ruby>（3<ruby>級<rt>きゅう</rt></ruby>〜1<ruby>級<rt>きゅう</rt></ruby>）：<ruby>二重跳<rt>にじゅうと</rt></ruby>び＆<ruby>複合技<rt>ふくごうわざ</rt></ruby></span><span class="stage-note">二重跳び・はやぶさ・返し横振り！</span>';
+      document.getElementById("printLinksTitle").innerHTML = isKana
+        ? "🖨️ いんさつして つかえる プリント（ポスター・けんていカード）"
+        : '🖨️ <ruby>印刷<rt>いんさつ</rt></ruby>して つかえる プリント（ポスター・検定カード）';
+
+      // 進捗計算
+      const passedCount = COURSES.filter((c) => appState.passed[c.id]).length;
+      const totalPractice = Object.values(appState.practiceCount).reduce((a, b) => a + (b || 0), 0);
+      document.getElementById("stampScore").textContent = passedCount + " / 10 " + (isKana ? "きゅう" : "級");
+      document.getElementById("progressFill").style.width = (passedCount * 10) + "%";
+      document.getElementById("totalPracticeText").textContent = (isKana ? "ぜんぶの れんしゅう：" : "合計れんしゅう回数：") + totalPractice + (isKana ? " かい" : " 回");
+
+      // 各ステージへカード配置
+      const grids = { beg: document.getElementById("gridBeg"), mid: document.getElementById("gridMid"), adv: document.getElementById("gridAdv") };
+      Object.values(grids).forEach((el) => { el.innerHTML = ""; });
+
+      COURSES.forEach((c) => {
+        const isPassed = !!appState.passed[c.id];
+        const pCount = appState.practiceCount[c.id] || 0;
+        const statusLabel = isPassed
+          ? (isKana ? "★ ごうかく！" : "★ 合格！")
+          : pCount > 0
+            ? (isKana ? "🔥 れんしゅう中" : "🔥 練習中")
+            : (isKana ? "▶ みる" : "▶ 挑戦");
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "grade-card";
+        btn.style.setProperty("--g-accent", c.accent);
+        btn.style.setProperty("--g-soft", c.soft);
+        btn.innerHTML = `
+          <div class="grade-card-head">
+            <span class="grade-label">${isKana ? c.titleK : c.titleR}</span>
+            <span class="grade-status ${isPassed ? "is-passed" : ""}">${statusLabel}</span>
+          </div>
+          <div class="grade-card-body">
+            <p class="grade-summary">${isKana ? c.summaryK : c.summaryR}</p>
+            <div class="grade-new-tags">${c.tags.map((t) => `<span class="mini-tag">${t}</span>`).join("")}</div>
+            <div class="grade-foot">
+              <span>${isKana ? c.beatsK : c.beatsR}</span>
+              <span>🔥 ${pCount}${isKana ? "かい" : "回"}</span>
+            </div>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          playBeep([659.25, 880], 0.05, 0.06);
+          openCourse(c);
+        });
+        grids[c.stage].appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 練習画面（動画プレイヤー＆マイ記録）制御
+    // =========================================================================
+    const videoEl = document.getElementById("videoPlayer");
+    const fallbackEl = document.getElementById("videoFallback");
+
+    function openCourse(course) {
+      currentCourse = course;
+      activeChapterIdx = -1;
+      repeatOn = false;
+      updateRepeatUI();
+
+      document.getElementById("viewHome").classList.add("view-hidden");
+      document.getElementById("viewPractice").classList.remove("view-hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+
+      renderPractice();
+
+      // 動画ソースをロード
+      fallbackEl.classList.add("view-hidden");
+      videoEl.src = course.video;
+      videoEl.playbackRate = currentSpeed;
+      videoEl.load();
+    }
+
+    function renderPractice() {
+      if (!currentCourse) return;
+      const c = currentCourse;
+      const isKana = appState.langMode === "kana";
+      const card = document.getElementById("playerCard");
+      card.style.setProperty("--g-accent", c.accent);
+
+      document.getElementById("practiceTitle").textContent = c.id === "special"
+        ? (isKana ? c.titleK : c.titleR)
+        : (isKana ? "なわとびけんてい " + c.titleK : "なわとび検定 " + c.titleR + " ゆっくりステップ解説");
+
+      // 前後の級ボタン表示制御
+      const idx = COURSES.findIndex((item) => item.id === c.id);
+      const btnPrev = document.getElementById("btnPrevGrade");
+      const btnNext = document.getElementById("btnNextGrade");
+      if (idx === -1) {
+        btnPrev.classList.add("view-hidden");
+        btnNext.classList.add("view-hidden");
+      } else {
+        btnPrev.classList.remove("view-hidden");
+        btnNext.classList.remove("view-hidden");
+        btnPrev.disabled = idx === 0;
+        btnNext.disabled = idx === COURSES.length - 1;
+        btnPrev.style.opacity = idx === 0 ? "0.45" : "1";
+        btnNext.style.opacity = idx === COURSES.length - 1 ? "0.45" : "1";
+        btnPrev.textContent = idx > 0 ? "← " + (isKana ? COURSES[idx - 1].titleK : COURSES[idx - 1].titleR) : "← さいしょ";
+        btnNext.textContent = idx < COURSES.length - 1 ? (isKana ? COURSES[idx + 1].titleK : COURSES[idx + 1].titleR) + " →" : "さいこうほう →";
+      }
+
+      // コツ＆特訓ショートカット
+      document.getElementById("practiceTip").textContent = isKana ? c.tipK : c.tipR;
+      document.getElementById("specialShortcutWrap").classList.toggle("view-hidden", !c.hasSpecialHelp);
+
+      // チャプターボタン一覧
+      const chList = document.getElementById("chapterList");
+      chList.innerHTML = "";
+      c.chapters.forEach((ch, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "chapter-btn" + (i === activeChapterIdx ? " is-current" : "");
+        b.innerHTML = `<span>${isKana ? ch.labelK : ch.labelR}</span><span class="chapter-time">${fmtSec(ch.start)}</span>`;
+        b.addEventListener("click", () => {
+          activeChapterIdx = i;
+          videoEl.currentTime = ch.start;
+          videoEl.playbackRate = currentSpeed;
+          videoEl.play().catch(() => {});
+          playBeep([783.99], 0.04, 0.05);
+          renderChapterHighlights();
+        });
+        chList.appendChild(b);
+      });
+
+      // 技チェックリスト
+      const mList = document.getElementById("moveCheckList");
+      mList.innerHTML = "";
+      const moves = isKana ? c.movesK : c.movesR;
+      moves.forEach((txt, i) => {
+        const key = c.id + "_" + i;
+        const checked = !!appState.moveChecks[key];
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        label.className = "move-check-item" + (checked ? " is-done" : "");
+        label.innerHTML = `<input type="checkbox" ${checked ? "checked" : ""}><span>${txt}</span>`;
+        label.querySelector("input").addEventListener("change", (ev) => {
+          appState.moveChecks[key] = ev.target.checked;
+          saveState();
+          label.classList.toggle("is-done", ev.target.checked);
+          if (ev.target.checked) playBeep([659.25, 987.77], 0.05, 0.06);
+        });
+        li.appendChild(label);
+        mList.appendChild(li);
+      });
+
+      renderStampPanel();
+    }
+
+    function renderChapterHighlights() {
+      const btns = document.querySelectorAll("#chapterList .chapter-btn");
+      btns.forEach((b, i) => b.classList.toggle("is-current", i === activeChapterIdx));
+      updateRepeatUI();
+    }
+
+    function renderStampPanel() {
+      if (!currentCourse) return;
+      const c = currentCourse;
+      const isKana = appState.langMode === "kana";
+      const isPassed = !!appState.passed[c.id];
+      const count = appState.practiceCount[c.id] || 0;
+      const disp = document.getElementById("stampDisplay");
+      disp.classList.toggle("is-passed", isPassed);
+      disp.textContent = isPassed
+        ? (isKana ? `🎉 ごうかく スタンプ ゲット！（れんしゅう：${count}かい）` : `🎉 合格スタンプ獲得！（練習：${count}回）`)
+        : (isKana ? `🔥 チャレンジちゅう！（れんしゅう：${count}かい）` : `🔥 チャレンジ中！（練習：${count}回）`);
+
+      const btnPass = document.getElementById("btnTogglePass");
+      btnPass.textContent = isPassed
+        ? (isKana ? "✓ ごうかく ずみ（とりけす）" : "✓ 合格ずみ（取り消す）")
+        : (isKana ? "★ ごうかくスタンプ！" : "★ 合格スタンプを押す！");
+    }
+
+    function updateRepeatUI() {
+      const btn = document.getElementById("btnRepeat");
+      btn.classList.toggle("is-active", repeatOn);
+      btn.textContent = "🔁 この技くりかえし：" + (repeatOn ? "ON" : "OFF");
+      const status = document.getElementById("repeatStatusText");
+      if (repeatOn && currentCourse && activeChapterIdx >= 0) {
+        const ch = currentCourse.chapters[activeChapterIdx];
+        status.textContent = `🔁 「${appState.langMode === "kana" ? ch.labelK : ch.labelR}」をくりかえし再生中`;
+      } else if (repeatOn) {
+        status.textContent = "🔁 くりかえしたいチャプターを選んでね";
+      } else {
+        status.textContent = "";
+      }
+    }
+
+    // 動画イベント連携（チャプター自動追従・区間リピート・エラー時フォールバック）
+    videoEl.addEventListener("play", () => {
+      document.getElementById("btnPlayPause").textContent = "⏸ いちじていし";
+    });
+    videoEl.addEventListener("pause", () => {
+      document.getElementById("btnPlayPause").textContent = "▶ さいせい";
+    });
+    videoEl.addEventListener("error", () => {
+      fallbackEl.classList.remove("view-hidden");
+    });
+    videoEl.addEventListener("loadeddata", () => {
+      fallbackEl.classList.add("view-hidden");
+      videoEl.playbackRate = currentSpeed;
+    });
+    videoEl.addEventListener("timeupdate", () => {
+      if (!currentCourse) return;
+      const t = videoEl.currentTime;
+      if (repeatOn && activeChapterIdx >= 0) {
+        const ch = currentCourse.chapters[activeChapterIdx];
+        if (t >= ch.end - 0.12) {
+          videoEl.currentTime = ch.start;
+          return;
+        }
+      }
+      // 現在位置のチャプターを自動ハイライト
+      const found = currentCourse.chapters.findIndex((ch) => t >= ch.start && t < ch.end);
+      if (found !== -1 && found !== activeChapterIdx && !repeatOn) {
+        activeChapterIdx = found;
+        renderChapterHighlights();
+      }
+    });
+
+    // =========================================================================
+    // UIイベント登録
+    // =========================================================================
+    function goHome() {
+      videoEl.pause();
+      document.body.classList.remove("big-screen");
+      document.getElementById("btnBigScreen").classList.remove("is-active");
+      document.getElementById("viewPractice").classList.add("view-hidden");
+      document.getElementById("viewHome").classList.remove("view-hidden");
+      renderHome();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    document.getElementById("brandHome").addEventListener("click", goHome);
+    document.getElementById("btnBackHome").addEventListener("click", goHome);
+
+    document.getElementById("btnOpenSpecial").addEventListener("click", () => {
+      playBeep([523.25, 783.99, 1046.5], 0.05, 0.07);
+      openCourse(SPECIAL_COURSE);
+    });
+    document.getElementById("btnJumpSpecialFromGrade").addEventListener("click", () => {
+      playBeep([523.25, 783.99, 1046.5], 0.05, 0.07);
+      openCourse(SPECIAL_COURSE);
+    });
+
+    document.getElementById("btnPrevGrade").addEventListener("click", () => {
+      if (!currentCourse) return;
+      const idx = COURSES.findIndex((c) => c.id === currentCourse.id);
+      if (idx > 0) openCourse(COURSES[idx - 1]);
+    });
+    document.getElementById("btnNextGrade").addEventListener("click", () => {
+      if (!currentCourse) return;
+      const idx = COURSES.findIndex((c) => c.id === currentCourse.id);
+      if (idx >= 0 && idx < COURSES.length - 1) openCourse(COURSES[idx + 1]);
+    });
+
+    document.getElementById("btnPlayPause").addEventListener("click", () => {
+      if (videoEl.paused) videoEl.play().catch(() => {});
+      else videoEl.pause();
+    });
+    document.getElementById("btnBack5").addEventListener("click", () => {
+      videoEl.currentTime = Math.max(0, videoEl.currentTime - 5);
+    });
+    document.getElementById("btnRepeat").addEventListener("click", () => {
+      repeatOn = !repeatOn;
+      if (repeatOn && activeChapterIdx < 0 && currentCourse && currentCourse.chapters.length > 0) {
+        activeChapterIdx = 0;
+        videoEl.currentTime = currentCourse.chapters[0].start;
+      }
+      renderChapterHighlights();
+    });
+
+    document.querySelectorAll("[data-speed]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        currentSpeed = parseFloat(btn.getAttribute("data-speed")) || 1.0;
+        videoEl.playbackRate = currentSpeed;
+        document.querySelectorAll("[data-speed]").forEach((b) => b.classList.toggle("is-active", b === btn));
+        playBeep([880], 0.04, 0.05);
+      });
+    });
+
+    document.getElementById("btnBigScreen").addEventListener("click", () => {
+      const isBig = document.body.classList.toggle("big-screen");
+      const btn = document.getElementById("btnBigScreen");
+      btn.classList.toggle("is-active", isBig);
+      btn.textContent = isBig ? "🖥️ もとの おおきさに もどす" : "🖥️ おおきく みる";
+    });
+
+    document.getElementById("btnAddPractice").addEventListener("click", () => {
+      if (!currentCourse) return;
+      appState.practiceCount[currentCourse.id] = (appState.practiceCount[currentCourse.id] || 0) + 1;
+      saveState();
+      playBeep([587.33, 880], 0.05, 0.07);
+      renderStampPanel();
+    });
+
+    document.getElementById("btnTogglePass").addEventListener("click", () => {
+      if (!currentCourse) return;
+      const nextVal = !appState.passed[currentCourse.id];
+      appState.passed[currentCourse.id] = nextVal;
+      saveState();
+      if (nextVal) {
+        playBeep([523.25, 659.25, 783.99, 1046.5], 0.06, 0.09);
+        launchConfetti();
+      }
+      renderStampPanel();
+    });
+
+    document.getElementById("btnModeRuby").addEventListener("click", () => {
+      appState.langMode = "ruby";
+      saveState();
+      syncHeaderButtons();
+      renderHome();
+      renderPractice();
+    });
+    document.getElementById("btnModeKana").addEventListener("click", () => {
+      appState.langMode = "kana";
+      saveState();
+      syncHeaderButtons();
+      renderHome();
+      renderPractice();
+    });
+    document.getElementById("btnSound").addEventListener("click", () => {
+      appState.soundOn = !appState.soundOn;
+      saveState();
+      syncHeaderButtons();
+      if (appState.soundOn) playBeep([880], 0.04, 0.06);
+    });
+
+    document.getElementById("btnReset").addEventListener("click", () => {
+      if (!window.confirm("このたんまつの 合格スタンプと れんしゅうきろくを すべて リセットしますか？")) return;
+      appState.passed = {};
+      appState.practiceCount = {};
+      appState.moveChecks = {};
+      saveState();
+      renderHome();
+    });
+
+    // 手元MP4読み込みフォールバック
+    document.getElementById("manualVideoInput").addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const objUrl = URL.createObjectURL(file);
+      fallbackEl.classList.add("view-hidden");
+      videoEl.src = objUrl;
+      videoEl.playbackRate = currentSpeed;
+      videoEl.play().catch(() => {});
+    });
+
+    function syncHeaderButtons() {
+      document.getElementById("btnModeRuby").classList.toggle("is-active", appState.langMode === "ruby");
+      document.getElementById("btnModeKana").classList.toggle("is-active", appState.langMode === "kana");
+      const btnSound = document.getElementById("btnSound");
+      btnSound.classList.toggle("is-active", appState.soundOn);
+      btnSound.textContent = appState.soundOn ? "🔊 音 ON" : "🔇 音 OFF";
+    }
+
+    // 初期表示
+    syncHeaderButtons();
+    renderHome();
+  </script>
+</body>
+</html>
