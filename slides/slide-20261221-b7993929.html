@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>保護者のための「AIデビュー講座」：家事・育児・家計がラクになる使い方</title>
+  <style>
+    :root {
+      --color-primary: #1F9D6D;
+      --color-primary-dark: #115E41;
+      --color-primary-soft: #E9F9F1;
+      --color-accent: #F59E0B;
+      --color-accent-light: #FCD34D;
+      --color-accent-soft: #FFF8E6;
+      --color-blue: #2563EB;
+      --color-blue-soft: #EFF6FF;
+      --color-purple: #7C3AED;
+      --color-purple-soft: #F5F3FF;
+      --color-bg: #F6FAF7;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #D2E6DB;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: var(--font-base); color: var(--color-text); background: #0F231B; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .presentation-viewport { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 20% 20%, #194433 0%, #0D1E17 100%); }
+    .stage { position: relative; width: var(--slide-width); height: var(--slide-height); transform-origin: center center; flex-shrink: 0; }
+    .slide { position: absolute; inset: 0; width: var(--slide-width); height: var(--slide-height); background: var(--color-bg); padding: 26px 46px 20px; display: none; flex-direction: column; justify-content: space-between; border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42); overflow: hidden; }
+    .slide.active { display: flex; }
+
+    .slide-header { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 2px solid var(--color-border); flex-shrink: 0; }
+    .section-pill { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 14px; border-radius: 999px; background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 13px; font-weight: 800; }
+    .section-pill.orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .section-pill.blue { background: var(--color-blue-soft); color: #1D4ED8; }
+    .section-pill.purple { background: var(--color-purple-soft); color: #5B21B6; }
+    .slide-title { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 800; color: var(--color-primary-dark); }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; padding: 8px 0; }
+    .slide-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--color-text-sub); border-top: 1px solid var(--color-border); padding-top: 8px; flex-shrink: 0; }
+    .page-number { font-weight: 700; color: var(--color-primary-dark); background: var(--color-surface); border: 1px solid var(--color-border); padding: 2px 12px; border-radius: 999px; }
+
+    .card { background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: 16px; padding: 15px 19px; box-shadow: 0 4px 14px rgba(17, 94, 65, 0.06); display: flex; flex-direction: column; gap: 8px; }
+    .card-title { margin: 0; font-size: 17.5px; font-weight: 800; color: var(--color-primary-dark); line-height: 1.34; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+    .prompt-box { background: #F4FBF7; border: 1.5px dashed #74C69D; border-radius: 12px; padding: 10px 13px; font-size: 13.5px; line-height: 1.5; color: #115E41; font-weight: 600; }
+    .prompt-box.orange { background: #FFFBF0; border-color: #FCD34D; color: #92400E; }
+    .prompt-box.blue { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; }
+    .prompt-box.purple { background: #FAF5FF; border-color: #C4B5FD; color: #5B21B6; }
+
+    .copy-btn { appearance: none; border: none; background: var(--color-primary); color: #FFFFFF; font-family: var(--font-base); font-size: 12px; font-weight: 800; padding: 4px 11px; border-radius: 999px; cursor: pointer; align-self: flex-end; }
+    .copy-btn:hover { background: var(--color-primary-dark); }
+
+    .key-banner { display: flex; align-items: center; gap: 14px; background: linear-gradient(90deg, #E9F9F1 0%, #FFF8E6 100%); border: 2px solid var(--color-primary); border-radius: 14px; padding: 10px 18px; font-size: 14.8px; font-weight: 700; color: var(--color-primary-dark); line-height: 1.46; flex-shrink: 0; }
+    .key-banner.forest { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+    .banner-badge { padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 12.5px; font-weight: 800; flex-shrink: 0; }
+
+    .slide-cover { background: linear-gradient(135deg, #0E4D35 0%, #1F9D6D 55%, #0284C7 100%); color: #FFFFFF; padding: 36px 50px 22px; }
+    .slide-cover .slide-footer { border-top-color: rgba(255, 255, 255, 0.25); color: rgba(255, 255, 255, 0.9); }
+
+    .controls-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(14, 38, 28, 0.92); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; color: #FFFFFF; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .ctrl-btn { appearance: none; border: none; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; font-family: var(--font-base); font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1F2937; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: min(880px, 92vw); max-height: 28vh; overflow-y: auto; z-index: 95; background: rgba(14, 38, 28, 0.96); color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 14px 20px; display: none; }
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.68; color: #ECFDF5; }
+
+    .overview-modal { position: fixed; inset: 0; z-index: 150; background: rgba(11, 30, 22, 0.92); backdrop-filter: blur(8px); display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto; }
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF0; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .copy-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <section class="slide slide-cover active" data-title="表紙：保護者のための「AIデビュー講座」" data-notes="今日は『AIってなんだか難しそう…』と感じている保護者の方に向けて、毎日の家事・育児・家計がちょっとラクになる超実践的な使い方をご紹介します。実は親自身がAIを使い慣れると、お子さんへの声かけも驚くほど具体的で安心できるものに変わります！">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); font-size: 14px; font-weight: 800; margin-bottom: 16px;">
+              ✨ 【保護者向け】はじめての生成AIシリーズ ①
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 36px; line-height: 1.28; font-weight: 900;">
+              保護者のための<br>
+              <span style="color: #FDE68A;">「AIデビュー講座」</span><br>
+              家事・育児・家計がラクになる
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 17px; line-height: 1.58; color: rgba(255,255,255,0.95); font-weight: 600;">
+              献立づくり・学校プリントの要約・家計整理・子どもの質問対応まで。<br>
+              <strong>そのままコピーして使える</strong>頼み方を集めました！
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.58;">
+              <div>💡 <strong>親が使うメリット</strong>：時短になるだけでなく、子どもに「具体的な使い方のコツ」を伝えられる</div>
+              <div>🔒 <strong>安全の鉄則</strong>：名前・住所・口座番号・子どもの顔写真は入れない</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.24); display: flex; flex-direction: column; gap: 9px;">
+            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              ☕ 今日から使えるメニュー（全7枚）
+            </div>
+            <div style="background: #FFF8E6; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #9A4E00;">01. 献立づくり＆買い物リストの時短術</strong></div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #115E41;">02. 長い「学校プリント」を3行で要約！</strong></div>
+            <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #1D4ED8;">03. 家計の見直し・固定費チェックの相談相手</strong></div>
+            <div style="background: #FAF5FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #5B21B6;">04. 子どもの「なんで？」にすぐ答えるコツ</strong></div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #115E41;">05〜06. 安全に使うルール ＆ 最初の一歩</strong></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 保護者のための「AIデビュー講座」</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="01：献立づくり＆買い物リストの時短術" data-notes="毎日の『今日のごはん何にしよう…』という名もなき家事をAIに手伝ってもらうだけでも大きな時短になります。食材・調理時間・家族の好みを伝えるだけで、1週間分の献立と買い物リストを10秒で作ってくれます。">
+        <header class="slide-header">
+          <span class="section-pill orange">01 ｜ 家事がラクになる ①</span>
+          <h2 class="slide-title">🍳 毎日の「ごはん何にしよう？」を10秒で解決！献立＆買い物リスト</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">💬 冷蔵庫の余りもので夕食プラン</h3>
+              <div class="prompt-box orange" id="d1">冷蔵庫に「鶏もも肉、キャベツ、にんじん、卵」があります。
+小学生の子どもが喜ぶ夕食レシピを2つ提案してください。
+条件：15分で作れて、特別な調味料はいらないもの。</div>
+              <button type="button" class="copy-btn" data-copy-target="d1">📋 コピーする</button>
+              <div class="prompt-box" style="font-size: 13px;">💡 「もう少しヘルシーにして」「お弁当のおかずにもなるようにして」と会話で微調整できます！</div>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">🛒 1週間分の献立＋売り場別買い物リスト</h3>
+              <div class="prompt-box" id="d2">大人2人・子ども2人分の「平日5日間の夕食献立」を作って、必要な食材を「野菜・肉魚・乳製品・その他」の売り場別リストにまとめてください。
+予算の目安は5日間で6,000円程度、苦手な食材はピーマンです。</div>
+              <button type="button" class="copy-btn" data-copy-target="d2">📋 コピーする</button>
+              <div class="prompt-box blue" style="font-size: 13px;">アレルギーがある場合は<strong>必ず「〇〇を使わないで」と明記</strong>し、最終確認は保護者の目で！</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 献立づくり＆買い物リスト時短術</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="02：長い「学校プリント」を3行で要約＆持ち物チェック" data-notes="忙しい夕方に届く長いおたよりや案内文も、個人情報を隠した状態で『持ち物と締切だけ箇条書きにして』と頼むと一瞬で整理できます。ただし、児童名やクラス番号・先生の名前などは入力せず（または塗りつぶして）使いましょう。">
+        <header class="slide-header">
+          <span class="section-pill">02 ｜ 家事・育児がラクになる ②</span>
+          <h2 class="slide-title">📄 長い「学校・地域のお知らせ」を3行要約＆持ち物リスト化！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">💬 お知らせ要約プロンプト</h3>
+              <div class="prompt-box" id="d3">次の文章を読んで、忙しい親向けにわかりやすく整理してください。
+1. ひとことで言うと何の連絡か（3行以内）
+2. 提出物・締切日・金額
+3. 当日の持ち物チェックリスト
+
+（ここに個人情報を消した本文を貼り付け）</div>
+              <button type="button" class="copy-btn" data-copy-target="d3">📋 コピーする</button>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">🔒 プリントをAIに入れる前の安全確認</h3>
+              <div class="prompt-box orange" style="font-size: 14px; line-height: 1.65;">
+                <strong>必ず消す・隠す情報</strong><br>
+                ・子どものフルネーム、クラス、出席番号<br>
+                ・学校名、住所、連絡先の電話番号<br>
+                ・保護者や先生の名前、顔写真
+              </div>
+              <div class="prompt-box blue" style="font-size: 13.4px;">📌 日付・金額・締切は、必ず<strong>元のプリントでも自分の目でダブルチェック</strong>しましょう！</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 学校プリント・案内の要約活用</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="03：家計の整理・固定費チェックの相談相手" data-notes="AIは『お金の一般知識の整理』が得意です。銀行口座番号や正確な個人情報は絶対に入れず、『スマホ代とサブスクを見直すときのチェックリストを作って』といった形で相談すると、無理のない節約アイデアが手に入ります。">
+        <header class="slide-header">
+          <span class="section-pill blue">03 ｜ 家計がラクになる ③</span>
+          <h2 class="slide-title">💰 家計の整理・固定費見直しの「壁打ち相手」として使う</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <h3 class="card-title" style="color: #1D4ED8;">💬 固定費・サブスク整理プロンプト</h3>
+              <div class="prompt-box blue" id="d4">子育て世帯が「我慢しすぎずに」毎月の固定費を減らすためのチェックリストを5つ作ってください。
+特に「スマホ代・サブスク・電気代」について、見直す順番と目安のポイントをわかりやすく教えて。</div>
+              <button type="button" class="copy-btn" data-copy-target="d4">📋 コピーする</button>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">📊 ざっくり予算分けの相談</h3>
+              <div class="prompt-box" id="d5">手取り月収のざっくり割合から、家計が安定しやすい「食費・日用品・教育費・貯金」の目安バランスを教えてください。
+※金額は一般的な例でシミュレーションしてください。</div>
+              <button type="button" class="copy-btn" data-copy-target="d5">📋 コピーする</button>
+              <div class="prompt-box orange" style="font-size: 13px;">⚠️ 口座番号・カード番号・正確な残高は入力NG。投資や税金の最終判断は専門家・公式情報で。</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 家計の整理・固定費チェック活用</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="04：子どもの「なんで？」にすぐ答える育児サポート" data-notes="『なんで空は青いの？』『どうして勉強しないといけないの？』といった子どもの素朴な疑問に、学年ぴったりに噛み砕いて説明してもらう使い方はとても便利です。さらに『親がAIを上手に使う姿』を見せること自体が、最高の情報教育になります。">
+        <header class="slide-header">
+          <span class="section-pill purple">04 ｜ 育児がラクになる ④</span>
+          <h2 class="slide-title">🤔 子どもの「なんで？」にすぐ答える！学年別かみくだき解説</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-purple);">
+              <h3 class="card-title" style="color: #5B21B6;">💬 難しい質問をやさしく言い換え</h3>
+              <div class="prompt-box purple" id="d6">「どうして空は青いの？」という質問を、小学1年生がイメージしやすいように、身近なたとえを使って3行でやさしく説明してください。最後に「ためしたくなるクイズ」も1つ付けて。</div>
+              <button type="button" class="copy-btn" data-copy-target="d6">📋 コピーする</button>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">✉️ ちょっと言いにくい連絡文の下書き</h3>
+              <div class="prompt-box" id="d7">学校の先生へ、子どもの体調の心配ごとをていねいに相談する連絡帳の文章を、短くやわらかい表現で作ってください。長すぎない3〜4文にしてください。</div>
+              <button type="button" class="copy-btn" data-copy-target="d7">📋 コピーする</button>
+              <div class="prompt-box orange" style="font-size: 13px;">💡 下書きを作ったあとは、<strong>自分の言葉に少し直して送る</strong>と気持ちがしっかり伝わります！</div>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">ここがいい！</span>
+            <span>親自身が「AIって便利だけど、最後は自分で確認が必要だね」と実感していると、<strong>子どもへの声かけに説得力</strong>が生まれます。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 育児・子どもの質問へのサポート活用</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="05：保護者が最初に覚えておきたい「安全の3ルール」" data-notes="大人でもうっかりやりがちなのが、個人情報の入力と『答えをそのまま信じてしまうこと』です。この3つだけ覚えておけば、無料で安心してAIを使い始められます。">
+        <header class="slide-header">
+          <span class="section-pill">05 ｜ はじめる前の安心チェック</span>
+          <h2 class="slide-title">大人が使うときも大切！AIの「安全 3ルール」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 36px; text-align: center;">🔒</div>
+              <h3 class="card-title" style="text-align: center;">① 個人情報は入れない</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">家族の本名・住所・学校名・口座番号・顔写真・健康診断書などは入力せず、ぼかした言葉で相談しましょう。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 36px; text-align: center;">👀</div>
+              <h3 class="card-title" style="text-align: center; color: #9A4E00;">② 医療・お金・日付は裏取り</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">AIはまれに古い情報や間違いを自信満々に返します。病院・アレルギー・法律・締切日は必ず公式や専門家で確認！</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 36px; text-align: center;">🗣️</div>
+              <h3 class="card-title" style="text-align: center; color: #1D4ED8;">③ 人と話すみたいに頼み直す</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">1回で完璧な答えが出なくても大丈夫。「もっと短く」「箇条書きで」「小学生向けに」と一言足すだけで劇的に変わります。</p>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 安全に使うための3ルール</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="06：まとめ｜今日から1つだけ試してみよう！" data-notes="全部を一度に覚える必要はありません。まずは今日、『冷蔵庫の余りもので夕食を考えてもらう』だけでOKです。小さな『ラクになった！』という体験が、ご家族のAIデビューの第一歩になります。">
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ まとめ</span>
+          <h2 class="slide-title">まとめ：まずは今日の「夕食の相談」からAIデビュー！</h2>
+        </header>
+        <div class="slide-body" style="gap: 16px;">
+          <div class="card" style="padding: 20px 26px; border: 2px solid var(--color-primary);">
+            <h3 style="margin: 0 0 8px; font-size: 20px; color: var(--color-primary-dark);">🌱 保護者のAIデビュー 3ステップ</h3>
+            <div class="grid-3" style="margin-top: 6px;">
+              <div style="background: #FFF8E6; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 700;">1️⃣ まずは今日の夕飯を冷蔵庫の食材から聞いてみる</div>
+              <div style="background: #E9F9F1; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 700;">2️⃣ 長いお知らせを「3行＋持ち物」に要約して時短する</div>
+              <div style="background: #EFF6FF; border-radius: 12px; padding: 13px; font-size: 14px; font-weight: 700;">3️⃣ 「便利だけど確認が大事だね」と子どもと話す</div>
+            </div>
+          </div>
+          <div class="key-banner forest" style="justify-content: center; font-size: 17.5px; padding: 14px 24px;">
+            <span>☕ AIは「頑張る毎日」を支えてくれる無料のアシスタント。気軽に試して、少しゆとりをつくりましょう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（保護者向けシリーズ ①「AIデビュー講座」）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const target = document.getElementById(btn.getAttribute("data-copy-target"));
+          if (!target || !navigator.clipboard) return;
+          navigator.clipboard.writeText(target.textContent.trim()).then(function () {
+            const orig = btn.textContent;
+            btn.textContent = "✅ コピー完了！";
+            setTimeout(function () { btn.textContent = orig; }, 1600);
+          }).catch(function () {});
+        });
+      });
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSlide(idx); overviewModal.classList.remove("open"); } });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") { overviewModal.classList.remove("open"); }
+          return;
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === " " && activeTag !== "BUTTON") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); showSlide(currentIndex - 1); }
+        else if (event.key === "g" || event.key === "G") { event.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (event.key === "n" || event.key === "N") { event.preventDefault(); notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); }
+        else if (event.key === "f" || event.key === "F") { event.preventDefault(); fullscreenButton.click(); }
+        else if (event.key === "Escape") { notesDrawer.classList.remove("open"); notesButton.classList.remove("active-toggle"); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) { touchStartX = e.changedTouches[0].screenX; } }, { passive: true });
+      document.addEventListener("touchend", function (e) { if (e.changedTouches && e.changedTouches.length) { const dx = e.changedTouches[0].screenX - touchStartX; if (Math.abs(dx) > 48) { showSlide(currentIndex + (dx < 0 ? 1 : -1)); } } }, { passive: true });
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

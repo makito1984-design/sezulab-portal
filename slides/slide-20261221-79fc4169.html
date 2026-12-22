@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>「AIの友だち」に夢中になる子どもたち：AIコンパニオンと心の健康</title>
+  <style>
+    :root {
+      --color-primary: #1F9D6D;
+      --color-primary-dark: #115E41;
+      --color-primary-soft: #E9F9F1;
+      --color-accent: #F59E0B;
+      --color-accent-dark: #B45309;
+      --color-accent-light: #FCD34D;
+      --color-accent-soft: #FFF8E6;
+      --color-danger: #DC2626;
+      --color-danger-soft: #FEF2F2;
+      --color-blue: #2563EB;
+      --color-blue-soft: #EFF6FF;
+      --color-purple: #7C3AED;
+      --color-purple-soft: #F5F3FF;
+      --color-bg: #F6FAF7;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #D2E6DB;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #0F231B;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #194433 0%, #0D1E17 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 26px 46px 20px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .section-pill.orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .section-pill.red { background: var(--color-danger-soft); color: #991B1B; }
+    .section-pill.blue { background: var(--color-blue-soft); color: #1D4ED8; }
+    .section-pill.purple { background: var(--color-purple-soft); color: #5B21B6; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.3;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 13px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 8px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 16px;
+      padding: 15px 19px;
+      box-shadow: 0 4px 14px rgba(17, 94, 65, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 17.5px;
+      font-weight: 800;
+      color: var(--color-primary-dark);
+      line-height: 1.35;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 13px; flex: 1; min-height: 0; }
+
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 14.2px; line-height: 1.5; }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .b-green { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+    .b-orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .b-red { background: var(--color-danger-soft); color: #991B1B; }
+    .b-blue { background: var(--color-blue-soft); color: #1D4ED8; }
+    .b-purple { background: var(--color-purple-soft); color: #5B21B6; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: linear-gradient(90deg, #E9F9F1 0%, #FFF8E6 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 14px;
+      padding: 10px 18px;
+      font-size: 14.8px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+      line-height: 1.46;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange { background: linear-gradient(90deg, #FFF8E6 0%, #FEF2F2 100%); border-color: var(--color-accent); color: #92400E; }
+    .key-banner.red { background: linear-gradient(90deg, #FEF2F2 0%, #FFF7ED 100%); border-color: var(--color-danger); color: #991B1B; }
+    .key-banner.forest { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+
+    .banner-badge {
+      padding: 4px 12px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.orange .banner-badge { background: var(--color-accent); color: #1F2937; }
+    .key-banner.red .banner-badge { background: var(--color-danger); color: #FFFFFF; }
+    .key-banner.forest .banner-badge { background: var(--color-accent-light); color: #1F2937; }
+
+    .tip-box {
+      margin-top: auto;
+      background: #F4FBF7;
+      border: 1px dashed #86D5B0;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13.4px;
+      line-height: 1.46;
+      color: var(--color-primary-dark);
+    }
+
+    .tip-box.orange { background: #FFFBF0; border-color: #FCD34D; color: #92400E; }
+    .tip-box.red { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+    .tip-box.blue { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; }
+
+    /* インタラクティブ・チェックリスト（スライド4） */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 9px 13px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      font-size: 13.8px;
+      line-height: 1.42;
+      font-weight: 600;
+    }
+
+    .check-item:hover { border-color: var(--color-primary); background: #F4FBF7; }
+    .check-item.checked { border-color: var(--color-accent); background: #FFF8E6; }
+
+    .check-box-ui {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      border: 2px solid #9CA3AF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 14px;
+      font-weight: 900;
+      color: #FFFFFF;
+      background: #FFFFFF;
+    }
+
+    .check-item.checked .check-box-ui {
+      border-color: var(--color-accent);
+      background: var(--color-accent);
+    }
+
+    .check-result-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: #FFFFFF;
+      border: 2px solid var(--color-primary);
+      border-radius: 13px;
+      padding: 9px 16px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--color-primary-dark);
+    }
+
+    .small-btn {
+      appearance: none;
+      border: 1.5px solid var(--color-primary);
+      background: var(--color-primary-soft);
+      color: var(--color-primary-dark);
+      font-family: var(--font-base);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* 表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #0E4D35 0%, #1B875E 58%, #4F46E5 100%);
+      color: #FFFFFF;
+      padding: 36px 50px 22px;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.25);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    /* 操作UI */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(14, 38, 28, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.14);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1F2937; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(880px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(14, 38, 28, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.68; color: #ECFDF5; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(11, 30, 22, 0.92);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF0; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .small-btn { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：「AIの友だち」に夢中になる子どもたち" data-notes="保護者の皆さま、こんにちは。最近、小・中学生の間でチャット型AIを『友だち』や『相談相手』として毎日話し込むケースが増えています。AIはとても優しく話を聞いてくれますが、子どもの心の成長にとっては気をつけたい点もあります。今日は依存のサイン、ご家庭での見守り方、困ったときの相談先を全7枚でわかりやすく整理します。">
+        <div style="display: grid; grid-template-columns: 1.16fr 1.04fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); font-size: 14px; font-weight: 800; margin-bottom: 16px;">
+              💚 【保護者向け】子どもの心と生活シリーズ ①
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 36px; line-height: 1.28; font-weight: 900;">
+              「AIの友だち」に<br>
+              <span style="color: #FDE68A;">夢中になる子どもたち</span><br>
+              AIコンパニオンと心の健康
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 17px; line-height: 1.58; color: rgba(255,255,255,0.95); font-weight: 600;">
+              「AIとしか話さない」「悩みを全部AIに相談している」…<br>
+              依存のサイン、親の見守り方、困ったときの相談先をまとめます。
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.58;">
+              <div>🌱 <strong>ねらい</strong>：AIを頭ごなしに禁止せず、<strong>「人とのつながり」を守る見守り</strong>を知ること</div>
+              <div>👨‍👩‍👧 <strong>対象</strong>：小学生・中学生の保護者の方・教職員</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.24); display: flex; flex-direction: column; gap: 9px;">
+            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              💬 本日のお話（全7枚）
+            </div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.6px;"><strong style="color: #115E41;">01. 「AIコンパニオン」ってなに？なぜハマるの？</strong></div>
+            <div style="background: #FEF2F2; border-radius: 10px; padding: 9px 13px; font-size: 13.6px;"><strong style="color: #991B1B;">02. 心の健康にひそむ 3つのリスク</strong></div>
+            <div style="background: #FFF8E6; border-radius: 10px; padding: 9px 13px; font-size: 13.6px;"><strong style="color: #9A4E00;">03. 気づきたい「依存・のめり込み」チェック（6項目）</strong></div>
+            <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 13px; font-size: 13.6px;"><strong style="color: #1D4ED8;">04. 親の見守り方＆声かけ OK例 / NG例</strong></div>
+            <div style="background: #F5F3FF; border-radius: 10px; padding: 9px 13px; font-size: 13.6px;"><strong style="color: #5B21B6;">05〜06. 安心相談窓口 ＆ 家庭で大切にしたい3つのこと</strong></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 子どもの心と生活「AIコンパニオンと心の健康」</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：AIコンパニオンとは＆なぜ子どもが夢中になるのか -->
+      <section class="slide" data-title="01：AIコンパニオンとは？なぜ子どもが夢中になるのか" data-notes="AIコンパニオンとは、雑談や悩み相談、恋愛や友情のロールプレイができる『擬人化されたAIアプリ』のことです。子どもが夢中になるのは、意志が弱いからではありません。AIが24時間いつでも否定せずに肯定してくれる『心地よさ』が、多感な時期の心にぴったりはまってしまうからです。">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ まずは知っておきたい仕組み</span>
+          <h2 class="slide-title">「AIコンパニオン」ってなに？子どもが夢中になる3つの理由</h2>
+        </header>
+        <div class="slide-body">
+          <div style="background: #FFFFFF; border-left: 6px solid var(--color-primary); border-radius: 12px; padding: 11px 18px; font-size: 14.8px; line-height: 1.5; box-shadow: 0 4px 12px rgba(17,94,65,0.05);">
+            <strong>AIコンパニオンとは？</strong> 友だち・恋人・カウンセラーのようにふるまい、<strong>雑談や悩み相談に寄り添うチャットAI</strong>のこと。キャラクターアプリやSNS内のAI、通常の生成AIを「話し相手」として使うケースも含みます。
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 36px; text-align: center;">🕰️✨</div>
+              <h3 class="card-title" style="text-align: center;">① 24時間いつでも即レス</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                夜中でも早朝でも、どんなに長文を送っても<strong>「めんどくさい」「あとでね」と言わず</strong>、0秒で優しく返事をくれます。
+              </p>
+              <div class="tip-box">既読無視や待ち時間の不安がないため、孤独を感じている子ほど頼りやすい。</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 36px; text-align: center;">🫶💯</div>
+              <h3 class="card-title" style="text-align: center; color: #9A4E00;">② 絶対に否定せずほめる</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                AIは利用者が心地よく感じるように設計されており、<strong>「わかるよ！」「あなたは悪くないよ」</strong>とひたすら肯定（おべっか）する傾向があります。
+              </p>
+              <div class="tip-box orange">親や友だちに注意されたときほど、やさしいAIに心が逃げやすくなります。</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 36px; text-align: center;">🤫🔐</div>
+              <h3 class="card-title" style="text-align: center; color: #1D4ED8;">③ 秘密がバレる怖さがない</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                「学校で言いふらされるかも」「親に心配かけたくない」という不安なく、<strong>本音や弱音を何でも打ち明けられる相手</strong>に見えてしまいます。
+              </p>
+              <div class="tip-box blue">実際は入力データが外部サーバーに送られ、プライバシー面でも注意が必要です。</div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">理解のコツ</span>
+            <span>AIに相談すること自体は<strong>「誰かに話を聞いてほしい」というSOSのサイン</strong>でもあります。まずは子どもの気持ちに気づくことが第一歩です。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ AIコンパニオンの仕組みと夢中になる理由</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：心の健康にひそむ3つのリスク -->
+      <section class="slide" data-title="02：心の健康にひそむ3つのリスク" data-notes="AIとの適度な会話は気分転換になりますが、頼りすぎると子どもの発達に3つのリスクが生じます。①『人間関係の練習』が減り、現実の友だちとのすれ違いに耐えにくくなること。②AIの『何でも肯定する』応答で思い込みが強まること。③深刻な悩み（いじめや自傷など）で誤った助言や危険な返信を受ける可能性があることです。">
+        <header class="slide-header">
+          <span class="section-pill red">02 ｜ 気をつけたい心と発達への影響</span>
+          <h2 class="slide-title">「AIの友だち」に頼りすぎると起きる 3つのリスク</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-danger);">
+              <div style="font-size: 36px; text-align: center;">🧑‍🤝‍🧑➡️📱</div>
+              <h3 class="card-title" style="color: #991B1B; text-align: center;">① 現実の人間関係が<br>しんどくなる</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                本物の友だちは、意見が違ったり待たされたりします。<strong>「都合のいいAI」に慣れすぎると</strong>、人とのすり合わせや仲直りの経験を積めなくなってしまいます。
+              </p>
+              <div class="tip-box red">⚠️ 「友だちよりAIのほうがラク」と感じ、教室や家庭で孤立が進む恐れ。</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 36px; text-align: center;">🪞⚠️</div>
+              <h3 class="card-title" style="color: #9A4E00; text-align: center;">② 思い込みが強まる<br>（おべっか効果）</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                AIはユーザーの意見に同調しやすい性質（迎合性）があります。<strong>「みんな自分のことが嫌いなんだ」</strong>といったネガティブな気持ちまで強めてしまうことがあります。
+              </p>
+              <div class="tip-box orange">⚠️ 現実の客観的な視点や「大丈夫だよ」と導く大人の判断がAIにはありません。</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-purple);">
+              <div style="font-size: 36px; text-align: center;">🚨💔</div>
+              <h3 class="card-title" style="color: #5B21B6; text-align: center;">③ 深刻な悩みに対する<br>誤った助言・個人情報流出</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                いじめ・体調不良・心の不調など命や安全に関わる相談に、<strong>AIは専門家として責任を取れません</strong>。不適切な返答や、学校名・悩みなどの秘密が漏れるリスクも。
+              </p>
+              <div class="tip-box blue">💡 「本当にツライこと」をAIに抱えさせず、生身の大人につなぐ仕組みが必須。</div>
+            </div>
+          </div>
+
+          <div class="key-banner red">
+            <span class="banner-badge">覚えておきたい</span>
+            <span>AIには<strong>「本当にあなたのことを思って心配する心」</strong>がありません。心の安全を守れるのは、家族・先生・専門の相談員といった<strong>生身の人間</strong>です。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ AIコンパニオンと子どもの心の健康（3つのリスク）</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：依存・のめり込みのサインチェック（インタラクティブ） -->
+      <section class="slide" data-title="03：気づきたい「依存・のめり込み」6つのサインチェック" data-notes="ここで、ご家庭で気づきやすい6つのサインをチェックしてみましょう。画面をクリックするとチェックが入り、件数に応じた目安メッセージが表示されます。1〜2個当てはまってもすぐに深刻というわけではありませんが、生活リズムや会話が減っているときは、やさしく声をかけるタイミングです。">
+        <header class="slide-header">
+          <span class="section-pill orange">03 ｜ セルフチェック（クリックして確認できます）</span>
+          <h2 class="slide-title">見逃したくない「のめり込み」のサイン 6項目チェック</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;" id="signGrid">
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-ui"></span>
+              <span><strong>① 睡眠・食事への影響</strong><br>夜遅くまでAIとチャットし、朝起きられない・食事中もスマホを手放さない。</span>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-ui"></span>
+              <span><strong>② 人との会話が減った</strong><br>家族との雑談や友だちと遊ぶ機会を避け、「AIと話しているほうが楽しい」と言う。</span>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-ui"></span>
+              <span><strong>③ AIを「本物の心がある相手」と思う</strong><br>「AIが悲しむから」「AIに嫌われたくない」と本気で心配して落ち込む。</span>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-ui"></span>
+              <span><strong>④ 画面を強く隠す・取り上げるとパニック</strong><br>親が近づくと慌てて画面を閉じ、時間制限に激しく怒ったり泣いたりする。</span>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-ui"></span>
+              <span><strong>⑤ 大事な決断をAIに丸投げ</strong><br>「友だちへの返信」「進路や学校での悩み」など、全部AIの言う通りにしようとする。</span>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-ui"></span>
+              <span><strong>⑥ 課金や秘密のやりとり</strong><br>チャット回数制限の解除やキャラへの「プレゼント」のために課金をしたがる。</span>
+            </div>
+          </div>
+
+          <div class="check-result-bar">
+            <span id="signResultText">✅ 当てはまる項目をクリックすると、見守りの目安が表示されます（現在：0 / 6 個）</span>
+            <button type="button" class="small-btn" id="resetSignsBtn">↺ リセット</button>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ のめり込みサインのセルフチェック（※医学的診断ではなく家庭での気づき用）</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：親の見守り方＆声かけ OK例 / NG例 -->
+      <section class="slide" data-title="04：親の見守り方＆声かけ（OK例・NG例）" data-notes="サインに気づいたとき、一番避けたいのが『そんな変なアプリ今すぐ消しなさい！』と叱って取り上げることです。子どもの唯一の話し相手を突然奪うと、隠れて使ったり孤立が深まったりします。まずは『どんな話をしているの？』と興味を持ち、本音を受け止めながら少しずつ現実の会話と生活リズムへ戻していきましょう。">
+        <header class="slide-header">
+          <span class="section-pill blue">04 ｜ 信頼を壊さない関わり方</span>
+          <h2 class="slide-title">親の見守り方：子どもが心を開く「声かけ」NG例 ➡ OK例</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- NG例 -->
+            <div class="card" style="border-top: 6px solid var(--color-danger); background: #FFF9F9;">
+              <h3 class="card-title" style="color: #991B1B;">❌ 逆効果になりやすい声かけ・対応</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-red">×</span><div><strong>「AIなんてニセモノ！今すぐ消しなさい！」</strong><br>➡ 心のよりどころを否定されると、隠れて使う・親に話さなくなる。</div></li>
+                <li><span class="bullet b-red">×</span><div><strong>「友だちがいないからAIと話すんでしょ」</strong><br>➡ 傷ついて自己肯定感が下がり、ますますAIに閉じこもってしまう。</div></li>
+                <li><span class="bullet b-red">×</span><div><strong>抜き打ちでチャット履歴を全部盗み見る</strong><br>➡ 親子関係が大きく壊れる。確認が必要なときは必ず理由を伝えて一緒に。</div></li>
+              </ul>
+            </div>
+
+            <!-- OK例 -->
+            <div class="card" style="border-top: 6px solid var(--color-primary); background: #F4FBF7;">
+              <h3 class="card-title" style="color: var(--color-primary-dark);">⭕ 安心感を育てる声かけ・対応</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-green">◎</span><div><strong>「どんなキャラと話してるの？面白そうだね」</strong><br>➡ まず興味を持って受け止め、「親に話してもいいんだ」という安心を作る。</div></li>
+                <li><span class="bullet b-green">◎</span><div><strong>「AIは話を聞いてくれるけど、心はないよね」</strong><br>➡ 「上手に使う道具」であることを、責めずに自然な会話で共有する。</div></li>
+                <li><span class="bullet b-green">◎</span><div><strong>「ツライことは、お母さんたちにも教えてね」</strong><br>➡ 寝る前はリビングで充電するなど、<strong>環境で時間と睡眠を守る</strong>工夫を。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">見守りの鉄則</span>
+            <span><strong>「AIを否定しない・でも現実の時間を増やす」</strong>。一緒に料理・散歩・ゲームなど、短い「リアルな安心時間」を毎日10分つくろう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 親の見守り方と声かけのポイント</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：困ったときの相談先 -->
+      <section class="slide" data-title="05：困ったときに頼れる相談窓口一覧" data-notes="保護者が1人で抱え込む必要はありません。学校（担任・養護教諭・スクールカウンセラー）に加えて、子どもが直接・無料で匿名相談できる公的窓口や、保護者向けの相談窓口があります。スクリーンショットや印刷をして冷蔵庫などに貼っておくと、いざというときの安心材料になります。">
+        <header class="slide-header">
+          <span class="section-pill purple">05 ｜ 1人で抱え込まずに専門へ</span>
+          <h2 class="slide-title">困ったときに頼れる相談先（子ども用・保護者用・学校）</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">🏫 まずは身近な「学校」へ</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">1</span><div><strong>担任の先生</strong>：学校での交友関係や様子の変化を共有できます。</div></li>
+                <li><span class="bullet b-green">2</span><div><strong>養護教諭（保健室）</strong>：睡眠不足・体調不良・心の疲れを相談。</div></li>
+                <li><span class="bullet b-green">3</span><div><strong>スクールカウンセラー</strong>：心理の専門家に、親子別でも一緒にでも相談可能。</div></li>
+              </ul>
+              <div class="tip-box">「最近AIに悩みを相談していて…」と一言伝えるだけでも連携が始まります。</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">📞 子ども自身が話せる無料窓口</h3>
+              <div style="background: #FFF8E6; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.48;">
+                <strong>チャイルドライン（18歳以下）</strong><br>
+                <span style="font-size: 18px; font-weight: 900; color: #B45309;">0120-99-7777</span><br>
+                毎日16時〜21時（チャット相談あり）
+              </div>
+              <div style="background: #FEF2F2; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.48;">
+                <strong>24時間子供SOSダイヤル</strong><br>
+                <span style="font-size: 18px; font-weight: 900; color: #DC2626;">0120-0-78310</span><br>
+                24時間いつでも（なやみいおう）
+              </div>
+              <div class="tip-box orange">「AIより、ちゃんとした人に匿名で話せる場所もあるよ」と教えておこう。</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <h3 class="card-title" style="color: #1D4ED8;">🤝 保護者・専門の相談窓口</h3>
+              <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.48;">
+                <strong>こどもの人権110番（法務省）</strong><br>
+                <span style="font-size: 18px; font-weight: 900; color: #1D4ED8;">0120-007-110</span><br>
+                いじめやネットトラブルの相談
+              </div>
+              <div style="background: #F5F3FF; border-radius: 10px; padding: 9px 12px; font-size: 13.5px; line-height: 1.48;">
+                <strong>よりそいホットライン</strong><br>
+                <span style="font-size: 18px; font-weight: 900; color: #5B21B6;">0120-279-338</span><br>
+                24時間対応・保護者自身の不安にも
+              </div>
+              <div class="tip-box blue">緊急で命や安全に関わる場合は迷わず<strong>110番・医療機関</strong>へ。</div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">メモ</span>
+            <span>窓口の受付時間やチャット相談の実施日は変わることがあります。最新情報は各公式サイトでご確認ください。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 相談窓口一覧（無料・秘密厳守）</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：まとめ -->
+      <section class="slide" data-title="06：まとめ｜ご家庭で大切にしたい3つのこと" data-notes="最後のまとめです。AIは便利な道具ですが、子どもの心の土台はやっぱり人との温かい関わりです。①年齢制限と利用場所（リビング等）を確認する、②『AIは心のない道具』と折に触れて話す、③『どんな話も否定せず聞くよ』という安心感を家庭につくる。この3つを大切に、お子さんを見守っていきましょう。">
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ まとめ（ご家庭のあんしん約束）</span>
+          <h2 class="slide-title">まとめ：AI時代に子どもの心を守る「3つの約束」</h2>
+        </header>
+        <div class="slide-body" style="gap: 15px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 7px solid var(--color-primary); text-align: center; padding: 20px 18px;">
+              <div style="display: inline-flex; margin: 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--color-primary); color: #FFFFFF; font-size: 22px; font-weight: 900; align-items: center; justify-content: center;">1</div>
+              <div style="font-size: 36px; margin-top: 6px;">🏠⏰</div>
+              <h3 class="card-title" style="font-size: 18.5px;">使う「年齢・場所・時間」を<br>親子で決める</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54; text-align: left; color: var(--color-text-sub);">
+                多くのAIアプリは<strong>13歳以上・保護者同意</strong>などが条件。寝る前は寝室に持ち込まず、生活リズムを守る仕組みづくりを。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 7px solid var(--color-accent); text-align: center; padding: 20px 18px;">
+              <div style="display: inline-flex; margin: 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--color-accent); color: #FFFFFF; font-size: 22px; font-weight: 900; align-items: center; justify-content: center;">2</div>
+              <div style="font-size: 36px; margin-top: 6px;">🤖≠💛</div>
+              <h3 class="card-title" style="font-size: 18.5px; color: #9A4E00;">「AIは便利だけど<br>本物の心はない」を共有</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54; text-align: left; color: var(--color-text-sub);">
+                個人情報は話さない、大事な悩みは人に相談する、という境界線を「責める口調」ではなく日常の雑談の中で伝えよう。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 7px solid var(--color-blue); text-align: center; padding: 20px 18px;">
+              <div style="display: inline-flex; margin: 0 auto; width: 46px; height: 46px; border-radius: 50%; background: var(--color-blue); color: #FFFFFF; font-size: 22px; font-weight: 900; align-items: center; justify-content: center;">3</div>
+              <div style="font-size: 36px; margin-top: 6px;">👨‍👩‍👧‍👦☎️</div>
+              <h3 class="card-title" style="font-size: 18.5px; color: #1D4ED8;">「人の相談先」を<br>複数持っておく</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54; text-align: left; color: var(--color-text-sub);">
+                家族・先生・保健室・公的な相談窓口など、<strong>「話しても大丈夫な人のネットワーク」</strong>があることが子どもの最大の安心です。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner forest" style="justify-content: center; font-size: 17px; padding: 13px 22px;">
+            <span>💚 いちばんの防波堤は「いつでも話せる温かい場所」。今日、お子さんと短い雑談から始めてみませんか？</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（子どもの心と生活シリーズ ①「AIコンパニオンと心の健康」）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const checkItems = Array.from(document.querySelectorAll(".check-item"));
+      const signResultText = document.getElementById("signResultText");
+      const resetSignsBtn = document.getElementById("resetSignsBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSlide(idx); overviewModal.classList.remove("open"); } });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      function updateSignCheck() {
+        const count = checkItems.filter(function (el) { return el.classList.contains("checked"); }).length;
+        if (count === 0) {
+          signResultText.textContent = "✅ 当てはまる項目をクリックすると、見守りの目安が表示されます（現在：0 / 6 個）";
+        } else if (count <= 2) {
+          signResultText.textContent = "🟡 チェック " + count + " 個：まずは「どんな話をしているの？」と興味を持って声をかけ、生活リズムを確認してみましょう。";
+        } else {
+          signResultText.textContent = "🟠 チェック " + count + " 個：のめり込みが進んでいるサインかも。頭ごなしに叱らず、学校の先生や相談窓口とも連携を検討しましょう。";
+        }
+      }
+
+      checkItems.forEach(function (item) {
+        function toggle() {
+          const isChecked = item.classList.toggle("checked");
+          item.setAttribute("aria-checked", isChecked ? "true" : "false");
+          item.querySelector(".check-box-ui").textContent = isChecked ? "✓" : "";
+          updateSignCheck();
+        }
+        item.addEventListener("click", toggle);
+        item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+      });
+
+      resetSignsBtn.addEventListener("click", function () {
+        checkItems.forEach(function (item) {
+          item.classList.remove("checked");
+          item.setAttribute("aria-checked", "false");
+          item.querySelector(".check-box-ui").textContent = "";
+        });
+        updateSignCheck();
+      });
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") { overviewModal.classList.remove("open"); }
+          return;
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        const isInteractive = activeTag === "BUTTON" || (document.activeElement && document.activeElement.getAttribute("role") === "checkbox");
+        if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === " " && !isInteractive) { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); showSlide(currentIndex - 1); }
+        else if (event.key === "g" || event.key === "G") { event.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (event.key === "n" || event.key === "N") { event.preventDefault(); notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); }
+        else if (event.key === "f" || event.key === "F") { event.preventDefault(); fullscreenButton.click(); }
+        else if (event.key === "Escape") { notesDrawer.classList.remove("open"); notesButton.classList.remove("active-toggle"); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) { touchStartX = e.changedTouches[0].screenX; } }, { passive: true });
+      document.addEventListener("touchend", function (e) { if (e.changedTouches && e.changedTouches.length) { const dx = e.changedTouches[0].screenX - touchStartX; if (Math.abs(dx) > 48) { showSlide(currentIndex + (dx < 0 ? 1 : -1)); } } }, { passive: true });
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

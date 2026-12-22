@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>わが家の「デジタル・AIルール」づくりワークショップ（印刷ワークシート付き）</title>
+  <style>
+    :root {
+      --color-primary: #1F9D6D;
+      --color-primary-dark: #115E41;
+      --color-primary-soft: #E9F9F1;
+      --color-accent: #F59E0B;
+      --color-accent-light: #FCD34D;
+      --color-accent-soft: #FFF8E6;
+      --color-blue: #2563EB;
+      --color-blue-soft: #EFF6FF;
+      --color-danger: #DC2626;
+      --color-danger-soft: #FEF2F2;
+      --color-bg: #F6FAF7;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #D2E6DB;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: var(--font-base); color: var(--color-text); background: #0F231B; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .presentation-viewport { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 20% 20%, #194433 0%, #0D1E17 100%); }
+    .stage { position: relative; width: var(--slide-width); height: var(--slide-height); transform-origin: center center; flex-shrink: 0; }
+    .slide { position: absolute; inset: 0; width: var(--slide-width); height: var(--slide-height); background: var(--color-bg); padding: 26px 46px 20px; display: none; flex-direction: column; justify-content: space-between; border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42); overflow: hidden; }
+    .slide.active { display: flex; }
+
+    .slide-header { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 2px solid var(--color-border); flex-shrink: 0; }
+    .section-pill { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 14px; border-radius: 999px; background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 13px; font-weight: 800; }
+    .section-pill.orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .section-pill.blue { background: var(--color-blue-soft); color: #1D4ED8; }
+    .slide-title { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 800; color: var(--color-primary-dark); }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; padding: 8px 0; }
+    .slide-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--color-text-sub); border-top: 1px solid var(--color-border); padding-top: 8px; flex-shrink: 0; }
+    .page-number { font-weight: 700; color: var(--color-primary-dark); background: var(--color-surface); border: 1px solid var(--color-border); padding: 2px 12px; border-radius: 999px; }
+
+    .card { background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: 16px; padding: 15px 19px; box-shadow: 0 4px 14px rgba(17, 94, 65, 0.06); display: flex; flex-direction: column; gap: 8px; }
+    .card-title { margin: 0; font-size: 17.5px; font-weight: 800; color: var(--color-primary-dark); line-height: 1.34; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; line-height: 1.48; }
+    .bullet { display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 2px; }
+    .b-green { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+    .b-orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .b-blue { background: var(--color-blue-soft); color: #1D4ED8; }
+
+    .key-banner { display: flex; align-items: center; gap: 14px; background: linear-gradient(90deg, #E9F9F1 0%, #FFF8E6 100%); border: 2px solid var(--color-primary); border-radius: 14px; padding: 10px 18px; font-size: 14.8px; font-weight: 700; color: var(--color-primary-dark); line-height: 1.46; flex-shrink: 0; }
+    .key-banner.forest { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+    .banner-badge { padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 12.5px; font-weight: 800; flex-shrink: 0; }
+
+    .worksheet-sheet { background: #FFFFFF; border: 2.5px solid #1F2937; border-radius: 14px; padding: 14px 20px; display: flex; flex-direction: column; gap: 9px; flex: 1; }
+    .ws-row { display: grid; grid-template-columns: 220px 1fr; gap: 10px; align-items: center; border-bottom: 1px dashed #9CA3AF; padding-bottom: 7px; font-size: 14px; }
+    .ws-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .ws-label { font-weight: 800; color: var(--color-primary-dark); background: var(--color-primary-soft); padding: 6px 10px; border-radius: 8px; font-size: 13.5px; }
+    .ws-input { width: 100%; border: 1.5px solid #CBD5E1; border-radius: 8px; padding: 7px 11px; font-family: var(--font-base); font-size: 14px; color: var(--color-text); background: #F9FBFA; }
+    .ws-input:focus { outline: none; border-color: var(--color-primary); background: #FFFFFF; }
+
+    .slide-cover { background: linear-gradient(135deg, #0E4D35 0%, #1F9D6D 58%, #D97706 100%); color: #FFFFFF; padding: 36px 50px 22px; }
+    .slide-cover .slide-footer { border-top-color: rgba(255, 255, 255, 0.25); color: rgba(255, 255, 255, 0.9); }
+
+    .controls-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(14, 38, 28, 0.92); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; color: #FFFFFF; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .ctrl-btn { appearance: none; border: none; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; font-family: var(--font-base); font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1F2937; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: min(880px, 92vw); max-height: 28vh; overflow-y: auto; z-index: 95; background: rgba(14, 38, 28, 0.96); color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 14px 20px; display: none; }
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.68; color: #ECFDF5; }
+
+    .overview-modal { position: fixed; inset: 0; z-index: 150; background: rgba(11, 30, 22, 0.92); backdrop-filter: blur(8px); display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto; }
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF0; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
+      .ws-input { border: 1px solid #374151 !important; background: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <section class="slide slide-cover active" data-title="表紙：わが家の「デジタル・AIルール」づくりワークショップ" data-notes="今日はご家庭ですぐに実践できる『デジタル・AIルールづくり』のワークショップです。スマホの『仕組み（ペアレンタルコントロール）』と、親子の『話し合い（わが家の約束シート）』をセットにすることで、毎日ガミガミ怒らなくても守れるルールが作れます。6枚目にはそのまま入力＆印刷できるワークシートが付いています！">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); font-size: 14px; font-weight: 800; margin-bottom: 16px;">
+              📝 【親子・保護者会向け】家庭実践シリーズ ①
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 36px; line-height: 1.28; font-weight: 900;">
+              わが家の<br>
+              <span style="color: #FDE68A;">「デジタル・AIルール」</span><br>
+              づくりワークショップ
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 17px; line-height: 1.58; color: rgba(255,255,255,0.95); font-weight: 600;">
+              保護者向け管理アプリの設定ガイドと、親子で作れる<br>
+              <strong>「わが家の約束シート（印刷対応ワークシート）」</strong>をセットにしました。
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.58;">
+              <div>⚙️ <strong>仕組みで守る</strong>：Family Link（Android等）・スクリーンタイム（iOS）</div>
+              <div>🖨️ <strong>ワークシート付き</strong>：スライド6はそのまま画面入力＆PDF印刷OK！</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.24); display: flex; flex-direction: column; gap: 9px;">
+            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              🛠️ ワークショップの流れ（全7枚）
+            </div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #115E41;">01. 失敗しないルールづくりの 3原則</strong></div>
+            <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #1D4ED8;">02. Android / Chromebook：Family Link 基本設定</strong></div>
+            <div style="background: #FFF8E6; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #9A4E00;">03. iPhone / iPad：スクリーンタイム設定のポイント</strong></div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #115E41;">04. 親子で話し合う「4つのテーマ」</strong></div>
+            <div style="background: #FFF8E6; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #9A4E00;">05〜06. わが家の約束シート（印刷可）＆ 見直しのコツ</strong></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ わが家の「デジタル・AIルール」づくりワークショップ</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="01：失敗しない家庭のルールづくり 3原則" data-notes="親が一方的に決めたルールは子どもが『やらされ感』を持ちやすく、隠れて破られる原因になります。①親子で一緒に決める、②少なく・具体的に決める、③「見直し日」を最初から決める、この3原則が長続きの秘訣です。">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ はじめに押さえたい3原則</span>
+          <h2 class="slide-title">ガミガミ怒らなくていい！「続くルールづくり」3つの原則</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 36px; text-align: center;">🤝</div>
+              <h3 class="card-title" style="text-align: center;">① 一方的に決めず<br>「一緒に」決める</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">親が押しつけると「抜け道探し」になりがち。「どうしたら睡眠もゲームも両方うまくいく？」と<strong>子どもに案を出してもらう</strong>と納得感が段違いです。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 36px; text-align: center;">✂️</div>
+              <h3 class="card-title" style="text-align: center; color: #9A4E00;">② 少なく・具体的に<br>「3〜5個」にしぼる</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">「ちゃんと守る」「使いすぎない」では曖昧でケンカに。<strong>「夜21時にリビングの箱に入れる」</strong>など、誰が見てもわかる行動で書きます。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 36px; text-align: center;">📅</div>
+              <h3 class="card-title" style="text-align: center; color: #1D4ED8;">③ 最初から<br>「見直し日」を決める</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">成長すれば必要な時間も変わります。「夏休み前」「学期ごと」に見直す日を決めておけば、<strong>守れた実績に応じてステップアップ</strong>できます。</p>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">最強の組み合わせ</span>
+            <span>ルールは<strong>「① 端末の設定（仕組み）」＋「② 親子の約束シート（合意）」</strong>の2本立てにすると、親が監視し続ける負担がぐっと減ります！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 続くルールづくりの3原則</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="02：Family Link の基本設定（Android / Chromebook）" data-notes="AndroidスマホやChromebookを使っているご家庭では、無料の『Family Link』が非常に便利です。特に①1日の利用上限、②ダウンタイム（おやすみ時間）、③アプリのインストール・課金承認、④利用時間の見守り、の4つだけ押さえれば十分機能します。">
+        <header class="slide-header">
+          <span class="section-pill blue">02 ｜ ペアレンタルコントロール ①</span>
+          <h2 class="slide-title">Family Link（Android等）：最初に設定したい 4つの機能</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <h3 class="card-title" style="color: #1D4ED8;">⏰ 時間と睡眠を守る設定</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-blue">1</span><div><strong>1日の利用時間（平日・休日別）</strong><br>例：平日は1時間、休日は2時間など。上限になると自動でロックされます。</div></li>
+                <li><span class="bullet b-blue">2</span><div><strong>ダウンタイム（おやすみ時間）</strong><br>例：21:00〜翌7:00は端末を使えないように設定。電話など必要な連絡だけ許可することも可能。</div></li>
+              </ul>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">🛡️ アプリ・課金・AIの安全設定</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-green">3</span><div><strong>アプリの追加・課金は「保護者の承認」</strong><br>勝手なインストールやゲーム高額課金を、親のスマホへの通知承認でブロック。</div></li>
+                <li><span class="bullet b-green">4</span><div><strong>コンテンツ制限（動画・検索・AI）</strong><br>セーフサーチON、年齢に応じたフィルタリングを設定。<strong>週に1回「利用レポート」を親子で見る</strong>と効果的！</div></li>
+              </ul>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">ワンポイント</span>
+            <span>「こっそり縛る」のではなく、<strong>子どもと一緒に画面を見ながら設定</strong>し、「睡眠を守るためのタイマーだよ」と目的を伝えましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ Family Link（Android / Chromebook向け）基本設定</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="03：iPhone / iPad「スクリーンタイム」基本設定" data-notes="iPhoneやiPadの場合は、標準機能の『スクリーンタイム』と『ファミリー共有』を使います。休止時間・App使用時間の制限・承認と購入のリクエストの3つをまずオンにするのがおすすめです。">
+        <header class="slide-header">
+          <span class="section-pill orange">03 ｜ ペアレンタルコントロール ②</span>
+          <h2 class="slide-title">iPhone / iPad「スクリーンタイム」：最初に設定したい 4つの機能</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">🌙 時間とアプリをコントロール</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-orange">1</span><div><strong>休止時間（スケジュール）</strong><br>就寝1時間前からアプリをグレーアウトさせ、夜のダラダラ視聴を防止。</div></li>
+                <li><span class="bullet b-orange">2</span><div><strong>App使用時間の制限</strong><br>動画・SNS・ゲームだけ1日〇分と決め、<strong>学習・連絡アプリは「常に許可」</strong>にできます。</div></li>
+              </ul>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">🔐 課金・有害サイト・パスワード管理</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-green">3</span><div><strong>承認と購入のリクエスト</strong><br>ファミリー共有からONにすると、無料アプリでもダウンロード前に親の確認通知が届きます。</div></li>
+                <li><span class="bullet b-green">4</span><div><strong>コンテンツとプライバシーの制限</strong><br>パスコードは子どもが推測しにくい番号に。<strong>生年月日を大人に偽らない</strong>ことも必ず確認！</div></li>
+              </ul>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">ここが共通</span>
+            <span>どの端末でも、<strong>「①おやすみ時間」「②1日の上限」「③課金・アプリの承認」「④Web制限」</strong>の4つが設定できていれば合格点です！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ iPhone / iPad スクリーンタイム基本設定</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="04：親子で話し合って決める「4つのテーマ」" data-notes="次のページの『わが家の約束シート』を書く前に、この4つのテーマについて1つずつ親子で話してみてください。特にAIについては『①宿題の答えを写さない②個人情報や顔写真を入れない③変な答えが出たら一緒に確認する』の3点を話題にすると具体的になります。">
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ ワークシートを書く前のディスカッション</span>
+          <h2 class="slide-title">親子で話し合おう！約束シートに入れる「4つのテーマ」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-left: 6px solid var(--color-primary);">
+              <h3 class="card-title">① いつ・どこで使う？（時間と場所）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">?</span><div>平日と休日のルールは？（例：宿題のあと1時間）</div></li>
+                <li><span class="bullet b-green">?</span><div>夜は何時に充電場所（リビング）へ置く？</div></li>
+              </ul>
+            </div>
+            <div class="card" style="border-left: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">② AIの使い方は？（学びと安全）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-orange">?</span><div>どのAIを誰のアカウントで使う？（年齢制限確認）</div></li>
+                <li><span class="bullet b-orange">?</span><div><strong>丸写しNG・顔写真と本名NG・ウソに注意</strong>の確認</div></li>
+              </ul>
+            </div>
+            <div class="card" style="border-left: 6px solid var(--color-blue);">
+              <h3 class="card-title" style="color: #1D4ED8;">③ 人との約束は？（SNS・課金・権利）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-blue">?</span><div>アプリ追加・課金は必ず先に親へ相談する</div></li>
+                <li><span class="bullet b-blue">?</span><div>友だちの写真・悪口・有名キャラのマネは載せない</div></li>
+              </ul>
+            </div>
+            <div class="card" style="border-left: 6px solid var(--color-danger);">
+              <h3 class="card-title" style="color: #991B1B;">④ 困ったとき・守れなかったときは？</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-orange">?</span><div>変な画面や嫌なメッセージが来たらすぐ見せる</div></li>
+                <li><span class="bullet b-orange">?</span><div><strong>親も守る約束</strong>（ごはん中はスマホを置く等）も1つ入れる！</div></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 親子ディスカッションの4テーマ</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="05：【印刷OK】わが家のデジタル・AI約束シート（ワークシート）" data-notes="このページはそのまま入力してPDF保存・印刷できる『わが家の約束シート』です。親子でサインをしてリビングに貼っておき、次の見直し日に一緒に振り返りましょう。">
+        <header class="slide-header">
+          <span class="section-pill orange">05 ｜ そのまま印刷して使えるワークシート（画面入力もOK）</span>
+          <h2 class="slide-title">📝 わが家の「デジタル・AIの約束シート」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="worksheet-sheet">
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--color-text-sub); border-bottom: 2px solid #1F2937; padding-bottom: 6px;">
+              <span>作成日：<input type="text" class="ws-input" style="width: 140px; padding: 3px 8px;" placeholder="2026年 12月 21日"></span>
+              <span>次の見直し日：<input type="text" class="ws-input" style="width: 140px; padding: 3px 8px;" placeholder="例：春休み前"></span>
+            </div>
+            <div class="ws-row"><div class="ws-label">⏰ 時間と充電場所</div><input type="text" class="ws-input" placeholder="例：平日は宿題のあと60分まで。21:00にリビングの充電器に置く。"></div>
+            <div class="ws-row"><div class="ws-label">🤖 AIを使うときの約束</div><input type="text" class="ws-input" placeholder="例：おうちの人と一緒に使う。丸写ししない。名前・住所・顔写真は入れない。"></div>
+            <div class="ws-row"><div class="ws-label">💳 アプリ・課金・SNS</div><input type="text" class="ws-input" placeholder="例：アプリ追加と課金は先に相談する。友だちの写真や悪口は絶対に送らない。"></div>
+            <div class="ws-row"><div class="ws-label">🆘 困ったときの合言葉</div><input type="text" class="ws-input" placeholder="例：こわい画面や変な連絡が来たら、怒らないからすぐに見せて相談する。"></div>
+            <div class="ws-row"><div class="ws-label">👨‍👩‍👧 大人の約束（1つ）</div><input type="text" class="ws-input" placeholder="例：夕食のときはスマホを置いて、ゆっくり話を聞く。"></div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 4px; font-size: 14px; font-weight: 800;">
+              <div>子どものサイン：<input type="text" class="ws-input" style="width: 240px; display: inline-block; margin-left: 8px;" placeholder=""></div>
+              <div>おうちの人のサイン：<input type="text" class="ws-input" style="width: 240px; display: inline-block; margin-left: 8px;" placeholder=""></div>
+            </div>
+          </div>
+          <div style="font-size: 12.5px; color: var(--color-text-sub); text-align: center;">💡 下部バーの「🖨 PDF保存」を押すと、記入した内容のまま16:9で印刷・保存できます。手書きで使う場合は空欄のまま印刷してください。</div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ わが家の「デジタル・AIの約束シート」（保存・印刷用）</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="06：まとめ｜ルールを「育てる」見直しのコツ" data-notes="ルールは一度作ったら終わりではなく、お子さんの成長に合わせて『育てるもの』です。守れたことをしっかり認めて少しずつ任せる範囲を広げ、守れなかったときは罰するより『どうしたら次は守れるかな？』と一緒に仕組みを調整しましょう。">
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ まとめ ＆ 運用のコツ</span>
+          <h2 class="slide-title">ルールは作って終わりじゃない！「育てる」ための 3つのコツ</h2>
+        </header>
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 32px; text-align: center;">👏</div>
+              <h3 class="card-title" style="text-align: center;">① 守れたらしっかり認める</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">「今日も21時に置けたね」「相談してくれてありがとう」など、<strong>できている行動を言葉にして伝える</strong>ことで自己管理力が育ちます。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 32px; text-align: center;">🔧</div>
+              <h3 class="card-title" style="text-align: center; color: #9A4E00;">② 破れたら「仕組み」を調整</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">「なんで守れないの！」と責めるより、<strong>「タイマーを5分前にしようか」</strong>と環境や設定を一緒に直す方が再発しません。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 32px; text-align: center;">🚀</div>
+              <h3 class="card-title" style="text-align: center; color: #1D4ED8;">③ 成長に合わせて任せる</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">約束が安定してきたら、<strong>少しずつ時間や使い道の自由を広げる</strong>ことで「親に縛られる」から「自分でコントロールする」へ移行できます。</p>
+            </div>
+          </div>
+          <div class="key-banner forest" style="justify-content: center; font-size: 17px; padding: 13px 22px;">
+            <span>🌿 ルールは子どもを縛る鎖ではなく、<strong>安心してデジタルとAIを楽しむための「お守り」</strong>です！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（家庭実践シリーズ ①「わが家のデジタル・AIルールづくり」）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSlide(idx); overviewModal.classList.remove("open"); } });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (event) {
+        const tag = event.target ? event.target.tagName : "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") { overviewModal.classList.remove("open"); }
+          return;
+        }
+        if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === " " && tag !== "BUTTON") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); showSlide(currentIndex - 1); }
+        else if (event.key === "g" || event.key === "G") { event.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (event.key === "n" || event.key === "N") { event.preventDefault(); notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); }
+        else if (event.key === "f" || event.key === "F") { event.preventDefault(); fullscreenButton.click(); }
+        else if (event.key === "Escape") { notesDrawer.classList.remove("open"); notesButton.classList.remove("active-toggle"); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) { touchStartX = e.changedTouches[0].screenX; } }, { passive: true });
+      document.addEventListener("touchend", function (e) { if (e.changedTouches && e.changedTouches.length) { const dx = e.changedTouches[0].screenX - touchStartX; if (Math.abs(dx) > 48) { showSlide(currentIndex + (dx < 0 ? 1 : -1)); } } }, { passive: true });
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

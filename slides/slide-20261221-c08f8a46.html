@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学校と家庭の「AI活用方針」Q&amp;A集（保護者会用）</title>
+  <style>
+    :root {
+      --color-primary: #1F9D6D;
+      --color-primary-dark: #115E41;
+      --color-primary-soft: #E9F9F1;
+      --color-accent: #F59E0B;
+      --color-accent-light: #FCD34D;
+      --color-accent-soft: #FFF8E6;
+      --color-blue: #2563EB;
+      --color-blue-soft: #EFF6FF;
+      --color-bg: #F6FAF7;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #D2E6DB;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: var(--font-base); color: var(--color-text); background: #0F231B; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .presentation-viewport { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 20% 20%, #194433 0%, #0D1E17 100%); }
+    .stage { position: relative; width: var(--slide-width); height: var(--slide-height); transform-origin: center center; flex-shrink: 0; }
+    .slide { position: absolute; inset: 0; width: var(--slide-width); height: var(--slide-height); background: var(--color-bg); padding: 26px 46px 20px; display: none; flex-direction: column; justify-content: space-between; border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42); overflow: hidden; }
+    .slide.active { display: flex; }
+
+    .slide-header { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 2px solid var(--color-border); flex-shrink: 0; }
+    .section-pill { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 14px; border-radius: 999px; background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 13px; font-weight: 800; }
+    .section-pill.orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .section-pill.blue { background: var(--color-blue-soft); color: #1D4ED8; }
+    .slide-title { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 800; color: var(--color-primary-dark); }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 11px; min-height: 0; padding: 8px 0; }
+    .slide-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--color-text-sub); border-top: 1px solid var(--color-border); padding-top: 8px; flex-shrink: 0; }
+    .page-number { font-weight: 700; color: var(--color-primary-dark); background: var(--color-surface); border: 1px solid var(--color-border); padding: 2px 12px; border-radius: 999px; }
+
+    .qa-card { background: #FFFFFF; border: 1.5px solid var(--color-border); border-radius: 14px; padding: 13px 18px; display: flex; flex-direction: column; gap: 6px; box-shadow: 0 4px 12px rgba(17, 94, 65, 0.05); cursor: pointer; }
+    .qa-card:hover { border-color: var(--color-primary); }
+    .qa-q { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 800; color: var(--color-primary-dark); }
+    .q-badge { display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-accent); color: #FFFFFF; font-size: 14px; font-weight: 900; flex-shrink: 0; }
+    .qa-a { background: #F4FBF7; border-left: 5px solid var(--color-primary); border-radius: 8px; padding: 9px 13px; font-size: 14px; line-height: 1.52; color: var(--color-text); }
+    .qa-card.collapsed .qa-a { display: none; }
+
+    .card { background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: 16px; padding: 15px 19px; box-shadow: 0 4px 14px rgba(17, 94, 65, 0.06); display: flex; flex-direction: column; gap: 8px; }
+    .card-title { margin: 0; font-size: 17.5px; font-weight: 800; color: var(--color-primary-dark); line-height: 1.34; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+
+    .key-banner { display: flex; align-items: center; gap: 14px; background: linear-gradient(90deg, #E9F9F1 0%, #FFF8E6 100%); border: 2px solid var(--color-primary); border-radius: 14px; padding: 10px 18px; font-size: 14.8px; font-weight: 700; color: var(--color-primary-dark); line-height: 1.46; flex-shrink: 0; }
+    .key-banner.forest { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+    .banner-badge { padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 12.5px; font-weight: 800; flex-shrink: 0; }
+
+    .slide-cover { background: linear-gradient(135deg, #115E41 0%, #1F9D6D 58%, #1E3A8A 100%); color: #FFFFFF; padding: 36px 50px 22px; }
+    .slide-cover .slide-footer { border-top-color: rgba(255, 255, 255, 0.25); color: rgba(255, 255, 255, 0.9); }
+
+    .controls-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(14, 38, 28, 0.92); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; color: #FFFFFF; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .ctrl-btn { appearance: none; border: none; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; font-family: var(--font-base); font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1F2937; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: min(880px, 92vw); max-height: 28vh; overflow-y: auto; z-index: 95; background: rgba(14, 38, 28, 0.96); color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 14px 20px; display: none; }
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.68; color: #ECFDF5; }
+
+    .overview-modal { position: fixed; inset: 0; z-index: 150; background: rgba(11, 30, 22, 0.92); backdrop-filter: blur(8px); display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto; }
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF0; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
+      .qa-card.collapsed .qa-a { display: block !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <section class="slide slide-cover active" data-title="表紙：学校と家庭の「AI活用方針」Q&amp;A集（保護者会用）" data-notes="保護者の皆さま、本日はご多用の中ありがとうございます。本日は『学校では生成AIをどのように扱っているのか』『ご家庭にお願いしたい見守りは何か』を、よくいただく質問へのQ&A形式でわかりやすくご説明いたします。">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); font-size: 14px; font-weight: 800; margin-bottom: 16px;">
+              🏫 【保護者会・説明会用】公式方針 Q&amp;A資料
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 36px; line-height: 1.28; font-weight: 900;">
+              学校と家庭の<br>
+              <span style="color: #FDE68A;">「AI活用方針」</span><br>
+              Q&amp;A集（保護者会用）
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 17px; line-height: 1.58; color: rgba(255,255,255,0.95); font-weight: 600;">
+              「学校でどう使っているの？」「宿題はどうなる？」「家庭でのルールは？」<br>
+              よくある疑問に、文部科学省の指針を踏まえて丁寧にお答えします。
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.58;">
+              <div>📘 <strong>根拠</strong>：文部科学省「初等中等教育段階における生成AIの利活用に関するガイドライン」</div>
+              <div>🤝 <strong>使い方</strong>：各Q&amp;Aカードはクリックで開閉できます（印刷時はすべて開きます）</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.24); display: flex; flex-direction: column; gap: 9px;">
+            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📋 本日の説明内容（全7枚）
+            </div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #115E41;">01. 基本姿勢：学校が大切にしている3つの柱</strong></div>
+            <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #1D4ED8;">02. Q&amp;A ① 学校の授業や校務での使い方</strong></div>
+            <div style="background: #FFF8E6; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #9A4E00;">03. Q&amp;A ② 宿題・読書感想文・成績評価について</strong></div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #115E41;">04. Q&amp;A ③ 個人情報・安全・著作権の守り方</strong></div>
+            <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #1D4ED8;">05〜06. ご家庭へのお願い ＆ 連携のまとめ</strong></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 保護者会用「学校と家庭のAI活用方針 Q&amp;A集」</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="01：学校の基本姿勢（3つの柱）" data-notes="学校では、AIを『禁止して遠ざける』のではなく『人間中心の学びを支える道具として安全に扱う』という方針をとっています。子どもたちの思考力や主体性を損なわないよう、段階的に指導します。">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ 学校の基本姿勢</span>
+          <h2 class="slide-title">本校が生成AIに向き合う「3つの基本方針」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 36px; text-align: center;">🧑‍🎓💡</div>
+              <h3 class="card-title" style="text-align: center;">① 考える主役は「子ども」</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">AIは答えを丸写しする道具ではなく、<strong>アイデアを広げ、振り返りを深める「補助の道具」</strong>として位置づけます。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 36px; text-align: center;">🛡️🔒</div>
+              <h3 class="card-title" style="text-align: center; color: #1D4ED8;">② 個人情報と安全を最優先</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">児童生徒の氏名・顔写真・成績などの<strong>個人情報は外部AIに入力しない</strong>ルールを徹底し、教員が必ず内容を確認します。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 36px; text-align: center;">👨‍👩‍👧🏫</div>
+              <h3 class="card-title" style="text-align: center; color: #9A4E00;">③ 学校と家庭で歩調を合わせる</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">年齢制限やルールは学校だけで完結しません。<strong>情報モラル教育と家庭での見守り</strong>を連携させて子どもたちを育てます。</p>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">ここがポイント</span>
+            <span>自治体や学校の規定・お子さまの学年に応じて、<strong>安全が確認された範囲で段階的に</strong>取り扱ってまいります。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 基本方針（3つの柱）</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="02：Q&amp;A ① 学校の授業や校務での使い方" data-notes="授業中や校務でどう使っているかについての質問です。教員が教材作成や業務効率化に活用することで、子どもと向き合う時間を増やすことも大きな目的です。">
+        <header class="slide-header">
+          <span class="section-pill blue">02 ｜ よくある質問 ①（授業と先生）</span>
+          <h2 class="slide-title">Q&amp;A ①：学校ではAIをどう使っているの？（クリックで開閉）</h2>
+        </header>
+        <div class="slide-body">
+          <div class="qa-card">
+            <div class="qa-q"><span class="q-badge">Q1</span><span>小学生にもAIを直接触らせているのでしょうか？</span></div>
+            <div class="qa-a"><strong>A：</strong>多くの生成AIサービスには年齢制限（13歳以上・保護者同意等）があります。学校では自治体の規定に基づき、<strong>低・中学年は原則として教員が操作する画面を一緒に見る形式</strong>を基本とし、段階に応じて慎重に扱います。</div>
+          </div>
+          <div class="qa-card">
+            <div class="qa-q"><span class="q-badge">Q2</span><span>先生はどんな場面でAIを使っていますか？</span></div>
+            <div class="qa-a"><strong>A：</strong>授業のワークシート・練習問題の作成、説明の分かりやすい言い換え案、行事案内文のチェックなど、<strong>個人情報を一切含まない教材・校務準備</strong>に活用し、子どもたちと直接関わる時間を増やしています。</div>
+          </div>
+          <div class="qa-card">
+            <div class="qa-q"><span class="q-badge">Q3</span><span>AIの「ウソ」や「間違い」を子どもが信じてしまいませんか？</span></div>
+            <div class="qa-a"><strong>A：</strong>だからこそ情報モラルの授業で、<strong>「AIの答えは間違えることがあるので、教科書・図鑑・複数の情報で確かめる」</strong>ことを大切な学びとして指導しています。</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ Q&amp;A ① 授業・校務での活用</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="03：Q&amp;A ② 宿題・読書感想文・成績評価について" data-notes="保護者の方から最も関心の高い『宿題や感想文にAIを使っていいのか』『評価はどうなるのか』についてお答えします。">
+        <header class="slide-header">
+          <span class="section-pill orange">03 ｜ よくある質問 ②（宿題と評価）</span>
+          <h2 class="slide-title">Q&amp;A ②：宿題・読書感想文・評価はどうなりますか？</h2>
+        </header>
+        <div class="slide-body">
+          <div class="qa-card">
+            <div class="qa-q"><span class="q-badge">Q4</span><span>宿題や読書感想文をAIに書かせていいのですか？</span></div>
+            <div class="qa-a"><strong>A：丸写し・代筆はNGです。</strong>感想文や作文は「自分自身が感じ、考えたこと」を言葉にする学びだからです。一方で、自由研究の<strong>テーマ探しの相談</strong>など、使い方を明示した上で補助的に活用する場面はあり得ます。</div>
+          </div>
+          <div class="qa-card">
+            <div class="qa-q"><span class="q-badge">Q5</span><span>AIで作ったものを提出した子と、頑張った子で不公平になりませんか？</span></div>
+            <div class="qa-a"><strong>A：</strong>学校では成果物だけでなく、<strong>授業中のメモ・下書き・思考の過程・自分の言葉での発表</strong>を重視して評価します。プロセスをしっかり見ることで公正な評価に努めます。</div>
+          </div>
+          <div class="qa-card">
+            <div class="qa-q"><span class="q-badge">Q6</span><span>家での勉強でAIを使わせても大丈夫ですか？</span></div>
+            <div class="qa-a"><strong>A：</strong>各サービスの利用規約と年齢条件を満たした上で、<strong>「答えを聞く」のではなく「ヒントを出してもらう・クイズを出してもらう」</strong>といった使い方を、保護者の方と一緒に試していただくのがおすすめです。</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ Q&amp;A ② 宿題・読書感想文・評価</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="04：Q&amp;A ③ 個人情報・安全・著作権の守り方" data-notes="個人情報保護や著作権・肖像権への懸念についてお答えするページです。学校の端末や教職員の運用でも厳格なルールを守っています。">
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ よくある質問 ③（安全・プライバシー）</span>
+          <h2 class="slide-title">Q&amp;A ③：個人情報や著作権は本当に守られますか？</h2>
+        </header>
+        <div class="slide-body">
+          <div class="qa-card">
+            <div class="qa-q"><span class="q-badge">Q7</span><span>子どもの名前や顔写真、成績がAIに学習されることはありませんか？</span></div>
+            <div class="qa-a"><strong>A：ありません。</strong>学校では、児童の氏名・顔写真・成績・健康情報などの<strong>個人情報を外部AIへ入力しないルール</strong>を徹底しています。学級通信やHPの写真も細心の注意を払って管理します。</div>
+          </div>
+          <div class="qa-card">
+            <div class="qa-q"><span class="q-badge">Q8</span><span>生成AIで作ったイラストや文章の著作権はどうなっていますか？</span></div>
+            <div class="qa-a"><strong>A：</strong>文化庁の指針に基づき、<strong>特定作家名や有名キャラを指定した生成・公開はNG</strong>としています。学校から配布・公開する資料では、オリジナルかつ権利侵害のないものだけを使用します。</div>
+          </div>
+          <div class="qa-card">
+            <div class="qa-q"><span class="q-badge">Q9</span><span>友だちの顔をAIで加工するなどのトラブルが起きたらどうしますか？</span></div>
+            <div class="qa-a"><strong>A：</strong>重大な肖像権・人権侵害として学校とご家庭が速やかに連携して対応します。予防として、授業でも<strong>「自分の顔も友だちの顔もAIに入れない」</strong>ことをくり返し指導します。</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ Q&amp;A ③ 個人情報・安全・著作権</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="05：ご家庭にお願いしたい「3つの見守り」" data-notes="学校での指導とあわせて、ぜひご家庭でもご協力いただきたい3つのポイントです。難しい専門知識は必要ありません。">
+        <header class="slide-header">
+          <span class="section-pill orange">05 ｜ 家庭と学校の連携</span>
+          <h2 class="slide-title">ご家庭にお願いしたい「3つの見守り」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <div style="font-size: 36px; text-align: center;">📱👨‍👩‍👧</div>
+              <h3 class="card-title" style="text-align: center;">① 年齢制限と「場所・時間」</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">AIやSNSの年齢規約をご確認いただき、小学生のうちは<strong>リビングなど目の届く場所＋就寝前オフ</strong>の見守りをお願いします。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 36px; text-align: center;">💬✨</div>
+              <h3 class="card-title" style="text-align: center; color: #9A4E00;">② 「どう使ったの？」の会話</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">宿題や自由研究で「すごいね、ここは自分の考え？」「AIにどんな質問をしたの？」と<strong>興味を持って話を聞いてあげてください</strong>。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 36px; text-align: center;">🤝🏫</div>
+              <h3 class="card-title" style="text-align: center; color: #1D4ED8;">③ 気になることは早めにご相談</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">課金・AIへののめり込み・友だち間での画像トラブルなど、<strong>「まだ小さいかな」と思う段階でも</strong>お気軽に担任へお知らせください。</p>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">お願い</span>
+            <span>「全部禁止する」と子どもは隠れてしまいます。<strong>「困ったら怒らないから相談してね」</strong>の合言葉を学校と家庭で共通にしましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ ご家庭にお願いしたい3つの見守り</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="06：まとめ｜学校と家庭で、安全に「これからの学び」を育む" data-notes="本日のまとめです。生成AIはこれからも社会の中で当たり前になっていきます。学校と家庭が手を取り合って、安全を守りながら子どもたちの豊かな発想と主体性を伸ばしていきましょう。ご質問があれば遠慮なくお聞かせください。">
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ まとめ ＆ 質疑応答</span>
+          <h2 class="slide-title">まとめ：学校と家庭のパートナーシップで、安心してAI時代へ</h2>
+        </header>
+        <div class="slide-body" style="gap: 16px;">
+          <div class="grid-2">
+            <div class="card" style="border-left: 6px solid var(--color-primary);">
+              <h3 class="card-title">🏫 学校が取り組むこと</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.6;">・ガイドラインに沿った安全な授業・校務運用<br>・個人情報の厳格管理と著作権指導<br>・情報モラル教育と思考過程を大切にする評価</p>
+            </div>
+            <div class="card" style="border-left: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">🏡 ご家庭と共有したいこと</h3>
+              <p style="margin: 0; font-size: 14.5px; line-height: 1.6;">・睡眠・時間・年齢制限を守る環境づくり<br>・丸写しNG、自分の言葉で考える応援<br>・困ったときにすぐ話せる安心感づくり</p>
+            </div>
+          </div>
+          <div class="key-banner forest" style="justify-content: center; font-size: 17.5px; padding: 14px 24px;">
+            <span>🌿 ご清聴ありがとうございました。気になる点やご家庭での様子など、お気軽にご質問ください！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（保護者会用「学校と家庭のAI活用方針 Q&amp;A集」）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      document.querySelectorAll(".qa-card").forEach(function (card) {
+        card.addEventListener("click", function () { card.classList.toggle("collapsed"); });
+      });
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSlide(idx); overviewModal.classList.remove("open"); } });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") { overviewModal.classList.remove("open"); }
+          return;
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === " " && activeTag !== "BUTTON") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); showSlide(currentIndex - 1); }
+        else if (event.key === "g" || event.key === "G") { event.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (event.key === "n" || event.key === "N") { event.preventDefault(); notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); }
+        else if (event.key === "f" || event.key === "F") { event.preventDefault(); fullscreenButton.click(); }
+        else if (event.key === "Escape") { notesDrawer.classList.remove("open"); notesButton.classList.remove("active-toggle"); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) { touchStartX = e.changedTouches[0].screenX; } }, { passive: true });
+      document.addEventListener("touchend", function (e) { if (e.changedTouches && e.changedTouches.length) { const dx = e.changedTouches[0].screenX - touchStartX; if (Math.abs(dx) > 48) { showSlide(currentIndex + (dx < 0 ? 1 : -1)); } } }, { passive: true });
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

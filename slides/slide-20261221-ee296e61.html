@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【祖父母世代向け】家族の声や顔をまねるAI詐欺から身を守るガイド</title>
+  <style>
+    /* 祖父母・シニア世代向け：大きな文字・高コントラスト・シンプル構成 */
+    :root {
+      --color-primary: #0F5132;
+      --color-primary-soft: #E8F5EE;
+      --color-danger: #B91C1C;
+      --color-danger-soft: #FEF2F2;
+      --color-accent: #B45309;
+      --color-accent-soft: #FFF7E0;
+      --color-bg: #FFFDF7;
+      --color-surface: #FFFFFF;
+      --color-text: #111827;
+      --color-border: #C7D2CE;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: var(--font-base); color: var(--color-text); background: #14261E; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .presentation-viewport { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 20% 20%, #1F3E30 0%, #0E1B15 100%); }
+    .stage { position: relative; width: var(--slide-width); height: var(--slide-height); transform-origin: center center; flex-shrink: 0; }
+    .slide { position: absolute; inset: 0; width: var(--slide-width); height: var(--slide-height); background: var(--color-bg); padding: 30px 52px 22px; display: none; flex-direction: column; justify-content: space-between; border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45); overflow: hidden; }
+    .slide.active { display: flex; }
+
+    .slide-header { display: flex; flex-direction: column; gap: 6px; padding-bottom: 12px; border-bottom: 3px solid var(--color-primary); flex-shrink: 0; }
+    .section-pill { display: inline-flex; width: fit-content; padding: 5px 18px; border-radius: 999px; background: var(--color-primary-soft); color: var(--color-primary); font-size: 16px; font-weight: 800; }
+    .section-pill.red { background: var(--color-danger-soft); color: var(--color-danger); }
+    .section-pill.orange { background: var(--color-accent-soft); color: var(--color-accent); }
+    .slide-title { margin: 0; font-size: 32px; line-height: 1.3; font-weight: 900; color: var(--color-text); }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; min-height: 0; padding: 10px 0; }
+    .slide-footer { display: flex; justify-content: space-between; align-items: center; font-size: 16px; font-weight: 700; color: #374151; border-top: 2px solid var(--color-border); padding-top: 8px; flex-shrink: 0; }
+    .page-number { font-weight: 900; color: #FFFFFF; background: var(--color-primary); padding: 3px 16px; border-radius: 999px; }
+
+    .big-card { background: var(--color-surface); border: 3px solid var(--color-border); border-radius: 20px; padding: 20px 26px; display: flex; flex-direction: column; gap: 10px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06); }
+    .big-card-title { margin: 0; font-size: 24px; font-weight: 900; color: var(--color-primary); line-height: 1.35; }
+    .big-text { margin: 0; font-size: 20px; line-height: 1.6; font-weight: 600; color: var(--color-text); }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; align-items: stretch; }
+
+    .alert-banner { background: var(--color-danger); color: #FFFFFF; border-radius: 16px; padding: 14px 24px; font-size: 22px; font-weight: 900; text-align: center; line-height: 1.45; }
+    .safe-banner { background: var(--color-primary); color: #FFFFFF; border-radius: 16px; padding: 14px 24px; font-size: 22px; font-weight: 900; text-align: center; line-height: 1.45; }
+
+    .memo-input { width: 100%; border: 2.5px solid var(--color-primary); border-radius: 10px; padding: 10px 14px; font-family: var(--font-base); font-size: 22px; font-weight: 700; color: var(--color-text); background: #FFFFFF; }
+
+    .slide-cover { background: linear-gradient(135deg, #0F5132 0%, #166534 62%, #B45309 100%); color: #FFFFFF; padding: 40px 56px 26px; }
+    .slide-cover .slide-footer { border-top-color: rgba(255, 255, 255, 0.35); color: #FFFFFF; }
+    .slide-cover .page-number { background: #FCD34D; color: #111827; }
+
+    .controls-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 10px; padding: 8px 16px; background: rgba(15, 38, 28, 0.94); border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px; color: #FFFFFF; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4); }
+    .ctrl-btn { appearance: none; border: none; background: rgba(255, 255, 255, 0.16); color: #FFFFFF; font-family: var(--font-base); font-size: 15px; font-weight: 800; padding: 8px 15px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.28); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: #F59E0B; color: #111827; }
+    .ctrl-btn.active-toggle { background: #FCD34D; color: #111827; }
+    .slide-counter { font-size: 16px; font-weight: 900; padding: 0 8px; min-width: 72px; text-align: center; }
+
+    .notes-drawer { position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%); width: min(880px, 92vw); max-height: 28vh; overflow-y: auto; z-index: 95; background: rgba(15, 38, 28, 0.96); color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 14px; padding: 14px 20px; display: none; }
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; color: #FCD34D; margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 15px; line-height: 1.65; color: #ECFDF5; }
+
+    .overview-modal { position: fixed; inset: 0; z-index: 150; background: rgba(11, 30, 22, 0.94); display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto; }
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: #F59E0B; background: #FFFBF0; }
+    .overview-num { font-size: 13px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 16px; font-weight: 800; color: var(--color-text); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：家族の声や顔をまねるAI詐欺から身を守るガイド" data-notes="おじいちゃん・おばあちゃんに、帰省のときやお電話のついでにそのまま見せられる『大きな文字』のガイドです。難しい専門用語は使わず、『一度切って、いつもの番号へかけ直す』『家族の合言葉を聞く』の2つにしぼってお伝えします。">
+        <div style="display: flex; flex-direction: column; justify-content: center; flex: 1; gap: 22px;">
+          <div style="display: inline-block; width: fit-content; padding: 8px 22px; border-radius: 999px; background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.45); font-size: 20px; font-weight: 800;">
+            🛡️ ご家族みんなで安心 ｜ 祖父母世代向けガイド
+          </div>
+          <h1 style="margin: 0; font-size: 48px; line-height: 1.3; font-weight: 900;">
+            家族の「声」や「顔」をまねる<br>
+            <span style="color: #FDE68A;">AI詐欺</span>から身を守るガイド
+          </h1>
+          <p style="margin: 0; font-size: 24px; line-height: 1.6; font-weight: 700; color: rgba(255,255,255,0.96);">
+            いま、お孫さんやお子さんの声そっくりで電話をかけてくる<br>
+            悪い詐欺が増えています。<br>
+            <strong>「家族の合言葉」</strong>と<strong>「電話のチェック」</strong>で、しっかり守れます！
+          </p>
+        </div>
+        <footer class="slide-footer">
+          <span>ご家族のあんしん防犯ガイド（全6枚・大きな文字版）</span>
+          <span class="page-number">1 / 6</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：いま何が起きている？ -->
+      <section class="slide" data-title="01：いま何が起きている？（声も顔もマネできる時代）" data-notes="昔のオレオレ詐欺は『声が変わった（風邪をひいた）』と言い訳していましたが、今はAIが数秒の動画から本物そっくりの声を作れてしまいます。『声がそっくりだから本物』とは思わないことが大切です。">
+        <header class="slide-header">
+          <span class="section-pill red">01 ｜ 知っておきたい新しい手口</span>
+          <h2 class="slide-title">いま、家族の「声」や「顔」をまねる詐欺が増えています</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="big-card" style="border-color: var(--color-danger); background: var(--color-danger-soft);">
+              <div style="font-size: 48px; text-align: center;">📞😨</div>
+              <h3 class="big-card-title" style="color: var(--color-danger); text-align: center;">① お孫さん・お子さんそっくりの声</h3>
+              <p class="big-text">
+                「おじいちゃん、事故を起こした！<br><strong>今すぐお金が必要</strong>なんだ！」<br>
+                泣き声やあせった口調まで<br>AIがそっくりにマネします。
+              </p>
+            </div>
+            <div class="big-card" style="border-color: var(--color-accent); background: var(--color-accent-soft);">
+              <div style="font-size: 48px; text-align: center;">📺⚠️</div>
+              <h3 class="big-card-title" style="color: var(--color-accent); text-align: center;">② テレビの有名人そっくりの動画</h3>
+              <p class="big-text">
+                スマホやパソコンに、<br>有名な先生や芸能人が話している<br><strong>ウソの動画広告</strong>が出てきます。<br>「必ずもうかる」は詐欺です。
+              </p>
+            </div>
+          </div>
+          <div class="alert-banner">
+            「声がそっくりだから本物だ！」と思うのは、もうキケンです！
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 新しいAI詐欺の手口</span>
+          <span class="page-number">2 / 6</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：電話のチェック方法 -->
+      <section class="slide" data-title="02：電話がかかってきたら「3つのチェック」" data-notes="一番効く防犯ワザはシンプルです。『①急いでと言われてもすぐ動かない』『②一度電話を切る』『③もともと知っている番号へ自分からかけ直す』。この3つを電話の横に貼っておくと安心です。">
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ 電話でのチェック方法</span>
+          <h2 class="slide-title">お金や急ぎの電話が来たら、この「3つ」だけ！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="big-card" style="border-top: 10px solid var(--color-danger); text-align: center;">
+              <div style="font-size: 42px; font-weight: 900; color: var(--color-danger);">①</div>
+              <h3 class="big-card-title" style="color: var(--color-danger);">「急いで！」で<br>すぐ動かない</h3>
+              <p class="big-text">「今すぐ」「誰にも言うな」と言われたら、詐欺のサイン！</p>
+            </div>
+            <div class="big-card" style="border-top: 10px solid var(--color-accent); text-align: center;">
+              <div style="font-size: 42px; font-weight: 900; color: var(--color-accent);">②</div>
+              <h3 class="big-card-title" style="color: var(--color-accent);">一度、電話を<br>スパッと切る</h3>
+              <p class="big-text">「あとでかけ直すね」と言って、すぐに切ります。</p>
+            </div>
+            <div class="big-card" style="border-top: 10px solid var(--color-primary); text-align: center;">
+              <div style="font-size: 42px; font-weight: 900; color: var(--color-primary);">③</div>
+              <h3 class="big-card-title">いつもの番号へ<br>かけ直す</h3>
+              <p class="big-text">言われた番号ではなく、<strong>前から登録している番号</strong>に電話します。</p>
+            </div>
+          </div>
+          <div class="safe-banner">
+            本物の家族なら、一度切ってかけ直しても絶対に怒りません！
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 電話でのチェック方法</span>
+          <span class="page-number">3 / 6</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：家族の合言葉 -->
+      <section class="slide" data-title="03：AIには絶対にまねできない「家族の合言葉」" data-notes="声はまねできても、ご家族だけの思い出や秘密の合言葉はAIには絶対に分かりません。下の欄に入力して印刷し、電話の近くに置いておきましょう。">
+        <header class="slide-header">
+          <span class="section-pill">03 ｜ 最強のお守り</span>
+          <h2 class="slide-title">AIには絶対にわからない！「家族の合言葉」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="big-card" style="border-color: var(--color-primary); background: var(--color-primary-soft); gap: 14px;">
+            <p class="big-text" style="text-align: center;">
+              「本物かな？」と思ったら、<strong>この質問をして答えを確かめましょう！</strong>
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 18px;">
+              <div>
+                <div style="font-size: 20px; font-weight: 900; color: var(--color-primary); margin-bottom: 6px;">🔑 わが家の質問（例：好きな食べ物は？）</div>
+                <input type="text" class="memo-input" placeholder="ここに書く（手書きでもOK）">
+              </div>
+              <div>
+                <div style="font-size: 20px; font-weight: 900; color: var(--color-primary); margin-bottom: 6px;">✨ わが家の合言葉（こたえ）</div>
+                <input type="text" class="memo-input" placeholder="ここに書く（手書きでもOK）">
+              </div>
+            </div>
+          </div>
+          <div class="big-card" style="background: #FFFFFF;">
+            <p class="big-text">
+              ⭕ <strong>よい例</strong>：「昔いっしょに行った温泉は？」「うちでよく出るみそ汁の具は？」<br>
+              ❌ <strong>さけたい例</strong>：お誕生日や電話番号など、名簿で調べられるもの
+            </p>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 家族の合言葉メモ（印刷して電話の横にどうぞ）</span>
+          <span class="page-number">4 / 6</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：あやしいとき・迷ったときの相談先 -->
+      <section class="slide" data-title="04：迷ったときの電話番号（電話の横に貼れる保存版）" data-notes="1人で悩まず、まずは家族か警察の相談ダイヤル（#9110）、消費生活センター（188）にお電話ください。">
+        <header class="slide-header">
+          <span class="section-pill red">04 ｜ 困ったときの連絡先</span>
+          <h2 class="slide-title">あやしい電話・迷ったときは、ここへ電話！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="big-card" style="border-color: var(--color-danger); text-align: center; justify-content: center;">
+              <div style="font-size: 22px; font-weight: 900; color: var(--color-danger);">👮 警察の相談ダイヤル</div>
+              <div style="font-size: 56px; font-weight: 900; color: var(--color-danger); letter-spacing: 0.04em;">#9110</div>
+              <p class="big-text">「さぎかも？」と思ったら相談できます。<br>（危険なときは <strong>110番</strong>）</p>
+            </div>
+            <div class="big-card" style="border-color: var(--color-accent); text-align: center; justify-content: center;">
+              <div style="font-size: 22px; font-weight: 900; color: var(--color-accent);">🛒 消費者ホットライン</div>
+              <div style="font-size: 56px; font-weight: 900; color: var(--color-accent); letter-spacing: 0.04em;">188</div>
+              <p class="big-text"><strong>「いやや！」</strong>と覚えましょう。<br>あやしい契約やお金の相談に。</p>
+            </div>
+          </div>
+          <div class="big-card" style="padding: 14px 24px; border-color: var(--color-primary);">
+            <div style="font-size: 20px; font-weight: 900; color: var(--color-primary); display: flex; align-items: center; gap: 16px;">
+              <span style="white-space: nowrap;">👨‍👩‍👧 家族の電話番号：</span>
+              <input type="text" class="memo-input" style="font-size: 22px;" placeholder="（例）長男・〇〇：090-xxxx-xxxx">
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 困ったときの連絡先（印刷して電話の横に貼れます）</span>
+          <span class="page-number">5 / 6</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：まとめ -->
+      <section class="slide" data-title="05：まとめ｜電話の横に貼る「3つの約束」" data-notes="最後のまとめです。①お金や急ぎの話はすぐ信じない、②一度切っていつもの番号へかけ直す、③家族の合言葉を聞く。この3つがあれば安心です！">
+        <header class="slide-header">
+          <span class="section-pill">05 ｜ さいごのまとめ</span>
+          <h2 class="slide-title">家族を守る「3つの約束」</h2>
+        </header>
+        <div class="slide-body" style="gap: 18px;">
+          <div class="big-card" style="border-left: 12px solid var(--color-danger); padding: 18px 26px;">
+            <p class="big-text" style="font-size: 24px;"><strong>① 声がそっくりでも、「急いで！」「お金！」は一度ストップ！</strong></p>
+          </div>
+          <div class="big-card" style="border-left: 12px solid var(--color-accent); padding: 18px 26px;">
+            <p class="big-text" style="font-size: 24px;"><strong>② 一度電話を切り、「いつもの番号」に自分からかけ直す！</strong></p>
+          </div>
+          <div class="big-card" style="border-left: 12px solid var(--color-primary); padding: 18px 26px;">
+            <p class="big-text" style="font-size: 24px;"><strong>③ 迷ったら「家族の合言葉」を聞く！</strong></p>
+          </div>
+          <div class="safe-banner" style="font-size: 24px; padding: 16px;">
+            だまされない一番のカギは、<strong>「ひとりで決めずに確認すること」</strong>です！
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ まとめ（祖父母世代向け AI詐欺対策ガイド）</span>
+          <span class="page-number">6 / 6</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ まえへ</button>
+    <span class="slide-counter" id="slideCounter">1 / 6</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">つぎへ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 印刷する</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（押すと移動します）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ とじる</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSlide(idx); overviewModal.classList.remove("open"); } });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (event) {
+        const tag = event.target ? event.target.tagName : "";
+        if (tag === "INPUT" || tag === "TEXTAREA") return;
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") { overviewModal.classList.remove("open"); }
+          return;
+        }
+        if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === " " && tag !== "BUTTON") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); showSlide(currentIndex - 1); }
+        else if (event.key === "g" || event.key === "G") { event.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (event.key === "n" || event.key === "N") { event.preventDefault(); notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); }
+        else if (event.key === "f" || event.key === "F") { event.preventDefault(); fullscreenButton.click(); }
+        else if (event.key === "Escape") { notesDrawer.classList.remove("open"); notesButton.classList.remove("active-toggle"); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) { touchStartX = e.changedTouches[0].screenX; } }, { passive: true });
+      document.addEventListener("touchend", function (e) { if (e.changedTouches && e.changedTouches.length) { const dx = e.changedTouches[0].screenX - touchStartX; if (Math.abs(dx) > 48) { showSlide(currentIndex + (dx < 0 ? 1 : -1)); } } }, { passive: true });
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

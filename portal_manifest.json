@@ -2,7 +2,7 @@
   "schema_version": 2,
   "portal_title": "せづくりてづくり 学習ポータル",
   "portal_subtitle": "がくしゅうアプリ・どうがシアター・HTMLスライド・新聞・まちがいさがし・4コマまんが",
-  "generated_at": "2026-12-21 18:35",
+  "generated_at": "2026-12-22 21:48",
   "sections": {
     "apps": true,
     "slides": true,
@@ -151,6 +151,7 @@
   },
   "portal_images": {
     "welcome_title": "./portal_images/welcome_title.jpg",
+    "five_friends": "./portal_images/five_friends.jpg",
     "entrance_gate": "./portal_images/entrance_gate.jpg",
     "explorers": "./portal_images/explorers.jpg",
     "entry_kids": "./portal_images/entry_kids.jpg",
@@ -192,6 +193,29 @@
     "subj_programming": "./portal_images/subj_programming.jpg"
   },
   "apps": [
+    {
+      "id": "app-cdd5b39f",
+      "slug": "app-cdd5b39f",
+      "title": "LUMINA TETRIS — Cosmic Crystal Edition",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "学習アプリ",
+      "description": "LUMINA TETRIS — Cosmic Crystal Editionを楽しく学んで体験できる学習アプリです。",
+      "created_date": "2026-12-21",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "class_mgmt",
+      "file": "apps/app-cdd5b39f.html",
+      "local_path": "./apps/app-cdd5b39f.html"
+    },
     {
       "id": "app-7b9355c3",
       "slug": "app-7b9355c3",
@@ -1447,6 +1471,22 @@
   ],
   "slides": [
     {
+      "id": "slide-20261221-79fc4169",
+      "slug": "slide-20261221-79fc4169",
+      "title": "「AIの友だち」に夢中になる子どもたち：AIコンパニオンと心の健康",
+      "target": "保護者向け",
+      "category": "子どもの心と生活",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・子どもの心と生活のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-79fc4169.html",
+      "local_path": "./slides/slide-20261221-79fc4169.html"
+    },
+    {
       "id": "slide-20261221-4b679c99",
       "slug": "slide-20261221-4b679c99",
       "title": "「見たから本物」はもう古い！ディープフェイク・AI詐欺・SNSの罠から身を守るガイド",
@@ -1541,6 +1581,21 @@
       "local_path": "./slides/slide-20261221-55eae0d0.html"
     },
     {
+      "id": "slide-20261221-ee296e61",
+      "slug": "slide-20261221-ee296e61",
+      "title": "【祖父母世代向け】家族の声や顔をまねるAI詐欺から身を守るガイド",
+      "target": "祖父母世代向け",
+      "category": "防犯",
+      "created_date": "2026-12-21",
+      "description": "祖父母世代向け・防犯のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-ee296e61.html",
+      "local_path": "./slides/slide-20261221-ee296e61.html"
+    },
+    {
       "id": "slide-20261221-737b50a0",
       "slug": "slide-20261221-737b50a0",
       "title": "【保護者向け】お家で気をつけたい「生成AIと著作権・肖像権」あんしんガイド",
@@ -1620,6 +1675,70 @@
       "local_path": "./slides/slide-20261221-f0d64453.html"
     },
     {
+      "id": "slide-20261221-68a04eb6",
+      "slug": "slide-20261221-68a04eb6",
+      "title": "スクリーンタイム・睡眠・視力：科学的根拠でみる「デジタルとの適切な距離」",
+      "target": "保護者向け",
+      "category": "子どもの心と生活",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・子どもの心と生活のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-68a04eb6.html",
+      "local_path": "./slides/slide-20261221-68a04eb6.html"
+    },
+    {
+      "id": "slide-20261221-9679e5a9",
+      "slug": "slide-20261221-9679e5a9",
+      "title": "わが家の「デジタル・AIルール」づくりワークショップ（印刷ワークシート付き）",
+      "target": "保護者向け",
+      "category": "家庭実践",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・家庭実践のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-9679e5a9.html",
+      "local_path": "./slides/slide-20261221-9679e5a9.html"
+    },
+    {
+      "id": "slide-20261221-63050e27",
+      "slug": "slide-20261221-63050e27",
+      "title": "何歳から何をさせる？発達段階別「AI・デジタルとの付き合い方」ロードマップ",
+      "target": "保護者向け",
+      "category": "家庭実践",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・家庭実践のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-63050e27.html",
+      "local_path": "./slides/slide-20261221-63050e27.html"
+    },
+    {
+      "id": "slide-20261221-c08f8a46",
+      "slug": "slide-20261221-c08f8a46",
+      "title": "学校と家庭の「AI活用方針」Q&amp;A集（保護者会用）",
+      "target": "保護者向け",
+      "category": "保護者会",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・保護者会のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-c08f8a46.html",
+      "local_path": "./slides/slide-20261221-c08f8a46.html"
+    },
+    {
       "id": "slide-20261221-e010d655",
       "slug": "slide-20261221-e010d655",
       "title": "教育AIカンパニー｜AIスライド図書館（全31本ポータル）",
@@ -1635,6 +1754,22 @@
       "local_path": "./slides/slide-20261221-e010d655.html"
     },
     {
+      "id": "slide-20261221-bafa72d4",
+      "slug": "slide-20261221-bafa72d4",
+      "title": "子どもがAIやネットで困ったときの「家庭の相談フロー」",
+      "target": "保護者向け",
+      "category": "子どもの心と生活",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・子どもの心と生活のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-bafa72d4.html",
+      "local_path": "./slides/slide-20261221-bafa72d4.html"
+    },
+    {
       "id": "slide-20261221-123868da",
       "slug": "slide-20261221-123868da",
       "title": "初心者でもAIの答えが劇的に変わる！「プロンプト（頼み方）実践ドリル」",
@@ -1648,6 +1783,38 @@
       "featured": false,
       "file": "slides/slide-20261221-123868da.html",
       "local_path": "./slides/slide-20261221-123868da.html"
+    },
+    {
+      "id": "slide-20261221-c46e433f",
+      "slug": "slide-20261221-c46e433f",
+      "title": "親子でAIと遊んで学ぶ：自由研究・読み聞かせ・休日アイデア集",
+      "target": "保護者向け",
+      "category": "家庭実践",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・家庭実践のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-c46e433f.html",
+      "local_path": "./slides/slide-20261221-c46e433f.html"
+    },
+    {
+      "id": "slide-20261221-b7993929",
+      "slug": "slide-20261221-b7993929",
+      "title": "保護者のための「AIデビュー講座」：家事・育児・家計がラクになる使い方",
+      "target": "保護者向け",
+      "category": "AI活用",
+      "created_date": "2026-12-21",
+      "description": "保護者向け・AI活用のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261221-b7993929.html",
+      "local_path": "./slides/slide-20261221-b7993929.html"
     },
     {
       "id": "slide-20261220-177701db",
@@ -2158,10 +2325,10 @@
   "videos": [],
   "newspaper": {
     "title": "せづくりてづくり新聞",
-    "issue_count": 35,
-    "latest_issue_number": 35,
-    "latest_date": "2026-12-21",
-    "latest_headline": "帰りの会5分の『情報モラル2択クイズ』3分作成AI術と、小学生へ拡大『総務省ILAS調査』が示す「低・高学年の弱点」",
+    "issue_count": 36,
+    "latest_issue_number": 36,
+    "latest_date": "2026-12-22",
+    "latest_headline": "1〜100を7回で当てる！『はんぶん分け』情報マジック授業と、光って鳴る『ソプラノリコーダーゆびづかい＆ドレミ五線譜ラボ』",
     "local_path": "./newspaper/index.html"
   },
   "spot_diff": [

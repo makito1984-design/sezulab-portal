@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>何歳から何をさせる？発達段階別「AI・デジタルとの付き合い方」ロードマップ</title>
+  <style>
+    :root {
+      --color-primary: #1F9D6D;
+      --color-primary-dark: #115E41;
+      --color-primary-soft: #E9F9F1;
+      --color-accent: #F59E0B;
+      --color-accent-light: #FCD34D;
+      --color-accent-soft: #FFF8E6;
+      --color-blue: #2563EB;
+      --color-blue-soft: #EFF6FF;
+      --color-purple: #7C3AED;
+      --color-purple-soft: #F5F3FF;
+      --color-bg: #F6FAF7;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #D2E6DB;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: var(--font-base); color: var(--color-text); background: #0F231B; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .presentation-viewport { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 20% 20%, #194433 0%, #0D1E17 100%); }
+    .stage { position: relative; width: var(--slide-width); height: var(--slide-height); transform-origin: center center; flex-shrink: 0; }
+    .slide { position: absolute; inset: 0; width: var(--slide-width); height: var(--slide-height); background: var(--color-bg); padding: 26px 46px 20px; display: none; flex-direction: column; justify-content: space-between; border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42); overflow: hidden; }
+    .slide.active { display: flex; }
+
+    .slide-header { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 2px solid var(--color-border); flex-shrink: 0; }
+    .section-pill { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 14px; border-radius: 999px; background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 13px; font-weight: 800; }
+    .section-pill.orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .section-pill.blue { background: var(--color-blue-soft); color: #1D4ED8; }
+    .section-pill.purple { background: var(--color-purple-soft); color: #5B21B6; }
+    .slide-title { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 800; color: var(--color-primary-dark); }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; padding: 8px 0; }
+    .slide-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--color-text-sub); border-top: 1px solid var(--color-border); padding-top: 8px; flex-shrink: 0; }
+    .page-number { font-weight: 700; color: var(--color-primary-dark); background: var(--color-surface); border: 1px solid var(--color-border); padding: 2px 12px; border-radius: 999px; }
+
+    .card { background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: 16px; padding: 15px 18px; box-shadow: 0 4px 14px rgba(17, 94, 65, 0.06); display: flex; flex-direction: column; gap: 8px; }
+    .card-title { margin: 0; font-size: 17.5px; font-weight: 800; color: var(--color-primary-dark); line-height: 1.34; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; line-height: 1.48; }
+    .bullet { display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 2px; }
+    .b-green { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+    .b-orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .b-blue { background: var(--color-blue-soft); color: #1D4ED8; }
+    .b-purple { background: var(--color-purple-soft); color: #5B21B6; }
+
+    .compare-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #FFFFFF; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--color-border); font-size: 13.5px; }
+    .compare-table th { padding: 9px 12px; text-align: left; font-weight: 800; border-bottom: 2px solid var(--color-border); }
+    .compare-table td { padding: 9px 12px; border-bottom: 1px solid var(--color-border); line-height: 1.44; vertical-align: middle; }
+    .compare-table tr:last-child td { border-bottom: none; }
+
+    .key-banner { display: flex; align-items: center; gap: 14px; background: linear-gradient(90deg, #E9F9F1 0%, #FFF8E6 100%); border: 2px solid var(--color-primary); border-radius: 14px; padding: 10px 18px; font-size: 14.8px; font-weight: 700; color: var(--color-primary-dark); line-height: 1.46; flex-shrink: 0; }
+    .key-banner.forest { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+    .banner-badge { padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 12.5px; font-weight: 800; flex-shrink: 0; }
+
+    .stage-pill { display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .tip-box { margin-top: auto; background: #F4FBF7; border: 1px dashed #86D5B0; border-radius: 10px; padding: 8px 12px; font-size: 13.2px; line-height: 1.46; color: var(--color-primary-dark); }
+    .tip-box.orange { background: #FFFBF0; border-color: #FCD34D; color: #92400E; }
+    .tip-box.blue { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; }
+
+    .slide-cover { background: linear-gradient(135deg, #0E4D35 0%, #1F9D6D 54%, #2563EB 100%); color: #FFFFFF; padding: 36px 50px 22px; }
+    .slide-cover .slide-footer { border-top-color: rgba(255, 255, 255, 0.25); color: rgba(255, 255, 255, 0.9); }
+
+    .controls-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(14, 38, 28, 0.92); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; color: #FFFFFF; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .ctrl-btn { appearance: none; border: none; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; font-family: var(--font-base); font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1F2937; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: min(880px, 92vw); max-height: 28vh; overflow-y: auto; z-index: 95; background: rgba(14, 38, 28, 0.96); color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 14px 20px; display: none; }
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.68; color: #ECFDF5; }
+
+    .overview-modal { position: fixed; inset: 0; z-index: 150; background: rgba(11, 30, 22, 0.92); backdrop-filter: blur(8px); display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto; }
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF0; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <section class="slide slide-cover active" data-title="表紙：発達段階別「AI・デジタルとの付き合い方」ロードマップ" data-notes="保護者の皆さまから『何歳からAIやスマホを使わせていいの？』というご相談をよくいただきます。自転車の練習に補助輪→見守り→1人乗りがあるように、デジタルやAIも『親と一緒に使う → 見守る → 任せる』と段階を踏んで手放していくのが理想です。">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); font-size: 14px; font-weight: 800; margin-bottom: 16px;">
+              🗺️ 【保護者向け】家庭実践シリーズ ②
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 35px; line-height: 1.28; font-weight: 900;">
+              何歳から何をさせる？<br>
+              <span style="color: #FDE68A;">発達段階別</span><br>
+              AI・デジタルロードマップ
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 17px; line-height: 1.58; color: rgba(255,255,255,0.95); font-weight: 600;">
+              幼児・小学校低・中・高学年・中学生の5段階で、<br>
+              <strong>「一緒に使う → 見守る → 任せる」</strong>の目安を示します。
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.58;">
+              <div>🚲 <strong>基本の考え方</strong>：いきなり1人で渡さない。自転車と同じように段階的に自立へ！</div>
+              <div>⚖️ <strong>重要</strong>：多くの生成AIサービスには<strong>13歳以上・保護者同意</strong>などの利用規約があります。</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.24); display: flex; flex-direction: column; gap: 9px;">
+            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📈 ステップアップの全体像（全7枚）
+            </div>
+            <div style="background: #FFF8E6; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #9A4E00;">Step 1：幼児（〜6歳）</strong>｜ 親の画面で体験・リアル遊び優先</div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #115E41;">Step 2：小学校低学年（1〜2年）</strong>｜ 100%親と一緒に使う</div>
+            <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #1D4ED8;">Step 3：小学校中学年（3〜4年）</strong>｜ リビングで見守りながら挑戦</div>
+            <div style="background: #F5F3FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #5B21B6;">Step 4：小学校高学年（5〜6年）</strong>｜ ルール内で自律の練習</div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #115E41;">Step 5：中学生（13〜15歳）</strong>｜ 自己管理と「任せる」へ</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 発達段階別「AI・デジタルとの付き合い方」ロードマップ</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="01：基本の3ステップ「一緒に使う → 見守る → 任せる」" data-notes="子育てのゴールは『ずっと親が制限し続けること』ではなく、『大人になったときに自分で判断して安全に使いこなせること』です。そのためには3つのフェーズをゆっくり移っていくことが大切です。">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ ロードマップの軸</span>
+          <h2 class="slide-title">目指すゴールは自立！「一緒に使う → 見守る → 任せる」3段階</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 7px solid var(--color-accent);">
+              <span class="stage-pill" style="background: var(--color-accent-soft); color: #9A4E00; width: fit-content;">フェーズ① 幼児〜小2</span>
+              <div style="font-size: 38px; text-align: center;">🧑‍🤝‍🧑</div>
+              <h3 class="card-title" style="text-align: center; color: #9A4E00;">親と「一緒に」使う</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                補助輪の時期。AIや動画は<strong>必ず保護者が横で操作</strong>し、「すごいね」「これは本当かな？」と親子で会話しながら体験します。
+              </p>
+              <div class="tip-box orange">専用端末や1人でのアカウント利用はまだ早いです。</div>
+            </div>
+            <div class="card" style="border-top: 7px solid var(--color-blue);">
+              <span class="stage-pill" style="background: var(--color-blue-soft); color: #1D4ED8; width: fit-content;">フェーズ② 小3〜小6</span>
+              <div style="font-size: 38px; text-align: center;">👀</div>
+              <h3 class="card-title" style="text-align: center; color: #1D4ED8;">そばで「見守る」</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                補助輪を外して公園で練習する時期。リビングなど<strong>目の届く場所と制限機能</strong>の下で、少しずつ子ども自身に操作させて振り返ります。
+              </p>
+              <div class="tip-box blue">「ウソの見抜き方」「個人情報の守り方」を実地で学ぶ時期。</div>
+            </div>
+            <div class="card" style="border-top: 7px solid var(--color-primary);">
+              <span class="stage-pill" style="background: var(--color-primary-soft); color: var(--color-primary-dark); width: fit-content;">フェーズ③ 中学生〜</span>
+              <div style="font-size: 38px; text-align: center;">🚲</div>
+              <h3 class="card-title" style="text-align: center;">信頼して「任せる」</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">
+                公道デビューの時期。利用規約の年齢（13歳以上等）を満たした上で、<strong>自己管理と定期的な相談</strong>を条件に少しずつ自由を広げます。
+              </p>
+              <div class="tip-box">困ったときに隠さず親へ話せる関係が最大のセーフティネット。</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 「一緒に使う → 見守る → 任せる」3段階の考え方</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="02：幼児期・小学校低学年（〜小2）" data-notes="幼児期と小学校低学年は、五感を使ったリアルな遊びや読書・会話が脳と心の土台を作る時期です。AIを使う場合は『親のスマホで一緒にオリジナルの絵本を作る』『不思議なことを一緒に調べてみる』といった短い体験にとどめましょう。">
+        <header class="slide-header">
+          <span class="section-pill orange">02 ｜ 幼児（〜6歳）・小学校低学年（1〜2年）</span>
+          <h2 class="slide-title">土台づくりの時期：「リアル優先」＆ AIは親の操作でチラ見体験</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">🐣 幼児（〜6歳）：一緒に見る・聞く</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-orange">1</span><div><strong>デジタル時間</strong>：WHO目安で1日1時間以内（0〜1歳は原則なし）。<strong>外遊び・紙の絵本・会話</strong>が最優先。</div></li>
+                <li><span class="bullet b-orange">2</span><div><strong>AIとの関わり</strong>：まだ本人が直接操作する必要はなし。親が寝る前のオリジナルお話を作るときに活用する程度。</div></li>
+                <li><span class="bullet b-orange">3</span><div><strong>注意点</strong>：動画の見せっぱなしを避け、「なにが面白かった？」と言葉のやり取りをセットに。</div></li>
+              </ul>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">🌱 小学校低学年（1〜2年）：横で一緒に体験</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">1</span><div><strong>デジタル時間</strong>：学習端末以外はルール化。20-20-20の目の休憩と、就寝前の画面オフを習慣化。</div></li>
+                <li><span class="bullet b-green">2</span><div><strong>AIとの関わり</strong>：<strong>100%保護者のアカウントで一緒に操作</strong>。「これはロボットの作ったお話で、たまに間違えるよ」と伝える。</div></li>
+                <li><span class="bullet b-green">3</span><div><strong>できるようになること</strong>：「名前や写真はネットで言わない」という最初の約束を覚える。</div></li>
+              </ul>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">この時期の注意</span>
+            <span>幼児〜低学年は<strong>「AIと人間の区別」や「現実とウソの区別」がまだ発達途中</strong>です。AIに相談相手をさせず、必ず大人が間に入りましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 幼児・小学校低学年の付き合い方</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="03：小学校中学年（3〜4年）・高学年（5〜6年）" data-notes="中学年〜高学年は、学校の授業でもタブレットや調べ学習が本格化する時期です。同時に『友だちと同じゲームやSNSをやりたい』という気持ちも強まります。必ず親の目の届くリビングで使い、AIの答えをそのまま写さず『本当に合っているかな？』と図鑑や本で確かめる習慣を育てましょう。">
+        <header class="slide-header">
+          <span class="section-pill blue">03 ｜ 小学校中学年（3〜4年）・高学年（5〜6年）</span>
+          <h2 class="slide-title">練習の時期：リビングで見守りながら「確かめる力」を育てる</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <h3 class="card-title" style="color: #1D4ED8;">🌿 小学校中学年（3〜4年）：見守りの始まり</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-blue">1</span><div><strong>場所と制限</strong>：リビング限定＋ペアレンタルコントロール設定。課金・アプリ追加はすべて保護者承認。</div></li>
+                <li><span class="bullet b-blue">2</span><div><strong>AIとの関わり</strong>：引き続き保護者の管理下で。<strong>自由研究のテーマ出しやアイデア相談</strong>に一緒に使ってみる。</div></li>
+                <li><span class="bullet b-blue">3</span><div><strong>育てたい力</strong>：「AIの答えは本当？」と<strong>本や図鑑で確かめる（ファクトチェック）</strong>の最初の一歩。</div></li>
+              </ul>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-purple);">
+              <h3 class="card-title" style="color: #5B21B6;">🚀 小学校高学年（5〜6年）：自律のプレ練習</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-purple">1</span><div><strong>自分専用端末の検討</strong>：必要なら「約束シート」＋フィルタリングを前提に導入。夜の寝室持ち込みはNG継続。</div></li>
+                <li><span class="bullet b-purple">2</span><div><strong>AIとの関わり</strong>：<strong>丸写しNG・著作権（有名キャラNG）・肖像権（顔加工NG）</strong>のルールを具体的に会話。</div></li>
+                <li><span class="bullet b-purple">3</span><div><strong>育てたい力</strong>：ネット上の悪口やあやしい広告をスルーし、困ったときにすぐ大人へ画面を見せられる力。</div></li>
+              </ul>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">中学進学前に</span>
+            <span>小学校卒業までに<strong>「自分の情報を守る・ウソを疑う・困ったら相談する」</strong>の3つを体験しておくと、中学生デビューがぐっと安心です！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 小学校中学年・高学年の付き合い方</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="04：中学生（13〜15歳）｜自己管理と「任せる」へ" data-notes="13歳からは、多くの生成AIやSNSの利用規約上の対象年齢に入ってきます。中学生になると、親が一方的に禁止するとかえって隠れて使ってしまうため、『対等な相談相手』として関わり、学習への正しい活用・ディープフェイク対策・睡眠の自己管理を支えていきましょう。">
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ 中学生（13〜15歳）</span>
+          <h2 class="slide-title">自律の時期：規約を理解し「AIを学びの相棒にする」自己管理へ</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">📚 学びでの活用</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">◎</span><div>ワークや定期テストの<strong>ヒント出し・クイズ作問・英作文の添削</strong>に活用。</div></li>
+                <li><span class="bullet b-orange">!</span><div>宿題の丸写しや読書感想文の代筆は、自分の考える力が育たないためNGと共有。</div></li>
+              </ul>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <h3 class="card-title" style="color: #1D4ED8;">🛡️ 情報モラル・防犯</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-blue">◎</span><div><strong>AIコンパニオンへののめり込み</strong>や、ディープフェイク・投資詐欺広告への警戒力を高める。</div></li>
+                <li><span class="bullet b-blue">◎</span><div>SNSの公開範囲・二段階認証を自分で点検できるようにサポート。</div></li>
+              </ul>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">🌙 生活と親の距離感</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-orange">◎</span><div>テスト期間や睡眠時間を自分で設計させ、<strong>「できたこと」を信じて任せる</strong>。</div></li>
+                <li><span class="bullet b-green">◎</span><div>ただし課金・夜間の長時間利用・心の不調が見えたら、ルールを一緒に見直す。</div></li>
+              </ul>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">親のスタンス</span>
+            <span>中学生には<strong>「管理する人」から「相談できるメンター」</strong>へ。日ごろから親自身もAIを前向きに使う姿を見せると会話が自然になります。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 中学生（13〜15歳）の付き合い方</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="05：ひと目でわかる！発達段階別ロードマップ早見表" data-notes="幼児から中学生までを1枚の表にまとめました。お子さんの今の学年だけでなく、『1〜2年先に何を練習させればいいか』の見通しを立てるのにもご活用ください。">
+        <header class="slide-header">
+          <span class="section-pill">05 ｜ 全体一覧（保存版）</span>
+          <h2 class="slide-title">ひと目でわかる！5段階「AI・デジタル付き合い方」早見表</h2>
+        </header>
+        <div class="slide-body">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 17%; background: #115E41; color: #FFFFFF;">発達段階</th>
+                <th style="width: 18%; background: #115E41; color: #FFFFFF;">親のかかわり</th>
+                <th style="width: 28%; background: #115E41; color: #FFFFFF;">AIの使い方の目安</th>
+                <th style="width: 37%; background: #115E41; color: #FFFFFF;">この段階で育てたい力</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>幼児（〜6歳）</strong></td><td><strong style="color: #9A4E00;">大人が操作</strong></td><td>親が絵本作り等に活用（子どもは見る・聞く）</td><td>リアルな五感遊び・睡眠・会話の土台</td></tr>
+              <tr style="background: #F4FBF7;"><td><strong>小1〜2年</strong></td><td><strong style="color: #115E41;">一緒に使う</strong></td><td>必ず保護者のアカウントで一緒に質問・創作</td><td>「AIはたまに間違える」「写真は出さない」</td></tr>
+              <tr><td><strong>小3〜4年</strong></td><td><strong style="color: #1D4ED8;">そばで見守る</strong></td><td>リビングでアイデア出し・調べ物のヒント探し</td><td>本や図鑑で確かめる（裏取り）習慣</td></tr>
+              <tr style="background: #F4FBF7;"><td><strong>小5〜6年</strong></td><td><strong style="color: #5B21B6;">ルール内で見守る</strong></td><td>著作権・肖像権を守り、学習の補助に体験</td><td>危険な広告を見抜き、困ったら相談する力</td></tr>
+              <tr><td><strong>中学生</strong></td><td><strong style="color: #115E41;">信頼して任せる</strong></td><td>規約準拠でテスト対策・表現力アップの相棒に</td><td>時間・睡眠・情報の自己管理力</td></tr>
+            </tbody>
+          </table>
+          <div class="key-banner">
+            <span class="banner-badge">メモ</span>
+            <span>「年齢」だけでなく、<strong>その子の性格や自己管理の様子に合わせて前後させてOK</strong>！焦らずわが家のペースで進めましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 発達段階別ロードマップ早見表</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="06：まとめ｜「任せる」に移るための3つのチェック" data-notes="最後のまとめです。次のステップ（見守る→任せる）へ進んでいいか迷ったときは、この3つのサインを確認してみてください。1つずつクリアできていれば、きっと安心して背中を押せます。">
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ まとめ（ステップアップの合図）</span>
+          <h2 class="slide-title">まとめ：次のステップへ進める「3つのOKサイン」</h2>
+        </header>
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 7px solid var(--color-primary); text-align: center; padding: 20px 18px;">
+              <div style="font-size: 36px;">⏰✅</div>
+              <h3 class="card-title">サイン① 時間と睡眠が<br>守れている</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54; text-align: left;">言われなくても充電場所に戻せる、翌朝元気に起きられるなど、生活リズムの土台が安定している。</p>
+            </div>
+            <div class="card" style="border-top: 7px solid var(--color-accent); text-align: center; padding: 20px 18px;">
+              <div style="font-size: 36px;">🔍✅</div>
+              <h3 class="card-title" style="color: #9A4E00;">サイン② 情報やAIを<br>うのみにしない</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54; text-align: left;">「これ本当かな？」「著作権大丈夫？」と立ち止まり、自分の言葉と目で確認できている。</p>
+            </div>
+            <div class="card" style="border-top: 7px solid var(--color-blue); text-align: center; padding: 20px 18px;">
+              <div style="font-size: 36px;">💬✅</div>
+              <h3 class="card-title" style="color: #1D4ED8;">サイン③ 困ったことを<br>親に話せる</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54; text-align: left;">変な広告やモヤモヤした出来事を隠さずに「これ見て」と相談できる関係ができている。</p>
+            </div>
+          </div>
+          <div class="key-banner forest" style="justify-content: center; font-size: 17px; padding: 13px 22px;">
+            <span>🗺️ ゆっくり段階を踏んで、<strong>AIとデジタルを自分の味方にできる大人</strong>へ一緒に育てていきましょう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（家庭実践シリーズ ②「発達段階別ロードマップ」）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSlide(idx); overviewModal.classList.remove("open"); } });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") { overviewModal.classList.remove("open"); }
+          return;
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === " " && activeTag !== "BUTTON") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); showSlide(currentIndex - 1); }
+        else if (event.key === "g" || event.key === "G") { event.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (event.key === "n" || event.key === "N") { event.preventDefault(); notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); }
+        else if (event.key === "f" || event.key === "F") { event.preventDefault(); fullscreenButton.click(); }
+        else if (event.key === "Escape") { notesDrawer.classList.remove("open"); notesButton.classList.remove("active-toggle"); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) { touchStartX = e.changedTouches[0].screenX; } }, { passive: true });
+      document.addEventListener("touchend", function (e) { if (e.changedTouches && e.changedTouches.length) { const dx = e.changedTouches[0].screenX - touchStartX; if (Math.abs(dx) > 48) { showSlide(currentIndex + (dx < 0 ? 1 : -1)); } } }, { passive: true });
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

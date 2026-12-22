@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>子どもがAIやネットで困ったときの「家庭の相談フロー」</title>
+  <style>
+    :root {
+      --color-primary: #1F9D6D;
+      --color-primary-dark: #115E41;
+      --color-primary-soft: #E9F9F1;
+      --color-accent: #F59E0B;
+      --color-accent-light: #FCD34D;
+      --color-accent-soft: #FFF8E6;
+      --color-danger: #DC2626;
+      --color-danger-soft: #FEF2F2;
+      --color-blue: #2563EB;
+      --color-blue-soft: #EFF6FF;
+      --color-purple: #7C3AED;
+      --color-purple-soft: #F5F3FF;
+      --color-bg: #F6FAF7;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #D2E6DB;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: var(--font-base); color: var(--color-text); background: #0F231B; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .presentation-viewport { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 20% 20%, #194433 0%, #0D1E17 100%); }
+    .stage { position: relative; width: var(--slide-width); height: var(--slide-height); transform-origin: center center; flex-shrink: 0; }
+    .slide { position: absolute; inset: 0; width: var(--slide-width); height: var(--slide-height); background: var(--color-bg); padding: 26px 46px 20px; display: none; flex-direction: column; justify-content: space-between; border-radius: 16px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.42); overflow: hidden; }
+    .slide.active { display: flex; }
+
+    .slide-header { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 2px solid var(--color-border); flex-shrink: 0; }
+    .section-pill { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 14px; border-radius: 999px; background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 13px; font-weight: 800; }
+    .section-pill.orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .section-pill.red { background: var(--color-danger-soft); color: #991B1B; }
+    .section-pill.blue { background: var(--color-blue-soft); color: #1D4ED8; }
+    .slide-title { margin: 0; font-size: 26px; line-height: 1.3; font-weight: 800; color: var(--color-primary-dark); }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; padding: 8px 0; }
+    .slide-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--color-text-sub); border-top: 1px solid var(--color-border); padding-top: 8px; flex-shrink: 0; }
+    .page-number { font-weight: 700; color: var(--color-primary-dark); background: var(--color-surface); border: 1px solid var(--color-border); padding: 2px 12px; border-radius: 999px; }
+
+    .card { background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: 16px; padding: 15px 18px; box-shadow: 0 4px 14px rgba(17, 94, 65, 0.06); display: flex; flex-direction: column; gap: 8px; }
+    .card-title { margin: 0; font-size: 17.5px; font-weight: 800; color: var(--color-primary-dark); line-height: 1.34; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; align-items: stretch; }
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; line-height: 1.48; }
+    .bullet { display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 2px; }
+    .b-green { background: var(--color-primary-soft); color: var(--color-primary-dark); }
+    .b-orange { background: var(--color-accent-soft); color: #9A4E00; }
+    .b-red { background: var(--color-danger-soft); color: #991B1B; }
+    .b-blue { background: var(--color-blue-soft); color: #1D4ED8; }
+
+    .key-banner { display: flex; align-items: center; gap: 14px; background: linear-gradient(90deg, #E9F9F1 0%, #FFF8E6 100%); border: 2px solid var(--color-primary); border-radius: 14px; padding: 10px 18px; font-size: 14.8px; font-weight: 700; color: var(--color-primary-dark); line-height: 1.46; flex-shrink: 0; }
+    .key-banner.red { background: linear-gradient(90deg, #FEF2F2 0%, #FFF7ED 100%); border-color: var(--color-danger); color: #991B1B; }
+    .key-banner.forest { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+    .banner-badge { padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 12.5px; font-weight: 800; flex-shrink: 0; }
+    .key-banner.red .banner-badge { background: var(--color-danger); }
+    .key-banner.forest .banner-badge { background: var(--color-accent-light); color: #1F2937; }
+
+    .tip-box { margin-top: auto; background: #F4FBF7; border: 1px dashed #86D5B0; border-radius: 10px; padding: 8px 11px; font-size: 13.2px; line-height: 1.45; color: var(--color-primary-dark); }
+    .tip-box.red { background: #FEF2F2; border-color: #FCA5A5; color: #991B1B; }
+    .tip-box.orange { background: #FFFBF0; border-color: #FCD34D; color: #92400E; }
+    .tip-box.blue { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; }
+
+    .compare-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #FFFFFF; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--color-border); font-size: 13.8px; }
+    .compare-table th { padding: 9px 13px; text-align: left; font-weight: 800; border-bottom: 2px solid var(--color-border); }
+    .compare-table td { padding: 9px 13px; border-bottom: 1px solid var(--color-border); line-height: 1.45; vertical-align: middle; }
+    .compare-table tr:last-child td { border-bottom: none; }
+
+    .slide-cover { background: linear-gradient(135deg, #0E4D35 0%, #1B875E 55%, #DC2626 100%); color: #FFFFFF; padding: 36px 50px 22px; }
+    .slide-cover .slide-footer { border-top-color: rgba(255, 255, 255, 0.25); color: rgba(255, 255, 255, 0.9); }
+
+    .controls-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(14, 38, 28, 0.92); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 999px; color: #FFFFFF; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .ctrl-btn { appearance: none; border: none; background: rgba(255, 255, 255, 0.14); color: #FFFFFF; font-family: var(--font-base); font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1F2937; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: min(880px, 92vw); max-height: 28vh; overflow-y: auto; z-index: 95; background: rgba(14, 38, 28, 0.96); color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 14px; padding: 14px 20px; display: none; }
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.68; color: #ECFDF5; }
+
+    .overview-modal { position: fixed; inset: 0; z-index: 150; background: rgba(11, 30, 22, 0.92); backdrop-filter: blur(8px); display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto; }
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF0; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：子どもがAIやネットで困ったときの「家庭の相談フロー」" data-notes="ネットやAIのトラブルは、起きてから調べ始めると焦ってしまい、証拠を消したり支払ってしまったりしがちです。今日は『不適切な画像』『ネットいじめ』『高額課金』『なりすまし』の4つの場面ごとに、最初の5分で親がやるべき行動と相談窓口を1セットにして整理します。ぜひ印刷してお手元に置いてご活用ください。">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.35); font-size: 14px; font-weight: 800; margin-bottom: 16px;">
+              🚨 【保護者向け】子どもの心と生活シリーズ ③
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 36px; line-height: 1.28; font-weight: 900;">
+              子どもがAIやネットで<br>
+              <span style="color: #FDE68A;">困ったときの</span><br>
+              「家庭の相談フロー」
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 17px; line-height: 1.58; color: rgba(255,255,255,0.95); font-weight: 600;">
+              不適切な画像・ネットいじめ・高額課金・なりすまし…<br>
+              <strong>「最初の5分で親がすること」</strong>と公的相談窓口をすぐ引ける保存版です。
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.58;">
+              <div>⏱️ <strong>合言葉</strong>：怒らない → 触らない → スクショで保存 → 専門へ相談</div>
+              <div>🖨️ <strong>活用法</strong>：PDF印刷して、ご家庭のファイルや冷蔵庫に保管しておくと安心！</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 18px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.24); display: flex; flex-direction: column; gap: 9px;">
+            <div style="font-size: 16px; font-weight: 800; color: var(--color-primary-dark); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              🧭 トラブル別クイック目次（全7枚）
+            </div>
+            <div style="background: #E9F9F1; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #115E41;">01. 共通ルール：最初の5分で親がする4ステップ</strong></div>
+            <div style="background: #FEF2F2; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #991B1B;">02. 場面① 不適切な画像・AI加工・拡散トラブル</strong></div>
+            <div style="background: #FFF8E6; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #9A4E00;">03. 場面② ネットいじめ・悪口・仲間はずれ</strong></div>
+            <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #1D4ED8;">04. 場面③ 高額課金・詐欺広告・定期購入</strong></div>
+            <div style="background: #F5F3FF; border-radius: 10px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #5B21B6;">05. 場面④ なりすまし・アカウント乗っ取り ＆ 一覧表</strong></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 家庭の相談フロー（保存版マニュアル）</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：全トラブル共通「最初の5分 4ステップ」 -->
+      <section class="slide" data-title="01：全トラブル共通「最初の5分で親がすること」4ステップ" data-notes="どのトラブルにも共通する最重要な初動が4ステップです。特に『証拠を消してしまうこと』と『子どもを最初に叱ること』は厳禁です。叱られると次から隠すようになって被害が大きくなります。">
+        <header class="slide-header">
+          <span class="section-pill red">01 ｜ すべてのトラブルに共通する初動</span>
+          <h2 class="slide-title">あわてない！「最初の5分」で親がすること 4ステップ</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-4" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary); text-align: center;">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-primary);">STEP 1（最初の1分）</div>
+              <div style="font-size: 38px;">🫶</div>
+              <h3 class="card-title" style="font-size: 17px;">叱る前に<br>受け止める</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5; text-align: left;">
+                まず<strong>「話してくれてありがとう」「大丈夫、一緒に解決しよう」</strong>と伝える。怒るのは解決が落ち着いてからでも遅くありません。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-danger); text-align: center;">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-danger);">STEP 2（2分目）</div>
+              <div style="font-size: 38px;">✋</div>
+              <h3 class="card-title" style="font-size: 17px; color: #991B1B;">返信・送金・<br>削除を止める</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5; text-align: left;">
+                相手への言い返し・お金の支払い・あわてての<strong>アカウント削除や退会</strong>はストップ！証拠が消えて取り返しにくくなります。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent); text-align: center;">
+              <div style="font-size: 12.5px; font-weight: 800; color: #B45309;">STEP 3（3〜4分目）</div>
+              <div style="font-size: 38px;">📸</div>
+              <h3 class="card-title" style="font-size: 17px; color: #9A4E00;">証拠を丸ごと<br>スクショ保存</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5; text-align: left;">
+                <strong>①相手ID・アカウント名 ②URL ③日時がわかる会話画面 ④領収書・通知メール</strong>を保存。別のスマホで画面を撮るのも◎。
+              </p>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-blue); text-align: center;">
+              <div style="font-size: 12.5px; font-weight: 800; color: #1D4ED8;">STEP 4（5分目〜）</div>
+              <div style="font-size: 38px;">📞</div>
+              <h3 class="card-title" style="font-size: 17px; color: #1D4ED8;">適切な窓口へ<br>すぐ連絡する</h3>
+              <p style="margin: 0; font-size: 13.5px; line-height: 1.5; text-align: left;">
+                家庭だけで抱え込まず、内容に応じて<strong>学校・警察（#9110）・消費者ホットライン（188）・SNS運営</strong>へ早めに相談を。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner red">
+            <span class="banner-badge">最重要ポイント</span>
+            <span>ネットトラブルで一番怖いのは、子どもが<strong>「怒られるから言えない」と1人で隠してしまうこと</strong>。早い相談ほど被害を最小限で止められます。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 全トラブル共通の初動フロー</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：場面① 不適切な画像・AI加工 -->
+      <section class="slide" data-title="02：場面① 不適切な画像・AI加工・拡散トラブル" data-notes="自撮りや友だちの写真、AIで加工された不適切な画像が出回ってしまった場合の対応です。画像が『保存される前・広がる前』のスピード勝負になりますが、決して相手の脅しに応じて追加の写真やお金を送ってはいけません。">
+        <header class="slide-header">
+          <span class="section-pill red">02 ｜ 場面別フロー ①</span>
+          <h2 class="slide-title">📸 場面①：不適切な画像・AI加工（ディープフェイク）が広がった！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-danger);">
+              <h3 class="card-title" style="color: #991B1B;">⏱️ 最初の5分で親がすること</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-red">1</span><div><strong>脅しに応じない・返信しない</strong><br>「お金を払えば消す」「もう1枚送れ」は100%エスカレートします。即遮断（ブロックは証拠保存後）。</div></li>
+                <li><span class="bullet b-red">2</span><div><strong>URL・アカウント・画面を保存</strong><br>画像が載っているサイトの<strong>URL</strong>と投稿者IDを必ず記録（※児童の性的画像の場合は保存方法に注意し、警察の指示を仰ぐ）。</div></li>
+                <li><span class="bullet b-red">3</span><div><strong>SNSの運営元へ削除申請・通報</strong><br>「プライバシー侵害」「なりすまし」等の通報ボタンから速やかに報告。</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">📞 相談する窓口</h3>
+              <div style="background: #FEF2F2; border-radius: 11px; padding: 10px 14px; font-size: 13.8px; line-height: 1.5;">
+                <strong style="color: #991B1B;">警察相談専用電話：#9110</strong>（緊急時は <strong>110番</strong>）<br>脅迫・性的画像・深刻なAI悪用は犯罪として即相談。
+              </div>
+              <div style="background: #E9F9F1; border-radius: 11px; padding: 10px 14px; font-size: 13.8px; line-height: 1.5;">
+                <strong style="color: #115E41;">違法・有害情報相談センター（総務省委託）</strong><br>SNSやサイトへの削除依頼の方法を専門家が無料で案内。
+              </div>
+              <div style="background: #EFF6FF; border-radius: 11px; padding: 10px 14px; font-size: 13.8px; line-height: 1.5;">
+                <strong style="color: #1D4ED8;">学校（担任・管理職）</strong><br>同級生が関わっている場合は学校と速やかに事実を共有。
+              </div>
+              <div class="tip-box red">※「子どもが送ってしまった」ケースでも被害者として守られます。迷わず相談を。</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 場面① 不適切な画像・AI加工トラブルの対応</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：場面② ネットいじめ -->
+      <section class="slide" data-title="03：場面② ネットいじめ・悪口・仲間はずれ" data-notes="LINEグループやゲームのチャットでの悪口・仲間はずれは、親が直接相手の保護者に怒鳴り込むと関係がこじれやすくなります。証拠を残し、まずは学校と連携して子どもの安全を確保しましょう。">
+        <header class="slide-header">
+          <span class="section-pill orange">03 ｜ 場面別フロー ②</span>
+          <h2 class="slide-title">💬 場面②：ネットいじめ・悪口・グループ外しが起きた！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">⏱️ 最初の5分で親がすること</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-orange">1</span><div><strong>「言い返さない」と約束する</strong><br>感情的に返信するとスクショされて拡散され、加害・被害が逆転しやすくなります。</div></li>
+                <li><span class="bullet b-orange">2</span><div><strong>前後の流れごとスクショ保存</strong><br>一部の悪口だけでなく、日時・メンバー名・前後のやり取りまで残す。</div></li>
+                <li><span class="bullet b-orange">3</span><div><strong>通知を切り、心の休まる環境を作る</strong><br>スマホを親が預かる・通知をオフにするなど、<strong>夜に画面を見なくて済む状態</strong>に。</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">📞 相談する窓口・避けたいNG行動</h3>
+              <div style="background: #E9F9F1; border-radius: 11px; padding: 10px 14px; font-size: 13.8px; line-height: 1.5;">
+                <strong style="color: #115E41;">① 学校（担任・生徒指導・養護教諭）</strong><br>証拠のメモを添えて状況を正確に共有。
+              </div>
+              <div style="background: #EFF6FF; border-radius: 11px; padding: 10px 14px; font-size: 13.8px; line-height: 1.5;">
+                <strong style="color: #1D4ED8;">② 24時間子供SOSダイヤル：0120-0-78310</strong><br>／ <strong>こどもの人権110番：0120-007-110</strong>
+              </div>
+              <div class="tip-box orange">
+                <strong>⚠️ 避けたいNG行動</strong><br>証拠や全体像がわからないうちに<strong>相手の家へ直接電話・SNSで反論</strong>するとトラブルが深刻化しやすいため、まずは学校や窓口と連携を！
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 場面② ネットいじめ・悪口トラブルの対応</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：場面③ 高額課金・詐欺 -->
+      <section class="slide" data-title="04：場面③ 高額課金・詐欺広告・定期購入" data-notes="ゲームの高額課金や『無料お試し』からの自動定期購入は、子どもが仕組みをよく分からないまま押してしまうケースが多発しています。未成年が親の同意なく結んだ契約は『未成年者取消権』で取り消せる場合があるため、すぐに消費生活センター（188）へ相談しましょう。">
+        <header class="slide-header">
+          <span class="section-pill blue">04 ｜ 場面別フロー ③</span>
+          <h2 class="slide-title">💳 場面③：高額課金・あやしい広告・定期購入をしてしまった！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <h3 class="card-title" style="color: #1D4ED8;">⏱️ 最初の5分で親がすること</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-blue">1</span><div><strong>決済手段・アプリ連携を即停止</strong><br>カードの一時停止や、Google Play / App Storeの<strong>購入承認設定（保護者認証）</strong>を確認・オンに。</div></li>
+                <li><span class="bullet b-blue">2</span><div><strong>購入履歴・明細・契約画面を保存</strong><br>いつ・いくら・何を買ったか（メールの領収書・注文番号）を整理しておく。</div></li>
+                <li><span class="bullet b-blue">3</span><div><strong>自動更新（サブスク）を解約確認</strong><br>アプリをホーム画面から消しただけでは課金は止まりません。ストアの「定期購入」から解約を。</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">📞 相談する窓口・知っておきたい権利</h3>
+              <div style="background: #FFF8E6; border-radius: 11px; padding: 11px 14px; font-size: 14px; line-height: 1.52;">
+                <strong style="color: #B45309;">消費者ホットライン：<span style="font-size: 20px;">188</span>（いやや！）</strong><br>
+                お住まいの地域の消費生活センターにつながります。返金や契約取り消しの進め方を専門員がアドバイス。
+              </div>
+              <div style="background: #EFF6FF; border-radius: 11px; padding: 11px 14px; font-size: 13.8px; line-height: 1.52;">
+                <strong style="color: #1D4ED8;">知っておきたい「未成年者取消権」</strong><br>
+                保護者の同意なく未成年が行った高額課金は、条件を満たせば取り消せる場合があります（※「大人と偽って生年月日を入力」等は対象外になることも）。
+              </div>
+              <div class="tip-box blue">不正利用・詐欺が明らかな場合は、<strong>カード会社</strong>と<strong>#9110</strong>にも並行して連絡を。</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 場面③ 高額課金・詐欺広告・定期購入トラブルの対応</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：場面④ なりすまし・乗っ取り -->
+      <section class="slide" data-title="05：場面④ なりすまし・アカウント乗っ取り" data-notes="パスワードが漏れたり、フィッシングリンクを踏んだりしてアカウントが乗っ取られた場合は『スピード封鎖』が鉄則です。友だちへの二次被害（詐欺メッセージの拡散）を防ぐためにも、すぐに連絡してあげましょう。">
+        <header class="slide-header">
+          <span class="section-pill">05 ｜ 場面別フロー ④</span>
+          <h2 class="slide-title">🎭 場面④：なりすましアカウント・乗っ取りが起きた！</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-primary);">
+              <h3 class="card-title">⏱️ 最初の5分で親がすること</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-green">1</span><div><strong>まだ入れるなら即パスワード変更</strong><br>同じパスワードを使い回している<strong>他サービス（メール等）も全部変更</strong>し、二段階認証をオンに。</div></li>
+                <li><span class="bullet b-green">2</span><div><strong>「乗っ取り中」を身近な人へ知らせる</strong><br>乗っ取られたアカウントから詐欺リンクが送られる二次被害を防ぐため、学校や友だちへ別ルートで連絡。</div></li>
+                <li><span class="bullet b-green">3</span><div><strong>ニセアカウントを通報・本人確認</strong><br>SNSの「なりすまし通報」を実施。乗っ取り画面・不審なURLはスクショで保存しておく。</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-danger);">
+              <h3 class="card-title" style="color: #991B1B;">🔒 普段からの「乗っ取り予防」3点セット</h3>
+              <div style="background: #F4FBF7; border-radius: 11px; padding: 10px 14px; font-size: 14px; line-height: 1.52;">
+                <strong>① 二段階認証（パスキー等）を必ずON</strong><br>パスワードがバレても、手元のスマホ確認がなければログインされません。
+              </div>
+              <div style="background: #FFF8E6; border-radius: 11px; padding: 10px 14px; font-size: 14px; line-height: 1.52;">
+                <strong>② SMSやDMのリンクからログインしない</strong><br>「アカウント停止」「当選」は定番の罠。必ず公式アプリから自分で開く。
+              </div>
+              <div style="background: #FEF2F2; border-radius: 11px; padding: 10px 14px; font-size: 14px; line-height: 1.52;">
+                <strong>③ 金銭・個人情報被害なら #9110</strong><br>クレジットカードや身分証情報を入力した場合は、即カード会社・警察へ連絡。
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 場面④ なりすまし・アカウント乗っ取りの対応</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：印刷保存用・早見表 -->
+      <section class="slide" data-title="06：保存版｜冷蔵庫に貼れる「相談窓口＆初動早見表」" data-notes="最後のページは、そのままPDF印刷して冷蔵庫やご家庭の連絡ファイルに挟んでおける『相談窓口の早見表』です。いざというときに番号を探す時間をゼロにするだけでも、親の心の落ち着き方が大きく変わります。">
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ 保存版・早見表（印刷してご家庭へ）</span>
+          <h2 class="slide-title">困ったときにすぐ引ける！家庭の相談窓口・初動早見表</h2>
+        </header>
+        <div class="slide-body">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 24%; background: #115E41; color: #FFFFFF;">トラブルの種類</th>
+                <th style="width: 36%; background: #115E41; color: #FFFFFF;">最初の5分で最優先すること</th>
+                <th style="width: 40%; background: #115E41; color: #FFFFFF;">主な相談窓口（無料）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>📸 不適切な画像・AI悪用</strong></td>
+                <td>返信しない・URLと画面を保存・SNS通報</td>
+                <td><strong>警察 #9110</strong>（緊急110）／ 違法・有害情報相談センター</td>
+              </tr>
+              <tr style="background: #F4FBF7;">
+                <td><strong>💬 ネットいじめ・悪口</strong></td>
+                <td>言い返さない・前後の会話を保存・通知オフ</td>
+                <td><strong>学校</strong> ／ <strong>0120-0-78310</strong>（24時間子供SOS）</td>
+              </tr>
+              <tr>
+                <td><strong>💳 高額課金・定期購入</strong></td>
+                <td>決済停止・領収書保存・ストアで解約確認</td>
+                <td><strong>消費者ホットライン 188</strong> ／ カード会社</td>
+              </tr>
+              <tr style="background: #F4FBF7;">
+                <td><strong>🎭 なりすまし・乗っ取り</strong></td>
+                <td>パスワード変更・二段階認証・友だちへ注意連絡</td>
+                <td><strong>SNS公式通報</strong> ／ 被害あれば <strong>#9110</strong></td>
+              </tr>
+              <tr>
+                <td><strong>💚 心の疲れ・AIへの依存</strong></td>
+                <td>頭ごなしに叱らず気持ちを受け止める</td>
+                <td><strong>チャイルドライン 0120-99-7777</strong> ／ 学校SC</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner forest" style="justify-content: center; font-size: 16.5px; padding: 12px 22px;">
+            <span>🍀 <strong>家族の合言葉</strong>：「困ったときは、怒らないからすぐ見せてね！」― これが最強のネット安全ネットです。</span>
+          </div>
+          <div style="font-size: 12px; color: var(--color-text-sub); text-align: right;">
+            ※受付時間・最新情報は各公的機関の公式サイトでご確認ください。緊急の生命・身体の危険がある場合は迷わず110番・119番へ。
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ 保存版・早見表（子どもの心と生活シリーズ ③「家庭の相談フロー」）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSlide(idx); overviewModal.classList.remove("open"); } });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") { overviewModal.classList.remove("open"); }
+          return;
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === " " && activeTag !== "BUTTON") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); showSlide(currentIndex - 1); }
+        else if (event.key === "g" || event.key === "G") { event.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (event.key === "n" || event.key === "N") { event.preventDefault(); notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); }
+        else if (event.key === "f" || event.key === "F") { event.preventDefault(); fullscreenButton.click(); }
+        else if (event.key === "Escape") { notesDrawer.classList.remove("open"); notesButton.classList.remove("active-toggle"); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) { touchStartX = e.changedTouches[0].screenX; } }, { passive: true });
+      document.addEventListener("touchend", function (e) { if (e.changedTouches && e.changedTouches.length) { const dx = e.changedTouches[0].screenX - touchStartX; if (Math.abs(dx) > 48) { showSlide(currentIndex + (dx < 0 ? 1 : -1)); } } }, { passive: true });
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

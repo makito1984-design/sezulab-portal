@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スクリーンタイム・睡眠・視力：科学的根拠でみる「デジタルとの適切な距離」</title>
+  <style>
+    :root {
+      --color-primary: #4F7CFF;
+      --color-primary-dark: #1E3A8A;
+      --color-primary-soft: #EEF3FF;
+      --color-accent: #FF9F1C;
+      --color-accent-light: #FFB547;
+      --color-accent-soft: #FFF5E6;
+      --color-success: #2EBD85;
+      --color-success-soft: #E9F9F2;
+      --color-danger: #EF5350;
+      --color-danger-soft: #FFEEEE;
+      --color-purple: #7C5CFC;
+      --color-purple-soft: #F3EFFF;
+      --color-bg: #F7F9FF;
+      --color-surface: #FFFFFF;
+      --color-text: #2B2D42;
+      --color-text-sub: #52607A;
+      --color-border: #DCE4F5;
+      --font-base: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; font-family: var(--font-base); color: var(--color-text); background: #1A2238; overflow: hidden; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .presentation-viewport { position: relative; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; overflow: hidden; background: radial-gradient(circle at 20% 20%, #24365C 0%, #141C2F 100%); }
+    .stage { position: relative; width: var(--slide-width); height: var(--slide-height); transform-origin: center center; flex-shrink: 0; }
+    .slide { position: absolute; inset: 0; width: var(--slide-width); height: var(--slide-height); background: var(--color-bg); padding: 26px 46px 20px; display: none; flex-direction: column; justify-content: space-between; border-radius: 14px; box-shadow: 0 24px 64px rgba(10, 16, 35, 0.45); overflow: hidden; }
+    .slide.active { display: flex; }
+
+    .slide-header { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 2px solid var(--color-border); flex-shrink: 0; }
+    .section-pill { display: inline-flex; align-items: center; gap: 8px; width: fit-content; padding: 4px 14px; border-radius: 999px; background: var(--color-primary-soft); color: var(--color-primary-dark); font-size: 13px; font-weight: 800; }
+    .section-pill.orange { background: var(--color-accent-soft); color: #A85B00; }
+    .section-pill.green { background: var(--color-success-soft); color: #146E4B; }
+    .section-pill.purple { background: var(--color-purple-soft); color: #4C2EC9; }
+    .slide-title { margin: 0; font-size: 26px; line-height: 1.28; font-weight: 800; color: var(--color-primary-dark); }
+    .slide-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 12px; min-height: 0; padding: 8px 0; }
+    .slide-footer { display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; color: var(--color-text-sub); border-top: 1px solid var(--color-border); padding-top: 8px; flex-shrink: 0; }
+    .page-number { font-weight: 700; color: var(--color-primary-dark); background: var(--color-surface); border: 1px solid var(--color-border); padding: 2px 12px; border-radius: 999px; }
+
+    .card { background: var(--color-surface); border: 1.5px solid var(--color-border); border-radius: 16px; padding: 15px 18px; box-shadow: 0 4px 14px rgba(30, 58, 138, 0.05); display: flex; flex-direction: column; gap: 8px; }
+    .card-title { margin: 0; font-size: 17.5px; font-weight: 800; line-height: 1.32; color: var(--color-primary-dark); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; align-items: stretch; }
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 7px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 9px; font-size: 14px; line-height: 1.48; }
+    .bullet { display: inline-flex; align-items: center; justify-content: center; width: 23px; height: 23px; border-radius: 50%; font-size: 12px; font-weight: 800; flex-shrink: 0; margin-top: 2px; }
+    .b-orange { background: var(--color-accent-soft); color: #B45D00; }
+    .b-red { background: var(--color-danger-soft); color: #B71C1C; }
+    .b-purple { background: var(--color-purple-soft); color: #4C2EC9; }
+
+    .key-banner { display: flex; align-items: center; gap: 14px; background: linear-gradient(90deg, #EEF3FF 0%, #FFF6E8 100%); border: 2px solid var(--color-primary); border-radius: 14px; padding: 10px 18px; font-size: 14.8px; font-weight: 700; color: var(--color-primary-dark); line-height: 1.45; flex-shrink: 0; }
+    .key-banner.green { background: linear-gradient(90deg, #E9F9F2 0%, #F7FFF9 100%); border-color: var(--color-success); color: #146E4B; }
+    .key-banner.navy { background: var(--color-primary-dark); border-color: var(--color-primary-dark); color: #FFFFFF; }
+    .banner-badge { padding: 4px 12px; border-radius: 8px; background: var(--color-primary); color: #FFFFFF; font-size: 12.5px; font-weight: 800; flex-shrink: 0; }
+    .key-banner.green .banner-badge { background: var(--color-success); }
+
+    .example-box { margin-top: auto; background: #F8FAFF; border: 1px dashed #B8CAFF; border-radius: 10px; padding: 8px 12px; font-size: 13px; line-height: 1.45; color: #1E3A8A; }
+    .example-box.orange { background: #FFF9F0; border-color: #F6C376; color: #8A4600; }
+    .example-box.green { background: #F2FBF7; border-color: #8CE0BD; color: #0F5E3E; }
+    .example-box.red { background: #FFF5F5; border-color: #FEB2B2; color: #9B2C2C; }
+    .example-box.purple { background: #F8F5FF; border-color: #C3B2FF; color: #4326B8; }
+
+    .compare-table { width: 100%; border-collapse: separate; border-spacing: 0; background: #FFFFFF; border-radius: 14px; overflow: hidden; border: 1.5px solid var(--color-border); font-size: 14px; }
+    .compare-table th { padding: 10px 14px; text-align: left; font-weight: 800; border-bottom: 2px solid var(--color-border); }
+    .compare-table td { padding: 9.5px 14px; border-bottom: 1px solid var(--color-border); line-height: 1.45; vertical-align: middle; }
+    .compare-table tr:last-child td { border-bottom: none; }
+
+    .rule-btn { appearance: none; border: 1.5px solid var(--color-border); background: #FFFFFF; color: var(--color-text); font-family: var(--font-base); font-size: 13.5px; font-weight: 800; padding: 7px 14px; border-radius: 10px; cursor: pointer; }
+    .rule-btn.selected { background: var(--color-primary); border-color: var(--color-primary); color: #FFFFFF; }
+
+    .slide-cover { background: linear-gradient(135deg, #FFFFFF 0%, #EEF3FF 52%, #E9F9F2 100%); padding: 36px 50px 24px; }
+
+    .controls-bar { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); z-index: 100; display: flex; align-items: center; gap: 8px; padding: 8px 14px; background: rgba(20, 29, 51, 0.88); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 999px; color: #FFFFFF; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35); }
+    .ctrl-btn { appearance: none; border: none; background: rgba(255, 255, 255, 0.1); color: #FFFFFF; font-family: var(--font-base); font-size: 13px; font-weight: 700; padding: 7px 13px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.22); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent); color: #1E293B; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); width: min(860px, 92vw); max-height: 28vh; overflow-y: auto; z-index: 95; background: rgba(18, 25, 45, 0.94); color: #F8FAFC; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 14px; padding: 14px 20px; display: none; }
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-accent-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E2E8F0; }
+
+    .overview-modal { position: fixed; inset: 0; z-index: 150; background: rgba(13, 19, 36, 0.92); backdrop-filter: blur(8px); display: none; flex-direction: column; padding: 28px 36px; overflow-y: auto; }
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item.current { border-color: var(--color-accent); background: #FFFBF2; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-dark); }
+
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <section class="slide slide-cover active" data-title="表紙：スクリーンタイム・睡眠・視力｜デジタルとの適切な距離" data-notes="前回は『紙とデジタル読書の科学的根拠』を学びました。今回はその続編として、子どもの成長に欠かせない『睡眠・視力・脳の集中力』にスクリーンタイムがどう影響するかを科学的根拠から整理します。すべてを禁止するのではなく、成長を守るための現実的な時間と環境のルールを一緒に考えましょう。">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-flex; padding: 6px 17px; border-radius: 999px; background: var(--color-primary-dark); color: #FFFFFF; font-size: 14px; font-weight: 800; margin-bottom: 14px;">
+              🔬 「紙とデジタル読書」続編 ｜ 子どもの心と生活シリーズ ②
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 36px; line-height: 1.26; font-weight: 900; color: var(--color-primary-dark);">
+              <span style="color: #4F7CFF;">スクリーンタイム</span>・<br>
+              <span style="color: #D97706;">睡眠・視力</span>：<br>
+              科学的根拠でみる適切な距離
+            </h1>
+            <p style="margin: 0 0 18px; font-size: 17px; line-height: 1.56; font-weight: 700; color: var(--color-text);">
+              寝る前のスマホ・長時間の画面利用が子どもの成長に与える影響と、<br>
+              ご家庭で無理なく続く「時間のルール」を整理しました。
+            </p>
+            <div style="background: rgba(255,255,255,0.95); border: 1.5px solid var(--color-border); border-radius: 14px; padding: 12px 16px; font-size: 13.5px; line-height: 1.55; font-weight: 700;">
+              <div>🌙 <strong>参考機関</strong>：世界保健機関（WHO）／ 米国小児科学会（AAP）／ 日本小児科医会</div>
+              <div>👁️ <strong>主なテーマ</strong>：睡眠ホルモン・近視リスク・年齢別の目安・家庭の環境設計</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; border: 2px solid var(--color-border); border-radius: 22px; padding: 18px 20px; box-shadow: 0 16px 36px rgba(30,58,138,0.12); display: flex; flex-direction: column; gap: 9px;">
+            <div style="font-size: 16px; font-weight: 800; color: #1E3A8A; text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid #DCE4F5;">
+              📌 本スライドの構成（全7枚）
+            </div>
+            <div style="background: #EEF3FF; border-radius: 11px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #1E3A8A;">01. まず全体像：画面時間が影響する「3つの柱」</strong></div>
+            <div style="background: #F3EFFF; border-radius: 11px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #4C2EC9;">02. 睡眠への影響（寝る前スマホがNGな科学的理由）</strong></div>
+            <div style="background: #FFF5E6; border-radius: 11px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #9A4E00;">03. 視力（近視）と屋外活動の関係</strong></div>
+            <div style="background: #E9F9F2; border-radius: 11px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #146E4B;">04. WHO・AAPに基づく「年齢別の目安」</strong></div>
+            <div style="background: #EEF3FF; border-radius: 11px; padding: 9px 13px; font-size: 13.8px;"><strong style="color: #1E3A8A;">05〜06. 家庭のルール設計 ＆ 今日からできる3対策</strong></div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ スクリーンタイム・睡眠・視力：科学的根拠ガイド</span>
+          <span class="page-number">1 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="01：画面時間が子どもの成長に影響する「3つの柱」" data-notes="スクリーンタイムは『長ければ長いほど悪い』という単純な話ではなく、『何の時間が削られているか（置き換え効果）』が重要です。特に削られやすいのが、①睡眠、②外遊び・目の休息、③運動と対面コミュニケーションの3つです。">
+        <header class="slide-header">
+          <span class="section-pill">01 ｜ 科学の全体像</span>
+          <h2 class="slide-title">大切なのは「時間」だけじゃない！画面に奪われる「3つの柱」</h2>
+        </header>
+        <div class="slide-body">
+          <div style="background: #FFFFFF; border-left: 6px solid var(--color-primary); border-radius: 12px; padding: 10px 18px; font-size: 15px; line-height: 1.5;">
+            科学的に問題になるのは、画面そのもの以上に<strong>「睡眠・外遊び・対面会話の時間が画面に置き換わってしまうこと」</strong>です。
+          </div>
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-purple);">
+              <div style="font-size: 38px; text-align: center;">🌙🧠</div>
+              <h3 class="card-title" style="text-align: center; color: #4C2EC9;">柱① 睡眠の質と時間</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">寝る前の光と興奮刺激で<strong>寝つきが悪くなり、記憶の整理や成長ホルモンの分泌</strong>に影響が出やすくなります。</p>
+              <div class="example-box purple">翌朝の眠気・集中力低下・イライラにつながる最大の原因。</div>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 38px; text-align: center;">👁️☀️</div>
+              <h3 class="card-title" style="text-align: center; color: #9A4E00;">柱② 視力（近視の進行）</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;"><strong>「30cm以内の近距離作業」が長く続く</strong>ことと、<strong>「屋外で太陽の光を浴びる時間」が減る</strong>ことが近視の主な要因です。</p>
+              <div class="example-box orange">小・中学生期に一度進んだ近視（眼軸の伸び）は元に戻りません。</div>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-success);">
+              <div style="font-size: 38px; text-align: center;">🏃‍♂️💬</div>
+              <h3 class="card-title" style="text-align: center; color: #146E4B;">柱③ 運動・姿勢・情緒</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.52;">長時間の前かがみ姿勢で首・肩に負担がかかり、<strong>体力低下や感情のコントロールが難しくなる</strong>傾向も報告されています。</p>
+              <div class="example-box green">「学習の調べ物」と「ダラダラ動画」では脳への影響も違います。</div>
+            </div>
+          </div>
+          <div class="key-banner">
+            <span class="banner-badge">考え方</span>
+            <span>「全部ゼロにする」ではなく、<strong>睡眠・外遊び・家族の会話を優先して残し、残った枠で賢く使う</strong>のが現代の現実的なルールです。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ スクリーンタイムが影響する3つの柱（置き換え効果）</span>
+          <span class="page-number">2 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="02：睡眠への影響｜寝る前スマホがNGな科学的理由" data-notes="寝る前のスマホやタブレットが睡眠を妨げる理由は、実はブルーライトだけではありません。最近の研究では『SNSやゲームの興奮（覚醒作用）』や『つい見続けて就寝時刻が後ろ倒しになること』の影響が大きいと指摘されています。就寝の1時間前には画面をオフにするのが理想です。">
+        <header class="slide-header">
+          <span class="section-pill purple">02 ｜ 科学的根拠①：睡眠と脳の回復</span>
+          <h2 class="slide-title">なぜ「寝る前の画面」はNG？睡眠を妨げる 2つのメカニズム</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-purple);">
+              <h3 class="card-title" style="color: #4C2EC9;">💡 ① 光刺激（メラトニン分泌の抑制）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-purple">1</span><div>画面の強い光（特に青白い光）を目が感知すると、脳が<strong>「まだ昼間だ」と錯覚</strong>します。</div></li>
+                <li><span class="bullet b-purple">2</span><div>眠りを誘うホルモン<strong>「メラトニン」</strong>の分泌が遅れ、布団に入ってもなかなか寝つけなくなります。</div></li>
+              </ul>
+              <div class="example-box purple">※ナイトシフト等で色を暖かくしても、至近距離の明るさ自体は刺激になります。</div>
+            </div>
+            <div class="card" style="border-top: 5px solid var(--color-danger);">
+              <h3 class="card-title" style="color: #B71C1C;">🎮 ② 興奮・覚醒と「就寝の後ろ倒し」</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-red">1</span><div>ショート動画・ゲーム・SNSの通知は脳を強く覚醒させ、<strong>リラックス状態への切り替えを妨げます</strong>。</div></li>
+                <li><span class="bullet b-red">2</span><div>「あと1本だけ」で就寝時刻がズレ込み、<strong>睡眠不足そのものが記憶定着・学習意欲・メンタル不調</strong>に直結します。</div></li>
+              </ul>
+              <div class="example-box red">近年の睡眠研究では、光そのもの以上に「興奮と時間延長」の影響が大きいとされています。</div>
+            </div>
+          </div>
+          <div class="card" style="padding: 12px 18px;">
+            <div style="font-size: 14px; font-weight: 800; color: var(--color-primary-dark); margin-bottom: 4px;">🕘 理想的な「おやすみ前 1時間ルート」</div>
+            <div style="display: grid; grid-template-columns: 1fr auto 1fr auto 1fr auto 1fr; gap: 10px; align-items: center;">
+              <div style="background: #EEF3FF; border: 2px solid #4F7CFF; border-radius: 12px; padding: 10px; text-align: center;"><div style="font-size: 12.5px; font-weight: 800; color: #1E3A8A;">就寝 60分前</div><div style="font-size: 13px; font-weight: 700;">📱 画面オフ＆リビング充電</div></div>
+              <span style="font-size: 20px; font-weight: 900; color: #4F7CFF;">➡</span>
+              <div style="background: #FFF5E6; border: 2px solid #FF9F1C; border-radius: 12px; padding: 10px; text-align: center;"><div style="font-size: 12.5px; font-weight: 800; color: #A85B00;">就寝 45分前</div><div style="font-size: 13px; font-weight: 700;">🛁 入浴・はみがき・準備</div></div>
+              <span style="font-size: 20px; font-weight: 900; color: #FF9F1C;">➡</span>
+              <div style="background: #E9F9F2; border: 2px solid #2EBD85; border-radius: 12px; padding: 10px; text-align: center;"><div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">就寝 20分前</div><div style="font-size: 13px; font-weight: 700;">📖 紙の本・読み聞かせ</div></div>
+              <span style="font-size: 20px; font-weight: 900; color: #2EBD85;">➡</span>
+              <div style="background: #F3EFFF; border: 2px solid #7C5CFC; border-radius: 12px; padding: 10px; text-align: center;"><div style="font-size: 12.5px; font-weight: 800; color: #4C2EC9;">就寝タイム</div><div style="font-size: 13px; font-weight: 700;">😴 ぐっすり深い睡眠へ</div></div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 睡眠への影響（光刺激・興奮作用・就寝前1時間の過ごし方）</span>
+          <span class="page-number">3 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="03：視力への影響｜近視を防ぐ2つの科学的ルール" data-notes="子どもの近視は世界中で増えており、日本でも小学生・中学生の視力低下が問題になっています。近視予防で科学的に効果が確認されているのは『①近い距離で見続けないこと（20-20-20ルール）』と『②毎日2時間程度の屋外活動で太陽の光を浴びること』の2点です。">
+        <header class="slide-header">
+          <span class="section-pill orange">03 ｜ 科学的根拠②：視力（近視）と屋外活動</span>
+          <h2 class="slide-title">ブルーライト以上に大切！近視を防ぐ「距離」と「外遊び」の科学</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #9A4E00;">📏 近視が進みやすい 2大条件</h3>
+              <ul class="clean-list" style="gap: 10px;">
+                <li><span class="bullet b-orange">1</span><div><strong>「30cm未満」の近距離で長く見続ける</strong><br>スマホは本やテレビより顔に近づきやすく、ピントを合わせる目の筋肉に強い負担がかかります。</div></li>
+                <li><span class="bullet b-orange">2</span><div><strong>「明るい屋外で過ごす時間」が足りない</strong><br>太陽の光には、目の奥行き（眼軸）の伸びを抑える働きがあり、外遊びが減るほど近視リスクが上がります。</div></li>
+              </ul>
+              <div class="example-box orange">💡 「ブルーライトカット眼鏡」だけでは近視は防げません。<strong>距離・休憩・屋外活動</strong>が本命です。</div>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-success);">
+              <h3 class="card-title" style="color: #146E4B;">👀 今日からできる「目まもり 3習慣」</h3>
+              <div style="background: #E9F9F2; border-radius: 12px; padding: 11px 14px; font-size: 14.2px; line-height: 1.52;"><strong style="color: #146E4B;">① 20-20-20 ルール（米国眼科学会推奨）</strong><br><strong>20分</strong>画面を見たら、<strong>20秒間</strong>、<strong>20フィート（約6m）以上遠く</strong>を見て目をゆるめる！</div>
+              <div style="background: #EEF3FF; border-radius: 12px; padding: 11px 14px; font-size: 14.2px; line-height: 1.52;"><strong style="color: #1E3A8A;">② 目から「30cm以上」離し、明るい部屋で</strong><br>スマホよりタブレットやテレビなど<strong>大きめの画面</strong>で離れて見る方が目に優しい。</div>
+              <div style="background: #FFF5E6; border-radius: 12px; padding: 11px 14px; font-size: 14.2px; line-height: 1.52;"><strong style="color: #9A4E00;">③ 1日あたり「外遊び・屋外活動」を確保</strong><br>国内外の研究で<strong>1日2時間程度</strong>（登下校・休み時間含む）の屋外活動が近視予防に有効とされています。</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 視力（近視予防）と屋外活動の科学的ポイント</span>
+          <span class="page-number">4 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="04：年齢別の目安（WHO・米国小児科学会・日本小児科医会）" data-notes="よく『1日何分までがいいですか？』と質問をいただきます。世界保健機関（WHO）は5歳未満の時間を明確に示していますが、学童期（小学生以上）は『学習目的か娯楽か』『生活リズムが守れているか』が鍵になるため、一律の上限ではなく家庭ごとの設計を勧めています。">
+        <header class="slide-header">
+          <span class="section-pill green">04 ｜ 公的機関の推奨目安</span>
+          <h2 class="slide-title">何歳から何分まで？WHO・米国小児科学会（AAP）の目安一覧</h2>
+        </header>
+        <div class="slide-body">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th style="width: 22%; background: #1E3A8A; color: #FFFFFF;">年齢・段階</th>
+                <th style="width: 28%; background: #1E3A8A; color: #FFFFFF;">時間の目安（余暇・娯楽）</th>
+                <th style="width: 50%; background: #1E3A8A; color: #FFFFFF;">大切なポイント・大人のかかわり</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>0〜1歳（乳児）</strong></td><td><strong style="color: #B71C1C;">原則なし（0分）</strong></td><td>WHO推奨：離れて暮らす家族とのビデオ通話を除き、受動的な画面視聴は避ける。</td></tr>
+              <tr style="background: #F8FAFF;"><td><strong>2〜4歳（幼児）</strong></td><td><strong style="color: #A85B00;">1日 1時間以内（少ないほど◎）</strong></td><td>WHO推奨：質の高い番組を<strong>大人と一緒に見ながら会話</strong>することが大切。</td></tr>
+              <tr><td><strong>小学生（6〜12歳）</strong></td><td><strong style="color: #1E3A8A;">平日 1時間前後を目安に家庭で調整</strong></td><td>宿題・睡眠（9〜12時間目安）・外遊びを優先。<strong>学校の学習利用と娯楽を分けて考える</strong>。</td></tr>
+              <tr style="background: #F8FAFF;"><td><strong>中学生（13〜15歳）</strong></td><td><strong style="color: #146E4B;">睡眠8〜10時間を削らない範囲で合意</strong></td><td>一律の禁止より<strong>「自己管理の練習」</strong>へ。寝る1時間前オフとリビング充電を継続。</td></tr>
+            </tbody>
+          </table>
+          <div class="key-banner green">
+            <span class="banner-badge">ここがポイント</span>
+            <span>6歳以上では<strong>「分数」だけでなく「中身」</strong>（受け身の無限視聴か、創造的・学習的か）と<strong>「睡眠・運動が保てているか」</strong>の両輪で見ましょう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 参考：WHO（2019年ガイドライン）／ 米国小児科学会（AAP）ファミリー・メディア・プラン</span>
+          <span class="page-number">5 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="05：ご家庭のシーン別「おすすめルール」クイック診断" data-notes="実際に家庭で困りやすい4つのシーンをボタンにしました。ボタンを押すと、意志の力に頼らず『環境と仕組み』で無理なく続くおすすめルールが表示されます。">
+        <header class="slide-header">
+          <span class="section-pill">05 ｜ すぐ使える環境設計（ボタンで切替）</span>
+          <h2 class="slide-title">「やめて！」と言わなくて済む、場面別おすすめルール</h2>
+        </header>
+        <div class="slide-body" style="gap: 14px;">
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;">
+            <button type="button" class="rule-btn selected" data-rule="night">🌙 寝る前にスマホを離さない</button>
+            <button type="button" class="rule-btn" data-rule="stop">🎮 時間になっても止められない</button>
+            <button type="button" class="rule-btn" data-rule="meal">🍚 ごはん中・会話中も動画</button>
+            <button type="button" class="rule-btn" data-rule="study">📚 勉強と娯楽の切り替え</button>
+          </div>
+          <div class="card" style="border: 2.5px solid var(--color-primary); flex: 1; justify-content: center; gap: 14px; padding: 24px 28px;">
+            <div style="font-size: 13.5px; font-weight: 800; color: var(--color-primary);" id="ruleTag">シーン① ｜ 寝る前のスマホ・タブレット対策</div>
+            <h3 style="margin: 0; font-size: 24px; color: var(--color-primary-dark);" id="ruleHeadline">「寝室に持ち込まない」を家族全員のルールにする</h3>
+            <p style="margin: 0; font-size: 16px; line-height: 1.65;" id="ruleBody">意志の力で我慢するのは大人でも難しいもの。<strong>就寝1時間前になったらリビングの充電器に置く</strong>ルールにし、目覚まし時計はスマホ以外（普通のアラーム時計）を用意すると、親子ともぐっすり眠れます。</p>
+            <div class="example-box" style="margin-top: 0; font-size: 14.5px;" id="ruleTip">💡 コツ：子どもだけでなく保護者も同じ時間に充電器へ置く姿を見せると納得感がぐっと上がります！</div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 意志の力ではなく「環境と仕組み」で守る家庭のルール</span>
+          <span class="page-number">6 / 7</span>
+        </footer>
+      </section>
+
+      <section class="slide" data-title="06：まとめ｜今日から始める「デジタルとのちょうどいい距離」" data-notes="最後のまとめです。デジタルは学びや遊びを広げる素晴らしい道具です。①寝る1時間前オフ＆リビング充電、②20分見たら20秒遠くを見る＆外遊び、③分数だけでなく中身と生活リズムを親子で見直す。この3つを今夜からぜひ試してみてください。">
+        <header class="slide-header">
+          <span class="section-pill green">06 ｜ まとめ</span>
+          <h2 class="slide-title">まとめ：今日から始める「デジタルとのちょうどいい距離」3つの習慣</h2>
+        </header>
+        <div class="slide-body" style="gap: 14px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-purple);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #4C2EC9;">習慣 ① ｜ 睡眠を守る</div>
+              <h3 class="card-title" style="color: #4C2EC9;">🌙 寝る1時間前オフ＆<br>リビング充電</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">光刺激と興奮から脳を守り、記憶の整理と翌朝の元気を確保します。目覚まし時計は別で用意するのがおすすめ。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-accent);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #B45D00;">習慣 ② ｜ 視力を守る</div>
+              <h3 class="card-title" style="color: #9A4E00;">👀 30cm離す・20-20-20・<br>外遊びの確保</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">20分ごとに20秒間、6m以上遠くを見てリラックス。太陽の光を浴びる屋外活動が近視進行をゆるやかにします。</p>
+            </div>
+            <div class="card" style="border-top: 6px solid var(--color-success);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #146E4B;">習慣 ③ ｜ 中身と仕組み</div>
+              <h3 class="card-title" style="color: #146E4B;">📋 家族で合意＆<br>紙の読書もバランスよく</h3>
+              <p style="margin: 0; font-size: 14px; line-height: 1.54;">「紙とデジタル読書」の続編として、熟読や就寝前は紙の本を味方に。長期休み前後にルールを見直しましょう。</p>
+            </div>
+          </div>
+          <div class="key-banner navy" style="justify-content: center; font-size: 17.5px; padding: 12px 22px;">
+            <span>🌟 デジタルを上手に使いこなしながら、「ぐっすり睡眠・健やかな目・豊かな学び」を一緒に育てよう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ まとめ（子どもの心と生活シリーズ ②「スクリーンタイム・睡眠・視力」）</span>
+          <span class="page-number">7 / 7</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 7</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存</button>
+  </nav>
+
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const ruleData = {
+        night: {
+          tag: "シーン① ｜ 寝る前のスマホ・タブレット対策",
+          headline: "「寝室に持ち込まない」を家族全員のルールにする",
+          body: "意志の力で我慢するのは大人でも難しいもの。就寝1時間前になったらリビングの充電器に置くルールにし、目覚まし時計はスマホ以外（普通のアラーム時計）を用意すると、親子ともぐっすり眠れます。",
+          tip: "💡 コツ：子どもだけでなく保護者も同じ時間に充電器へ置く姿を見せると納得感がぐっと上がります！"
+        },
+        stop: {
+          tag: "シーン② ｜ 時間になっても止められない対策",
+          headline: "「あと〇分」をタイマーとペアレンタルコントロールに任せる",
+          body: "親が毎日「もう終わり！」と言うと親子ゲンカのもとになります。時間制限機能と「終わる5分前のタイマー」を設定し、次の楽しい行動（おやつ・お風呂等）とセットで切り替えましょう。",
+          tip: "💡 コツ：ゲームの「キリのいい区切り（セーブまであと3分など）」を少し認めるとスムーズに終われます。"
+        },
+        meal: {
+          tag: "シーン③ ｜ 食事中・団らん中のスマホ対策",
+          headline: "「テーブルの上は画面なし（ノー・スクリーンゾーン）」にする",
+          body: "食事中に画面を見ながら食べると、満腹感がわかりにくくなったり、家族の会話が減ったりします。ごはんの時間だけは全員が画面を伏せてカゴに入れる「ノー・スクリーンゾーン」を作るのが効果的です。",
+          tip: "💡 コツ：まずは「1日1回、夕食だけ」など無理のない範囲からスタートすると長続きします。"
+        },
+        study: {
+          tag: "シーン④ ｜ 勉強と動画・ゲームの切り替え対策",
+          headline: "「娯楽」と「学習・創作」のアプリをホーム画面で分ける",
+          body: "同じ端末に勉強アプリとゲーム・動画アプリが並んでいると、通知で集中がすぐ途切れます。勉強時は「通知オフ（集中モード）」を使い、動画などの娯楽は宿題が終わってから楽しむ順番を決めましょう。",
+          tip: "💡 コツ：調べ学習の合間も、意識的な深呼吸や紙のメモ書きを挟むと理解が深まります。"
+        }
+      };
+
+      const ruleButtons = Array.from(document.querySelectorAll(".rule-btn"));
+      ruleButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const data = ruleData[btn.getAttribute("data-rule")];
+          ruleButtons.forEach(function (b) { b.classList.remove("selected"); });
+          btn.classList.add("selected");
+          if (data) {
+            document.getElementById("ruleTag").textContent = data.tag;
+            document.getElementById("ruleHeadline").textContent = data.headline;
+            document.getElementById("ruleBody").textContent = data.body;
+            document.getElementById("ruleTip").textContent = data.tip;
+          }
+        });
+      });
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) { slide.classList.toggle("active", idx === currentIndex); });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) { item.classList.toggle("current", idx === currentIndex); });
+      }
+
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + '</div>';
+          item.addEventListener("click", function () { showSlide(idx); overviewModal.classList.remove("open"); });
+          item.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); showSlide(idx); overviewModal.classList.remove("open"); } });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () { notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); });
+      fullscreenButton.addEventListener("click", function () { if (!document.fullscreenElement) { document.documentElement.requestFullscreen().catch(function () {}); } else { document.exitFullscreen().catch(function () {}); } });
+      printButton.addEventListener("click", function () { window.print(); });
+
+      document.addEventListener("keydown", function (event) {
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") { overviewModal.classList.remove("open"); }
+          return;
+        }
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (event.key === "ArrowRight" || event.key === "PageDown") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === " " && activeTag !== "BUTTON") { event.preventDefault(); showSlide(currentIndex + 1); }
+        else if (event.key === "ArrowLeft" || event.key === "PageUp") { event.preventDefault(); showSlide(currentIndex - 1); }
+        else if (event.key === "g" || event.key === "G") { event.preventDefault(); overviewModal.classList.toggle("open"); }
+        else if (event.key === "n" || event.key === "N") { event.preventDefault(); notesButton.classList.toggle("active-toggle", notesDrawer.classList.toggle("open")); }
+        else if (event.key === "f" || event.key === "F") { event.preventDefault(); fullscreenButton.click(); }
+        else if (event.key === "Escape") { notesDrawer.classList.remove("open"); notesButton.classList.remove("active-toggle"); }
+      });
+
+      document.addEventListener("touchstart", function (e) { if (e.changedTouches && e.changedTouches.length) { touchStartX = e.changedTouches[0].screenX; } }, { passive: true });
+      document.addEventListener("touchend", function (e) { if (e.changedTouches && e.changedTouches.length) { const dx = e.changedTouches[0].screenX - touchStartX; if (Math.abs(dx) > 48) { showSlide(currentIndex + (dx < 0 ? 1 : -1)); } } }, { passive: true });
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
