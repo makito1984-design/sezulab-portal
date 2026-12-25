@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【管理職・ICT担当向け】「校内生成AI利用ガイドライン（学校ルール）」の作り方</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（ディープネイビー × ティール × アンバー）
+       ========================================================================== */
+    :root {
+      --color-navy: #1E3A5F;
+      --color-navy-deep: #132844;
+      --color-navy-soft: #EAF1F8;
+      --color-teal: #0F766E;
+      --color-teal-dark: #115E59;
+      --color-teal-soft: #E6F7F5;
+      --color-amber: #D97706;
+      --color-amber-light: #FBBF24;
+      --color-amber-soft: #FEF3C7;
+      --color-danger: #B91C1C;
+      --color-danger-soft: #FEF2F2;
+      --color-bg: #F4F7FA;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-sub: #475569;
+      --color-border: #CBD5E1;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #0F1C2E;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 18% 20%, #1E3A5F 0%, #0B1626 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 24px 42px 18px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 3px 13px;
+      border-radius: 999px;
+      background: var(--color-navy-soft);
+      color: var(--color-navy);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .section-pill.teal { background: var(--color-teal-soft); color: var(--color-teal-dark); }
+    .section-pill.amber { background: var(--color-amber-soft); color: #92400E; }
+    .section-pill.danger { background: var(--color-danger-soft); color: #991B1B; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.25;
+      font-weight: 800;
+      color: var(--color-navy);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 11px;
+      min-height: 0;
+      padding: 8px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 800;
+      color: var(--color-navy);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* 共通レイアウト・カード */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 13px;
+      padding: 13px 16px;
+      box-shadow: 0 3px 12px rgba(30, 58, 95, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16.5px;
+      font-weight: 800;
+      color: var(--color-navy);
+      line-height: 1.3;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; align-items: stretch; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; flex: 1; min-height: 0; }
+
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.4px; line-height: 1.44; }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 50%;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .b-navy { background: var(--color-navy-soft); color: var(--color-navy); }
+    .b-teal { background: var(--color-teal-soft); color: var(--color-teal-dark); }
+    .b-amber { background: var(--color-amber-soft); color: #92400E; }
+    .b-red { background: var(--color-danger-soft); color: #991B1B; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, var(--color-navy-soft) 0%, var(--color-teal-soft) 100%);
+      border: 2px solid var(--color-teal);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--color-navy);
+      line-height: 1.44;
+      flex-shrink: 0;
+    }
+
+    .key-banner.navy {
+      background: linear-gradient(90deg, var(--color-navy-deep) 0%, var(--color-navy) 100%);
+      border-color: var(--color-navy);
+      color: #FFFFFF;
+    }
+
+    .key-banner.amber {
+      background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+      border-color: var(--color-amber);
+      color: #78350F;
+    }
+
+    .banner-badge {
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--color-teal);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.navy .banner-badge { background: var(--color-amber-light); color: #1E293B; }
+    .key-banner.amber .banner-badge { background: var(--color-amber); color: #FFFFFF; }
+
+    .tip-box {
+      margin-top: auto;
+      background: #F8FAFC;
+      border: 1px dashed #94A3B8;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      color: var(--color-navy);
+    }
+
+    .tip-box.teal { background: #F0FDFA; border-color: #5EEAD4; color: #115E59; }
+    .tip-box.amber { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }
+
+    /* 表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #10243E 0%, #1E3A5F 52%, #0F766E 100%);
+      color: #FFFFFF;
+      padding: 34px 46px 20px;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.24);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .slide-cover .page-number {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    /* データテーブル */
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 12.6px;
+    }
+
+    .data-table th {
+      background: var(--color-navy);
+      color: #FFFFFF;
+      padding: 8px 10px;
+      text-align: left;
+      font-weight: 800;
+      font-size: 12.5px;
+    }
+
+    .data-table th.teal-head { background: var(--color-teal); }
+
+    .data-table td {
+      padding: 8px 10px;
+      border-top: 1px solid var(--color-border);
+      vertical-align: top;
+      line-height: 1.42;
+    }
+
+    .level-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tag-ok { background: #DCFCE7; color: #166534; }
+    .tag-warn { background: #FEF3C7; color: #92400E; }
+    .tag-ng { background: #FEE2E2; color: #991B1B; }
+    .tag-stage { background: var(--color-navy-soft); color: var(--color-navy); }
+
+    /* スライド6：チェックリスト */
+    .progress-bar-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 10px 16px;
+      flex-shrink: 0;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 14px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--color-navy) 0%, var(--color-teal) 70%, var(--color-amber) 100%);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .checklist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 14px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 11px;
+      padding: 10px 13px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+      user-select: none;
+    }
+
+    .check-item:hover { border-color: var(--color-teal); background: #F8FFFE; }
+    .check-item.checked { border-color: var(--color-teal); background: var(--color-teal-soft); }
+
+    .check-box-visual {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 2px solid var(--color-navy);
+      background: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      font-weight: 900;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .check-item.checked .check-box-visual {
+      background: var(--color-teal);
+      border-color: var(--color-teal);
+    }
+
+    .check-item-text strong {
+      display: block;
+      font-size: 13.8px;
+      color: var(--color-navy);
+      line-height: 1.32;
+      margin-bottom: 2px;
+    }
+
+    .check-item-text span {
+      display: block;
+      font-size: 12px;
+      color: var(--color-text-sub);
+      line-height: 1.38;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1.5px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-navy);
+      font-family: var(--font-base);
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 13px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .action-btn:hover { background: var(--color-navy-soft); border-color: var(--color-navy); }
+    .action-btn.primary { background: var(--color-teal); color: #FFFFFF; border-color: var(--color-teal); }
+    .action-btn.primary:hover { background: var(--color-teal-dark); }
+
+    /* スライド7：書き込みシート */
+    .worksheet-panel {
+      background: #FFFFFF;
+      border: 2px solid var(--color-navy);
+      border-radius: 13px;
+      padding: 13px 18px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-height: 0;
+    }
+
+    .worksheet-meta {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1.5px dashed var(--color-border);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--color-navy);
+    }
+
+    .sheet-input,
+    .sheet-textarea {
+      width: 100%;
+      font-family: var(--font-base);
+      font-size: 13px;
+      color: var(--color-text);
+      background: #F8FAFC;
+      border: 1.5px solid #94A3B8;
+      border-radius: 7px;
+      padding: 6px 10px;
+      line-height: 1.4;
+    }
+
+    .sheet-input:focus,
+    .sheet-textarea:focus {
+      outline: none;
+      border-color: var(--color-teal);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15);
+    }
+
+    .sheet-textarea { resize: none; height: 104px; }
+
+    /* 操作UI（共通） */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(15, 28, 46, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.13);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-teal); }
+    .ctrl-btn.active-toggle { background: var(--color-amber-light); color: #1E293B; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 66px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(880px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(15, 28, 46, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-amber-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E2E8F0; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(11, 22, 38, 0.93);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item:focus { outline: 3px solid var(--color-amber-light); }
+    .overview-item.current { border-color: var(--color-amber); background: #FFFBEB; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-teal); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-navy); line-height: 1.38; }
+
+    /* ==========================================================================
+       PDF印刷・配布資料対応（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .copy-btn, .reset-btn, .no-print { display: none !important; }
+      input::placeholder, textarea::placeholder { color: transparent !important; }
+      .sheet-input, .sheet-textarea { background: #FFFFFF !important; border: 1.5px solid #475569 !important; }
+      .check-item { background: #FFFFFF !important; border-color: #64748B !important; }
+      .check-item.checked .check-box-visual { background: var(--color-teal) !important; color: #FFFFFF !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：校内生成AI利用ガイドライン（学校ルール）の作り方" data-notes="本日はお集まりいただきありがとうございます。このスライドでは、文部科学省の『初等中等教育段階における生成AIの利活用に関するガイドライン（Ver.2.0）』を踏まえ、管理職とICT担当者が中心となって自校の実態に合う『校内生成AI利用ガイドライン（学校ルール）』を無理なく作る手順を、全8枚で整理します。後半にはそのまま職員会議で使えるチェックリストと書き込みひな形も用意しています。">
+        <div style="display: grid; grid-template-columns: 1.16fr 1.04fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.34); font-size: 13.5px; font-weight: 800; margin-bottom: 16px;">
+              🏛️ 【管理職・ICT担当向け】校務・学校運営ガイド
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 36px; line-height: 1.26; font-weight: 900;">
+              「校内生成AI利用ガイドライン<br>
+              <span style="color: #FBBF24;">（学校ルール）</span>」の作り方
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 16.5px; line-height: 1.56; color: rgba(255,255,255,0.92); font-weight: 600;">
+              文科省ガイドラインVer.2.0を「自校の実態」へ落とし込む実践テンプレート。禁止でも放任でもない、職員と子どもを守る合意形成の進め方を解説します。
+            </p>
+            <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.64;">
+              <div>🎯 <strong>想定利用者</strong>：校長・教頭・主幹教諭・ICT担当・情報教育主任</div>
+              <div>📄 <strong>本資料のゴール</strong>：職員会議60分で「わが校の試用ルール（A4・1枚）」を合意する</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 18px; padding: 17px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.28); display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-size: 15px; font-weight: 800; color: var(--color-navy); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📌 スライド全体構成（全8枚）
+            </div>
+            <div style="background: #FEF2F2; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #991B1B;">01. なぜ「自校ルール」が必要か？</strong>（一律禁止 vs 野良AI利用の対比）
+            </div>
+            <div style="background: #EAF1F8; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #1E3A5F;">02. ガイドライン設計の「4本柱」</strong>（校務・児童生徒・ツール・保護者）
+            </div>
+            <div style="background: #E6F7F5; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #115E59;">03. 柱①②の落とし込み例</strong>（校務3段階表＋発達段階別基準）
+            </div>
+            <div style="background: #FEF3C7; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #92400E;">04. 職員会議60分の合意形成3ステップ</strong>（共有→修正→試行）
+            </div>
+            <div style="background: #F1F5F9; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #1E3A5F;">05. 自校ルール策定チェックリスト</strong>（クリック進捗・印刷対応）
+            </div>
+            <div style="background: #E6F7F5; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #115E59;">06〜07. 書き込み＆印刷ひな形 ／ 明日から動く3アクション</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 管理職・ICT担当向け 校内ガイドライン設計ガイド</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：なぜ「自校ルール」が必要か？ -->
+      <section class="slide" data-title="01：なぜ「自校ルール」が必要か？（一律禁止 vs 野良AI利用）" data-notes="生成AIへの学校対応で陥りやすい両極端が『一律禁止』と『ルール不在の放任（野良AI利用）』です。一律禁止にすると校務の効率化や子どもの情報モラル教育が遅れ、こっそり個人端末で使うリスクも高まります。逆にルールなしのまま放任すると、個人情報誤入力や年齢制限違反が起きます。文科省Ver.2.0でも、リスクを管理しながら自校の判断軸を言語化することが重視されています。">
+        <header class="slide-header">
+          <span class="section-pill danger">01 ｜ 背景：両極端のリスクを避ける学校マネジメント</span>
+          <h2 class="slide-title">なぜ「自校ルール」が必要か？ 一律禁止の弊害 vs 野良AI利用のリスク</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- SVG対比図解 -->
+          <div class="card" style="padding: 11px 16px; background: #FFFFFF;">
+            <svg viewBox="0 0 1160 198" width="100%" height="184" role="img" aria-label="一律禁止と野良AI利用の対比と自校ルールの最適解">
+              <!-- 左：一律禁止 -->
+              <rect x="10" y="14" width="335" height="170" rx="14" fill="#FEF2F2" stroke="#DC2626" stroke-width="2" />
+              <rect x="28" y="28" width="150" height="26" rx="13" fill="#DC2626" />
+              <text x="103" y="45" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">❌ 極端A：一律禁止</text>
+              <text x="28" y="78" font-size="15.5" font-weight="800" fill="#7F1D1D">「危ないから学校では一切禁止」</text>
+              <text x="28" y="104" font-size="12.5" fill="#7F1D1D">・働き方改革の好機（校務時短）を逃す</text>
+              <text x="28" y="126" font-size="12.5" fill="#7F1D1D">・家庭でのAI利用を指導できず格差拡大</text>
+              <text x="28" y="148" font-size="12.5" fill="#7F1D1D">・水面下の個人利用が見えなくなる</text>
+              <text x="28" y="170" font-size="12" font-weight="800" fill="#B91C1C">→ 学びの機会損失と「隠れ利用」を招く</text>
+
+              <!-- 矢印左→中央 -->
+              <path d="M356 99 L392 99" stroke="#94A3B8" stroke-width="3" stroke-dasharray="5,4" />
+              <polygon points="392,92 406,99 392,106" fill="#0F766E" />
+
+              <!-- 中央：自校ガイドライン -->
+              <rect x="412" y="8" width="336" height="182" rx="16" fill="#E6F7F5" stroke="#0F766E" stroke-width="3" />
+              <rect x="468" y="22" width="224" height="28" rx="14" fill="#0F766E" />
+              <text x="580" y="41" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">⭕ 最適解：自校ガイドライン</text>
+              <text x="580" y="75" text-anchor="middle" font-size="16.5" font-weight="900" fill="#1E3A5F">「安全の枠」を決めて試す</text>
+              <rect x="434" y="89" width="292" height="30" rx="7" fill="#FFFFFF" stroke="#99F6E4" />
+              <text x="580" y="109" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115E59">① 入力NG・利用規約の境界線を明確化</text>
+              <rect x="434" y="125" width="292" height="30" rx="7" fill="#FFFFFF" stroke="#99F6E4" />
+              <text x="580" y="145" text-anchor="middle" font-size="12.5" font-weight="700" fill="#115E59">② 教員の安心感と保護者の信頼を獲得</text>
+              <text x="580" y="177" text-anchor="middle" font-size="12.5" font-weight="800" fill="#0F766E">★ 段階的に見直す「生きたルール」</text>
+
+              <!-- 矢印右→中央 -->
+              <path d="M804 99 L768 99" stroke="#94A3B8" stroke-width="3" stroke-dasharray="5,4" />
+              <polygon points="768,92 754,99 768,106" fill="#0F766E" />
+
+              <!-- 右：野良AI利用 -->
+              <rect x="815" y="14" width="335" height="170" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
+              <rect x="833" y="28" width="184" height="26" rx="13" fill="#D97706" />
+              <text x="925" y="45" text-anchor="middle" font-size="12.5" font-weight="800" fill="#FFFFFF">⚠️ 極端B：野良AI利用</text>
+              <text x="833" y="78" font-size="15.5" font-weight="800" fill="#78350F">「ルール不在で各自の判断任せ」</text>
+              <text x="833" y="104" font-size="12.5" fill="#78350F">・所見や氏名など個人情報を誤入力</text>
+              <text x="833" y="126" font-size="12.5" fill="#78350F">・年齢制限や学習オフ設定の見落とし</text>
+              <text x="833" y="148" font-size="12.5" fill="#78350F">・学級間で方針が割れて保護者が混乱</text>
+              <text x="833" y="170" font-size="12" font-weight="800" fill="#B45309">→ 情報漏えい・信頼失墜の重大リスク</text>
+            </svg>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 4px solid var(--color-navy);">
+              <h3 class="card-title">① 職員を「迷い」から守る</h3>
+              <p style="margin: 0; font-size: 13.3px; line-height: 1.48;">
+                「ここまでなら使ってよい」の境界線がないと、真面目な先生ほど怖くて使えず、逆に慣れた先生は自己流になりやすい。<strong>明文化が最大の安心材料</strong>になる。
+              </p>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--color-teal);">
+              <h3 class="card-title" style="color: var(--color-teal-dark);">② 自治体の枠を自校仕様へ翻訳</h3>
+              <p style="margin: 0; font-size: 13.3px; line-height: 1.48;">
+                国や教育委員会のガイドラインは総論が中心。<strong>自校の端末環境・児童の実態・承認ツール</strong>に合わせて具体化して初めて現場で機能する。
+              </p>
+            </div>
+            <div class="card" style="border-top: 4px solid var(--color-amber);">
+              <h3 class="card-title" style="color: #92400E;">③ 保護者へ説明責任を果たす</h3>
+              <p style="margin: 0; font-size: 13.3px; line-height: 1.48;">
+                「学校は安全基準を定めて管理している」と事前に示せることで、保護者からの不安や問い合わせに対しても<strong>学校全体で一貫した説明</strong>が可能になる。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner navy">
+            <span class="banner-badge">管理職の視点</span>
+            <span>校内ガイドラインは「職員を縛る規制」ではなく、<strong>「安全に一歩を踏み出すためのガードレール」</strong>として設計します。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ なぜ「自校ルール」が必要か？</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：ガイドライン設計の「4本柱」 -->
+      <section class="slide" data-title="02：校内ガイドライン設計の「4本柱」" data-notes="自校ガイドラインを作るとき、何から書けばよいか迷う学校が多いです。最初に押さえるべき項目は『4本柱』に絞るのが鉄則です。①校務のOK/NG、②児童生徒の段階的利用、③ツール・アカウント選定、④保護者周知と合意。この4つをA4・1〜2枚にまとめるだけで、学校現場で必要な安全ラインと運用方針が過不足なく揃います。">
+        <header class="slide-header">
+          <span class="section-pill">02 ｜ 全体構造：A4・1〜2枚で網羅する設計フレーム</span>
+          <h2 class="slide-title">迷わず作れる！校内ガイドライン設計の「4本柱」</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-2x2">
+            <!-- 柱1 -->
+            <div class="card" style="border-left: 6px solid var(--color-navy);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title">🏛️ 柱① 校務のOK / NG基準</h3>
+                <span class="level-tag tag-stage">最優先で整備</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-navy">1</span><div><strong>入力情報の3区分</strong>（OK／匿名化必須／絶対NG）を具体例で明記する。</div></li>
+                <li><span class="bullet b-navy">2</span><div><strong>「最終確認と責任は人間（教師）」</strong>の原則（誤情報・著作権の確認）を徹底。</div></li>
+                <li><span class="bullet b-navy">3</span><div>学習利用オフ（オプトアウト）設定の確認方法を手順化する。</div></li>
+              </ul>
+            </div>
+
+            <!-- 柱2 -->
+            <div class="card" style="border-left: 6px solid var(--color-teal);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: var(--color-teal-dark);">🎒 柱② 児童生徒の段階的利用</h3>
+                <span class="level-tag tag-ok">発達段階に配慮</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-teal">1</span><div>低・中・高学年・中学生ごとに<strong>「教師提示のみ／補助活用／自律活用」</strong>を区分。</div></li>
+                <li><span class="bullet b-teal">2</span><div>丸写し防止のため<strong>「使う場面・使わない場面」</strong>と引用・振り返りルールを定義。</div></li>
+                <li><span class="bullet b-teal">3</span><div>情報モラル（ファクトチェック・権利侵害防止）を授業とセットで指導する。</div></li>
+              </ul>
+            </div>
+
+            <!-- 柱3 -->
+            <div class="card" style="border-left: 6px solid var(--color-amber);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: #92400E;">🔐 柱③ ツール・アカウント選定</h3>
+                <span class="level-tag tag-warn">規約・契約確認</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-amber">1</span><div><strong>教育委員会・学校が承認したツール一覧</strong>を明示し、未承認ツールの利用を防ぐ。</div></li>
+                <li><span class="bullet b-amber">2</span><div>各サービスの<strong>年齢制限・保護者同意要件・データ保存規約</strong>を事前に確認する。</div></li>
+                <li><span class="bullet b-amber">3</span><div>私物端末や個人アカウントでの校務データ入力を禁止し、管理窓口を一本化する。</div></li>
+              </ul>
+            </div>
+
+            <!-- 柱4 -->
+            <div class="card" style="border-left: 6px solid #0284C7;">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: #0369A1;">🤝 柱④ 保護者周知と合意形成</h3>
+                <span class="level-tag tag-stage">信頼と透明性</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-navy">1</span><div>児童生徒が利用する前に、<strong>目的・安全対策・家庭での約束</strong>をおたより等で周知。</div></li>
+                <li><span class="bullet b-navy">2</span><div>規約上必要な<strong>保護者同意の取得方法</strong>（同意書・フォーム等）と不参加時の代替案を用意。</div></li>
+                <li><span class="bullet b-navy">3</span><div>不安やトラブル時の相談窓口（教頭・ICT担当）を明確に伝えておく。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">作成の鉄則</span>
+            <span>分厚い規程集は読まれません。まずは<strong>「この4本柱をA4用紙1〜2枚に収め、職員室の掲示や共有フォルダですぐ見返せる形」</strong>を目指しましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ ガイドライン設計の「4本柱」</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：柱①②の落とし込み例 -->
+      <section class="slide" data-title="03：柱①②の具体例（校務3段階表＋発達段階別基準）" data-notes="4本柱のうち特に質問が多い『柱①校務の入力基準』と『柱②児童生徒の段階的利用』の具体的な落とし込み例です。校務では『何なら入力してよいか』を青・黄・赤の3段階で示すと一目で判断できます。児童生徒については、低学年では直接入力させず教師の画面提示から始め、高学年・中学生に向けて規約や年齢制限、保護者同意を満たしたうえで徐々に自律的活用へ広げます。">
+        <header class="slide-header">
+          <span class="section-pill teal">03 ｜ 具体例：そのまま自校ルールに転用できる基準表</span>
+          <h2 class="slide-title">柱①②の落とし込み例：校務3段階表 ＆ 発達段階別の利用基準</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 左：校務3段階表 -->
+            <div class="card" style="padding: 12px 14px; gap: 8px;">
+              <h3 class="card-title">📋 柱① 校務における入力情報の3段階基準</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 26%;">区分</th>
+                    <th style="width: 44%;">具体的な業務・入力例</th>
+                    <th style="width: 30%;">運用ルール</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="level-tag tag-ok">⭕ 入力OK</span><br><span style="font-size: 11px; color: #166534;">一般情報</span></td>
+                    <td>単元導入アイデア、教材の練習問題案、季節の挨拶文、一般的な校内掲示文面</td>
+                    <td>承認ツールで活用可。事実誤認・著作権を必ず人間が確認。</td>
+                  </tr>
+                  <tr>
+                    <td><span class="level-tag tag-warn">⚠️ 匿名化必須</span><br><span style="font-size: 11px; color: #92400E;">加工情報</span></td>
+                    <td>学級だよりの表現調整、匿名の授業振り返り傾向整理、架空事例を用いた指導案検討</td>
+                    <td>個人特定要素を完全削除＋<strong>学習利用オフ環境</strong>でのみ実施。</td>
+                  </tr>
+                  <tr>
+                    <td><span class="level-tag tag-ng">❌ 絶対NG</span><br><span style="font-size: 11px; color: #991B1B;">機密・個人情報</span></td>
+                    <td>児童生徒・保護者の氏名、写真、成績・所見、指導要録、健康情報、生徒指導・相談記録</td>
+                    <td><strong>一切入力禁止。</strong>評定・評価の最終判断もAI任せにしない。</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="tip-box amber">
+                💡 <strong>判断に迷ったとき</strong>：「この文章が外部に公開されても誰も困らないか？」を基準にし、少しでも迷えば入力しない。
+              </div>
+            </div>
+
+            <!-- 右：児童生徒の発達段階別基準 -->
+            <div class="card" style="padding: 12px 14px; gap: 8px;">
+              <h3 class="card-title" style="color: var(--color-teal-dark);">🎒 柱② 児童生徒の発達段階に応じた利用基準例</h3>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th class="teal-head" style="width: 22%;">段階</th>
+                    <th class="teal-head" style="width: 48%;">主な活用イメージ</th>
+                    <th class="teal-head" style="width: 30%;">前提・配慮</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><span class="level-tag tag-stage">小1〜2年</span><br><span style="font-size: 11px;">低学年</span></td>
+                    <td>直接入力は原則行わず、<strong>教師の画面提示</strong>で「AIとは何か・間違いもある」を知る。</td>
+                    <td>体験・対話中心。操作は教師が管理。</td>
+                  </tr>
+                  <tr>
+                    <td><span class="level-tag tag-stage">小3〜4年</span><br><span style="font-size: 11px;">中学年</span></td>
+                    <td>教師の指導下で、学校承認の安全な教材・限定場面での調べ方や発想補助を体験。</td>
+                    <td>規約・年齢要件確認。個人情報入力NG指導。</td>
+                  </tr>
+                  <tr>
+                    <td><span class="level-tag tag-stage">小5〜6年</span><br><span style="font-size: 11px;">高学年</span></td>
+                    <td>自分の考えを書いた後の<strong>視点広げ・推敲の壁打ち・英語会話練習</strong>などに活用。</td>
+                    <td>保護者周知・同意取得。一次情報で検証。</td>
+                  </tr>
+                  <tr>
+                    <td><span class="level-tag tag-stage">中学生</span><br><span style="font-size: 11px;">中1〜3年</span></td>
+                    <td>探究課題の多角的検討、反論シミュレーション、プログラミング学習の補助と検証。</td>
+                    <td>引用・活用履歴明記。評価規準を事前共有。</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="tip-box teal">
+                💡 <strong>文科省Ver.2.0整合</strong>：学年に関わらず「利用ツールの年齢制限・保護者同意要件」と「自分の頭で考えてから使う順序」を厳守。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">合意のコツ</span>
+            <span>全学年で一斉に児童利用を始める必要はありません。<strong>「まずは校務（柱①）から安全に整え、児童利用（柱②）は段階的に広げる」</strong>のが成功パターンです。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 柱①②の落とし込み例（校務3段階表＋発達段階別基準）</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：職員会議60分で決める「合意形成3ステップ」 -->
+      <section class="slide" data-title="04：職員会議60分で決める「合意形成3ステップ」" data-notes="ルールを管理職だけで決めて配布する『トップダウン』では現場の納得感が得られず、逆にゼロから職員全員で議論すると時間ばかりかかって決まりません。おすすめは職員会議60分で完結する3ステップです。最初の15分で現状と不安を出し合い、次の30分で事前準備したA4たたき台を修正し、最後の15分で『まずは3か月間の試用版』として合意します。試用版と明言することで慎重派の心理的負担もぐっと下がります。">
+        <header class="slide-header">
+          <span class="section-pill amber">04 ｜ 推進プロセス：納得感とスピードを両立する会議設計</span>
+          <h2 class="slide-title">職員会議60分で決める「合意形成3ステップ」</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- タイムラインSVGヘッダー -->
+          <div class="card" style="padding: 10px 16px; background: #FFFFFF;">
+            <svg viewBox="0 0 1160 66" width="100%" height="58" role="img" aria-label="60分間の時間配分タイムライン">
+              <rect x="8" y="10" width="290" height="46" rx="10" fill="#1E3A5F" />
+              <text x="153" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#FBBF24">STEP 1 ｜ 0〜15分（15分間）</text>
+              <text x="153" y="48" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">現状共有と不安の見える化</text>
+
+              <polygon points="308,24 334,33 308,42" fill="#0F766E" />
+
+              <rect x="344" y="10" width="472" height="46" rx="10" fill="#0F766E" />
+              <text x="580" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#FEF3C7">STEP 2 ｜ 15〜45分（30分間）</text>
+              <text x="580" y="48" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">A4たたき台の精査・自校仕様への修正</text>
+
+              <polygon points="826,24 852,33 826,42" fill="#D97706" />
+
+              <rect x="862" y="10" width="290" height="46" rx="10" fill="#D97706" />
+              <text x="1007" y="30" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">STEP 3 ｜ 45〜60分（15分間）</text>
+              <text x="1007" y="48" text-anchor="middle" font-size="13.5" font-weight="800" fill="#FFFFFF">試用期間と3か月後見直しの決定</text>
+            </svg>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-navy);">
+              <h3 class="card-title">1️⃣ 現状共有（15分）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-navy">1</span><div>自治体方針と文科省Ver.2.0の要点をICT担当から5分で共有。</div></li>
+                <li><span class="bullet b-navy">2</span><div>「使ってみたいこと」「ここが不安」を学年グループで出し合う（10分）。</div></li>
+                <li><span class="bullet b-navy">3</span><div>推進派も慎重派も<strong>どちらも大事な視点</strong>と管理職が言語化する。</div></li>
+              </ul>
+              <div class="tip-box">🎯 ねらい：賛否の対立ではなく「安全ラインの共有」に視点を揃える。</div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-teal);">
+              <h3 class="card-title" style="color: var(--color-teal-dark);">2️⃣ たたき台修正（30分）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-teal">1</span><div>管理職＋ICT担当が事前に作った<strong>A4・1枚の原案</strong>を配布（ゼロから議論しない）。</div></li>
+                <li><span class="bullet b-teal">2</span><div>「絶対NG」に抜けがないか、「校務で試せるOK」に無理がないかを赤入れ。</div></li>
+                <li><span class="bullet b-teal">3</span><div>保護者周知の時期と相談窓口（教頭・ICT担当）をその場で確定する。</div></li>
+              </ul>
+              <div class="tip-box teal">🎯 ねらい：「全員が最低限守れるルール」に絞り、細部の完璧主義を避ける。</div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-amber);">
+              <h3 class="card-title" style="color: #92400E;">3️⃣ 試用と見直し（15分）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-amber">1</span><div>決定事項を<strong>「まずは今学期の試用版（Ver.1.0）」</strong>として位置づける。</div></li>
+                <li><span class="bullet b-amber">2</span><div><strong>3か月後（または学期末）の見直し日</strong>をその場で年間行事予定へ記入。</div></li>
+                <li><span class="bullet b-amber">3</span><div>「迷った事例はICT担当へメモを残す」運用を決め、改定材料を集める。</div></li>
+              </ul>
+              <div class="tip-box amber">🎯 ねらい：「後から直せる」と分かることで合意の心理的ハードルが下がる。</div>
+            </div>
+          </div>
+
+          <div class="key-banner amber">
+            <span class="banner-badge">事前準備が8割</span>
+            <span>職員会議の前に<strong>管理職・教務・ICT担当の3名で15分だけ事前打ち合わせ</strong>を行い、スライド7の「簡易ひな形」にたたき台を入れておくと60分で確実に着地します。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 職員会議60分で決める「合意形成3ステップ」</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：インタラクティブ機能 自校ルール策定チェックリスト -->
+      <section class="slide" data-title="05：自校ルール策定チェックリスト（進捗確認・印刷対応）" data-notes="自校ルールを策定・点検するための8項目チェックリストです。画面上では各項目をクリックするとチェックが入り、上の進捗ゲージがリアルタイムに動きます。職員会議や管理職の事前確認で『あと何が未確認か』をその場で可視化できます。また、そのままPDF保存・印刷すると手書きの点検シートとしても配布・活用できます。">
+        <header class="slide-header">
+          <span class="section-pill teal">05 ｜ 実践ツール：クリックで確認 ＆ 印刷して手書き点検シートにも使える</span>
+          <h2 class="slide-title">自校ルール策定チェックリスト（必須8項目）</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <!-- 進捗ゲージ＆リセット -->
+          <div class="progress-bar-wrap">
+            <div style="font-size: 13.5px; font-weight: 800; color: var(--color-navy); white-space: nowrap;">
+              📊 整備進捗：<span id="checkCountText" style="color: var(--color-teal);">0 / 8 項目完了（0%）</span>
+            </div>
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill" id="checkProgressFill"></div>
+            </div>
+            <span id="checkStatusBadge" class="level-tag tag-stage">未着手</span>
+            <button type="button" class="action-btn reset-btn" id="resetChecklistBtn">↺ リセット</button>
+          </div>
+
+          <!-- 8項目グリッド -->
+          <div class="checklist-grid" id="checklistGrid">
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-visual" aria-hidden="true"></span>
+              <div class="check-item-text">
+                <strong>1. 自治体（教育委員会）の方針・承認ツールを確認した</strong>
+                <span>使用可能な生成AIサービスと禁止事項、契約範囲を最新資料で確認済み。</span>
+              </div>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-visual" aria-hidden="true"></span>
+              <div class="check-item-text">
+                <strong>2. 校務で「入力絶対NG」となる情報を具体例で明記した</strong>
+                <span>氏名・写真・成績・所見・相談記録などの個人情報・機密情報を明文化。</span>
+              </div>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-visual" aria-hidden="true"></span>
+              <div class="check-item-text">
+                <strong>3. 学習利用オフ（オプトアウト）の設定手順を共有した</strong>
+                <span>入力データがAIの再学習に使われない設定・環境の確認方法を周知。</span>
+              </div>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-visual" aria-hidden="true"></span>
+              <div class="check-item-text">
+                <strong>4. 利用規約（年齢制限・保護者同意要件）を点検した</strong>
+                <span>児童生徒が触れるツールの対象年齢・同意書要否を漏れなく確認。</span>
+              </div>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-visual" aria-hidden="true"></span>
+              <div class="check-item-text">
+                <strong>5. 学年段階別の利用基準（OK / NG場面）を整理した</strong>
+                <span>低・中・高・中それぞれの活用範囲と「自分の頭で先に考える」約束を定義。</span>
+              </div>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-visual" aria-hidden="true"></span>
+              <div class="check-item-text">
+                <strong>6. 最終確認・評価判断は人間（教師）が行う原則を明記した</strong>
+                <span>誤情報（ハルシネーション）・著作権・評定の責任所在を明確化。</span>
+              </div>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-visual" aria-hidden="true"></span>
+              <div class="check-item-text">
+                <strong>7. 保護者向け周知文と学校相談窓口を準備した</strong>
+                <span>おたより等での事前説明と、不安・疑問を受け止める窓口（教頭・ICT担当）を設定。</span>
+              </div>
+            </div>
+            <div class="check-item" role="checkbox" aria-checked="false" tabindex="0">
+              <span class="check-box-visual" aria-hidden="true"></span>
+              <div class="check-item-text">
+                <strong>8. 試用期間と「3か月後見直し日」を年間予定に入れた</strong>
+                <span>Ver.1.0として運用を開始し、現場の声をもとに改定する日程を確定。</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner" style="padding: 8px 14px; font-size: 13.5px;">
+            <span class="banner-badge">活用ヒント</span>
+            <span>まずは<strong>項目1〜3（校務の安全ライン）</strong>から完了させ、項目4〜8を職員会議で合意するとスムーズです。印刷すれば手書き点検票になります。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 自校ルール策定チェックリスト（8項目）</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：書き込み＆印刷シート -->
+      <section class="slide" data-title="06：書き込み＆印刷シート「わが校の生成AI利用ルール（簡易ひな形）」" data-notes="そのまま職員会議のプロジェクターに映しながら書き込んだり、空欄のままPDF印刷してグループワークシートとして配布できる簡易ひな形です。入力欄に入力している間はキーボードのスライド移動が自動停止するため、安心して文字を打ち込めます。また、印刷時には薄いガイド文字（プレースホルダー）が自動的に消えるため、きれいな手書き記入用紙として印刷できます。">
+        <header class="slide-header">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <div>
+              <span class="section-pill">06 ｜ 書き込み＆印刷テンプレート（職員会議・校内検討用）</span>
+              <h2 class="slide-title">わが校の生成AI利用ルール（簡易ひな形 Ver.1.0）</h2>
+            </div>
+            <div style="display: flex; gap: 8px; align-items: center;" class="no-print">
+              <button type="button" class="action-btn primary copy-btn" id="copyTemplateBtn">📋 コピーする</button>
+              <button type="button" class="action-btn reset-btn" id="clearTemplateBtn">↺ 入力をクリア</button>
+            </div>
+          </div>
+        </header>
+        <div class="slide-body" style="gap: 8px; padding: 6px 0;">
+          <div class="worksheet-panel">
+            <!-- 基本情報行 -->
+            <div class="worksheet-meta">
+              <div class="field-group">
+                <label class="field-label" for="schoolNameInput">🏫 学校名</label>
+                <input class="sheet-input" id="schoolNameInput" type="text" placeholder="例：〇〇市立△△小学校" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="draftDateInput">📅 策定・試行開始日</label>
+                <input class="sheet-input" id="draftDateInput" type="text" placeholder="例：令和〇年〇月〇日" />
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="reviewDateInput">🔄 見直し予定日（3か月後）</label>
+                <input class="sheet-input" id="reviewDateInput" type="text" placeholder="例：令和〇年〇月〇日（学期末）" />
+              </div>
+            </div>
+
+            <!-- 2×2 書き込みエリア -->
+            <div class="grid-2" style="gap: 10px 14px; flex: 1;">
+              <div class="field-group">
+                <label class="field-label" for="adminRuleInput">① 校務での利用ルール（OK範囲・匿名化・絶対NG）</label>
+                <textarea class="sheet-textarea" id="adminRuleInput" placeholder="例：教材案・掲示文のたたき台はOK。氏名・成績・所見・写真・相談記録は絶対NG。必ず人間が確認する。"></textarea>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="studentRuleInput">② 児童生徒の利用ルール（対象学年・規約・約束）</label>
+                <textarea class="sheet-textarea" id="studentRuleInput" placeholder="例：低中学年は教師提示のみ。高学年は規約・保護者同意のうえ、自分の考えを書いた後の推敲補助に限定。"></textarea>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="toolContactInput">③ 承認ツール・学習オフ確認 ＆ 相談・緊急連絡体制</label>
+                <textarea class="sheet-textarea" id="toolContactInput" placeholder="例：承認ツールは自治体契約〇〇のみ（個人アカウント不可）。迷った時・誤入力時は即座に教頭・ICT担当へ報告。"></textarea>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="parentPolicyInput">④ 保護者への周知方法・合意形成・改定メモ</label>
+                <textarea class="sheet-textarea" id="parentPolicyInput" placeholder="例：学校だより・懇談会で方針を共有。児童利用前に目的と安全対策を文書通知し、質問窓口を明記する。"></textarea>
+              </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--color-text-sub); border-top: 1px solid var(--color-border); padding-top: 6px;">
+              <span>✅ <strong>共通原則</strong>：最終判断・評価の責任は人間（教師） ／ 個人情報・機密情報は一切入力しない ／ 疑問は抱え込まず即共有</span>
+              <span style="font-weight: 800; color: var(--color-navy);">管理職確認印欄：［　　　　］</span>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ 書き込み＆印刷シート（空欄のまま印刷すれば手書きシートとして配布可能）</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 8：まとめ＆明日から動く3アクション -->
+      <section class="slide" data-title="07：まとめ ＆ 明日から動く3アクション（出典明記）" data-notes="最後に明日からすぐ動ける3つのアクションをまとめました。完璧なルールを作ってから動き出すのではなく、まず自治体方針を確認してA4のたたき台を作り、管理職・ICT担当で15分すり合わせ、次の職員会議で『3か月間の試用版』としてスタートすることが最も現実的です。ぜひ自校のペースで安全で前向きな一歩を踏み出してください。ありがとうございました。">
+        <header class="slide-header">
+          <span class="section-pill teal">07 ｜ まとめ ＆ 明日からのアクションプラン</span>
+          <h2 class="slide-title">完璧を目指さず「安全な試用版」から！明日から動く3アクション</h2>
+        </header>
+        <div class="slide-body" style="gap: 12px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-navy);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-navy);">ACTION 1 ｜ まずは情報確認（15分）</div>
+              <h3 class="card-title">自治体方針＆承認ツールを確認</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.52;">
+                教育委員会のガイドライン・承認済み生成AI・契約条件を取り寄せ、<strong>スライド6のチェックリスト（項目1〜4）</strong>を点検する。
+              </p>
+              <div class="tip-box">👤 担当目安：ICT担当・教頭</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-teal);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-teal-dark);">ACTION 2 ｜ たたき台作成（20分）</div>
+              <h3 class="card-title" style="color: var(--color-teal-dark);">A4・1枚の原案を3名ですり合わせ</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.52;">
+                <strong>スライド7の簡易ひな形</strong>に、自校の「絶対NG」「校務OK」「窓口」を書き入れ、校長・教頭・ICT担当で15分事前確認する。
+              </p>
+              <div class="tip-box teal">👤 担当目安：管理職＋教務・ICT担当</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-amber);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #92400E;">ACTION 3 ｜ 試用スタート（60分）</div>
+              <h3 class="card-title" style="color: #92400E;">職員会議で合意＆3か月後に見直し</h3>
+              <p style="margin: 0; font-size: 13.8px; line-height: 1.52;">
+                「まずはVer.1.0として試用し、学期末に修正する」約束で合意形成。職員室に掲示し、<strong>安心して試せる校内文化</strong>をつくる。
+              </p>
+              <div class="tip-box amber">👤 担当目安：全職員で合意・運用</div>
+            </div>
+          </div>
+
+          <!-- 出典明記カード -->
+          <div class="card" style="padding: 10px 16px; background: #FFFFFF; border-left: 5px solid var(--color-navy);">
+            <div style="font-size: 12.5px; line-height: 1.5; color: var(--color-text-sub);">
+              <strong style="color: var(--color-navy);">📚 参照・整合ガイドライン：</strong>
+              文部科学省「初等中等教育段階における生成AIの利活用に関するガイドライン（Ver.2.0）」（令和6年12月公表）<br>
+              ※ 実際の学校運用にあたっては、必ず所属する教育委員会・設置者の最新規定および各生成AIサービスの利用規約を確認してください。
+            </div>
+          </div>
+
+          <div class="key-banner navy" style="justify-content: center; font-size: 16.5px; padding: 12px 22px;">
+            <span>✨ 「禁止」でも「放任」でもなく、自校のガードレールで子どもと先生の安心・安全な一歩を支えましょう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ ＆ 明日から動く3アクション（文科省ガイドラインVer.2.0準拠）</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧(G)</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ(N)</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面(F)</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存・印刷</button>
+  </nav>
+
+  <!-- スライド一覧モーダル -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックまたはEnterで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         スライド基本制御・スケーリング・操作UI
+         ======================================================================== */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      // 画面幅に応じて16:9固定ステージを自動スケーリングする
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      // 指定番号のスライドを表示してUI状態を更新する
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      // 一覧モーダルのカードを生成する（クリック＆Enter/Space対応）
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + "</div>";
+
+          function jumpToSlide() {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          }
+
+          item.addEventListener("click", jumpToSlide);
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              jumpToSlide();
+            }
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* ========================================================================
+         オフライン確実動作のクリップボードコピー関数
+         ======================================================================== */
+      function copyTextWithFallback(textToCopy, buttonElement) {
+        function showCopiedFeedback() {
+          if (!buttonElement) return;
+          const originalLabel = buttonElement.getAttribute("data-original-label") || buttonElement.textContent;
+          buttonElement.setAttribute("data-original-label", originalLabel);
+          buttonElement.textContent = "✅ コピーしました！";
+          window.setTimeout(function () {
+            buttonElement.textContent = originalLabel;
+          }, 1800);
+        }
+
+        function fallbackCopy() {
+          const tempTextarea = document.createElement("textarea");
+          tempTextarea.value = textToCopy;
+          tempTextarea.setAttribute("readonly", "");
+          tempTextarea.style.position = "fixed";
+          tempTextarea.style.top = "-9999px";
+          tempTextarea.style.left = "-9999px";
+          document.body.appendChild(tempTextarea);
+          tempTextarea.select();
+          try {
+            document.execCommand("copy");
+            showCopiedFeedback();
+          } catch (copyError) {
+            // コピー不可環境では無処理
+          }
+          document.body.removeChild(tempTextarea);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(textToCopy).then(showCopiedFeedback).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      /* ========================================================================
+         スライド6：自校ルール策定チェックリスト（進捗ゲージ＆リセット）
+         ======================================================================== */
+      const checklistItems = Array.from(document.querySelectorAll("#checklistGrid .check-item"));
+      const checkCountText = document.getElementById("checkCountText");
+      const checkProgressFill = document.getElementById("checkProgressFill");
+      const checkStatusBadge = document.getElementById("checkStatusBadge");
+      const resetChecklistButton = document.getElementById("resetChecklistBtn");
+
+      // チェック件数を集計して進捗表示を更新する
+      function updateChecklistProgress() {
+        const totalCount = checklistItems.length;
+        let checkedCount = 0;
+        checklistItems.forEach(function (item) {
+          const isChecked = item.classList.contains("checked");
+          const visualBox = item.querySelector(".check-box-visual");
+          item.setAttribute("aria-checked", isChecked ? "true" : "false");
+          if (visualBox) {
+            visualBox.textContent = isChecked ? "✓" : "";
+          }
+          if (isChecked) checkedCount += 1;
+        });
+
+        const percent = Math.round((checkedCount / totalCount) * 100);
+        checkCountText.textContent = checkedCount + " / " + totalCount + " 項目完了（" + percent + "%）";
+        checkProgressFill.style.width = percent + "%";
+
+        checkStatusBadge.className = "level-tag";
+        if (checkedCount === 0) {
+          checkStatusBadge.classList.add("tag-stage");
+          checkStatusBadge.textContent = "未着手";
+        } else if (checkedCount < totalCount) {
+          checkStatusBadge.classList.add("tag-warn");
+          checkStatusBadge.textContent = "整備中";
+        } else {
+          checkStatusBadge.classList.add("tag-ok");
+          checkStatusBadge.textContent = "🎉 策定準備完了！";
+        }
+      }
+
+      checklistItems.forEach(function (item) {
+        function toggleItem() {
+          item.classList.toggle("checked");
+          updateChecklistProgress();
+        }
+        item.addEventListener("click", toggleItem);
+        item.addEventListener("keydown", function (event) {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            toggleItem();
+          }
+        });
+      });
+
+      resetChecklistButton.addEventListener("click", function () {
+        checklistItems.forEach(function (item) {
+          item.classList.remove("checked");
+        });
+        updateChecklistProgress();
+        resetChecklistButton.blur();
+      });
+
+      /* ========================================================================
+         スライド7：書き込みひな形のコピー＆クリア
+         ======================================================================== */
+      const schoolNameInput = document.getElementById("schoolNameInput");
+      const draftDateInput = document.getElementById("draftDateInput");
+      const reviewDateInput = document.getElementById("reviewDateInput");
+      const adminRuleInput = document.getElementById("adminRuleInput");
+      const studentRuleInput = document.getElementById("studentRuleInput");
+      const toolContactInput = document.getElementById("toolContactInput");
+      const parentPolicyInput = document.getElementById("parentPolicyInput");
+      const copyTemplateButton = document.getElementById("copyTemplateBtn");
+      const clearTemplateButton = document.getElementById("clearTemplateBtn");
+
+      copyTemplateButton.addEventListener("click", function () {
+        const lines = [
+          "【わが校の生成AI利用ルール（簡易ひな形 Ver.1.0）】",
+          "学校名：" + (schoolNameInput.value.trim() || "（未記入）"),
+          "策定・試行開始日：" + (draftDateInput.value.trim() || "（未記入）"),
+          "見直し予定日：" + (reviewDateInput.value.trim() || "（未記入）"),
+          "",
+          "① 校務での利用ルール（OK範囲・匿名化・絶対NG）",
+          adminRuleInput.value.trim() || "（未記入）",
+          "",
+          "② 児童生徒の利用ルール（対象学年・規約・約束）",
+          studentRuleInput.value.trim() || "（未記入）",
+          "",
+          "③ 承認ツール・学習オフ確認 ＆ 相談・緊急連絡体制",
+          toolContactInput.value.trim() || "（未記入）",
+          "",
+          "④ 保護者への周知方法・合意形成・改定メモ",
+          parentPolicyInput.value.trim() || "（未記入）",
+          "",
+          "※共通原則：最終判断・評価の責任は人間（教師）／個人情報・機密情報は一切入力しない"
+        ];
+        copyTextWithFallback(lines.join("\n"), copyTemplateButton);
+        copyTemplateButton.blur();
+      });
+
+      clearTemplateButton.addEventListener("click", function () {
+        [schoolNameInput, draftDateInput, reviewDateInput, adminRuleInput, studentRuleInput, toolContactInput, parentPolicyInput].forEach(function (field) {
+          field.value = "";
+        });
+        clearTemplateButton.blur();
+      });
+
+      /* ========================================================================
+         ナビゲーション・キーボード・スワイプ操作
+         ======================================================================== */
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); prevButton.blur(); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); nextButton.blur(); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); overviewButton.blur(); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+        notesButton.blur();
+      });
+      fullscreenButton.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+        fullscreenButton.blur();
+      });
+      printButton.addEventListener("click", function () { window.print(); printButton.blur(); });
+
+      document.addEventListener("keydown", function (event) {
+        // 入力フォームにフォーカスがある場合はキーボードショートカットを無効化する
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable)) {
+          return;
+        }
+
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+        if (event.key === "Escape" && notesDrawer.classList.contains("open")) {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+          return;
+        }
+
+        // チェックリスト項目にフォーカス時はSpaceによるスライド送りを防ぐ
+        if (document.activeElement && document.activeElement.classList.contains("check-item") && (event.key === " " || event.key === "Enter")) {
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          overviewModal.classList.toggle("open");
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          const isOpen = notesDrawer.classList.toggle("open");
+          notesButton.classList.toggle("active-toggle", isOpen);
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          fullscreenButton.click();
+        }
+      });
+
+      // タッチスワイプ操作
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          const deltaX = event.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateChecklistProgress();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

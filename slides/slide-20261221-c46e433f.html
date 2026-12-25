@@ -251,7 +251,7 @@
               <h3 class="card-title" style="text-align: center; color: #9A4E00;">① おうち宝探しミッション</h3>
               <p style="margin: 0; font-size: 13.8px; line-height: 1.54;">「冷蔵庫・ソファ・本棚」などの場所を入力して、<strong>なぞなぞ形式のヒントカード</strong>を5問作ってもらい家の中で宝探し！</p>
               <div class="prompt-box orange" id="p4" style="font-size: 12.6px;">家の中で宝探しをします。場所は「リビングのソファ→本棚→冷蔵庫」です。小1が読めるひらがなのなぞなぞヒントを3つ作って。</div>
-              <button type="button" class="copy-btn" data-copy-target="p4">📋 コピー</button>
+              <button type="button" class="copy-btn" data-copy-target="p4">📋 コピーする</button>
             </div>
             <div class="card" style="border-top: 6px solid var(--color-primary);">
               <div style="font-size: 36px; text-align: center;">🍳🥦</div>
@@ -376,15 +376,49 @@
       const fullscreenButton = document.getElementById("fullscreenBtn");
       const printButton = document.getElementById("printBtn");
 
+      /**
+       * テキストをクリップボードへコピーする（file://環境向けのフォールバック付き）
+       */
+      function copyTextWithFallback(text, onSuccess) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(text).then(onSuccess).catch(function () {
+            fallbackCopyText(text, onSuccess);
+          });
+          return;
+        }
+        fallbackCopyText(text, onSuccess);
+      }
+
+      /**
+       * 一時的なtextareaを使った従来のコピー処理
+       */
+      function fallbackCopyText(text, onSuccess) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        try {
+          if (document.execCommand("copy")) {
+            onSuccess();
+          }
+        } catch (err) {
+          /* コピー不可環境では黙って終了 */
+        }
+        document.body.removeChild(textarea);
+      }
+
       document.querySelectorAll(".copy-btn").forEach(function (btn) {
         btn.addEventListener("click", function () {
           const target = document.getElementById(btn.getAttribute("data-copy-target"));
-          if (!target || !navigator.clipboard) return;
-          navigator.clipboard.writeText(target.textContent.trim()).then(function () {
+          if (!target) return;
+          copyTextWithFallback(target.textContent.trim(), function () {
             const orig = btn.textContent;
             btn.textContent = "✅ コピー完了！";
             setTimeout(function () { btn.textContent = orig; }, 1600);
-          }).catch(function () {});
+          });
         });
       });
 

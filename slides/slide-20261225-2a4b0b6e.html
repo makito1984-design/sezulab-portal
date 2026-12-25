@@ -1,0 +1,1585 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【教員向け】子どもにAIを使わせる「45分授業の鉄則＆失敗回避」ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム（ロイヤルブルー × オレンジ × ソフトブルー基調）
+       ========================================================================== */
+    :root {
+      --color-primary: #2563EB;
+      --color-primary-deep: #1E3A8A;
+      --color-primary-mid: #1D4ED8;
+      --color-primary-soft: #EFF6FF;
+      --color-primary-tint: #DBEAFE;
+      --color-accent: #EA580C;
+      --color-accent-light: #F97316;
+      --color-accent-soft: #FFF7ED;
+      --color-accent-tint: #FFEDD5;
+      --color-teal: #0F766E;
+      --color-teal-soft: #F0FDFA;
+      --color-danger: #DC2626;
+      --color-danger-soft: #FEF2F2;
+      --color-bg: #F2F7FF;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-sub: #475569;
+      --color-border: #CBD9EE;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #0D1833;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #1C3570 0%, #0A1328 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 24px 44px 18px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    /* ヘッダー・フッター */
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-tint);
+      color: var(--color-primary-deep);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .section-pill.orange { background: var(--color-accent-tint); color: #9A3412; }
+    .section-pill.teal { background: #CCFBF1; color: #115E59; }
+    .section-pill.red { background: var(--color-danger-soft); color: #991B1B; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: var(--color-accent-soft);
+      border: 1.5px solid #FB923C;
+      color: #9A3412;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .status-badge.blue {
+      background: var(--color-primary-soft);
+      border-color: #60A5FA;
+      color: var(--color-primary-deep);
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.26;
+      font-weight: 800;
+      color: var(--color-primary-deep);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+      padding: 6px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-deep);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* カード・グリッド */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 12px 15px;
+      box-shadow: 0 4px 14px rgba(30, 58, 138, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.8px;
+      font-weight: 800;
+      color: var(--color-primary-deep);
+      line-height: 1.32;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; align-items: stretch; }
+
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 7px; font-size: 13px; line-height: 1.44; }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .b-blue { background: var(--color-primary-tint); color: var(--color-primary-deep); }
+    .b-orange { background: var(--color-accent-tint); color: #9A3412; }
+    .b-teal { background: #CCFBF1; color: #115E59; }
+    .b-red { background: var(--color-danger-soft); color: #991B1B; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, #EFF6FF 0%, #FFF7ED 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 8px 15px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--color-primary-deep);
+      line-height: 1.42;
+      flex-shrink: 0;
+    }
+
+    .key-banner.deep {
+      background: linear-gradient(90deg, #1E3A8A 0%, #2563EB 60%, #EA580C 100%);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      padding: 4px 11px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .banner-badge.orange { background: var(--color-accent); }
+    .key-banner.deep .banner-badge { background: #FED7AA; color: #1E293B; }
+
+    /* プロンプト枠＆コピーボタン */
+    .prompt-box {
+      position: relative;
+      background: #13213F;
+      color: #F8FAFC;
+      border: 1.5px solid #2D4573;
+      border-left: 5px solid #FB923C;
+      border-radius: 11px;
+      padding: 8px 12px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .prompt-box:hover { border-color: #60A5FA; box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25); }
+    .prompt-box.copied { border-color: #FBBF24; border-left-color: #34D399; }
+
+    .prompt-box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 4px;
+    }
+
+    .prompt-label { font-size: 11.8px; font-weight: 800; color: #FED7AA; }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .copy-btn:hover { background: #60A5FA; color: #0F172A; }
+    .copy-btn.copied { background: #FBBF24; color: #1E293B; border-color: #FEF08A; }
+
+    .prompt-text {
+      margin: 0;
+      font-family: var(--font-base);
+      font-size: 12.1px;
+      line-height: 1.46;
+      color: #F8FAFC;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .copy-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      z-index: 200;
+      background: var(--color-primary-deep);
+      color: #FFFFFF;
+      border: 2px solid #FB923C;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* 表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 58%, #EA580C 100%);
+      color: #FFFFFF;
+      padding: 34px 48px 20px;
+    }
+
+    .slide-cover .slide-footer { border-top-color: rgba(255, 255, 255, 0.26); color: rgba(255, 255, 255, 0.9); }
+    .slide-cover .page-number { background: rgba(255, 255, 255, 0.16); color: #FFFFFF; border-color: rgba(255, 255, 255, 0.34); }
+
+    /* 失敗5選テーブル */
+    .failure-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 12.6px;
+    }
+
+    .failure-table th {
+      background: var(--color-primary-deep);
+      color: #FFFFFF;
+      padding: 8px 11px;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .failure-table td {
+      padding: 8px 11px;
+      border-top: 1px solid var(--color-border);
+      line-height: 1.44;
+      vertical-align: middle;
+    }
+
+    .failure-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--color-accent-tint);
+      color: #9A3412;
+      font-weight: 900;
+      font-size: 12.5px;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       スライド6：6教科インタラクティブ切替UI（＋印刷時6教科全表示グリッド）
+       ========================================================================== */
+    .interactive-only {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .subject-tab-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .subject-tab-btn {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-primary-deep);
+      font-family: var(--font-base);
+      font-size: 14.5px;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .subject-tab-btn:hover {
+      border-color: var(--color-primary);
+      background: var(--color-primary-soft);
+    }
+
+    .subject-tab-btn.active {
+      background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 100%);
+      border-color: #1E3A8A;
+      color: #FFFFFF;
+      box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .subject-panel {
+      background: #FFFFFF;
+      border: 2px solid var(--color-primary);
+      border-radius: 16px;
+      padding: 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      box-shadow: 0 8px 24px rgba(30, 58, 138, 0.09);
+    }
+
+    .subject-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1.5px solid var(--color-border);
+      padding-bottom: 9px;
+    }
+
+    .subject-panel-title {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--color-primary-deep);
+    }
+
+    .subject-tag {
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--color-accent-tint);
+      color: #9A3412;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .subject-two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .subject-subcard {
+      border-radius: 12px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .subject-subcard.use {
+      background: #EFF6FF;
+      border: 1.5px solid #93C5FD;
+    }
+
+    .subject-subcard.avoid {
+      background: #FFF7ED;
+      border: 1.5px solid #FDBA74;
+    }
+
+    .subject-phrase-box {
+      background: linear-gradient(90deg, #1E3A8A 0%, #1D4ED8 100%);
+      color: #FFFFFF;
+      border-radius: 12px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      line-height: 1.48;
+    }
+
+    /* 印刷専用：6教科2×3全表示グリッド（通常は非表示） */
+    .print-all-grid {
+      display: none;
+    }
+
+    .print-subject-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-top: 4px solid var(--color-primary);
+      border-radius: 10px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.2px;
+      line-height: 1.38;
+    }
+
+    .print-subject-name {
+      font-size: 13.5px;
+      font-weight: 900;
+      color: var(--color-primary-deep);
+      border-bottom: 1px solid var(--color-border);
+      padding-bottom: 3px;
+    }
+
+    /* 操作バー・メモドロワー・一覧モーダル */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(13, 24, 51, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.13);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent-light); color: #FFFFFF; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(13, 24, 51, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #FDBA74; margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E2E8F0; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(10, 19, 40, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; transition: transform 0.15s ease; }
+    .overview-item:hover, .overview-item:focus { outline: none; transform: translateY(-2px); border-color: var(--color-primary); }
+    .overview-item.current { border-color: var(--color-accent-light); background: var(--color-accent-soft); }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-deep); }
+
+    /* ==========================================================================
+       印刷・PDF配布対応（16:9 1スライド1ページ ＋ 6教科2×3全表示）
+       ========================================================================== */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .copy-btn, .reset-btn, .copy-toast, .no-print { display: none !important; }
+      .interactive-only { display: none !important; }
+      .print-all-grid {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        grid-template-rows: repeat(2, 1fr) !important;
+        gap: 10px !important;
+        flex: 1 !important;
+        min-height: 0 !important;
+      }
+      input::placeholder, textarea::placeholder { color: transparent !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="copy-toast" id="copyToast" role="status" aria-live="polite">✅ プロンプトをコピーしました！</div>
+
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：子どもにAIを使わせる「45分授業の鉄則＆失敗回避」ガイド" data-notes="本日はお集まりいただきありがとうございます。このスライドは『実際に授業で子どもに生成AIを使わせるとき、どう設計すれば丸写しや脱線を防ぎ、深い学びにつなげられるか』をまとめた実践ガイドです。45分の黄金時間配分、机間指導の観察視点、失敗5選と回避策、さらに6教科別の使い分けインタラクティブガイドまで一気に確認していきましょう。">
+        <div style="display: grid; grid-template-columns: 1.16fr 1.04fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.34); font-size: 13.5px; font-weight: 800; margin-bottom: 16px;">
+              🏫 【教員向け】授業設計 × ファシリテーション実践ガイド
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 35px; line-height: 1.28; font-weight: 900;">
+              【教員向け】子どもにAIを使わせる<br>
+              <span style="color: #FED7AA;">「45分授業の鉄則＆失敗回避」</span><br>
+              ガイド
+            </h1>
+            <p style="margin: 0 0 18px; font-size: 16px; line-height: 1.56; color: rgba(255,255,255,0.93); font-weight: 600;">
+              明日の授業で迷わない！45分の時間配分・机間指導・よくある失敗5選と6教科の使い分け
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 11px 15px; font-size: 13.2px; line-height: 1.62;">
+              <div>🖱️ <strong>6教科切替ガイド収録</strong>：国・算・理・社・総・外をボタン切替（PDF印刷時は全6教科一覧出力！）</div>
+              <div>📘 <strong>文科省ガイドラインVer.2.0整合</strong>：発達段階に応じた段階的導入と主体的思考を重視</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 20px; padding: 17px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.28); display: flex; flex-direction: column; gap: 7.5px;">
+            <div style="font-size: 15px; font-weight: 800; color: var(--color-primary-deep); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📚 本日のスライド構成（全8枚）
+            </div>
+            <div style="background: #EFF6FF; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #1E3A8A;">01. 45分黄金モデル</strong>：「じぶん→AI→じぶん」時間設計
+            </div>
+            <div style="background: #FFF7ED; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #9A3412;">02. 授業前チェック＆役割固定</strong>：ヒント係・反論係・質問係
+            </div>
+            <div style="background: #EFF6FF; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #1D4ED8;">03. 机間指導の4視点</strong>：見取るべき姿と即効声かけ
+            </div>
+            <div style="background: #FEF2F2; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #991B1B;">04. よくある失敗5選と回避策</strong>：丸写し・脱線・誤信対策
+            </div>
+            <div style="background: #FFF7ED; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #C2410C;">05. 6教科別実践ガイド</strong>：使う場面 vs あえて使わない場面
+            </div>
+            <div style="background: #EFF6FF; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #1E3A8A;">06〜07. 発達段階別サポート ＆ 授業成功の合言葉</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 教員向け「子どもにAIを使わせる45分授業の鉄則＆失敗回避」ガイド</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：45分授業の黄金モデル「じぶん→AI→じぶん」時間設計 -->
+      <section class="slide" data-title="01：45分授業の黄金モデル「じぶん→AI→じぶん」時間設計" data-notes="授業でAIを使うとき、最大の鉄則は『じぶん→AI→じぶん』のサンドイッチ構造にすることです。開始直後にタブレットを開かせると、子どもは自分で考える前にAIへ答えを聞いてしまいます。導入5分のあと、必ず10分間の『自力思考』を取り、自分の予想や問いをノートに書いてから、15分間のAI対話・検証へ進みます。最後の15分で友だちと共有し、自分の言葉でまとめることで深い学びが完成します。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">01 ｜ 授業設計のコア：丸写しを防ぎ思考を深める45分構成</span>
+            <span class="status-badge">⏱️ AI利用は全体の「真ん中15分」が黄金比！</span>
+          </div>
+          <h2 class="slide-title">45分授業の黄金モデル「じぶん → AI → じぶん」時間設計</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- インラインSVG 45分タイムライン -->
+          <div class="card" style="padding: 12px 16px;">
+            <svg viewBox="0 0 1160 154" width="100%" height="142" role="img" aria-label="45分授業タイムライン：導入5分、自力思考10分、AIとの対話検証15分、対話共有まとめ15分">
+              <!-- 上部サンドイッチ構造ラベル -->
+              <rect x="10" y="6" width="380" height="26" rx="13" fill="#DBEAFE" />
+              <text x="200" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#1E3A8A">① じぶん（課題をつかみ、まず自力で考える）</text>
+
+              <rect x="400" y="6" width="375" height="26" rx="13" fill="#FFEDD5" />
+              <text x="587" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#9A3412">② AI（思考を広げる・壁打ち・検証）</text>
+
+              <rect x="785" y="6" width="365" height="26" rx="13" fill="#CCFBF1" />
+              <text x="967" y="24" text-anchor="middle" font-size="13" font-weight="900" fill="#115E59">③ じぶん（人と共有し、自分の言葉に）</text>
+
+              <!-- 45分比例タイムバー（合計幅1140px：5分=126, 10分=254, 15分=380, 15分=380） -->
+              <rect x="10" y="44" width="122" height="62" rx="10" fill="#1E3A8A" />
+              <text x="71" y="70" text-anchor="middle" font-size="14.5" font-weight="900" fill="#FFFFFF">導入</text>
+              <text x="71" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#BFDBFE">5分</text>
+
+              <rect x="138" y="44" width="252" height="62" rx="10" fill="#2563EB" />
+              <text x="264" y="70" text-anchor="middle" font-size="15.5" font-weight="900" fill="#FFFFFF">✏️ 自力思考（AIなし）</text>
+              <text x="264" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#DBEAFE">10分（最重要！）</text>
+
+              <rect x="396" y="44" width="376" height="62" rx="10" fill="#EA580C" />
+              <text x="584" y="70" text-anchor="middle" font-size="15.5" font-weight="900" fill="#FFFFFF">🤖 AIとの対話・検証</text>
+              <text x="584" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#FFEDD5">15分（ヒント・別視点・裏取り）</text>
+
+              <rect x="778" y="44" width="372" height="62" rx="10" fill="#0F766E" />
+              <text x="964" y="70" text-anchor="middle" font-size="15.5" font-weight="900" fill="#FFFFFF">🗣️ 対話共有・まとめ</text>
+              <text x="964" y="92" text-anchor="middle" font-size="13" font-weight="800" fill="#CCFBF1">15分（友だちと交流＋振り返り）</text>
+
+              <!-- 時間目盛り -->
+              <line x1="10" y1="122" x2="1150" y2="122" stroke="#94A3B8" stroke-width="2" />
+              <circle cx="10" cy="122" r="5" fill="#1E3A8A" />
+              <text x="16" y="144" font-size="12.5" font-weight="800" fill="#334155">0分</text>
+
+              <circle cx="135" cy="122" r="5" fill="#1E3A8A" />
+              <text x="135" y="144" text-anchor="middle" font-size="12.5" font-weight="800" fill="#334155">5分</text>
+
+              <circle cx="393" cy="122" r="5" fill="#2563EB" />
+              <text x="393" y="144" text-anchor="middle" font-size="12.5" font-weight="800" fill="#1D4ED8">15分（ここでAIを開く）</text>
+
+              <circle cx="775" cy="122" r="5" fill="#EA580C" />
+              <text x="775" y="144" text-anchor="middle" font-size="12.5" font-weight="800" fill="#C2410C">30分（画面を閉じる）</text>
+
+              <circle cx="1150" cy="122" r="5" fill="#0F766E" />
+              <text x="1146" y="144" text-anchor="end" font-size="12.5" font-weight="800" fill="#0F766E">45分</text>
+            </svg>
+          </div>
+
+          <!-- 4フェーズ詳細カード -->
+          <div class="grid-4" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid #1E3A8A;">
+              <div style="font-size: 12px; font-weight: 800; color: #1E3A8A;">PHASE 1 ｜ 0〜5分</div>
+              <h3 class="card-title">🎯 導入（5分）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-blue">1</span><div>本時のめあてと課題をつかむ</div></li>
+                <li><span class="bullet b-blue">2</span><div>AIの使いどころと約束（個人情報NG等）を1分で確認</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 5px solid #2563EB;">
+              <div style="font-size: 12px; font-weight: 800; color: #2563EB;">PHASE 2 ｜ 5〜15分</div>
+              <h3 class="card-title">✏️ 自力思考（10分）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-blue">1</span><div><strong>タブレットを閉じて</strong>自分の予想・理由をノートに書く</div></li>
+                <li><span class="bullet b-blue">2</span><div>「AIに何を聞きたいか」の問いを1つ用意する</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 5px solid #EA580C;">
+              <div style="font-size: 12px; font-weight: 800; color: #EA580C;">PHASE 3 ｜ 15〜30分</div>
+              <h3 class="card-title" style="color: #9A3412;">🤖 AI対話・検証（15分）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-orange">1</span><div>自分の考えを伝えて<strong>ヒントや別視点</strong>を引き出す</div></li>
+                <li><span class="bullet b-orange">2</span><div>教科書・資料で真偽を確かめる（裏取り）</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 5px solid #0F766E;">
+              <div style="font-size: 12px; font-weight: 800; color: #0F766E;">PHASE 4 ｜ 30〜45分</div>
+              <h3 class="card-title" style="color: #115E59;">🗣️ 共有・まとめ（15分）</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-teal">1</span><div>「AIとの対話で考えがどう変わったか」を友だちと交流</div></li>
+                <li><span class="bullet b-teal">2</span><div>自分の言葉でまとめ・振り返りを記入する</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">鉄則①</span>
+            <span>「自分の考えを書く前にAIを開かせない」「画面を閉じる合図を30分に入れる」だけで、<strong>丸写しと脱線の8割は防げます！</strong></span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 45分授業の黄金モデル「じぶん→AI→じぶん」時間設計</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：授業前チェック＆「AIの役割固定」のコツ -->
+      <section class="slide" data-title="02：授業前チェック＆「AIの役割固定」のコツ" data-notes="AIに『〇〇の答えを教えて』と聞けば、すぐに模範解答を出してしまいます。それを防ぐ最大のコツが『AIの役割固定』です。教師があらかじめ役割プロンプトを用意し、AIを『答えを言わずに段階的ヒントを出すヒント係』『別の立場から優しく問い返す反論係』『なぜ？と深掘りする質問係』に固定してしまえば、AIは子どもの思考を奪う存在から、思考を鍛える最高のコーチへ変わります。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill orange">02 ｜ 事前準備のコツ：AIを「答え製造機」にしない設計術</span>
+            <span class="status-badge blue">🎭 3つの役割固定モデル＋コピペ例つき</span>
+          </div>
+          <h2 class="slide-title">授業前チェック＆「AIの役割固定」で深い対話を仕掛ける</h2>
+        </header>
+        <div class="slide-body" style="gap: 9px;">
+          <!-- 上段：授業前3分チェック -->
+          <div class="card" style="background: #FFFFFF; border-left: 6px solid var(--color-primary); padding: 9px 15px; flex-direction: row; align-items: center; justify-content: space-between; gap: 14px;">
+            <div style="font-size: 13.5px; font-weight: 900; color: var(--color-primary-deep); white-space: nowrap;">✅ 授業前3分チェック</div>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; flex: 1; font-size: 12.5px; line-height: 1.4;">
+              <div><strong style="color: #1D4ED8;">① 必然性：</strong>本時のねらいにAIを使う意味があるか？（紙や実験の方が良くないか）</div>
+              <div><strong style="color: #1D4ED8;">② 事前試運転：</strong>教師が同じ問いを事前に入力し、おかしな出力が出ないか確認したか？</div>
+              <div><strong style="color: #1D4ED8;">③ ルール明示：</strong>個人情報NG・質問回数の上限（例：3往復まで）を黒板に書いたか？</div>
+            </div>
+          </div>
+
+          <!-- 中段：AIの役割固定 3パターン -->
+          <div class="grid-3">
+            <div class="card" style="border-top: 5px solid #2563EB;">
+              <div style="font-size: 12px; font-weight: 800; color: #2563EB;">ROLE 1 ｜ つまずき支援に最適</div>
+              <h3 class="card-title">💡 「ヒント係」にする</h3>
+              <p style="margin: 0; font-size: 12.6px; line-height: 1.45; color: var(--color-text-sub);">
+                <strong>正解を絶対に言わせず</strong>、ステップ1〜3の小ヒントだけを順に出させる。算数・理科・英作文で「自力で解けた！」を増やせる。
+              </p>
+            </div>
+            <div class="card" style="border-top: 5px solid #EA580C;">
+              <div style="font-size: 12px; font-weight: 800; color: #EA580C;">ROLE 2 ｜ 多角的な思考に最適</div>
+              <h3 class="card-title" style="color: #9A3412;">⚖️ 「反論係（別視点係）」にする</h3>
+              <p style="margin: 0; font-size: 12.6px; line-height: 1.45; color: var(--color-text-sub);">
+                子どもの主張に対し、<strong>「別の立場から見るとこうも言えるよ」</strong>と優しく問い返させる。国語の意見文や社会・総合の探究で大活躍！
+              </p>
+            </div>
+            <div class="card" style="border-top: 5px solid #0F766E;">
+              <div style="font-size: 12px; font-weight: 800; color: #0F766E;">ROLE 3 ｜ 理由の言語化に最適</div>
+              <h3 class="card-title" style="color: #115E59;">🎤 「質問係（インタビュアー）」にする</h3>
+              <p style="margin: 0; font-size: 12.6px; line-height: 1.45; color: var(--color-text-sub);">
+                AIに答えさせず<strong>「どうしてそう思ったの？」「たとえば？」と1問ずつ質問</strong>させる。子どもの考えを引き出し構成を整理できる。
+              </p>
+            </div>
+          </div>
+
+          <!-- 下段：コピペできる役割固定プロンプト例 -->
+          <div class="prompt-box" data-copy-prompt>
+            <div class="prompt-box-top">
+              <span class="prompt-label">📋 子どもに配る／事前設定する「役割固定」プロンプトひな形（ヒント係・反論係・質問係の切替対応）</span>
+              <button class="copy-btn" type="button">📋 コピーする</button>
+            </div>
+            <pre class="prompt-text">あなたは小学校【5年生】の学びを支える優しい「【ヒント係（または 反論係／質問係）】」です。次のルールを必ず守ってください。
+1. 直接の正解や完成文は絶対に書かないこと。
+2. 回答は小学生にわかりやすい言葉で、1回あたり3行（100字以内）に短くまとめること。
+3. まず児童の考えの良い点を1つ褒め、そのあと【ヒント（または別視点の問いかけ／理由を深める質問）】を1つだけ返すこと。
+それでは児童の考えを送ります：【ここに自分の考えを入力】</pre>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 授業前チェック＆「AIの役割固定」のコツ</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：机間指導で見るべき「4つの観察ポイント」 -->
+      <section class="slide" data-title="03：机間指導で見るべき「4つの観察ポイント」" data-notes="AI利用の15分間、先生が教室を歩きながらどこを見るかが授業の成否を分けます。見るべきポイントは4つです。①『教えて』の一言だけでなく具体的に聞けているか、②AIの答えをうのみにせず資料と比べているか、③コピペではなく自分の言葉へ直しているか、④対話が止まっている子にすぐ気づけるか。画面だけでなく、子どものノートと表情をセットで見取りましょう。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">03 ｜ AI活用15分間のファシリテーション：画面とノートの両面見取り</span>
+            <span class="status-badge">👀 観察ポイント × 即効声かけフレーズ</span>
+          </div>
+          <h2 class="slide-title">机間指導で見るべき「4つの観察ポイント」</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-2" style="flex: 1;">
+            <!-- 観察1 -->
+            <div class="card" style="border-left: 6px solid #2563EB;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <h3 class="card-title">① プロンプトの具体性</h3>
+                <span style="font-size: 11.5px; font-weight: 800; color: #1D4ED8; background: #EFF6FF; padding: 2px 9px; border-radius: 999px;">問いの質を見る</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-red">!</span><div><strong>つまずきサイン：</strong>「これ教えて」「まとめ書いて」など単語や丸投げになっている。</div></li>
+                <li><span class="bullet b-blue">💬</span><div><strong>即効声かけ：</strong>「<strong>自分がどこまで分かったか</strong>と、<strong>何が知りたいか</strong>を1文足してみよう！」</div></li>
+              </ul>
+            </div>
+
+            <!-- 観察2 -->
+            <div class="card" style="border-left: 6px solid #EA580C;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <h3 class="card-title" style="color: #9A3412;">② AIの答えをうのみにしていないか</h3>
+                <span style="font-size: 11.5px; font-weight: 800; color: #9A3412; background: #FFF7ED; padding: 2px 9px; border-radius: 999px;">批判的思考を見る</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-red">!</span><div><strong>つまずきサイン：</strong>AIがもっともらしい誤り（ハルシネーション）を出しても疑わず納得している。</div></li>
+                <li><span class="bullet b-orange">💬</span><div><strong>即効声かけ：</strong>「それ本当に合ってるかな？<strong>教科書の何ページで確かめられる？</strong>」</div></li>
+              </ul>
+            </div>
+
+            <!-- 観察3 -->
+            <div class="card" style="border-left: 6px solid #0F766E;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <h3 class="card-title" style="color: #115E59;">③ 自分の言葉に直しているか</h3>
+                <span style="font-size: 11.5px; font-weight: 800; color: #115E59; background: #F0FDFA; padding: 2px 9px; border-radius: 999px;">思考の変容を見る</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-red">!</span><div><strong>つまずきサイン：</strong>意味がわからない難しい熟語までそのままノートに書き写している。</div></li>
+                <li><span class="bullet b-teal">💬</span><div><strong>即効声かけ：</strong>「AIの言葉の中で<strong>一番なるほどと思った1か所</strong>を、自分の言葉で友だちに話せる？」</div></li>
+              </ul>
+            </div>
+
+            <!-- 観察4 -->
+            <div class="card" style="border-left: 6px solid #7C3AED;">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <h3 class="card-title" style="color: #5B21B6;">④ 対話が止まっている子への支援</h3>
+                <span style="font-size: 11.5px; font-weight: 800; color: #5B21B6; background: #F5F3FF; padding: 2px 9px; border-radius: 999px;">UD配慮・孤立防止</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-red">!</span><div><strong>つまずきサイン：</strong>入力欄で固まっている／AIの長文出力に圧倒されて読むのを諦めている。</div></li>
+                <li><span class="bullet b-blue">💬</span><div><strong>即効声かけ：</strong>「音声入力で話してみよう」「AIに<strong>『小学生向けに3行で短くして』</strong>と頼んでみよう！」</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge orange">見取りのコツ</span>
+            <span>良い質問をしていた子や、AIのウソを見抜いた子を<strong>机間指導中に見つけて全体に紹介する</strong>と、教室全体の活用レベルが一気に上がります！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 机間指導で見るべき「4つの観察ポイント」</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：授業でよくある「失敗5選」と即効回避策 -->
+      <section class="slide" data-title="04：授業でよくある「失敗5選」と即効回避策" data-notes="実際に授業で子どもにAIを使わせると、多くの先生が共通の5つの壁にぶつかります。答え丸写し、雑談・脱線、ハルシネーション誤信、入力時間オーバー、個人情報うっかり入力です。これらは『子どものモラル任せ』にせず、仕組みと型で先回りして潰すのが鉄則です。下の即効回避策を1つずつ押さえておけば、初めてのAI授業でも安心して進められます。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill red">04 ｜ 失敗を仕組みで防ぐ：現場で起こりやすいトラブル対策</span>
+            <span class="status-badge">🛡️ 「注意する」より「起きない仕掛け」をつくる</span>
+          </div>
+          <h2 class="slide-title">授業でよくある「失敗5選」と明日から使える即効回避策</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <table class="failure-table">
+            <thead>
+              <tr>
+                <th style="width: 24%;">よくある失敗（5選）</th>
+                <th style="width: 28%; background: #991B1B;">なぜ起きるのか（原因）</th>
+                <th style="width: 48%; background: #1E3A8A;">⭕ 明日から使える即効回避策（仕組みで防ぐ）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><div style="display: flex; align-items: center;"><span class="failure-num">1</span><strong>答え丸写し</strong></div></td>
+                <td style="color: #7F1D1D;">自分の考えがない状態でAIを開き、完成文を出させてしまう。</td>
+                <td><strong>自力思考10分を先に取る</strong>＋「自分の考え（青）」「AIから得た気づき（赤）」をノートで色分けさせ、<strong>丸写しでは書けない振り返り欄</strong>を設ける。</td>
+              </tr>
+              <tr>
+                <td><div style="display: flex; align-items: center;"><span class="failure-num">2</span><strong>関係ない雑談・脱線</strong></div></td>
+                <td style="color: #7F1D1D;">AIが何でも楽しく返事をするため、ゲームや世間話に流れてしまう。</td>
+                <td>黒板に<strong>「今日の目的」と「質問は3往復まで」</strong>を明示し、スライド3の<strong>役割固定プロンプト</strong>を使って学習テーマ以外に応じにくくする。</td>
+              </tr>
+              <tr>
+                <td><div style="display: flex; align-items: center;"><span class="failure-num">3</span><strong>ハルシネーション誤信</strong></div></td>
+                <td style="color: #7F1D1D;">丁寧で自信満々な文章なので、子どもが「AI＝全部正解」と信じる。</td>
+                <td>AI対話のあとに必ず<strong>「教科書・図鑑・公式資料で裏取りタイム」</strong>をセットにし、「AIのまちがい探し」を楽しいミッションとして位置づける。</td>
+              </tr>
+              <tr>
+                <td><div style="display: flex; align-items: center;"><span class="failure-num">4</span><strong>入力に時間がかかりすぎる</strong></div></td>
+                <td style="color: #7F1D1D;">タイピングに不慣れで、質問を打ち終わる前に15分が終わってしまう。</td>
+                <td><strong>音声入力</strong>を積極的に許可し、黒板やカードに<strong>質問の型</strong>（「〇〇について、理由を3つ小学生向けに教えて」）を掲示して迷いを減らす。</td>
+              </tr>
+              <tr>
+                <td><div style="display: flex; align-items: center;"><span class="failure-num">5</span><strong>個人情報をうっかり入力</strong></div></td>
+                <td style="color: #7F1D1D;">自分の作文や紹介文に、いつもの癖で実名・学校名・住所を書いてしまう。</td>
+                <td>毎時間の冒頭に30秒だけ合言葉<strong>「なまえ・じゅうしょ・しゃしん・ひみつは入れない！」</strong>を確認し、送信前の指さしチェックを習慣化する。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner">
+            <span class="banner-badge">安心の秘訣</span>
+            <span>初回は全員同時に自由入力させず、<strong>まず教師の画面で「わざと失敗例（丸投げやウソ情報）」を一緒に見る5分</strong>を入れると理解が定着します！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 授業でよくある「失敗5選」と即効回避策</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：6教科別「使う場面 vs あえて使わない場面」実践ガイド（インタラクティブ＋印刷時6教科全表示） -->
+      <section class="slide" data-title="05：6教科別「使う場面 vs あえて使わない場面」実践ガイド" data-notes="AIは『すべての場面で使えば良い』わけではありません。教科のねらいに照らして『使うと伸びる場面』と『あえて使わず自分の頭や手で取り組む場面』を切り分けることが重要です。画面では国語・算数・理科・社会・総合・外国語の6つのボタンをクリックして切り替えられます。なお、PDF保存・印刷時には6教科すべてが2×3の一覧表として1枚に収まるように設計されていますので、職員室への配布資料としてもそのままご活用ください。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill orange">05 ｜ 教科別デザイン：目的から逆算するAI活用の境界線</span>
+            <span class="status-badge blue no-print">🖱️ 教科ボタンをクリックして切替（印刷時は全6教科表示）</span>
+          </div>
+          <h2 class="slide-title">6教科別「AIを使うと伸びる場面 vs あえて使わない場面」</h2>
+        </header>
+        <div class="slide-body" style="gap: 8px;">
+
+          <!-- 画面用インタラクティブ切替ブロック（印刷時は非表示） -->
+          <div class="interactive-only">
+            <div class="subject-tab-bar" role="tablist" aria-label="6教科の切替">
+              <button class="subject-tab-btn active" type="button" role="tab" aria-selected="true" data-subject-key="japanese">📖 国語</button>
+              <button class="subject-tab-btn" type="button" role="tab" aria-selected="false" data-subject-key="math">📐 算数</button>
+              <button class="subject-tab-btn" type="button" role="tab" aria-selected="false" data-subject-key="science">🔬 理科</button>
+              <button class="subject-tab-btn" type="button" role="tab" aria-selected="false" data-subject-key="social">🌍 社会</button>
+              <button class="subject-tab-btn" type="button" role="tab" aria-selected="false" data-subject-key="integrated">🧭 総合</button>
+              <button class="subject-tab-btn" type="button" role="tab" aria-selected="false" data-subject-key="english">🗣️ 外国語</button>
+            </div>
+
+            <div class="subject-panel" id="subjectPanel" role="tabpanel" aria-live="polite">
+              <div class="subject-panel-head">
+                <h3 class="subject-panel-title" id="subjectPanelTitle">📖 国語科：自分の表現を磨き、推敲する相棒として</h3>
+                <span class="subject-tag" id="subjectPanelTag">推敲・視点広げ・語彙の比較</span>
+              </div>
+              <div class="subject-two-col">
+                <div class="subject-subcard use">
+                  <div style="font-size: 13.5px; font-weight: 900; color: #1E3A8A;">⭕ AIを使うと伸びる場面</div>
+                  <p id="subjectUseText" style="margin: 0; font-size: 14px; line-height: 1.56; color: #1E293B;">
+                    自分で書き上げた意見文や説明文を読み手視点で点検してもらう。「分かりにくい所はどこ？」「反対意見も教えて」と問いかけ、<strong>推敲の視点や語彙の選択肢を広げる場面</strong>で大きく伸びる。
+                  </p>
+                </div>
+                <div class="subject-subcard avoid">
+                  <div style="font-size: 13.5px; font-weight: 900; color: #9A3412;">✋ あえて使わない場面</div>
+                  <p id="subjectAvoidText" style="margin: 0; font-size: 14px; line-height: 1.56; color: #1E293B;">
+                    <strong>読書感想文や物語の初読感想をゼロから代筆させる場面</strong>、漢字の書き取りや音読など、自分の感性や基礎的な読み書きの力をじっくり育てる活動。
+                  </p>
+                </div>
+              </div>
+              <div class="subject-phrase-box">
+                <span style="padding: 4px 10px; border-radius: 8px; background: #FB923C; color: #1E293B; font-size: 12px; font-weight: 900; flex-shrink: 0;">💬 指示フレーズ例</span>
+                <span id="subjectPhraseText">「自分の下書きを直さずに、まず『読み手がもっと知りたくなる質問を2つだけ出して』とAIに聞いて、自分で書き直してみよう！」</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 印刷専用：6教科2×3全表示グリッド（画面は非表示、@media print で grid 表示） -->
+          <div class="print-all-grid" aria-label="6教科別ガイド一覧（印刷用）">
+            <div class="print-subject-card">
+              <div class="print-subject-name">📖 国語（推敲・視点広げ）</div>
+              <div><strong style="color: #1E3A8A;">⭕ 使う場面：</strong>自力で書いた意見文・説明文の読み手点検、反対意見出し、語彙の比較による推敲。</div>
+              <div><strong style="color: #9A3412;">✋ 使わない場面：</strong>感想文や作文のゼロからの代筆、初読の感動を味わう場面、基礎の漢字・音読。</div>
+              <div style="background: #EFF6FF; padding: 4px 6px; border-radius: 6px;"><strong>💬 指示例：</strong>「下書きは直させず『もっと詳しく知りたい質問を2つ出して』と聞いて自分で直そう」</div>
+            </div>
+
+            <div class="print-subject-card">
+              <div class="print-subject-name">📐 算数（別解発見・ヒント支援）</div>
+              <div><strong style="color: #1E3A8A;">⭕ 使う場面：</strong>自力解決後の別解探し、ヒント係によるスモールステップ支援、自分の説明が筋道立っているか確認。</div>
+              <div><strong style="color: #9A3412;">✋ 使わない場面：</strong>計算ドリルや作図の答え出し、具体物操作（ブロック・コンパス）で量感をつかむ段階。</div>
+              <div style="background: #EFF6FF; padding: 4px 6px; border-radius: 6px;"><strong>💬 指示例：</strong>「答えは聞かずに『式を立てる最初のヒントだけ1つ教えて』と頼んで解いてみよう」</div>
+            </div>
+
+            <div class="print-subject-card">
+              <div class="print-subject-name">🔬 理科（予想広げ・実験設計の壁打ち）</div>
+              <div><strong style="color: #1E3A8A;">⭕ 使う場面：</strong>実験前の条件制御（変える条件・そろえる条件）の確認、予想の理由整理、身近な疑問の仮説広げ。</div>
+              <div><strong style="color: #9A3412;">✋ 使わない場面：</strong>観察や実験そのものの代替、実測データの推測や改ざん（目の前の自然現象を最優先）。</div>
+              <div style="background: #EFF6FF; padding: 4px 6px; border-radius: 6px;"><strong>💬 指示例：</strong>「自分の実験計画を見せて『そろえる条件が抜けていないかだけチェックして』と聞こう」</div>
+            </div>
+
+            <div class="print-subject-card">
+              <div class="print-subject-name">🌍 社会（多角的視点・資料照合）</div>
+              <div><strong style="color: #1E3A8A;">⭕ 使う場面：</strong>立場の異なる人々（住民・農家・観光客など）の視点出し、調べ学習のキーワード整理、AI回答の資料裏取り。</div>
+              <div><strong style="color: #9A3412;">✋ 使わない場面：</strong>統計数値・年号・地域特有の史実の一次情報源として丸信じする場面（必ず公的資料で確認）。</div>
+              <div style="background: #EFF6FF; padding: 4px 6px; border-radius: 6px;"><strong>💬 指示例：</strong>「AIが出した理由を、教科書や地図帳の資料で本当に正しいか2つ確かめよう」</div>
+            </div>
+
+            <div class="print-subject-card">
+              <div class="print-subject-name">🧭 総合（探究の問い磨き・インタビュー準備）</div>
+              <div><strong style="color: #1E3A8A;">⭕ 使う場面：</strong>探究テーマの絞り込み、地域の人へのインタビュー質問案のブラッシュアップ、発表構成の壁打ち。</div>
+              <div><strong style="color: #9A3412;">✋ 使わない場面：</strong>地域での実体験・見学・人との直接交流の省略、振り返りや自分の願いの代筆。</div>
+              <div style="background: #EFF6FF; padding: 4px 6px; border-radius: 6px;"><strong>💬 指示例：</strong>「考えた質問リストを見せて『相手が答えやすい順番と追加の1問』を相談しよう」</div>
+            </div>
+
+            <div class="print-subject-card">
+              <div class="print-subject-name">🗣️ 外国語（会話練習・表現の引き出し）</div>
+              <div><strong style="color: #1E3A8A;">⭕ 使う場面：</strong>間違えても恥ずかしくない英会話練習相手、簡単な英語フレーズの言い換え、場面別ロールプレイ。</div>
+              <div><strong style="color: #9A3412;">✋ 使わない場面：</strong>日本語をそのまま丸ごと自動翻訳させて意味を理解せず読むだけの活動。</div>
+              <div style="background: #EFF6FF; padding: 4px 6px; border-radius: 6px;"><strong>💬 指示例：</strong>「習った単語だけでお店屋さん役と3往復英語で話して、使えた表現に線を引こう」</div>
+            </div>
+          </div>
+
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 6教科別「使う場面 vs あえて使わない場面」実践ガイド</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：発達段階別の授業サポート工夫 -->
+      <section class="slide" data-title="06：発達段階別の授業サポート工夫（低中学年・高学年・中学生）" data-notes="生成AIの導入は『全学年で同じように1人1台使わせる』必要はありません。文部科学省のガイドラインVer.2.0でも、発達段階と利用規約の年齢制限を踏まえた段階的な活用が示されています。低・中学年は教師が代表操作して大型画面で全体共有するスタイルが安心かつ効果的。高学年はグループで話し合いながら検証し、中学生は個人活用に加えて出典明記と振り返りを必須にしましょう。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill teal">06 ｜ 発達段階と年齢制限に合わせる：無理のないステップアップ</span>
+            <span class="status-badge blue">📘 文科省Ver.2.0「発達の段階に応じた段階的導入」</span>
+          </div>
+          <h2 class="slide-title">発達段階別の授業サポート工夫（代表操作 ➡ グループ ➡ 個人）</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-3" style="flex: 1;">
+            <!-- STEP 1：低・中学年 -->
+            <div class="card" style="border-top: 6px solid #2563EB; background: linear-gradient(180deg, #EFF6FF 0%, #FFFFFF 28%);">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 12px; font-weight: 900; color: #1E3A8A;">STAGE 1 ｜ 小学校 低・中学年</span>
+                <span style="font-size: 11px; font-weight: 800; background: #DBEAFE; color: #1E3A8A; padding: 2px 8px; border-radius: 999px;">1〜4年生</span>
+              </div>
+              <h3 class="card-title">🖥️ 教師が代表操作＆全体共有</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-blue">1</span><div><strong>基本スタイル：</strong>先生が電子黒板で操作し、子どもと一緒に画面を見て対話する。</div></li>
+                <li><span class="bullet b-blue">2</span><div><strong>学びのねらい：</strong>「AIは便利な道具だが、間違うこともある」という<strong>リテラシーの土台</strong>を育てる。</div></li>
+                <li><span class="bullet b-blue">3</span><div><strong>安全の利点：</strong>13歳未満の利用規約制限や、タイピング負担・誤入力のリスクを完全に回避できる。</div></li>
+              </ul>
+            </div>
+
+            <!-- STEP 2：高学年 -->
+            <div class="card" style="border-top: 6px solid #EA580C; background: linear-gradient(180deg, #FFF7ED 0%, #FFFFFF 28%);">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 12px; font-weight: 900; color: #9A3412;">STAGE 2 ｜ 小学校 高学年</span>
+                <span style="font-size: 11px; font-weight: 800; background: #FFEDD5; color: #9A3412; padding: 2px 8px; border-radius: 999px;">5〜6年生</span>
+              </div>
+              <h3 class="card-title" style="color: #9A3412;">👥 グループで検証・比較活用</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-orange">1</span><div><strong>基本スタイル：</strong>3〜4人で1画面を囲み、「どう質問するか」を相談してから入力・検証する。</div></li>
+                <li><span class="bullet b-orange">2</span><div><strong>学びのねらい：</strong>友だちの目が入ることで<strong>丸写しや脱線を防ぎ</strong>、「教科書と合ってる？」と自然と裏取りが生まれる。</div></li>
+                <li><span class="bullet b-orange">3</span><div><strong>安全の前提：</strong>自治体が許可し年齢制限に適合した教育用環境・保護者周知を必ず確認。</div></li>
+              </ul>
+            </div>
+
+            <!-- STEP 3：中学生 -->
+            <div class="card" style="border-top: 6px solid #0F766E; background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 28%);">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span style="font-size: 12px; font-weight: 900; color: #115E59;">STAGE 3 ｜ 中学生（＋発展）</span>
+                <span style="font-size: 11px; font-weight: 800; background: #CCFBF1; color: #115E59; padding: 2px 8px; border-radius: 999px;">中1〜中3</span>
+              </div>
+              <h3 class="card-title" style="color: #115E59;">🎓 個人活用＋出典・振り返り必須</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-teal">1</span><div><strong>基本スタイル：</strong>探究の壁打ち・英語対話・プログラミング支援など、目的に応じて個別最適化して活用。</div></li>
+                <li><span class="bullet b-teal">2</span><div><strong>学びのねらい：</strong><strong>「どこでAIを使い、どう判断・修正したか」</strong>の使用履歴と出典・振り返りの記述を必須化。</div></li>
+                <li><span class="bullet b-teal">3</span><div><strong>安全の前提：</strong>著作権・プライバシー・情報の真偽を自ら検証する情報活用能力の定着を図る。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ここが大切</span>
+            <span>どの学年でも共通するのは<strong>「ツールの利用規約（年齢制限）と自治体のルールを守ること」</strong>。迷ったときは「まず教師の代表操作から」が最も安全です！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ 発達段階別の授業サポート工夫（代表操作・グループ検証・個人活用）</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 8：まとめ：授業成功の合言葉「主役は子ども、AIは思考を映す鏡」 -->
+      <section class="slide" data-title="07：まとめ｜授業成功の合言葉「主役は子ども、AIは思考を映す鏡」" data-notes="最後のまとめです。子どもにAIを使わせる授業がうまくいくかどうかは、高度なプロンプト技術ではなく、たった1つの合言葉で決まります。『主役は子ども、AIは思考を映す鏡』です。①じぶん→AI→じぶんで挟む、②役割固定で答え製造機にしない、③机間指導で思考の変容を見取る。この3つの鉄則を胸に、まずは次の1時間で小さな実践から始めてみてください。ありがとうございました！">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">07 ｜ まとめ ＆ 明日の授業チェック</span>
+            <span class="status-badge blue">📘 文科省ガイドラインVer.2.0整合</span>
+          </div>
+          <h2 class="slide-title">授業成功の合言葉「主役は子ども、AIは思考を映す鏡」</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- 3大鉄則カード -->
+          <div class="grid-3">
+            <div class="card" style="border-left: 6px solid #2563EB;">
+              <div style="font-size: 12px; font-weight: 800; color: #2563EB;">鉄則 1 ｜ 時間設計</div>
+              <h3 class="card-title">🥪 「じぶん→AI→じぶん」</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text-sub);">
+                最初に10分の自力思考を取り、真ん中15分だけAIと対話。最後は必ず<strong>友だちとの対話と自分の言葉</strong>で締める。
+              </p>
+            </div>
+            <div class="card" style="border-left: 6px solid #EA580C;">
+              <div style="font-size: 12px; font-weight: 800; color: #EA580C;">鉄則 2 ｜ 仕掛けづくり</div>
+              <h3 class="card-title" style="color: #9A3412;">🎭 役割固定で思考を揺さぶる</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text-sub);">
+                AIを「答え製造機」にせず、<strong>ヒント係・反論係・質問係</strong>に固定。教科書や資料との裏取りをセットにする。
+              </p>
+            </div>
+            <div class="card" style="border-left: 6px solid #0F766E;">
+              <div style="font-size: 12px; font-weight: 800; color: #0F766E;">鉄則 3 ｜ 教師の役割</div>
+              <h3 class="card-title" style="color: #115E59;">👀 机間指導で「変容」を見取る</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text-sub);">
+                「AIを使ってどう考えが深まったか」を画面とノートから見取り、<strong>良い問いや気づきを学級全体の学びへ</strong>広げる。
+              </p>
+            </div>
+          </div>
+
+          <!-- 授業後30秒振り返りチェック -->
+          <div class="card" style="padding: 12px 16px;">
+            <div style="font-size: 13.8px; font-weight: 800; color: var(--color-primary-deep); margin-bottom: 4px;">
+              📝 授業後に先生が30秒で確かめる「3つのチェック質問」
+            </div>
+            <div class="grid-3">
+              <div style="background: #EFF6FF; border-radius: 10px; padding: 9px 12px; font-size: 12.6px; line-height: 1.45;">
+                <strong style="color: #1E3A8A;">☐ ① 自力思考があったか？</strong><br>
+                AIを開く前に、子どもが自分の予想や問いを持てていたか。
+              </div>
+              <div style="background: #FFF7ED; border-radius: 10px; padding: 9px 12px; font-size: 12.6px; line-height: 1.45;">
+                <strong style="color: #9A3412;">☐ ② うのみにせず検証したか？</strong><br>
+                AIの回答を教科書・資料や友だちの意見と比べて確かめたか。
+              </div>
+              <div style="background: #F0FDFA; border-radius: 10px; padding: 9px 12px; font-size: 12.6px; line-height: 1.45;">
+                <strong style="color: #115E59;">☐ ③ 自分の言葉が残ったか？</strong><br>
+                最後のまとめが「AIの文」ではなく「子どもの納得の言葉」だったか。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner deep" style="justify-content: center; font-size: 18px; padding: 13px 24px;">
+            <span>✨ 主役は子ども、AIは思考を映す鏡。45分の確かな設計で「深く考える教室」を創ろう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ：授業成功の合言葉「主役は子ども、AIは思考を映す鏡」</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 下部操作バー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧(G)</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ(N)</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面(F)</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存・印刷</button>
+  </nav>
+
+  <!-- スライド一覧モーダル -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックまたはEnter/Spaceで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         スライド基本制御・ステージ自動スケーリング
+         ======================================================================== */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+      const copyToastElement = document.getElementById("copyToast");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let toastTimerId = null;
+
+      // 画面サイズに合わせて1280×720ステージを自動スケーリングする
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      // 指定スライドを表示しUIを更新する
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      // スライド一覧モーダルを構築する（クリック＋Enter/Space対応）
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + "</div>";
+
+          function jumpToSlide() {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          }
+
+          item.addEventListener("click", jumpToSlide);
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              jumpToSlide();
+            }
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* ========================================================================
+         スライド6：6教科インタラクティブ切替機能
+         ======================================================================== */
+      const subjectGuideMap = {
+        japanese: {
+          title: "📖 国語科：自分の表現を磨き、推敲する相棒として",
+          tag: "推敲・視点広げ・語彙の比較",
+          use: "自分で書き上げた意見文や説明文を読み手視点で点検してもらう。「分かりにくい所はどこ？」「反対意見も教えて」と問いかけ、推敲の視点や語彙の選択肢を広げる場面で大きく伸びる。",
+          avoid: "読書感想文や物語の初読感想をゼロから代筆させる場面、漢字の書き取りや音読など、自分の感性や基礎的な読み書きの力をじっくり育てる活動。",
+          phrase: "「自分の下書きを直さずに、まず『読み手がもっと知りたくなる質問を2つだけ出して』とAIに聞いて、自分で書き直してみよう！」"
+        },
+        math: {
+          title: "📐 算数科：別解の発見とスモールステップのヒント係として",
+          tag: "別解発見・ヒント支援・説明力",
+          use: "自力解決のあとに別の解き方（別解）を探したり、ヒント係のAIから1段階ずつヒントをもらって粘り強く考えたり、自分の説明が筋道立っているか確認する場面で伸びる。",
+          avoid: "計算練習や作図の答えをそのまま出させる場面、ブロックや定規・コンパスなどの具体物操作を通して量感や図形感覚を体感する基礎段階。",
+          phrase: "「答えは聞かずに『式を立てる最初のヒントだけ1つ教えて』と頼んで、最後まで自分の力で解いてみよう！」"
+        },
+        science: {
+          title: "🔬 理科：実験計画の条件確認と予想を広げる壁打ち相手として",
+          tag: "条件制御の確認・予想広げ",
+          use: "実験前に「変える条件・そろえる条件が抜けていないか」を点検したり、自分の予想の理由を言語化したり、身近な自然現象への疑問から仮説を広げる場面で伸びる。",
+          avoid: "実際の観察や実験そのものをAIの説明で済ませる場面、実験で得られた実測データを推測で補ったり書き換えたりする活動（目の前の事実を最優先）。",
+          phrase: "「自分が考えた実験計画をAIに見せて『そろえる条件が抜けていないかだけチェックして』と聞いて確かめよう！」"
+        },
+        social: {
+          title: "🌍 社会科：多角的な立場を想像し、資料で裏取りする教材として",
+          tag: "多角的視点・資料との裏取り",
+          use: "まちづくりや歴史の学習で「住民・農家・観光客など異なる立場の意見」を広げたり、調べ学習のキーワードを整理したり、AIの回答を教科書・統計で検証する場面で伸びる。",
+          avoid: "統計数値・年号・地域特有の史実や地図情報を、一次資料を確認せずにAIの回答だけで丸信じしてしまう場面（必ず教科書・公的資料で裏取り）。",
+          phrase: "「AIが出してくれた理由やデータを、教科書や地図帳の資料で本当に正しいか2つ確かめてからノートにまとめよう！」"
+        },
+        integrated: {
+          title: "🧭 総合的な学習の時間：探究の問い磨きとインタビュー準備の伴走者",
+          tag: "探究の問い・インタビュー準備",
+          use: "調べたいテーマの絞り込みや課題設定の壁打ち、地域の方へのインタビュー質問案のブラッシュアップ、発表スライドの構成や想定質問の練習で大きく伸びる。",
+          avoid: "地域での実体験・フィールドワーク・人との直接対話を省略する使い方や、探究を終えたあとの自分の思い・振り返りを丸ごと代筆させる場面。",
+          phrase: "「考えたインタビュー質問リストを見せて『相手が答えやすい順番と、あると嬉しい追加の1問』を相談してみよう！」"
+        },
+        english: {
+          title: "🗣️ 外国語科：間違えても安心な英会話練習と表現の引き出し",
+          tag: "会話ロールプレイ・表現練習",
+          use: "人前では緊張しがちな児童が「何度間違えても優しく返してくれる会話練習相手」としてロールプレイしたり、習った表現の言い換えを練習する場面で伸びる。",
+          avoid: "日本語の長文をそのまま自動翻訳にかけて、単語や文の仕組みを理解しないまま棒読みしてしまう活動（既習表現を活かす設定にする）。",
+          phrase: "「習った英語だけを使ってお店屋さん役のAIと3往復やり取りし、相手に通じた表現に蛍光ペンで線を引こう！」"
+        }
+      };
+
+      const subjectButtons = Array.from(document.querySelectorAll(".subject-tab-btn"));
+      const subjectPanelTitle = document.getElementById("subjectPanelTitle");
+      const subjectPanelTag = document.getElementById("subjectPanelTag");
+      const subjectUseText = document.getElementById("subjectUseText");
+      const subjectAvoidText = document.getElementById("subjectAvoidText");
+      const subjectPhraseText = document.getElementById("subjectPhraseText");
+
+      // 選択された教科の内容をパネルへ反映する
+      function selectSubject(subjectKey) {
+        const subjectData = subjectGuideMap[subjectKey];
+        if (!subjectData) {
+          return;
+        }
+        subjectButtons.forEach(function (button) {
+          const isTarget = button.getAttribute("data-subject-key") === subjectKey;
+          button.classList.toggle("active", isTarget);
+          button.setAttribute("aria-selected", isTarget ? "true" : "false");
+        });
+        subjectPanelTitle.textContent = subjectData.title;
+        subjectPanelTag.textContent = subjectData.tag;
+        subjectUseText.textContent = subjectData.use;
+        subjectAvoidText.textContent = subjectData.avoid;
+        subjectPhraseText.textContent = subjectData.phrase;
+      }
+
+      subjectButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          selectSubject(button.getAttribute("data-subject-key"));
+          button.blur();
+        });
+      });
+
+      /* ========================================================================
+         オフライン確実動作のクリップボードコピー機能（フォールバック付き）
+         ======================================================================== */
+      function copyTextWithFallback(textContent) {
+        function executeTextareaCopy() {
+          const tempTextarea = document.createElement("textarea");
+          tempTextarea.value = textContent;
+          tempTextarea.setAttribute("readonly", "");
+          tempTextarea.style.position = "fixed";
+          tempTextarea.style.top = "-9999px";
+          tempTextarea.style.left = "-9999px";
+          document.body.appendChild(tempTextarea);
+          tempTextarea.focus();
+          tempTextarea.select();
+          try {
+            document.execCommand("copy");
+          } catch (err) {
+            // コピー失敗時は処理を継続する
+          }
+          document.body.removeChild(tempTextarea);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+          return navigator.clipboard.writeText(textContent).catch(function () {
+            executeTextareaCopy();
+          });
+        }
+        executeTextareaCopy();
+        return Promise.resolve();
+      }
+
+      function showCopyToast() {
+        copyToastElement.classList.add("show");
+        if (toastTimerId) {
+          clearTimeout(toastTimerId);
+        }
+        toastTimerId = setTimeout(function () {
+          copyToastElement.classList.remove("show");
+        }, 2000);
+      }
+
+      const promptBoxes = Array.from(document.querySelectorAll("[data-copy-prompt]"));
+      promptBoxes.forEach(function (boxElement) {
+        const copyButton = boxElement.querySelector(".copy-btn");
+        const promptTextElement = boxElement.querySelector(".prompt-text");
+        let resetTimerId = null;
+
+        if (copyButton) {
+          copyButton.addEventListener("click", function (event) {
+            event.stopPropagation();
+            if (!promptTextElement) {
+              return;
+            }
+            const promptValue = promptTextElement.textContent.trim();
+            copyTextWithFallback(promptValue).then(function () {
+              boxElement.classList.add("copied");
+              copyButton.classList.add("copied");
+              copyButton.textContent = "✅ コピーしました！";
+              copyButton.blur();
+              showCopyToast();
+
+              if (resetTimerId) {
+                clearTimeout(resetTimerId);
+              }
+              resetTimerId = setTimeout(function () {
+                boxElement.classList.remove("copied");
+                copyButton.classList.remove("copied");
+                copyButton.textContent = "📋 コピーする";
+              }, 2200);
+            });
+          });
+        }
+      });
+
+      /* ========================================================================
+         ナビゲーション・キーボード（入力ガード付き）・スワイプ操作
+         ======================================================================== */
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); prevButton.blur(); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); nextButton.blur(); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); overviewButton.blur(); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+        notesButton.blur();
+      });
+      fullscreenButton.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+        fullscreenButton.blur();
+      });
+      printButton.addEventListener("click", function () { window.print(); printButton.blur(); });
+
+      document.addEventListener("keydown", function (event) {
+        // フォーム入力要素フォーカス時はショートカットを抑止して文字入力を妨げない
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable)) {
+          return;
+        }
+
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            event.preventDefault();
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "Escape" && notesDrawer.classList.contains("open")) {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          overviewModal.classList.toggle("open");
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          const isOpen = notesDrawer.classList.toggle("open");
+          notesButton.classList.toggle("active-toggle", isOpen);
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          fullscreenButton.click();
+        }
+      });
+
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          const deltaX = event.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      selectSubject("japanese");
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【管理職・教務向け】温度差を埋める「校内生成AI研修の設計＆段階的導入」ロードマップ</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（インディゴ × エメラルド × アンバー）
+       ========================================================================== */
+    :root {
+      --color-indigo: #3730A3;
+      --color-indigo-deep: #262078;
+      --color-indigo-soft: #EEF2FF;
+      --color-emerald: #059669;
+      --color-emerald-dark: #047857;
+      --color-emerald-soft: #ECFDF5;
+      --color-amber: #D97706;
+      --color-amber-light: #FBBF24;
+      --color-amber-soft: #FFFBEB;
+      --color-rose: #BE123C;
+      --color-rose-soft: #FFF1F2;
+      --color-bg: #F6F7FB;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-sub: #475569;
+      --color-border: #CBD5E1;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #17153B;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #312E81 0%, #110F2E 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 23px 40px 17px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 3px 13px;
+      border-radius: 999px;
+      background: var(--color-indigo-soft);
+      color: var(--color-indigo);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .section-pill.emerald { background: var(--color-emerald-soft); color: var(--color-emerald-dark); }
+    .section-pill.amber { background: var(--color-amber-soft); color: #92400E; }
+    .section-pill.rose { background: var(--color-rose-soft); color: #9F1239; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 24.5px;
+      line-height: 1.25;
+      font-weight: 800;
+      color: var(--color-indigo-deep);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+      padding: 7px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 800;
+      color: var(--color-indigo);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* 共通カード・グリッド */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 13px;
+      padding: 13px 16px;
+      box-shadow: 0 3px 12px rgba(55, 48, 163, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--color-indigo-deep);
+      line-height: 1.3;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; align-items: stretch; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 11px; flex: 1; min-height: 0; }
+
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.2px; line-height: 1.44; }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .b-indigo { background: var(--color-indigo-soft); color: var(--color-indigo); }
+    .b-emerald { background: var(--color-emerald-soft); color: var(--color-emerald-dark); }
+    .b-amber { background: var(--color-amber-soft); color: #92400E; }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tag-indigo { background: var(--color-indigo-soft); color: var(--color-indigo); }
+    .tag-emerald { background: var(--color-emerald-soft); color: var(--color-emerald-dark); }
+    .tag-amber { background: var(--color-amber-soft); color: #92400E; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, var(--color-indigo-soft) 0%, var(--color-emerald-soft) 100%);
+      border: 2px solid var(--color-emerald);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-size: 13.8px;
+      font-weight: 700;
+      color: var(--color-indigo-deep);
+      line-height: 1.42;
+      flex-shrink: 0;
+    }
+
+    .key-banner.indigo {
+      background: linear-gradient(90deg, var(--color-indigo-deep) 0%, var(--color-indigo) 100%);
+      border-color: var(--color-indigo);
+      color: #FFFFFF;
+    }
+
+    .key-banner.amber {
+      background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+      border-color: var(--color-amber);
+      color: #78350F;
+    }
+
+    .banner-badge {
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--color-emerald);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.indigo .banner-badge { background: var(--color-amber-light); color: #1E293B; }
+    .key-banner.amber .banner-badge { background: var(--color-amber); color: #FFFFFF; }
+
+    .tip-box {
+      margin-top: auto;
+      background: #F8FAFC;
+      border: 1px dashed #94A3B8;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.4px;
+      line-height: 1.4;
+      color: var(--color-indigo-deep);
+    }
+
+    .tip-box.emerald { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+    .tip-box.amber { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }
+
+    /* 表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 54%, #059669 100%);
+      color: #FFFFFF;
+      padding: 34px 46px 20px;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.24);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .slide-cover .page-number {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    /* スライド5：45分ミニ校内研修アジェンダ集（インタラクティブ＋印刷3パターン全表示） */
+    .interactive-only {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .agenda-tab-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .agenda-tab-btn {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-indigo-deep);
+      font-family: var(--font-base);
+      font-size: 13.5px;
+      font-weight: 800;
+      padding: 9px 12px;
+      border-radius: 11px;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.32;
+      transition: all 0.16s ease;
+    }
+
+    .agenda-tab-btn:hover { border-color: var(--color-indigo); background: var(--color-indigo-soft); }
+    .agenda-tab-btn.active {
+      background: var(--color-indigo);
+      color: #FFFFFF;
+      border-color: var(--color-indigo);
+      box-shadow: 0 6px 16px rgba(55, 48, 163, 0.24);
+    }
+
+    .agenda-tab-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+      margin-bottom: 2px;
+    }
+
+    .agenda-meta-bar {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr auto;
+      gap: 10px;
+      align-items: center;
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 11px;
+      padding: 9px 14px;
+      font-size: 12.8px;
+      flex-shrink: 0;
+    }
+
+    .agenda-detail-cols {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 12px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .agenda-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 12.8px;
+    }
+
+    .agenda-table th {
+      background: var(--color-indigo);
+      color: #FFFFFF;
+      padding: 7px 10px;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .agenda-table td {
+      padding: 8px 10px;
+      border-top: 1px solid var(--color-border);
+      vertical-align: top;
+      line-height: 1.44;
+    }
+
+    .time-chip {
+      display: inline-block;
+      background: var(--color-emerald-soft);
+      color: var(--color-emerald-dark);
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11.8px;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1.5px solid var(--color-emerald);
+      background: var(--color-emerald);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover { background: var(--color-emerald-dark); }
+
+    /* 印刷専用：3パターン全表示グリッド（画面では非表示） */
+    .print-all-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 11px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .print-agenda-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-indigo);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 11.5px;
+      line-height: 1.4;
+    }
+
+    .print-agenda-head {
+      background: var(--color-indigo);
+      color: #FFFFFF;
+      font-size: 12.6px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 7px;
+      line-height: 1.3;
+    }
+
+    .print-agenda-head.emerald { background: var(--color-emerald-dark); }
+    .print-agenda-head.amber { background: #B45309; }
+
+    .print-mini-list {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    /* Q&Aカード（スライド7） */
+    .qa-q {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--color-indigo-deep);
+      line-height: 1.35;
+    }
+
+    .qa-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 900;
+      flex-shrink: 0;
+    }
+
+    .qa-badge.q { background: var(--color-indigo); color: #FFFFFF; }
+    .qa-badge.a { background: var(--color-emerald); color: #FFFFFF; }
+
+    .qa-a {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13.1px;
+      line-height: 1.48;
+      color: var(--color-text);
+      background: #F8FAFC;
+      border-radius: 9px;
+      padding: 8px 10px;
+      flex: 1;
+    }
+
+    /* 操作UI（共通） */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(23, 21, 59, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.13);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-emerald); }
+    .ctrl-btn.active-toggle { background: var(--color-amber-light); color: #1E293B; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 66px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(880px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(23, 21, 59, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-amber-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E2E8F0; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(17, 15, 46, 0.93);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item:focus { outline: 3px solid var(--color-amber-light); }
+    .overview-item.current { border-color: var(--color-emerald); background: #ECFDF5; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-emerald-dark); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-indigo-deep); line-height: 1.38; }
+
+    /* ==========================================================================
+       PDF印刷・配布資料対応（16:9 1スライド1ページ ＋ 3パターン全表示）
+       ========================================================================== */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .copy-btn, .reset-btn, .no-print { display: none !important; }
+      input::placeholder, textarea::placeholder { color: transparent !important; }
+      .interactive-only { display: none !important; }
+      .print-all-grid { display: grid !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：校内生成AI研修の設計＆段階的導入ロードマップ" data-notes="本日はお集まりいただきありがとうございます。生成AIを学校へ導入しようとすると、必ず職員室の中に『どんどん使いたい推進派』と『不安が強い慎重派』の温度差が生まれます。このスライドでは、誰も置き去りにせず心理的安全性を守りながら、年間3フェーズと45分ミニ研修で着実に学校全体へ広げていく設計図を全8枚で提案します。">
+        <div style="display: grid; grid-template-columns: 1.16fr 1.04fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.34); font-size: 13.5px; font-weight: 800; margin-bottom: 16px;">
+              🌱 【管理職・教務向け】校内研修設計＆推進ガイド
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 34.5px; line-height: 1.26; font-weight: 900;">
+              温度差を埋める<br>
+              <span style="color: #FBBF24;">「校内生成AI研修の設計＆<br>段階的導入」</span>ロードマップ
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 16.5px; line-height: 1.56; color: rgba(255,255,255,0.92); font-weight: 600;">
+              推進派も慎重派も置き去りにしない！心理的安全性を守る年間3フェーズ計画と、そのまま使える45分ミニ校内研修アジェンダ集。
+            </p>
+            <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.64;">
+              <div>🎯 <strong>対象</strong>：校長・教頭・教務主任・研究主任・ICT担当・学年主任</div>
+              <div>✨ <strong>ねらい</strong>：「全員強制」ではなく「まずは先生の働き方がラクになる体験」から広げる</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 18px; padding: 17px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-size: 15px; font-weight: 800; color: var(--color-indigo-deep); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📌 ロードマップ全体構成（全8枚）
+            </div>
+            <div style="background: #FFF1F2; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #9F1239;">01. なぜ校内導入が止まるのか？</strong>（3つの壁の図解）
+            </div>
+            <div style="background: #ECFDF5; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #047857;">02. 温度差を埋める「心理的安全性」3原則</strong>（強制しない設計）
+            </div>
+            <div style="background: #EEF2FF; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #3730A3;">03. 年間3フェーズ導入ロードマップ</strong>（1〜3学期の歩み方）
+            </div>
+            <div style="background: #FFFBEB; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #92400E;">04. 45分ミニ校内研修アジェンダ集</strong>（3回切替・印刷全表示）
+            </div>
+            <div style="background: #EEF2FF; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #3730A3;">05. 校内推進チームの作り方</strong>（4者分担＋5分共有文化）
+            </div>
+            <div style="background: #ECFDF5; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #047857;">06〜07. よくある不安へのQ&amp;A（4問） ／ 次の一歩（10分デモ）</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 管理職・教務向け 校内生成AI研修設計ロードマップ</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：なぜ校内導入が止まるのか？（3つの壁SVG図解） -->
+      <section class="slide" data-title="01：なぜ校内導入が止まるのか？（3つの壁SVG図解）" data-notes="多くの学校で『最初は研修をやったのに、半年後には一部の先生しか使っていない』という停滞が起きます。原因は職員の能力差ではなく、図に示した『推進派の独走』『慎重派の不安』『時間不足』という3つの壁が放置されていることです。いきなり高度なプロンプト講座を開いたり、全員に授業実践を義務付けたりすると温度差がさらに開きます。">
+        <header class="slide-header">
+          <span class="section-pill rose">01 ｜ 現状分析：校内推進が停滞する構造を知る</span>
+          <h2 class="slide-title">なぜ校内導入が止まるのか？ 立ちはだかる「3つの壁」</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- 3つの壁SVG図解 -->
+          <div class="card" style="padding: 11px 16px; background: #FFFFFF;">
+            <svg viewBox="0 0 1160 198" width="100%" height="186" role="img" aria-label="校内導入を止める3つの壁の図解">
+              <!-- 壁1：推進派の独走 -->
+              <rect x="10" y="14" width="352" height="170" rx="14" fill="#EEF2FF" stroke="#3730A3" stroke-width="2" />
+              <rect x="26" y="26" width="144" height="24" rx="12" fill="#3730A3" />
+              <text x="98" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">壁 ① 推進派の独走</text>
+              <text x="26" y="74" font-size="15" font-weight="800" fill="#262078">「すごい活用」が逆に距離を生む</text>
+              <text x="26" y="99" font-size="12.2" fill="#1E293B">・ICT得意な教員が専門用語で先行</text>
+              <text x="26" y="120" font-size="12.2" fill="#1E293B">・「私には無理」と周囲が傍観者化</text>
+              <text x="26" y="141" font-size="12.2" fill="#1E293B">・ICT担当1人に相談と負担が集中</text>
+              <text x="26" y="168" font-size="12" font-weight="800" fill="#3730A3">→ 職員室が「できる人／できない人」に分断</text>
+
+              <!-- 衝突マーク1 -->
+              <circle cx="384" cy="99" r="16" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+              <text x="384" y="104" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">×</text>
+
+              <!-- 壁2：慎重派の不安 -->
+              <rect x="404" y="14" width="352" height="170" rx="14" fill="#FFF1F2" stroke="#BE123C" stroke-width="2" />
+              <rect x="420" y="26" width="144" height="24" rx="12" fill="#BE123C" />
+              <text x="492" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">壁 ② 慎重派の不安</text>
+              <text x="420" y="74" font-size="15" font-weight="800" fill="#881337">「怖さ・疑問」を言えない空気</text>
+              <text x="420" y="99" font-size="12.2" fill="#1E293B">・個人情報漏えいや著作権が怖い</text>
+              <text x="420" y="120" font-size="12.2" fill="#1E293B">・子どもの思考力低下を本気で懸念</text>
+              <text x="420" y="141" font-size="12.2" fill="#1E293B">・「今さら聞けない」と萎縮・拒否感</text>
+              <text x="420" y="168" font-size="12" font-weight="800" fill="#BE123C">→ 誠実な懸念が「反対意見」と誤解される</text>
+
+              <!-- 衝突マーク2 -->
+              <circle cx="776" cy="99" r="16" fill="#FEF3C7" stroke="#D97706" stroke-width="2" />
+              <text x="776" y="104" text-anchor="middle" font-size="14" font-weight="900" fill="#B45309">×</text>
+
+              <!-- 壁3：時間不足 -->
+              <rect x="798" y="14" width="352" height="170" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
+              <rect x="814" y="26" width="144" height="24" rx="12" fill="#D97706" />
+              <text x="886" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#FFFFFF">壁 ③ 圧倒的な時間不足</text>
+              <text x="814" y="74" font-size="15" font-weight="800" fill="#78350F">「また新しい仕事が増えた」感</text>
+              <text x="814" y="99" font-size="12.2" fill="#1E293B">・日々の授業準備・生徒指導で手一杯</text>
+              <text x="814" y="120" font-size="12.2" fill="#1E293B">・長時間の講義型研修は記憶に残らない</text>
+              <text x="814" y="141" font-size="12.2" fill="#1E293B">・持ち帰り課題が出ると一気に疲弊</text>
+              <text x="814" y="168" font-size="12" font-weight="800" fill="#B45309">→ 業務負担に感じられ、定着せず立ち消え</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-left: 5px solid var(--color-rose);">
+              <h3 class="card-title" style="color: #9F1239;">❌ 失敗しがちな研修パターン</h3>
+              <p style="margin: 0; font-size: 13.3px; line-height: 1.5;">
+                「1回90分の外部講師による一方的な講義」「いきなり全学級で児童活用の公開授業」「宿題として指導案をAIで作ってくる義務化」→ <strong>温度差と拒否感を最大化してしまう</strong>。
+              </p>
+            </div>
+            <div class="card" style="border-left: 5px solid var(--color-emerald);">
+              <h3 class="card-title" style="color: var(--color-emerald-dark);">⭕ 突破口となる研修設計の発想</h3>
+              <p style="margin: 0; font-size: 13.3px; line-height: 1.5;">
+                <strong>「45分・持ち帰りなし・その場で明日の校務が15分ラクになる体験」</strong>を小刻みに重ね、推進派の熱量と慎重派の安全意識をチームの強みへ統合する。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner indigo">
+            <span class="banner-badge">管理職の気づき</span>
+            <span>校内導入を止めるのは「ICTスキル不足」ではなく<strong>「温度差の放置」</strong>。研修設計の最初の仕事は、職員室の心理的安全性を整えることです。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ なぜ校内導入が止まるのか？（3つの壁）</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：温度差を埋める「心理的安全性」3原則 -->
+      <section class="slide" data-title="02：温度差を埋める「心理的安全性」3原則" data-notes="温度差を埋めて職員全体で前に進むための土台が『心理的安全性3原則』です。第1に、強制せず『まずは見るだけ・校務だけ・授業挑戦』と選べる段階を用意すること。第2に、うまくいかなかった体験や『ここが不安』という声を歓迎する空気を管理職自ら作ること。第3に、いきなり授業改革ではなく『先生の仕事が15分ラクになる時短体験』から始めることです。">
+        <header class="slide-header">
+          <span class="section-pill emerald">02 ｜ 推進マインド：推進派も慎重派も安心できる職員室づくり</span>
+          <h2 class="slide-title">温度差を埋める「心理的安全性」3原則</h2>
+        </header>
+        <div class="slide-body" style="gap: 12px;">
+          <div class="grid-3" style="flex: 1;">
+            <!-- 原則1 -->
+            <div class="card" style="border-top: 6px solid var(--color-indigo);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--color-indigo);">原則 ① ｜ 選択の自由</span>
+                <span class="tag-pill tag-indigo">強制ゼロ</span>
+              </div>
+              <h3 class="card-title">強制しない・選べる設計</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">1</span><div>「全員同じペース」を求めず、<strong>①知るだけ ②校務で1回試す ③授業で実験</strong>の3コースを認める。</div></li>
+                <li><span class="bullet b-indigo">2</span><div>「今は使わない」という判断も、理由とともに尊重する。</div></li>
+                <li><span class="bullet b-indigo">3</span><div>必須にするのは<strong>「安全ルール（個人情報NG）を知ること」</strong>だけに絞る。</div></li>
+              </ul>
+              <div class="tip-box">💬 管理職の声かけ：「まずは眺めるだけでも大歓迎です！」</div>
+            </div>
+
+            <!-- 原則2 -->
+            <div class="card" style="border-top: 6px solid var(--color-emerald);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12px; font-weight: 800; color: var(--color-emerald-dark);">原則 ② ｜ 安心の対話</span>
+                <span class="tag-pill tag-emerald">疑問を資産に</span>
+              </div>
+              <h3 class="card-title" style="color: var(--color-emerald-dark);">失敗・疑問を歓迎する</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">1</span><div>「変な答えが出た」「やり方が分からない」を<strong>笑いながら共有できる場</strong>にする。</div></li>
+                <li><span class="bullet b-emerald">2</span><div>慎重派の「ここが危ないのでは？」は、学校の安全を守る<strong>最高のチェック機能</strong>として感謝する。</div></li>
+                <li><span class="bullet b-emerald">3</span><div>校長・教頭自身が初心者として質問し、「知らなくて当たり前」を体現する。</div></li>
+              </ul>
+              <div class="tip-box emerald">💬 管理職の声かけ：「その疑問、まさに全校で決めるべき点ですね！」</div>
+            </div>
+
+            <!-- 原則3 -->
+            <div class="card" style="border-top: 6px solid var(--color-amber);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 12px; font-weight: 800; color: #92400E;">原則 ③ ｜ 働き方改革起点</span>
+                <span class="tag-pill tag-amber">実益から入る</span>
+              </div>
+              <h3 class="card-title" style="color: #92400E;">まずは先生の「時短・ラク」から</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-amber">1</span><div>いきなり「授業で児童に使わせよう」とせず、<strong>先生自身の負担軽減</strong>を最初のゴールにする。</div></li>
+                <li><span class="bullet b-amber">2</span><div>学級だよりの季節の挨拶・行事案内・練習問題案など、<strong>個人情報不要の校務</strong>から体験。</div></li>
+                <li><span class="bullet b-amber">3</span><div>「10分早く帰れた！」という実感が、次の学びへの自然な意欲を生む。</div></li>
+              </ul>
+              <div class="tip-box amber">💬 管理職の声かけ：「子どもと向き合う時間を増やす道具にしよう！」</div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">成功の法則</span>
+            <span><strong>「推進派のワクワク」と「慎重派のブレーキ」の両方が揃って初めて、学校は安全に前へ進めます。</strong>両者を対立させない場づくりが鍵です。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 温度差を埋める「心理的安全性」3原則</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：年間3フェーズ導入ロードマップ -->
+      <section class="slide" data-title="03：年間3フェーズ導入ロードマップ（1〜3学期）" data-notes="1年間で無理なく定着させるための『3フェーズ導入ロードマップ』です。1学期は『知る＆安全な校務体験』に徹し、ルール確認と時短体験で安心感を作ります。2学期は希望する教員から授業準備や教師提示での小実験を始め、職員会議の5分共有で横展開します。3学期になって初めて、規約・保護者同意を満たした学年での児童生徒活用と年度総括・次年度改定を行います。">
+        <header class="slide-header">
+          <span class="section-pill">03 ｜ 年間計画：1年間で焦らず着実に定着させる段階的ステップ</span>
+          <h2 class="slide-title">年間3フェーズ導入ロードマップ（1学期 → 2学期 → 3学期）</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <!-- 年間フェーズSVG図 -->
+          <div class="card" style="padding: 10px 14px; background: #FFFFFF;">
+            <svg viewBox="0 0 1160 88" width="100%" height="78" role="img" aria-label="1学期から3学期への段階的導入ロードマップ">
+              <!-- Phase 1 -->
+              <rect x="8" y="8" width="356" height="72" rx="12" fill="#EEF2FF" stroke="#3730A3" stroke-width="2" />
+              <rect x="22" y="18" width="128" height="22" rx="11" fill="#3730A3" />
+              <text x="86" y="33" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">PHASE 1 ｜ 1学期</text>
+              <text x="22" y="64" font-size="15" font-weight="900" fill="#262078">知る ＆ 安全な校務体験</text>
+
+              <polygon points="372,34 398,44 372,54" fill="#059669" />
+
+              <!-- Phase 2 -->
+              <rect x="404" y="8" width="356" height="72" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2" />
+              <rect x="418" y="18" width="128" height="22" rx="11" fill="#059669" />
+              <text x="482" y="33" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">PHASE 2 ｜ 2学期</text>
+              <text x="418" y="64" font-size="15" font-weight="900" fill="#065F46">教科・学級での小実験 ＆ 共有</text>
+
+              <polygon points="768,34 794,44 768,54" fill="#D97706" />
+
+              <!-- Phase 3 -->
+              <rect x="800" y="8" width="352" height="72" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
+              <rect x="814" y="18" width="128" height="22" rx="11" fill="#D97706" />
+              <text x="878" y="33" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">PHASE 3 ｜ 3学期</text>
+              <text x="814" y="64" font-size="15" font-weight="900" fill="#78350F">児童生徒への活用 ＆ 年度総括</text>
+            </svg>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <!-- 1学期 -->
+            <div class="card" style="border-top: 5px solid var(--color-indigo);">
+              <h3 class="card-title">🌱 1学期（4〜7月）：土台づくり</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">1</span><div>校内ガイドライン（試用版）と承認ツール・学習オフ設定を全職員で確認。</div></li>
+                <li><span class="bullet b-indigo">2</span><div><strong>ミニ研修①（45分）</strong>：個人情報不要の校務時短（掲示文・問題案）を全員で1回体験。</div></li>
+                <li><span class="bullet b-indigo">3</span><div>夏休み前に<strong>ミニ研修②（45分）</strong>：個人情報・著作権・初動対応をクイズ形式で確認。</div></li>
+              </ul>
+              <div class="tip-box">🎯 到達目標：全職員が「危ないNG」と「安全な1歩」を説明できる。</div>
+            </div>
+
+            <!-- 2学期 -->
+            <div class="card" style="border-top: 5px solid var(--color-emerald);">
+              <h3 class="card-title" style="color: var(--color-emerald-dark);">🧪 2学期（9〜12月）：小さな実験</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">1</span><div>希望教員から、授業設計（導入クイズ・ルーブリック案・発問づくり）での活用を試行。</div></li>
+                <li><span class="bullet b-emerald">2</span><div>低・中学年では<strong>教師の画面共有デモ</strong>で「AIの得意と間違い」を学ぶ授業を1時間実施。</div></li>
+                <li><span class="bullet b-emerald">3</span><div>職員会議末尾の<strong>5分ライトニングトーク</strong>で成功例と失敗談を気楽に横展開。</div></li>
+              </ul>
+              <div class="tip-box emerald">🎯 到達目標：「うちの学年でも1回試してみよう」の輪が自然発生。</div>
+            </div>
+
+            <!-- 3学期 -->
+            <div class="card" style="border-top: 5px solid var(--color-amber);">
+              <h3 class="card-title" style="color: #92400E;">🚀 3学期（1〜3月）：展開と総括</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-amber">1</span><div>規約・年齢要件・保護者周知を満たした高学年等で、<strong>推敲・壁打ち等</strong>の小規模活用を試行。</div></li>
+                <li><span class="bullet b-amber">2</span><div><strong>ミニ研修③（45分）</strong>：1年間の実践と課題を持ち寄り、評価・課題設計を議論。</div></li>
+                <li><span class="bullet b-amber">3</span><div>年度末に自校ガイドラインをVer.2.0へ改定し、次年度年間計画へスムーズに引き継ぐ。</div></li>
+              </ul>
+              <div class="tip-box amber">🎯 到達目標：無理のない「わが校らしいAI活用文化」が次年度へ継承。</div>
+            </div>
+          </div>
+
+          <div class="key-banner amber">
+            <span class="banner-badge">教務のポイント</span>
+            <span>年度の最初に<strong>「年間45分×3回＋職員会議5分シェア×数回」</strong>だけ確保しておけば、特別な新規会議を増やさずに1年計画が回ります。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 年間3フェーズ導入ロードマップ</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：インタラクティブ機能（＋印刷時3パターン全表示）45分ミニ校内研修アジェンダ集 -->
+      <section class="slide" data-title="04：そのまま使える「45分ミニ校内研修」アジェンダ集（3回切替・印刷全表示）" data-notes="教務主任やICT担当がゼロから研修案を作らなくて済むよう、45分で完結する3回分のミニ校内研修アジェンダを用意しました。上の3つのタブで第1回・第2回・第3回を切り替えられ、アジェンダをコピーしてそのまま校内起案書に貼り付けられます。さらにPDF保存・印刷を行うと3パターンすべてが1枚に並んで印刷されるため、研修企画会議の配布資料としてそのまま使えます。">
+        <header class="slide-header">
+          <span class="section-pill emerald">04 ｜ 即戦力ツール：45分完結・持ち帰り宿題なし（印刷時は3回分すべて一覧表示）</span>
+          <h2 class="slide-title">そのまま使える「45分ミニ校内研修」アジェンダ集（全3回）</h2>
+        </header>
+        <div class="slide-body" style="gap: 9px;">
+          <!-- 画面表示用タブ切替UI（印刷時は非表示） -->
+          <div class="interactive-only">
+            <div class="agenda-tab-row" role="tablist" aria-label="ミニ校内研修アジェンダ切替">
+              <button type="button" class="agenda-tab-btn active" role="tab" aria-selected="true" data-agenda-id="session1">
+                <span class="agenda-tab-sub">第1回 ｜ 1学期（導入・体験）</span>
+                🌱 はじめての安全体験（校務時短）
+              </button>
+              <button type="button" class="agenda-tab-btn" role="tab" aria-selected="false" data-agenda-id="session2">
+                <span class="agenda-tab-sub">第2回 ｜ 1学期末〜夏（安全・法令）</span>
+                🛡️ 個人情報・著作権ミニクイズ研修
+              </button>
+              <button type="button" class="agenda-tab-btn" role="tab" aria-selected="false" data-agenda-id="session3">
+                <span class="agenda-tab-sub">第3回 ｜ 2〜3学期（授業・共有）</span>
+                💡 授業デザイン＆事例共有会
+              </button>
+            </div>
+
+            <div class="agenda-meta-bar">
+              <div><strong style="color: var(--color-indigo);">🎯 ねらい：</strong><span id="agendaGoal"></span></div>
+              <div><strong style="color: var(--color-emerald-dark);">🧰 準備物：</strong><span id="agendaPrep"></span></div>
+              <button type="button" class="copy-btn" id="copyAgendaBtn">📋 コピーする</button>
+            </div>
+
+            <div class="agenda-detail-cols">
+              <div style="display: flex; flex-direction: column;">
+                <table class="agenda-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 24%;">時間配分</th>
+                      <th style="width: 27%;">フェーズ</th>
+                      <th style="width: 49%;">具体的な進行内容</th>
+                    </tr>
+                  </thead>
+                  <tbody id="agendaTableBody"></tbody>
+                </table>
+              </div>
+
+              <div class="card" style="border-top: 5px solid var(--color-emerald); background: #F8FFFC; justify-content: space-between;">
+                <div>
+                  <h3 class="card-title" style="color: var(--color-emerald-dark); margin-bottom: 6px;">🧭 進行のコツ（温度差を埋める仕掛け）</h3>
+                  <ul class="clean-list" id="agendaTipsList"></ul>
+                </div>
+                <div class="tip-box amber" id="agendaVoiceBox"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 印刷専用：3パターン一覧（3列グリッド、画面では非表示） -->
+          <div class="print-all-grid" aria-label="印刷用45分ミニ校内研修3パターン一覧">
+            <div class="print-agenda-card">
+              <div class="print-agenda-head">第1回：はじめての安全体験（校務時短）<br><span style="font-size: 10.5px; font-weight: 600;">推奨時期：1学期（4〜5月）</span></div>
+              <div><strong>🎯 ねらい：</strong>安全ルールを確認し、全員で1回「明日の校務がラクになる」実感を味わう。</div>
+              <div><strong>🧰 準備物：</strong>教員端末・承認AIアカウント・お題カード3種（おたより挨拶／小テスト案／掲示文）。</div>
+              <div><strong>⏱ 45分タイムテーブル：</strong>
+                <ul class="print-mini-list">
+                  <li><strong>0〜10分（導入）：</strong>管理職の安心宣言＋「個人情報絶対NG」3分確認＋実演デモ。</li>
+                  <li><strong>10〜30分（体験）：</strong>ペアで選んだお題を1つ入力し、出力を自分らしく修正してみる。</li>
+                  <li><strong>30〜40分（共有）：</strong>「ここが使えた／ここは直した」をグループで気軽に報告。</li>
+                  <li><strong>40〜45分（まとめ）：</strong>振り返り1行入力＆終了（持ち帰り宿題なし）。</li>
+                </ul>
+              </div>
+              <div style="margin-top: auto; background: #FFFBEB; border: 1px dashed #F59E0B; border-radius: 6px; padding: 5px 7px;">
+                <strong>💡 進行のコツ：</strong>ペア制にして「見るだけ参加」もOKに。出力の間違いを笑って直す体験が安心感を生む。
+              </div>
+            </div>
+
+            <div class="print-agenda-card" style="border-color: var(--color-emerald-dark);">
+              <div class="print-agenda-head emerald">第2回：個人情報・著作権ミニクイズ研修<br><span style="font-size: 10.5px; font-weight: 600;">推奨時期：1学期末〜夏季休業</span></div>
+              <div><strong>🎯 ねらい：</strong>「これってOK？NG？」のグレーゾーンを全員で議論し、安全判断の基準を揃える。</div>
+              <div><strong>🧰 準備物：</strong>2択クイズスライド（6問）・自校ガイドライン試用版・初動対応連絡メモ。</div>
+              <div><strong>⏱ 45分タイムテーブル：</strong>
+                <ul class="print-mini-list">
+                  <li><strong>0〜5分（導入）：</strong>1学期の校務活用アンケート結果（良かった点・迷った点）を共有。</li>
+                  <li><strong>5〜25分（クイズ）：</strong>「所見下書き」「教材イラスト著作権」「児童質問」など6問を挙手＋ペア議論。</li>
+                  <li><strong>25〜38分（初動確認）：</strong>誤入力・トラブル発生時の「最初の1時間」連絡ルートを確認。</li>
+                  <li><strong>38〜45分（改定）：</strong>迷った点をメモ集約し、自校ルールの補足項目を決定。</li>
+                </ul>
+              </div>
+              <div style="margin-top: auto; background: #ECFDF5; border: 1px dashed #059669; border-radius: 6px; padding: 5px 7px;">
+                <strong>💡 進行のコツ：</strong>クイズ形式にすることで慎重派の意見が活き、説教臭くならず自分事として定着する。
+              </div>
+            </div>
+
+            <div class="print-agenda-card" style="border-color: #B45309;">
+              <div class="print-agenda-head amber">第3回：授業デザイン＆事例共有会<br><span style="font-size: 10.5px; font-weight: 600;">推奨時期：2学期後半〜3学期</span></div>
+              <div><strong>🎯 ねらい：</strong>AI時代の「丸投げされない課題設計」と小さな実践事例を共有し、次年度へつなぐ。</div>
+              <div><strong>🧰 準備物：</strong>実践事例メモ（各学年1例・未実施学年は「悩みメモ」可）・付箋・模造紙または共有シート。</div>
+              <div><strong>⏱ 45分タイムテーブル：</strong>
+                <ul class="print-mini-list">
+                  <li><strong>0〜15分（発表）：</strong>3名の教員による「3分実践ライトニングトーク」（成功2例＋失敗談1例）。</li>
+                  <li><strong>15〜33分（ワーク）：</strong>学年ごとに「次の単元でAIに丸投げされない工夫」を1つだけ設計。</li>
+                  <li><strong>33〜42分（交流）：</strong>他学年のアイデアを閲覧し、真似したい工夫に「いいね」シール。</li>
+                  <li><strong>42〜45分（総括）：</strong>管理職まとめ＆次年度ガイドライン改定に向けた意見集約。</li>
+                </ul>
+              </div>
+              <div style="margin-top: auto; background: #EEF2FF; border: 1px dashed #3730A3; border-radius: 6px; padding: 5px 7px;">
+                <strong>💡 進行のコツ：</strong>「豪華な研究授業」ではなく「10分の小工夫・失敗談」を称賛すると全員のハードルが下がる。
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ そのまま使える「45分ミニ校内研修」アジェンダ集（画面は切替・印刷は3回一覧）</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：校内推進チームの作り方 -->
+      <section class="slide" data-title="05：校内推進チームの作り方 ＆ 負担にならない共有文化" data-notes="校内研修やAI導入で最も避けたいのが『ICT担当の先生1人にすべて丸投げしてしまう』状態です。管理職・教務主任・ICT担当・若手の4者で小さな推進チームを組み、役割をはっきり分けることで誰にも過度な負担をかけずに進められます。また、大掛かりな報告書ではなく『職員会議末尾の5分ライトニングトーク』など軽い共有文化が継続の秘訣です。">
+        <header class="slide-header">
+          <span class="section-pill">05 ｜ 組織体制：ICT担当1人に抱えさせない持続可能な推進チーム</span>
+          <h2 class="slide-title">校内推進チームの4者分担 ＆ 負担にならない共有文化</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- 上段：4者役割分担 -->
+          <div class="grid-4" style="flex: 1.05;">
+            <div class="card" style="border-top: 5px solid var(--color-indigo); padding: 11px 13px;">
+              <div style="font-size: 11.5px; font-weight: 800; color: var(--color-indigo);">ROLE 1 ｜ 安心の保証人</div>
+              <h3 class="card-title">🏛️ 管理職（校長・教頭）</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li><span class="bullet b-indigo">•</span><div>「強制しない・失敗OK」の旗振りと責任の引き受け。</div></li>
+                <li><span class="bullet b-indigo">•</span><div>保護者・教育委員会との対外調整および危機対応の指揮。</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-emerald); padding: 11px 13px;">
+              <div style="font-size: 11.5px; font-weight: 800; color: var(--color-emerald-dark);">ROLE 2 ｜ 時間の設計者</div>
+              <h3 class="card-title" style="color: var(--color-emerald-dark);">📅 教務主任・研究主任</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li><span class="bullet b-emerald">•</span><div>年間3回の45分研修枠と職員会議5分シェア枠を確保。</div></li>
+                <li><span class="bullet b-emerald">•</span><div>他校務を削って「研修のために残業しない」時間設計。</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-amber); padding: 11px 13px;">
+              <div style="font-size: 11.5px; font-weight: 800; color: #92400E;">ROLE 3 ｜ 安全の番人</div>
+              <h3 class="card-title" style="color: #92400E;">🔐 ICT担当・情報主任</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li><span class="bullet b-amber">•</span><div>自治体承認ツール・学習オフ設定・規約の最新確認。</div></li>
+                <li><span class="bullet b-amber">•</span><div>つまずきFAQをA4・1枚にまとめ、個別対応負担を軽減。</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 5px solid #0284C7; padding: 11px 13px;">
+              <div style="font-size: 11.5px; font-weight: 800; color: #0369A1;">ROLE 4 ｜ 伴走リーダー</div>
+              <h3 class="card-title" style="color: #0369A1;">🤝 若手・有志サポーター</h3>
+              <ul class="clean-list" style="margin-top: 2px;">
+                <li><span class="bullet b-indigo">•</span><div>職員室での気軽なミニ実演や「隣で一緒に触る」伴走役。</div></li>
+                <li><span class="bullet b-indigo">•</span><div>ベテランの指導知恵と掛け合わせた教材アイデア発信。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- 下段：負担にならない共有文化3選 -->
+          <div class="card" style="padding: 11px 16px; background: #FFFFFF; border-left: 6px solid var(--color-emerald);">
+            <div style="font-size: 14px; font-weight: 800; color: var(--color-emerald-dark); margin-bottom: 4px;">
+              💬 報告書ゼロで続く！「負担にならない校内共有文化」3つの仕掛け
+            </div>
+            <div class="grid-3" style="gap: 12px;">
+              <div style="background: #ECFDF5; border-radius: 9px; padding: 9px 11px; font-size: 12.6px; line-height: 1.44;">
+                <strong style="color: #065F46;">① 職員会議末尾「5分ライトニングトーク」</strong><br>
+                月1回、1名だけ「最近10分時短できたプロンプト」をスライドなしで画面共有。拍手で終える。
+              </div>
+              <div style="background: #EEF2FF; border-radius: 9px; padding: 9px 11px; font-size: 12.6px; line-height: 1.44;">
+                <strong style="color: #262078;">② 「失敗も大歓迎」プロンプト共有ボード</strong><br>
+                校内共有ドキュメントに「よかった指示例」と「変な答えが出た例」を誰でも3行で貼れる箱を用意。
+              </div>
+              <div style="background: #FFFBEB; border-radius: 9px; padding: 9px 11px; font-size: 12.6px; line-height: 1.44;">
+                <strong style="color: #92400E;">③ ベテラン×若手の「相互リスペクト対話」</strong><br>
+                若手は操作を助け、ベテランは「AIの出力の教育的よしあし」を見極める役割で協働する。
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">チーム運営のコツ</span>
+            <span>推進チームは<strong>「月1回・15分の立ち話ミーティング」</strong>だけで十分。完璧な資料づくりより「職員室のリアルな声」を拾いましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 校内推進チームの作り方 ＆ 負担にならない共有文化</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：よくある職員からの疑問・不安への答え方Q&A（4問） -->
+      <section class="slide" data-title="06：よくある職員からの疑問・不安への答え方Q&A（4問）" data-notes="校内研修や職員会議で必ず出てくる4つの本音の質問と、管理職・教務としての安心感ある回答例をまとめました。どの質問にも共通する姿勢は、決して『時代遅れだ』と否定せず、まず誠実な懸念として受け止めたうえで、評価・学力・時間・費用の具体的な安全策を分かりやすく示すことです。事前にこの4問への方針を管理職内で揃えておくと非常にスムーズです。">
+        <header class="slide-header">
+          <span class="section-pill amber">06 ｜ 対話ガイド：職員室の本音に誠実・明確に答える</span>
+          <h2 class="slide-title">よくある職員からの疑問・不安への答え方 Q&amp;A（4問）</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <div class="grid-2x2">
+            <!-- Q1 -->
+            <div class="card" style="border-left: 5px solid var(--color-indigo); padding: 11px 14px;">
+              <div class="qa-q">
+                <span class="qa-badge q">Q1</span>
+                <span>生成AIを使いこなせないと、人事評価が下がりませんか？</span>
+              </div>
+              <div class="qa-a">
+                <span class="qa-badge a">A</span>
+                <div><strong>一切下がりません。</strong>AI活用は義務ではなく「先生方の校務をラクにし、子どもと向き合う時間を増やす選択肢」です。安全面を点検する慎重な視点も、学校にとって非常に大切な貢献です。</div>
+              </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="card" style="border-left: 5px solid var(--color-emerald); padding: 11px 14px;">
+              <div class="qa-q">
+                <span class="qa-badge q">Q2</span>
+                <span>AIを使わせると、子どもの「自分で考える力」が落ちませんか？</span>
+              </div>
+              <div class="qa-a">
+                <span class="qa-badge a">A</span>
+                <div>丸投げは絶対に防ぎます。文科省Ver.2.0でも重視されている通り、<strong>「①自分の頭で考える → ②AIで視点を広げる → ③自分の言葉で検証する」</strong>順序と課題設計を徹底します。</div>
+              </div>
+            </div>
+
+            <!-- Q3 -->
+            <div class="card" style="border-left: 5px solid var(--color-amber); padding: 11px 14px;">
+              <div class="qa-q">
+                <span class="qa-badge q">Q3</span>
+                <span>日々の業務が忙しく、新しく勉強したり準備する時間がありません…</span>
+              </div>
+              <div class="qa-a">
+                <span class="qa-badge a">A</span>
+                <div>だからこそ<strong>「45分完結・持ち帰り宿題なし」</strong>のミニ研修にし、最初は授業準備ではなく「おたより下書きや問題案など明日の仕事が15分減る使い方」から体験します。</div>
+              </div>
+            </div>
+
+            <!-- Q4 -->
+            <div class="card" style="border-left: 5px solid #0284C7; padding: 11px 14px;">
+              <div class="qa-q">
+                <span class="qa-badge q">Q4</span>
+                <span>個人の有料プランを自費で契約しないと使えないのでしょうか？</span>
+              </div>
+              <div class="qa-a">
+                <span class="qa-badge a">A</span>
+                <div><strong>自費契約は不要です。</strong>むしろ個人アカウントや私物端末での校務利用は情報管理リスクがあるため推奨しません。自治体承認のツール・学習オフ環境でできる範囲から安全に始めます。</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner indigo">
+            <span class="banner-badge">管理職のスタンス</span>
+            <span>疑問や不安を口にしてくれた先生には、まず<strong>「子どもや安全を真剣に考えて発言してくれてありがとうございます」</strong>と受け止めましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ よくある職員からの疑問・不安への答え方Q&amp;A（4問）</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 8：まとめ＆次の一歩 -->
+      <section class="slide" data-title="07：まとめ ＆ 次の一歩（まずは職員会議の末尾10分デモから）" data-notes="最後のまとめです。壮大なICT改革をいきなり打ち出す必要はありません。次の一歩としておすすめしたいのは、次の職員会議の末尾10分だけ時間をもらい、管理職やICT担当が『季節のおたよりの挨拶文を30秒で作って、自分の言葉に手直しする』ところを目の前で実演してみせることです。『へえ、こんなに簡単で安全なんだ』という小さな納得が、温度差を埋める最初の一歩になります。ありがとうございました。">
+        <header class="slide-header">
+          <span class="section-pill emerald">07 ｜ まとめ ＆ 明日からのスモールスタート</span>
+          <h2 class="slide-title">まずは次の職員会議の末尾10分で「実演デモ」から始めよう！</h2>
+        </header>
+        <div class="slide-body" style="gap: 12px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-indigo);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-indigo);">STEP 1 ｜ まずは10分（次の職員会議）</div>
+              <h3 class="card-title">🎬 末尾10分で「校務時短デモ」</h3>
+              <p style="margin: 0; font-size: 13.7px; line-height: 1.52;">
+                「季節のおたより挨拶」や「練習問題5問」をAIで作り、人間が手直しする流れを実演。<strong>「思っていたより簡単で安全！」</strong>の空気をつくる。
+              </p>
+              <div class="tip-box">✨ 併せて「強制ゼロ・個人情報絶対NG」を明言！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-emerald);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-emerald-dark);">STEP 2 ｜ 1学期の年間枠確保</div>
+              <h3 class="card-title" style="color: var(--color-emerald-dark);">📅 45分ミニ研修を1コマ設定</h3>
+              <p style="margin: 0; font-size: 13.7px; line-height: 1.52;">
+                <strong>スライド5の第1回アジェンダ</strong>を使い、持ち帰りなし・ペア体験型の45分ミニ研修を年間計画へ組み込む。
+              </p>
+              <div class="tip-box emerald">✨ 管理職・教務・ICT担当・若手の4者で軽く準備！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-amber);">
+              <div style="font-size: 12.5px; font-weight: 800; color: #92400E;">STEP 3 ｜ 軽い共有で継続</div>
+              <h3 class="card-title" style="color: #92400E;">🌱 月1回の「5分シェア」を習慣化</h3>
+              <p style="margin: 0; font-size: 13.7px; line-height: 1.52;">
+                成功例も失敗談も5分でシェアし合う文化を育て、2学期の小実験・3学期の総括へと無理なくステップアップしていく。
+              </p>
+              <div class="tip-box amber">✨ 3か月ごとにルールと進捗を軽やかに見直す！</div>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 10px 16px; background: #FFFFFF; border-left: 5px solid var(--color-indigo);">
+            <div style="font-size: 12.4px; line-height: 1.5; color: var(--color-text-sub);">
+              <strong style="color: var(--color-indigo-deep);">📚 参照ガイドライン：</strong>
+              文部科学省「初等中等教育段階における生成AIの利活用に関するガイドライン（Ver.2.0）」（令和6年12月公表）<br>
+              ※ 校内研修・導入計画は、所属教育委員会の指針・承認ツールおよび学校の働き方改革方針と連動させて進めてください。
+            </div>
+          </div>
+
+          <div class="key-banner indigo" style="justify-content: center; font-size: 16.5px; padding: 12px 22px;">
+            <span>🌟 推進派も慎重派も誰ひとり置き去りにしない！まずは「次の職員会議の末尾10分デモ」から温かく踏み出しましょう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ ＆ 次の一歩（校内生成AI研修の設計＆段階的導入ロードマップ）</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧(G)</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ(N)</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面(F)</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存・印刷</button>
+  </nav>
+
+  <!-- スライド一覧モーダル -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックまたはEnterで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         スライド基本制御・スケーリング・操作UI
+         ======================================================================== */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      // 画面幅に応じて16:9固定ステージを自動スケーリングする
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      // 指定番号のスライドを表示してUIを更新する
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      // 一覧モーダルのカードを生成する（クリック＆Enter/Space対応）
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + "</div>";
+
+          function jumpToSlide() {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          }
+
+          item.addEventListener("click", jumpToSlide);
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              jumpToSlide();
+            }
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* ========================================================================
+         オフライン確実動作のクリップボードコピー関数
+         ======================================================================== */
+      function copyTextWithFallback(textToCopy, buttonElement) {
+        function showCopiedFeedback() {
+          if (!buttonElement) return;
+          const originalLabel = buttonElement.getAttribute("data-original-label") || buttonElement.textContent;
+          buttonElement.setAttribute("data-original-label", originalLabel);
+          buttonElement.textContent = "✅ コピーしました！";
+          window.setTimeout(function () {
+            buttonElement.textContent = originalLabel;
+          }, 1800);
+        }
+
+        function fallbackCopy() {
+          const tempTextarea = document.createElement("textarea");
+          tempTextarea.value = textToCopy;
+          tempTextarea.setAttribute("readonly", "");
+          tempTextarea.style.position = "fixed";
+          tempTextarea.style.top = "-9999px";
+          tempTextarea.style.left = "-9999px";
+          document.body.appendChild(tempTextarea);
+          tempTextarea.select();
+          try {
+            document.execCommand("copy");
+            showCopiedFeedback();
+          } catch (copyError) {
+            // コピー不可環境では無処理
+          }
+          document.body.removeChild(tempTextarea);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(textToCopy).then(showCopiedFeedback).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      /* ========================================================================
+         スライド5：45分ミニ校内研修アジェンダ集（3パターン切替）
+         ======================================================================== */
+      const workshopAgendas = {
+        session1: {
+          title: "第1回：はじめての安全体験（校務時短）［45分］",
+          goal: "安全ルール（個人情報絶対NG）を確認し、全員で1回「明日の校務がラクになる」実感を味わう。",
+          prep: "教員端末・自治体承認AIアカウント・お題カード3種（おたより挨拶／練習問題案／掲示文）",
+          schedule: [
+            { time: "0〜10分", phase: "導入・安心宣言", detail: "管理職から「強制なし・失敗OK」を宣言。個人情報NGの3分確認と、ICT担当の2分実演デモ。" },
+            { time: "10〜30分", phase: "ペアで安全体験", detail: "お題カードから1つ選び、隣と相談しながら入力。出てきた文章を自分らしく修正してみる。" },
+            { time: "30〜40分", phase: "グループ感想共有", detail: "「ここは使えそう」「ここは変だった・直した」を4人班で気楽に話し合う。" },
+            { time: "40〜45分", phase: "ふりかえり・終了", detail: "感想と今後の質問を1行メモしてぴったり45分で終了（持ち帰り宿題は一切出さない）。" }
+          ],
+          tips: [
+            "隣同士のペア制にし、操作が不安な先生は「画面を一緒に見るだけ」でもOKと明言する。",
+            "あえて「AIのちょっとズレた出力」を笑いながら手直しする体験を入れると、心理的ハードルが下がる。",
+            "専門用語（プロンプトエンジニアリング等）は使わず、「AIへの頼み方」と言い換える。"
+          ],
+          voice: "💬 司会の決めゼリフ：「今日は『1回触って、どんなものか知る』だけで100点満点です！」"
+        },
+        session2: {
+          title: "第2回：個人情報・著作権ミニクイズ研修［45分］",
+          goal: "「これってOK？NG？」の迷いやすい場面を全員で議論し、安全判断の基準と初動対応を揃える。",
+          prep: "2択クイズスライド（6問）・自校ガイドライン試用版（A4）・緊急連絡メモ",
+          schedule: [
+            { time: "0〜5分", phase: "1学期の振り返り", detail: "校務体験アンケートから「助かった声」と「迷った疑問」を匿名で2〜3件紹介。" },
+            { time: "5〜25分", phase: "OK/NG 2択クイズ", detail: "「所見の下書き」「画像生成と著作権」「児童からの質問」など6問を挙手＆ペア議論で確認。" },
+            { time: "25〜38分", phase: "初動対応の確認", detail: "誤入力やトラブルに気づいたときの「消さずに保全→管理職へ即報」ルートをシミュレーション。" },
+            { time: "38〜45分", phase: "ルール補足・終了", detail: "現場で出た疑問を「わが校のQ&A」に追加することを合意して終了。" }
+          ],
+          tips: [
+            "一方的な注意喚起ではなくクイズ形式にすることで、慎重派の鋭い視点が全員の学びとして活きる。",
+            "「もし誤入力したら怒られる」ではなく「すぐ相談すれば学校で守れる」ことを管理職が強調する。",
+            "正解のないグレーゾーンは無理に即決せず、教育委員会への確認事項として持ち帰る。"
+          ],
+          voice: "💬 司会の決めゼリフ：「危ないかも？と立ち止まれる感覚こそ、先生方のプロとしての強みです！」"
+        },
+        session3: {
+          title: "第3回：授業デザイン＆事例共有会［45分］",
+          goal: "AI時代の「丸投げされない課題設計」と小さな実践事例を共有し、次年度の活用イメージを描く。",
+          prep: "実践メモ（各学年1例・未実施学年は「悩みメモ」可）・付箋・共有シート",
+          schedule: [
+            { time: "0〜15分", phase: "3分事例トーク×3名", detail: "有志3名が「授業準備の時短」「教師画面提示の工夫」「うまくいかなかった失敗談」を各3分で共有。" },
+            { time: "15〜33分", phase: "学年ミニワーク", detail: "次の単元から1課題を選び、「実体験・対話を1条件足して丸投げされない工夫」を話し合う。" },
+            { time: "33〜42分", phase: "ギャラリー交流", detail: "他学年のアイデアを見て回り、「真似したい工夫」に付箋や印をつけて称え合う。" },
+            { time: "42〜45分", phase: "年度総括・次年度へ", detail: "管理職から1年の歩みを労い、次年度のガイドライン改定に向けた意見を1行集約。" }
+          ],
+          tips: [
+            "派手な先進事例だけでなく、必ず「失敗談・途中経過」を1枠入れることで全体の安心感が保たれる。",
+            "未実施の学年が肩身の狭い思いをしないよう、「やってみたいこと・不安なこと」の発表も同等に歓迎。",
+            "作った1課題アイデアは翌週すぐ試せる粒度に抑え、無理な研究授業化を避ける。"
+          ],
+          voice: "💬 司会の決めゼリフ：「大きな改革より、明日の授業がちょっと楽しくなる『1つの小工夫』を持ち帰りましょう！」"
+        }
+      };
+
+      const agendaTabButtons = Array.from(document.querySelectorAll(".agenda-tab-btn"));
+      const agendaGoalElement = document.getElementById("agendaGoal");
+      const agendaPrepElement = document.getElementById("agendaPrep");
+      const agendaTableBody = document.getElementById("agendaTableBody");
+      const agendaTipsList = document.getElementById("agendaTipsList");
+      const agendaVoiceBox = document.getElementById("agendaVoiceBox");
+      const copyAgendaButton = document.getElementById("copyAgendaBtn");
+      let activeAgendaId = "session1";
+
+      // 選択した研修アジェンダを画面へ描画する
+      function renderWorkshopAgenda(agendaId) {
+        const agenda = workshopAgendas[agendaId];
+        if (!agenda) return;
+        activeAgendaId = agendaId;
+
+        agendaTabButtons.forEach(function (button) {
+          const isActive = button.getAttribute("data-agenda-id") === agendaId;
+          button.classList.toggle("active", isActive);
+          button.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+
+        agendaGoalElement.textContent = agenda.goal;
+        agendaPrepElement.textContent = agenda.prep;
+
+        agendaTableBody.innerHTML = "";
+        agenda.schedule.forEach(function (row) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = '<td><span class="time-chip">' + row.time + '</span></td><td><strong>' + row.phase + '</strong></td><td>' + row.detail + "</td>";
+          agendaTableBody.appendChild(tr);
+        });
+
+        agendaTipsList.innerHTML = "";
+        agenda.tips.forEach(function (tipText, idx) {
+          const li = document.createElement("li");
+          li.innerHTML = '<span class="bullet b-emerald">' + (idx + 1) + "</span><div>" + tipText + "</div>";
+          agendaTipsList.appendChild(li);
+        });
+
+        agendaVoiceBox.textContent = agenda.voice;
+      }
+
+      agendaTabButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          renderWorkshopAgenda(button.getAttribute("data-agenda-id"));
+          button.blur();
+        });
+      });
+
+      copyAgendaButton.addEventListener("click", function () {
+        const agenda = workshopAgendas[activeAgendaId];
+        if (!agenda) return;
+        const lines = [
+          "【" + agenda.title + "】",
+          "ねらい：" + agenda.goal,
+          "準備物：" + agenda.prep,
+          "",
+          "■ タイムテーブル（45分）"
+        ];
+        agenda.schedule.forEach(function (row) {
+          lines.push("・" + row.time + " [" + row.phase + "] " + row.detail);
+        });
+        lines.push("", "■ 進行のコツ");
+        agenda.tips.forEach(function (tip, idx) {
+          lines.push((idx + 1) + ". " + tip);
+        });
+        lines.push("", agenda.voice);
+        copyTextWithFallback(lines.join("\n"), copyAgendaButton);
+        copyAgendaButton.blur();
+      });
+
+      /* ========================================================================
+         ナビゲーション・キーボード・スワイプ操作
+         ======================================================================== */
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); prevButton.blur(); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); nextButton.blur(); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); overviewButton.blur(); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+        notesButton.blur();
+      });
+      fullscreenButton.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+        fullscreenButton.blur();
+      });
+      printButton.addEventListener("click", function () { window.print(); printButton.blur(); });
+
+      document.addEventListener("keydown", function (event) {
+        // 入力フォームにフォーカスがある場合はキーボードショートカットを無効化する
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable)) {
+          return;
+        }
+
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+        if (event.key === "Escape" && notesDrawer.classList.contains("open")) {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          overviewModal.classList.toggle("open");
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          const isOpen = notesDrawer.classList.toggle("open");
+          notesButton.classList.toggle("active-toggle", isOpen);
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          fullscreenButton.click();
+        }
+      });
+
+      // タッチスワイプ操作
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          const deltaX = event.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      renderWorkshopAgenda("session1");
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

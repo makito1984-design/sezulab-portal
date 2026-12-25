@@ -2,14 +2,14 @@
   "schema_version": 2,
   "portal_title": "せづくりてづくり 学習ポータル",
   "portal_subtitle": "がくしゅうアプリ・どうがシアター・HTMLスライド・新聞・まちがいさがし・4コマまんが",
-  "generated_at": "2026-12-22 21:48",
+  "generated_at": "2026-12-25 20:03",
   "sections": {
     "apps": true,
     "slides": true,
     "theaters": true,
     "newspaper": true,
     "spot_diff": true,
-    "manga": true
+    "manga": false
   },
   "teacher_gate": {
     "enabled": true,
@@ -194,27 +194,96 @@
   },
   "apps": [
     {
-      "id": "app-cdd5b39f",
-      "slug": "app-cdd5b39f",
-      "title": "LUMINA TETRIS — Cosmic Crystal Edition",
+      "id": "app-8992a1fe",
+      "slug": "app-8992a1fe",
+      "title": "こっちゃんと まーちゃんの えほんとしょかん（マルチシリーズ本棚アプリ）",
       "grade": "全学年",
       "grade_bands": [
         "low",
         "mid",
         "high"
       ],
-      "subject": "学習アプリ",
-      "description": "LUMINA TETRIS — Cosmic Crystal Editionを楽しく学んで体験できる学習アプリです。",
-      "created_date": "2026-12-21",
+      "subject": "国語・道徳・学活",
+      "description": "こっちゃんと まーちゃんの学校ぼうけん絵本がぜんぶ読める本棚アプリ！よみあげや音つきで楽しめて、スタンプ集めもできます。",
+      "created_date": "2026-12-25",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": true,
+      "kids_group": "support_fun",
+      "teacher_group": "materials",
+      "file": "apps/app-8992a1fe.html",
+      "local_path": "./apps/app-8992a1fe.html"
+    },
+    {
+      "id": "app-edf0ee65",
+      "slug": "app-edf0ee65",
+      "title": "こっちゃんと まーちゃんの しゃぼんだま うちゅうりょこう（紙芝居＆印刷製本えほん）",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "国語・道徳・学活",
+      "description": "こっちゃんと まーちゃんの初夏のぼうけん絵本！しゃぼんだまで宇宙の旅へ出かけよう。よみあげつきで、印刷して絵本も作れます。",
+      "created_date": "2026-12-25",
       "audiences": [
         "kids",
         "parents"
       ],
       "featured": false,
       "kids_group": "support_fun",
-      "teacher_group": "class_mgmt",
-      "file": "apps/app-cdd5b39f.html",
-      "local_path": "./apps/app-cdd5b39f.html"
+      "teacher_group": "materials",
+      "file": "apps/app-edf0ee65.html",
+      "local_path": "./apps/app-edf0ee65.html"
+    },
+    {
+      "id": "app-c6b7b149",
+      "slug": "app-c6b7b149",
+      "title": "こっちゃんと まーちゃんの とびばこ ふわふわマウンテン（紙芝居＆印刷製本えほん）",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "国語・道徳・学活",
+      "description": "こっちゃんと まーちゃんの放課後の体育館ぼうけん絵本！とびばこやマットの世界を旅しよう。よみあげつきで印刷して絵本も作れます。",
+      "created_date": "2026-12-25",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "materials",
+      "file": "apps/app-c6b7b149.html",
+      "local_path": "./apps/app-c6b7b149.html"
+    },
+    {
+      "id": "app-c8d3b22d",
+      "slug": "app-c8d3b22d",
+      "title": "こっちゃんと まーちゃんの ぽんぽこ ポップコーン ぱーてぃー（紙芝居＆印刷製本えほん）",
+      "grade": "全学年",
+      "grade_bands": [
+        "low",
+        "mid",
+        "high"
+      ],
+      "subject": "国語・道徳・学活",
+      "description": "こっちゃんと まーちゃんの秋の学校ぼうけん絵本！ポップコーンづくりの楽しいお話。よみあげや音つきで、印刷して絵本も作れます。",
+      "created_date": "2026-12-25",
+      "audiences": [
+        "kids",
+        "parents"
+      ],
+      "featured": false,
+      "kids_group": "support_fun",
+      "teacher_group": "materials",
+      "file": "apps/app-c8d3b22d.html",
+      "local_path": "./apps/app-c8d3b22d.html"
     },
     {
       "id": "app-7b9355c3",
@@ -248,8 +317,8 @@
         "mid",
         "high"
       ],
-      "subject": "学習アプリ",
-      "description": "あべこべ仕分けファクトリー｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "subject": "脳トレ・パズル",
+      "description": "文字の「色」と「ことばの意味」にだまされずに素早く仕分けしよう！ルールが切りかわるドキドキ感が楽しい脳トレゲームです。",
       "created_date": "2026-12-20",
       "audiences": [
         "kids",
@@ -257,31 +326,9 @@
       ],
       "featured": false,
       "kids_group": "support_fun",
-      "teacher_group": "class_mgmt",
+      "teacher_group": "pe_events",
       "file": "apps/app-4c6ee25e.html",
       "local_path": "./apps/app-4c6ee25e.html"
-    },
-    {
-      "id": "app-f004caab",
-      "slug": "app-f004caab",
-      "title": "かんたん動画リサイズとトリミング",
-      "grade": "先生用",
-      "grade_bands": [
-        "low",
-        "mid",
-        "high"
-      ],
-      "subject": "校務・教材作成",
-      "description": "動画のリサイズ（元のまま・1280×720・960×540・854×480・640×360の5択・縦横比自動維持）と始点・終点トリミ…",
-      "created_date": "2026-12-20",
-      "audiences": [
-        "teachers"
-      ],
-      "featured": false,
-      "kids_group": "support_fun",
-      "teacher_group": "materials",
-      "file": "apps/app-f004caab.html",
-      "local_path": "./apps/app-f004caab.html"
     },
     {
       "id": "app-bf3eb194",
@@ -293,8 +340,8 @@
         "mid",
         "high"
       ],
-      "subject": "学習アプリ",
-      "description": "くるくるシルエット鑑定｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "subject": "脳トレ・パズル",
+      "description": "見本の図形を頭の中でくるっと回して、同じ形のシルエットを見つけよう！答え合わせで本当に回るから、楽しく空間の力がつきます。",
       "created_date": "2026-12-20",
       "audiences": [
         "kids",
@@ -302,7 +349,7 @@
       ],
       "featured": false,
       "kids_group": "support_fun",
-      "teacher_group": "class_mgmt",
+      "teacher_group": "pe_events",
       "file": "apps/app-bf3eb194.html",
       "local_path": "./apps/app-bf3eb194.html"
     },
@@ -339,8 +386,8 @@
         "mid",
         "high"
       ],
-      "subject": "学習アプリ",
-      "description": "ひらめきコードブレイカー｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "subject": "脳トレ・パズル",
+      "description": "位置とマークのヒントを手がかりに、ひみつの暗号を推理して当てよう！考える力がどんどん身につく、ひらめき暗号パズルです。",
       "created_date": "2026-12-20",
       "audiences": [
         "kids",
@@ -348,7 +395,7 @@
       ],
       "featured": false,
       "kids_group": "support_fun",
-      "teacher_group": "class_mgmt",
+      "teacher_group": "pe_events",
       "file": "apps/app-967931ce.html",
       "local_path": "./apps/app-967931ce.html"
     },
@@ -362,8 +409,8 @@
         "mid",
         "high"
       ],
-      "subject": "学習アプリ",
-      "description": "ふたつの窓口マスター｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "subject": "脳トレ・パズル",
+      "description": "左の「仕分け」と右の「ベル押し」の2つの仕事を同時にこなそう！集中力と切り替えの力が楽しくきたえられる脳トレゲームです。",
       "created_date": "2026-12-20",
       "audiences": [
         "kids",
@@ -371,7 +418,7 @@
       ],
       "featured": false,
       "kids_group": "support_fun",
-      "teacher_group": "class_mgmt",
+      "teacher_group": "pe_events",
       "file": "apps/app-8188ae5d.html",
       "local_path": "./apps/app-8188ae5d.html"
     },
@@ -385,8 +432,8 @@
         "mid",
         "high"
       ],
-      "subject": "学習アプリ",
-      "description": "回転ずしメモリー｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "subject": "脳トレ・パズル",
+      "description": "流れてくるおすしのネタやお皿の色を覚えて、まえのお皿と同じかどうか当てよう！記憶力が楽しくきたえられる脳トレゲームです。",
       "created_date": "2026-12-20",
       "audiences": [
         "kids",
@@ -394,7 +441,7 @@
       ],
       "featured": false,
       "kids_group": "support_fun",
-      "teacher_group": "class_mgmt",
+      "teacher_group": "pe_events",
       "file": "apps/app-8b288c2a.html",
       "local_path": "./apps/app-8b288c2a.html"
     },
@@ -408,8 +455,8 @@
         "mid",
         "high"
       ],
-      "subject": "学習アプリ",
-      "description": "瞬間スキャングリッド｜脳トレアプリを楽しく学んで体験できる学習アプリです。",
+      "subject": "脳トレ・パズル",
+      "description": "ならんだたくさんの数字の中から、小さい順や大きい順に素早く見つけてタップしよう！見る力と集中力がアップする脳トレです。",
       "created_date": "2026-12-20",
       "audiences": [
         "kids",
@@ -417,7 +464,7 @@
       ],
       "featured": false,
       "kids_group": "support_fun",
-      "teacher_group": "class_mgmt",
+      "teacher_group": "pe_events",
       "file": "apps/app-c5ee889d.html",
       "local_path": "./apps/app-c5ee889d.html"
     },
@@ -511,22 +558,20 @@
       "id": "app-d6987fa7",
       "slug": "app-d6987fa7",
       "title": "おみせやさんレジ打ちマスター",
-      "grade": "全学年",
+      "grade": "小1〜3",
       "grade_bands": [
-        "low",
-        "mid",
-        "high"
+        "low"
       ],
-      "subject": "学習アプリ",
-      "description": "おみせやさんレジ打ちマスターを楽しく学んで体験できる学習アプリです。",
+      "subject": "算数",
+      "description": "おみせの店員さんになって、お買いものの合計金額とおつりをぴったり計算しよう！パン屋さんなどで楽しく学べる算数ゲームです。",
       "created_date": "2026-12-18",
       "audiences": [
         "kids",
         "parents"
       ],
       "featured": false,
-      "kids_group": "support_fun",
-      "teacher_group": "class_mgmt",
+      "kids_group": "math",
+      "teacher_group": "materials",
       "file": "apps/app-d6987fa7.html",
       "local_path": "./apps/app-d6987fa7.html"
     },
@@ -1471,6 +1516,96 @@
   ],
   "slides": [
     {
+      "id": "slide-20261225-5ce3a226",
+      "slug": "slide-20261225-5ce3a226",
+      "title": "【管理職・ICT担当向け】「校内生成AI利用ガイドライン（学校ルール）」の作り方",
+      "target": "教員・管理職向け",
+      "category": "校務・学校運営",
+      "created_date": "2026-12-25",
+      "description": "教員・管理職向け・校務・学校運営のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261225-5ce3a226.html",
+      "local_path": "./slides/slide-20261225-5ce3a226.html"
+    },
+    {
+      "id": "slide-20261225-cd479922",
+      "slug": "slide-20261225-cd479922",
+      "title": "【管理職・ICT担当向け】安全なAIツール選定・セキュリティ点検＆保護者合意形成ガイド",
+      "target": "教員・管理職向け",
+      "category": "セキュリティ・危機管理",
+      "created_date": "2026-12-25",
+      "description": "教員・管理職向け・セキュリティ・危機管理のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261225-cd479922.html",
+      "local_path": "./slides/slide-20261225-cd479922.html"
+    },
+    {
+      "id": "slide-20261225-56b880b4",
+      "slug": "slide-20261225-56b880b4",
+      "title": "【管理職・教務向け】温度差を埋める「校内生成AI研修の設計＆段階的導入」ロードマップ",
+      "target": "教員・管理職向け",
+      "category": "教員研修・授業づくり",
+      "created_date": "2026-12-25",
+      "description": "教員・管理職向け・教員研修・授業づくりのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261225-56b880b4.html",
+      "local_path": "./slides/slide-20261225-56b880b4.html"
+    },
+    {
+      "id": "slide-20261225-69677773",
+      "slug": "slide-20261225-69677773",
+      "title": "【管理職・生徒指導向け】生成AIトラブル発生時の「学校初動対応＆危機管理」マニュアル",
+      "target": "教員・管理職向け",
+      "category": "セキュリティ・危機管理",
+      "created_date": "2026-12-25",
+      "description": "教員・管理職向け・セキュリティ・危機管理のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261225-69677773.html",
+      "local_path": "./slides/slide-20261225-69677773.html"
+    },
+    {
+      "id": "slide-20261225-2a4b0b6e",
+      "slug": "slide-20261225-2a4b0b6e",
+      "title": "【教員向け】子どもにAIを使わせる「45分授業の鉄則＆失敗回避」ガイド",
+      "target": "教員向け",
+      "category": "教員研修・授業づくり",
+      "created_date": "2026-12-25",
+      "description": "教員向け・教員研修・授業づくりのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261225-2a4b0b6e.html",
+      "local_path": "./slides/slide-20261225-2a4b0b6e.html"
+    },
+    {
+      "id": "slide-20261225-ab3709fc",
+      "slug": "slide-20261225-ab3709fc",
+      "title": "【教員向け】生成AI×「学級経営・行事運営・保護者対応」実践ガイド",
+      "target": "教員向け",
+      "category": "校務・学校運営",
+      "created_date": "2026-12-25",
+      "description": "教員向け・校務・学校運営のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261225-ab3709fc.html",
+      "local_path": "./slides/slide-20261225-ab3709fc.html"
+    },
+    {
       "id": "slide-20261221-79fc4169",
       "slug": "slide-20261221-79fc4169",
       "title": "「AIの友だち」に夢中になる子どもたち：AIコンパニオンと心の健康",
@@ -1506,10 +1641,10 @@
       "id": "slide-20261221-7142692e",
       "slug": "slide-20261221-7142692e",
       "title": "【教員・保護者向け】どの子も「わかった！できた！」へ。「特別支援・合理的配慮（UD）× 生成AI」活用ガイド",
-      "target": "保護者向け",
-      "category": "生成AI・ICT",
+      "target": "保護者・教員向け",
+      "category": "教員研修・授業づくり",
       "created_date": "2026-12-21",
-      "description": "保護者向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "保護者・教員向け・教員研修・授業づくりのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1523,9 +1658,9 @@
       "slug": "slide-20261221-49cefd11",
       "title": "【教員向け】AIに丸投げされない学びをつくる「AI時代のテスト・課題・評価設計」ガイド",
       "target": "教員向け",
-      "category": "校務",
+      "category": "教員研修・授業づくり",
       "created_date": "2026-12-21",
-      "description": "教員向け・校務のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "教員向け・教員研修・授業づくりのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1538,9 +1673,9 @@
       "slug": "slide-20261221-0eb7ea13",
       "title": "【教員向け】安全を守って残業を減らす！「先生の校務時短レシピ集（生成AIプロンプト付き）」",
       "target": "教員向け",
-      "category": "生成AI・ICT",
+      "category": "校務・学校運営",
       "created_date": "2026-12-21",
-      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "教員向け・校務・学校運営のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1553,9 +1688,9 @@
       "slug": "slide-20261221-a847af7c",
       "title": "【教員向け】校務・授業で迷わない「生成AIと著作権・肖像権」完全ガイド",
       "target": "教員向け",
-      "category": "生成AI・ICT",
+      "category": "情報モラル",
       "created_date": "2026-12-21",
-      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "教員向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1568,9 +1703,9 @@
       "slug": "slide-20261221-55eae0d0",
       "title": "【小・中学生向け】作った人とみんなの権利を守ろう！生成AIと「著作権・肖像権」",
       "target": "小中学生向け",
-      "category": "生成AI・ICT",
+      "category": "情報モラル",
       "created_date": "2026-12-21",
-      "description": "小中学生向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "小中学生向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "kids",
         "parents",
@@ -1584,11 +1719,12 @@
       "id": "slide-20261221-ee296e61",
       "slug": "slide-20261221-ee296e61",
       "title": "【祖父母世代向け】家族の声や顔をまねるAI詐欺から身を守るガイド",
-      "target": "祖父母世代向け",
-      "category": "防犯",
+      "target": "保護者・家族向け",
+      "category": "情報モラル",
       "created_date": "2026-12-21",
-      "description": "祖父母世代向け・防犯のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "保護者・家族向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
+        "parents",
         "teachers"
       ],
       "featured": false,
@@ -1600,9 +1736,9 @@
       "slug": "slide-20261221-737b50a0",
       "title": "【保護者向け】お家で気をつけたい「生成AIと著作権・肖像権」あんしんガイド",
       "target": "保護者向け",
-      "category": "生成AI・ICT",
+      "category": "情報モラル",
       "created_date": "2026-12-21",
-      "description": "保護者向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "保護者向け・情報モラルのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1695,9 +1831,9 @@
       "slug": "slide-20261221-9679e5a9",
       "title": "わが家の「デジタル・AIルール」づくりワークショップ（印刷ワークシート付き）",
       "target": "保護者向け",
-      "category": "家庭実践",
+      "category": "家庭学習・読書",
       "created_date": "2026-12-21",
-      "description": "保護者向け・家庭実践のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "保護者向け・家庭学習・読書のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1711,9 +1847,9 @@
       "slug": "slide-20261221-63050e27",
       "title": "何歳から何をさせる？発達段階別「AI・デジタルとの付き合い方」ロードマップ",
       "target": "保護者向け",
-      "category": "家庭実践",
+      "category": "家庭学習・読書",
       "created_date": "2026-12-21",
-      "description": "保護者向け・家庭実践のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "保護者向け・家庭学習・読書のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1727,9 +1863,9 @@
       "slug": "slide-20261221-c08f8a46",
       "title": "学校と家庭の「AI活用方針」Q&amp;A集（保護者会用）",
       "target": "保護者向け",
-      "category": "保護者会",
+      "category": "家庭学習・読書",
       "created_date": "2026-12-21",
-      "description": "保護者向け・保護者会のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "保護者向け・家庭学習・読書のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1737,21 +1873,6 @@
       "featured": false,
       "file": "slides/slide-20261221-c08f8a46.html",
       "local_path": "./slides/slide-20261221-c08f8a46.html"
-    },
-    {
-      "id": "slide-20261221-e010d655",
-      "slug": "slide-20261221-e010d655",
-      "title": "教育AIカンパニー｜AIスライド図書館（全31本ポータル）",
-      "target": "全学年",
-      "category": "スライド",
-      "created_date": "2026-12-21",
-      "description": "全学年・スライドのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
-      "audiences": [
-        "teachers"
-      ],
-      "featured": false,
-      "file": "slides/slide-20261221-e010d655.html",
-      "local_path": "./slides/slide-20261221-e010d655.html"
     },
     {
       "id": "slide-20261221-bafa72d4",
@@ -1773,10 +1894,10 @@
       "id": "slide-20261221-123868da",
       "slug": "slide-20261221-123868da",
       "title": "初心者でもAIの答えが劇的に変わる！「プロンプト（頼み方）実践ドリル」",
-      "target": "全学年",
-      "category": "校務",
+      "target": "教員向け",
+      "category": "生成AI・ICT",
       "created_date": "2026-12-21",
-      "description": "全学年・校務のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "教員向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "teachers"
       ],
@@ -1789,9 +1910,9 @@
       "slug": "slide-20261221-c46e433f",
       "title": "親子でAIと遊んで学ぶ：自由研究・読み聞かせ・休日アイデア集",
       "target": "保護者向け",
-      "category": "家庭実践",
+      "category": "家庭学習・読書",
       "created_date": "2026-12-21",
-      "description": "保護者向け・家庭実践のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "保護者向け・家庭学習・読書のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -1805,9 +1926,9 @@
       "slug": "slide-20261221-b7993929",
       "title": "保護者のための「AIデビュー講座」：家事・育児・家計がラクになる使い方",
       "target": "保護者向け",
-      "category": "AI活用",
+      "category": "生成AI・ICT",
       "created_date": "2026-12-21",
-      "description": "保護者向け・AI活用のHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "description": "保護者向け・生成AI・ICTのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
       "audiences": [
         "parents",
         "teachers"
@@ -2117,6 +2238,126 @@
   ],
   "theaters": [
     {
+      "id": "theater-c125f2f5",
+      "slug": "theater-c125f2f5",
+      "title": "大人の 教養・ビジネス語彙シアター（全150話・クイズ付き）",
+      "genre": "語彙力動画",
+      "grade": "大人向け",
+      "subject": "教養",
+      "episode_count": 150,
+      "episode_label": "全150話",
+      "created_date": "2026-12-25",
+      "description": "全150話のアニメーション＆クイズで楽しく学べる動画シアターです。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "theaters/theater-c125f2f5.html",
+      "local_path": "./theaters/theater-c125f2f5.html"
+    },
+    {
+      "id": "theater-95d7c2aa",
+      "slug": "theater-95d7c2aa",
+      "title": "こころのトリセツ・友だちづきあいシアター（全100話・クイズ付き）",
+      "genre": "こころのトリセツ動画",
+      "grade": "全学年",
+      "subject": "道徳",
+      "episode_count": 100,
+      "episode_label": "全100話",
+      "created_date": "2026-12-25",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "theaters/theater-95d7c2aa.html",
+      "local_path": "./theaters/theater-95d7c2aa.html"
+    },
+    {
+      "id": "theater-05418aa2",
+      "slug": "theater-05418aa2",
+      "title": "プログラミング的思考・なぞとき論理シアター（全100話・クイズ付き）",
+      "genre": "プログラミング思考動画",
+      "grade": "全学年",
+      "subject": "総合",
+      "episode_count": 100,
+      "episode_label": "全100話",
+      "created_date": "2026-12-25",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "theaters/theater-05418aa2.html",
+      "local_path": "./theaters/theater-05418aa2.html"
+    },
+    {
+      "id": "theater-5f95dd57",
+      "slug": "theater-5f95dd57",
+      "title": "世界の国々・国旗と文化シアター（全100話・クイズ付き）",
+      "genre": "世界の国々動画",
+      "grade": "全学年",
+      "subject": "社会",
+      "episode_count": 100,
+      "episode_label": "全100話",
+      "created_date": "2026-12-25",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "theaters/theater-5f95dd57.html",
+      "local_path": "./theaters/theater-5f95dd57.html"
+    },
+    {
+      "id": "theater-53c3539f",
+      "slug": "theater-53c3539f",
+      "title": "くらしと政治・お金・SDGsシアター（全100話・クイズ付き）",
+      "genre": "政治お金SDGs動画",
+      "grade": "小5-6",
+      "subject": "社会",
+      "episode_count": 100,
+      "episode_label": "全100話",
+      "created_date": "2026-12-25",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "theaters/theater-53c3539f.html",
+      "local_path": "./theaters/theater-53c3539f.html"
+    },
+    {
+      "id": "theater-3b72cc13",
+      "slug": "theater-3b72cc13",
+      "title": "いのちを守る！防災・交通安全クイズシアター（全100話・クイズ付き）",
+      "genre": "防災交通安全動画",
+      "grade": "全学年",
+      "subject": "学活",
+      "episode_count": 100,
+      "episode_label": "全100話",
+      "created_date": "2026-12-25",
+      "description": "全100話のアニメーション＆クイズで楽しく学べる動画シアターです。",
+      "audiences": [
+        "kids",
+        "parents",
+        "teachers"
+      ],
+      "featured": false,
+      "file": "theaters/theater-3b72cc13.html",
+      "local_path": "./theaters/theater-3b72cc13.html"
+    },
+    {
       "id": "theater-09ebc876",
       "slug": "theater-09ebc876",
       "title": "おんがく・リズムと楽器のひみつシアター（全100話・クイズ付き）",
@@ -2325,13 +2566,661 @@
   "videos": [],
   "newspaper": {
     "title": "せづくりてづくり新聞",
-    "issue_count": 36,
-    "latest_issue_number": 36,
-    "latest_date": "2026-12-22",
-    "latest_headline": "1〜100を7回で当てる！『はんぶん分け』情報マジック授業と、光って鳴る『ソプラノリコーダーゆびづかい＆ドレミ五線譜ラボ』",
+    "issue_count": 39,
+    "latest_issue_number": 39,
+    "latest_date": "2026-12-25",
+    "latest_headline": "「AI丸写し」を防ぐ体験×プロセス課題3分アレンジAI術と、12月23日公表『生成AIガイドライン改定素案』＆12月24日『中教審答申』",
     "local_path": "./newspaper/index.html"
   },
   "spot_diff": [
+    {
+      "id": "spot-20261225-dea3a9ee",
+      "title": "落ち葉拾いのまちがいさがし",
+      "theme": "落ち葉拾い",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-dea3a9ee_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-dea3a9ee_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-dea3a9ee_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-dea3a9ee_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-dea3a9ee_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-dea3a9ee_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-dea3a9ee_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-dea3a9ee_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-dea3a9ee_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-dea3a9ee_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-707e08ad",
+      "title": "避難訓練のまちがいさがし",
+      "theme": "避難訓練",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-707e08ad_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-707e08ad_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-707e08ad_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-707e08ad_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-707e08ad_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-707e08ad_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-707e08ad_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-707e08ad_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-707e08ad_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-707e08ad_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-ea167e42",
+      "title": "粘土あそびのまちがいさがし",
+      "theme": "粘土あそび",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-ea167e42_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-ea167e42_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-ea167e42_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-ea167e42_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-ea167e42_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-ea167e42_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-ea167e42_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-ea167e42_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-ea167e42_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-ea167e42_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-dc6ce0c2",
+      "title": "入学祝い会のまちがいさがし",
+      "theme": "入学祝い会",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-dc6ce0c2_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-dc6ce0c2_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-dc6ce0c2_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-dc6ce0c2_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-dc6ce0c2_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-dc6ce0c2_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-dc6ce0c2_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-dc6ce0c2_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-dc6ce0c2_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-dc6ce0c2_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-39c4f3aa",
+      "title": "読み聞かせのまちがいさがし",
+      "theme": "読み聞かせ",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-39c4f3aa_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-39c4f3aa_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-39c4f3aa_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-39c4f3aa_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-39c4f3aa_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-39c4f3aa_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-39c4f3aa_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-39c4f3aa_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-39c4f3aa_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-39c4f3aa_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-3996a82b",
+      "title": "豆まき会のまちがいさがし",
+      "theme": "豆まき会",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-3996a82b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-3996a82b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-3996a82b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-3996a82b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-3996a82b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-3996a82b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-3996a82b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-3996a82b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-3996a82b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-3996a82b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-0f99d6b4",
+      "title": "鉄棒チャレンジのまちがいさがし",
+      "theme": "鉄棒チャレンジ",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-0f99d6b4_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-0f99d6b4_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-0f99d6b4_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-0f99d6b4_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-0f99d6b4_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-0f99d6b4_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-0f99d6b4_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-0f99d6b4_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-0f99d6b4_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-0f99d6b4_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-85746143",
+      "title": "卒業祝い会のまちがいさがし",
+      "theme": "卒業祝い会",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-85746143_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-85746143_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-85746143_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-85746143_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-85746143_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-85746143_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-85746143_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-85746143_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-85746143_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-85746143_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-72d1a6b4",
+      "title": "書道タイムのまちがいさがし",
+      "theme": "書道タイム",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-72d1a6b4_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-72d1a6b4_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-72d1a6b4_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-72d1a6b4_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-72d1a6b4_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-72d1a6b4_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-72d1a6b4_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-72d1a6b4_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-72d1a6b4_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-72d1a6b4_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-a8f3ebc8",
+      "title": "花壇の植え替えのまちがいさがし",
+      "theme": "花壇の植え替え",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-a8f3ebc8_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-a8f3ebc8_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-a8f3ebc8_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-a8f3ebc8_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-a8f3ebc8_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-a8f3ebc8_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-a8f3ebc8_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-a8f3ebc8_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-a8f3ebc8_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-a8f3ebc8_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-bc569bb6",
+      "title": "英語タイムのまちがいさがし",
+      "theme": "英語タイム",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-bc569bb6_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-bc569bb6_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-bc569bb6_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-bc569bb6_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-bc569bb6_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-bc569bb6_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-bc569bb6_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-bc569bb6_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-bc569bb6_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-bc569bb6_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-0d71bc57",
+      "title": "ミニトマト収穫のまちがいさがし",
+      "theme": "ミニトマト収穫",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-0d71bc57_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-0d71bc57_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-0d71bc57_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-0d71bc57_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-0d71bc57_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-0d71bc57_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-0d71bc57_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-0d71bc57_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-0d71bc57_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-0d71bc57_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-9820786b",
+      "title": "ドッジボールのまちがいさがし",
+      "theme": "ドッジボール",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-9820786b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-9820786b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-9820786b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-9820786b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-9820786b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-9820786b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-9820786b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-9820786b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-9820786b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-9820786b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-373962b1",
+      "title": "たなばた飾りのまちがいさがし",
+      "theme": "たなばた飾り",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-373962b1_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-373962b1_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-373962b1_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-373962b1_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-373962b1_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-373962b1_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-373962b1_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-373962b1_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-373962b1_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-373962b1_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-cc7fbc71",
+      "title": "シャボン玉遊びのまちがいさがし",
+      "theme": "シャボン玉遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-cc7fbc71_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-cc7fbc71_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-cc7fbc71_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-cc7fbc71_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-cc7fbc71_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-cc7fbc71_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-cc7fbc71_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-cc7fbc71_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-cc7fbc71_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-cc7fbc71_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-15c13fd5",
+      "title": "サッカー遊びのまちがいさがし",
+      "theme": "サッカー遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-15c13fd5_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-15c13fd5_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-15c13fd5_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-15c13fd5_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-15c13fd5_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-15c13fd5_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-15c13fd5_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-15c13fd5_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-15c13fd5_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-15c13fd5_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-3231887f",
+      "title": "カルタ大会のまちがいさがし",
+      "theme": "カルタ大会",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-3231887f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-3231887f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-3231887f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-3231887f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-3231887f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-3231887f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-3231887f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-3231887f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-3231887f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-3231887f_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-acbebe7c",
+      "title": "かけっこ練習のまちがいさがし",
+      "theme": "かけっこ練習",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-acbebe7c_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-acbebe7c_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-acbebe7c_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-acbebe7c_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-acbebe7c_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-acbebe7c_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-acbebe7c_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-acbebe7c_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-acbebe7c_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-acbebe7c_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-bb6503eb",
+      "title": "おりがみ教室のまちがいさがし",
+      "theme": "おりがみ教室",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-bb6503eb_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-bb6503eb_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-bb6503eb_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-bb6503eb_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-bb6503eb_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-bb6503eb_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-bb6503eb_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-bb6503eb_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-bb6503eb_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-bb6503eb_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-574f35fd",
+      "title": "あさがお観察のまちがいさがし",
+      "theme": "あさがお観察",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-574f35fd_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-574f35fd_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-574f35fd_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-574f35fd_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-574f35fd_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-574f35fd_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-574f35fd_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-574f35fd_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-574f35fd_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-574f35fd_thumb.jpg"
+    },
+    {
+      "id": "spot-20261224-54c57f83",
+      "title": "虫とり観察のまちがいさがし",
+      "theme": "虫とり観察",
+      "date": "2026-12-24",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261224-54c57f83_easy.jpg",
+          "local_path": "./spot_diff/spot-20261224-54c57f83_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261224-54c57f83_medium.jpg",
+          "local_path": "./spot_diff/spot-20261224-54c57f83_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261224-54c57f83_hard.jpg",
+          "local_path": "./spot_diff/spot-20261224-54c57f83_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261224-54c57f83_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261224-54c57f83_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261224-54c57f83_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261224-54c57f83_thumb.jpg"
+    },
+    {
+      "id": "spot-20261224-2209fc42",
+      "title": "写生大会のまちがいさがし",
+      "theme": "写生大会",
+      "date": "2026-12-24",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261224-2209fc42_easy.jpg",
+          "local_path": "./spot_diff/spot-20261224-2209fc42_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261224-2209fc42_medium.jpg",
+          "local_path": "./spot_diff/spot-20261224-2209fc42_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261224-2209fc42_hard.jpg",
+          "local_path": "./spot_diff/spot-20261224-2209fc42_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261224-2209fc42_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261224-2209fc42_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261224-2209fc42_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261224-2209fc42_thumb.jpg"
+    },
+    {
+      "id": "spot-20261224-bd3ec9f6",
+      "title": "砂場遊びのまちがいさがし",
+      "theme": "砂場遊び",
+      "date": "2026-12-24",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261224-bd3ec9f6_easy.jpg",
+          "local_path": "./spot_diff/spot-20261224-bd3ec9f6_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261224-bd3ec9f6_medium.jpg",
+          "local_path": "./spot_diff/spot-20261224-bd3ec9f6_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261224-bd3ec9f6_hard.jpg",
+          "local_path": "./spot_diff/spot-20261224-bd3ec9f6_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261224-bd3ec9f6_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261224-bd3ec9f6_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261224-bd3ec9f6_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261224-bd3ec9f6_thumb.jpg"
+    },
+    {
+      "id": "spot-20261224-4f7dce83",
+      "title": "もちつき大会のまちがいさがし",
+      "theme": "もちつき大会",
+      "date": "2026-12-24",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261224-4f7dce83_easy.jpg",
+          "local_path": "./spot_diff/spot-20261224-4f7dce83_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261224-4f7dce83_medium.jpg",
+          "local_path": "./spot_diff/spot-20261224-4f7dce83_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261224-4f7dce83_hard.jpg",
+          "local_path": "./spot_diff/spot-20261224-4f7dce83_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261224-4f7dce83_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261224-4f7dce83_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261224-4f7dce83_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261224-4f7dce83_thumb.jpg"
+    },
+    {
+      "id": "spot-20261224-9431d264",
+      "title": "たこあげのまちがいさがし",
+      "theme": "たこあげ",
+      "date": "2026-12-24",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261224-9431d264_easy.jpg",
+          "local_path": "./spot_diff/spot-20261224-9431d264_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261224-9431d264_medium.jpg",
+          "local_path": "./spot_diff/spot-20261224-9431d264_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261224-9431d264_hard.jpg",
+          "local_path": "./spot_diff/spot-20261224-9431d264_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261224-9431d264_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261224-9431d264_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261224-9431d264_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261224-9431d264_thumb.jpg"
+    },
+    {
+      "id": "spot-20261224-d905a545",
+      "title": "おみせやさんごっこのまちがいさがし",
+      "theme": "おみせやさんごっこ",
+      "date": "2026-12-24",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261224-d905a545_easy.jpg",
+          "local_path": "./spot_diff/spot-20261224-d905a545_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261224-d905a545_medium.jpg",
+          "local_path": "./spot_diff/spot-20261224-d905a545_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261224-d905a545_hard.jpg",
+          "local_path": "./spot_diff/spot-20261224-d905a545_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261224-d905a545_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261224-d905a545_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261224-d905a545_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261224-d905a545_thumb.jpg"
+    },
+    {
+      "id": "spot-20261224-b35de46a",
+      "title": "いもほりのまちがいさがし",
+      "theme": "いもほり",
+      "date": "2026-12-24",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261224-b35de46a_easy.jpg",
+          "local_path": "./spot_diff/spot-20261224-b35de46a_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261224-b35de46a_medium.jpg",
+          "local_path": "./spot_diff/spot-20261224-b35de46a_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261224-b35de46a_hard.jpg",
+          "local_path": "./spot_diff/spot-20261224-b35de46a_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261224-b35de46a_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261224-b35de46a_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261224-b35de46a_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261224-b35de46a_thumb.jpg"
+    },
     {
       "id": "spot-20261220-601bff25",
       "title": "作品展のまちがいさがし",
@@ -3125,204 +4014,5 @@
       "thumb_local_path": "./spot_diff/spot-20261117-e78075c2_thumb.jpg"
     }
   ],
-  "manga": [
-    {
-      "id": "manga-916-64ef3f05",
-      "title": "scene1 start 9x16",
-      "date": "google_flow_9x16",
-      "file": "manga/manga-916-64ef3f05.jpg",
-      "local_path": "./manga/manga-916-64ef3f05.jpg",
-      "thumb_file": "manga/manga-916-64ef3f05_thumb.jpg",
-      "thumb_local_path": "./manga/manga-916-64ef3f05_thumb.jpg"
-    },
-    {
-      "id": "manga-916-b7e623c8",
-      "title": "scene2 start 9x16",
-      "date": "google_flow_9x16",
-      "file": "manga/manga-916-b7e623c8.jpg",
-      "local_path": "./manga/manga-916-b7e623c8.jpg",
-      "thumb_file": "manga/manga-916-b7e623c8_thumb.jpg",
-      "thumb_local_path": "./manga/manga-916-b7e623c8_thumb.jpg"
-    },
-    {
-      "id": "manga-916-2921c2f5",
-      "title": "scene3 start 9x16",
-      "date": "google_flow_9x16",
-      "file": "manga/manga-916-2921c2f5.jpg",
-      "local_path": "./manga/manga-916-2921c2f5.jpg",
-      "thumb_file": "manga/manga-916-2921c2f5_thumb.jpg",
-      "thumb_local_path": "./manga/manga-916-2921c2f5_thumb.jpg"
-    },
-    {
-      "id": "manga-916-f0ef45ff",
-      "title": "scene4 start 9x16",
-      "date": "google_flow_9x16",
-      "file": "manga/manga-916-f0ef45ff.jpg",
-      "local_path": "./manga/manga-916-f0ef45ff.jpg",
-      "thumb_file": "manga/manga-916-f0ef45ff_thumb.jpg",
-      "thumb_local_path": "./manga/manga-916-f0ef45ff_thumb.jpg"
-    },
-    {
-      "id": "manga-20261220-5e73559c",
-      "title": "せづラジ4コマ漫画14 静かな図書室",
-      "date": "2026-12-20",
-      "file": "manga/manga-20261220-5e73559c.jpg",
-      "local_path": "./manga/manga-20261220-5e73559c.jpg",
-      "thumb_file": "manga/manga-20261220-5e73559c_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261220-5e73559c_thumb.jpg"
-    },
-    {
-      "id": "manga-20261219-973ae76b",
-      "title": "せづラジ4コマ漫画13 必殺ドッジボール",
-      "date": "2026-12-19",
-      "file": "manga/manga-20261219-973ae76b.jpg",
-      "local_path": "./manga/manga-20261219-973ae76b.jpg",
-      "thumb_file": "manga/manga-20261219-973ae76b_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261219-973ae76b_thumb.jpg"
-    },
-    {
-      "id": "manga-20261216-0dd780fb",
-      "title": "せづラジ4コマ漫画12 究極のカレーレポ",
-      "date": "2026-12-16",
-      "file": "manga/manga-20261216-0dd780fb.jpg",
-      "local_path": "./manga/manga-20261216-0dd780fb.jpg",
-      "thumb_file": "manga/manga-20261216-0dd780fb_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261216-0dd780fb_thumb.jpg"
-    },
-    {
-      "id": "manga-20261214-2ea6ae17",
-      "title": "せづラジ4コマ漫画11 奇跡のこうかおん",
-      "date": "2026-12-14",
-      "file": "manga/manga-20261214-2ea6ae17.jpg",
-      "local_path": "./manga/manga-20261214-2ea6ae17.jpg",
-      "thumb_file": "manga/manga-20261214-2ea6ae17_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261214-2ea6ae17_thumb.jpg"
-    },
-    {
-      "id": "manga-20261213-8ba52f2e",
-      "title": "せづラジ4コマ漫画10 必殺おえかきクイズ",
-      "date": "2026-12-13",
-      "file": "manga/manga-20261213-8ba52f2e.jpg",
-      "local_path": "./manga/manga-20261213-8ba52f2e.jpg",
-      "thumb_file": "manga/manga-20261213-8ba52f2e_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261213-8ba52f2e_thumb.jpg"
-    },
-    {
-      "id": "manga-20261212-692ead37",
-      "title": "せづラジ4コマ漫画9 最強の早口ことば",
-      "date": "2026-12-12",
-      "file": "manga/manga-20261212-692ead37.jpg",
-      "local_path": "./manga/manga-20261212-692ead37.jpg",
-      "thumb_file": "manga/manga-20261212-692ead37_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261212-692ead37_thumb.jpg"
-    },
-    {
-      "id": "manga-20261209-ba38ee42",
-      "title": "せづラジ4コマ漫画8 伝説のオンエア",
-      "date": "2026-12-09",
-      "file": "manga/manga-20261209-ba38ee42.jpg",
-      "local_path": "./manga/manga-20261209-ba38ee42.jpg",
-      "thumb_file": "manga/manga-20261209-ba38ee42_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261209-ba38ee42_thumb.jpg"
-    },
-    {
-      "id": "manga-20261123-4fa763c8",
-      "title": "まきとくん4コマ漫画7 どくしょのじかん",
-      "date": "2026-11-23",
-      "file": "manga/manga-20261123-4fa763c8.jpg",
-      "local_path": "./manga/manga-20261123-4fa763c8.jpg",
-      "thumb_file": "manga/manga-20261123-4fa763c8_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261123-4fa763c8_thumb.jpg"
-    },
-    {
-      "id": "manga-20261123-4fe0681a",
-      "title": "まきとくん勉強の大切さ漫画 1ページ目",
-      "date": "2026-11-23",
-      "file": "manga/manga-20261123-4fe0681a.jpg",
-      "local_path": "./manga/manga-20261123-4fe0681a.jpg",
-      "thumb_file": "manga/manga-20261123-4fe0681a_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261123-4fe0681a_thumb.jpg"
-    },
-    {
-      "id": "manga-20261123-d5166cae",
-      "title": "まきとくん勉強の大切さ漫画 2ページ目",
-      "date": "2026-11-23",
-      "file": "manga/manga-20261123-d5166cae.jpg",
-      "local_path": "./manga/manga-20261123-d5166cae.jpg",
-      "thumb_file": "manga/manga-20261123-d5166cae_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261123-d5166cae_thumb.jpg"
-    },
-    {
-      "id": "manga-20261123-b4ab0cfc",
-      "title": "まきとくん勉強の大切さ漫画 3ページ目",
-      "date": "2026-11-23",
-      "file": "manga/manga-20261123-b4ab0cfc.jpg",
-      "local_path": "./manga/manga-20261123-b4ab0cfc.jpg",
-      "thumb_file": "manga/manga-20261123-b4ab0cfc_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261123-b4ab0cfc_thumb.jpg"
-    },
-    {
-      "id": "manga-20261123-2a7b7baa",
-      "title": "まきとくん勉強の大切さ漫画 全3ページ一覧",
-      "date": "2026-11-23",
-      "file": "manga/manga-20261123-2a7b7baa.jpg",
-      "local_path": "./manga/manga-20261123-2a7b7baa.jpg",
-      "thumb_file": "manga/manga-20261123-2a7b7baa_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261123-2a7b7baa_thumb.jpg"
-    },
-    {
-      "id": "manga-20261122-bef02c02",
-      "title": "まきとくん4コマ漫画6 とびばこチャレンジ",
-      "date": "2026-11-22",
-      "file": "manga/manga-20261122-bef02c02.jpg",
-      "local_path": "./manga/manga-20261122-bef02c02.jpg",
-      "thumb_file": "manga/manga-20261122-bef02c02_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261122-bef02c02_thumb.jpg"
-    },
-    {
-      "id": "manga-20261120-f07c03ef",
-      "title": "まきとくん4コマ漫画4 めがねどこ",
-      "date": "2026-11-20",
-      "file": "manga/manga-20261120-f07c03ef.jpg",
-      "local_path": "./manga/manga-20261120-f07c03ef.jpg",
-      "thumb_file": "manga/manga-20261120-f07c03ef_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261120-f07c03ef_thumb.jpg"
-    },
-    {
-      "id": "manga-20261120-f01c3570",
-      "title": "まきとくん4コマ漫画5 おかわりジャンケン",
-      "date": "2026-11-20",
-      "file": "manga/manga-20261120-f01c3570.jpg",
-      "local_path": "./manga/manga-20261120-f01c3570.jpg",
-      "thumb_file": "manga/manga-20261120-f01c3570_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261120-f01c3570_thumb.jpg"
-    },
-    {
-      "id": "manga-20261118-80bf6b94",
-      "title": "まきとくん4コマ漫画2 まほうのお花",
-      "date": "2026-11-18",
-      "file": "manga/manga-20261118-80bf6b94.jpg",
-      "local_path": "./manga/manga-20261118-80bf6b94.jpg",
-      "thumb_file": "manga/manga-20261118-80bf6b94_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261118-80bf6b94_thumb.jpg"
-    },
-    {
-      "id": "manga-20261118-d47ef713",
-      "title": "まきとくん4コマ漫画3 にがおえタイム",
-      "date": "2026-11-18",
-      "file": "manga/manga-20261118-d47ef713.jpg",
-      "local_path": "./manga/manga-20261118-d47ef713.jpg",
-      "thumb_file": "manga/manga-20261118-d47ef713_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261118-d47ef713_thumb.jpg"
-    },
-    {
-      "id": "manga-20261117-1413fd2a",
-      "title": "まきとくん4コマ漫画",
-      "date": "2026-11-17",
-      "file": "manga/manga-20261117-1413fd2a.jpg",
-      "local_path": "./manga/manga-20261117-1413fd2a.jpg",
-      "thumb_file": "manga/manga-20261117-1413fd2a_thumb.jpg",
-      "thumb_local_path": "./manga/manga-20261117-1413fd2a_thumb.jpg"
-    }
-  ]
+  "manga": []
 }

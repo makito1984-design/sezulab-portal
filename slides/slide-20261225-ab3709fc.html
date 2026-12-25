@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【教員向け】生成AI×「学級経営・行事運営・保護者対応」実践ガイド</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム（ウォームグリーン × アンバー × クリーム基調）
+       ========================================================================== */
+    :root {
+      --color-primary: #15803D;
+      --color-primary-deep: #14532D;
+      --color-primary-mid: #166534;
+      --color-primary-soft: #F0FDF4;
+      --color-primary-tint: #DCFCE7;
+      --color-accent: #D97706;
+      --color-accent-light: #F59E0B;
+      --color-accent-soft: #FFFBEB;
+      --color-accent-tint: #FEF3C7;
+      --color-danger: #DC2626;
+      --color-danger-soft: #FEF2F2;
+      --color-cream: #FDFBF7;
+      --color-surface: #FFFFFF;
+      --color-text: #1F2937;
+      --color-text-sub: #4B5563;
+      --color-border: #D9E4DA;
+      --color-border-warm: #EBDDC8;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #0F1F16;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #1C3B28 0%, #0D1A12 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-cream);
+      padding: 24px 44px 18px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    /* ヘッダー・フッター */
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-bottom: 9px;
+      border-bottom: 2px solid var(--color-border-warm);
+      flex-shrink: 0;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: var(--color-primary-tint);
+      color: var(--color-primary-deep);
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .section-pill.amber { background: var(--color-accent-tint); color: #92400E; }
+    .section-pill.red { background: var(--color-danger-soft); color: #991B1B; }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 13px;
+      border-radius: 999px;
+      background: var(--color-accent-soft);
+      border: 1.5px solid #F59E0B;
+      color: #92400E;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .status-badge.green {
+      background: var(--color-primary-soft);
+      border-color: #4ADE80;
+      color: var(--color-primary-deep);
+    }
+
+    .status-badge.red {
+      background: var(--color-danger-soft);
+      border-color: #FCA5A5;
+      color: #991B1B;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.26;
+      font-weight: 800;
+      color: var(--color-primary-deep);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+      padding: 6px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border-warm);
+      padding-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 700;
+      color: var(--color-primary-deep);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* カード・レイアウトグリッド */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 14px;
+      padding: 12px 16px;
+      box-shadow: 0 4px 14px rgba(20, 83, 45, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--color-primary-deep);
+      line-height: 1.32;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; align-items: stretch; }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13.2px;
+      line-height: 1.44;
+    }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .b-green { background: var(--color-primary-tint); color: var(--color-primary-deep); }
+    .b-amber { background: var(--color-accent-tint); color: #92400E; }
+    .b-red { background: var(--color-danger-soft); color: #991B1B; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, #F0FDF4 0%, #FFFBEB 100%);
+      border: 2px solid var(--color-primary);
+      border-radius: 12px;
+      padding: 8px 15px;
+      font-size: 13.6px;
+      font-weight: 700;
+      color: var(--color-primary-deep);
+      line-height: 1.42;
+      flex-shrink: 0;
+    }
+
+    .key-banner.deep {
+      background: linear-gradient(90deg, #14532D 0%, #15803D 62%, #B45309 100%);
+      border-color: transparent;
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      padding: 4px 11px;
+      border-radius: 8px;
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .banner-badge.amber { background: var(--color-accent); }
+    .key-banner.deep .banner-badge { background: #FDE68A; color: #1F2937; }
+
+    /* ==========================================================================
+       コピペ用プロンプト枠＆コピーボタン
+       ========================================================================== */
+    .prompt-box {
+      position: relative;
+      background: #1A2B22;
+      color: #F8FAFC;
+      border: 1.5px solid #2D4A3A;
+      border-left: 5px solid #F59E0B;
+      border-radius: 11px;
+      padding: 9px 12px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: auto;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .prompt-box:hover {
+      border-color: #4ADE80;
+      box-shadow: 0 6px 18px rgba(21, 128, 61, 0.22);
+    }
+
+    .prompt-box.copied {
+      border-color: #FBBF24;
+      border-left-color: #4ADE80;
+    }
+
+    .prompt-box-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 5px;
+    }
+
+    .prompt-label {
+      font-size: 11.8px;
+      font-weight: 800;
+      color: #FDE68A;
+      letter-spacing: 0.02em;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: var(--color-primary);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 12px;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .copy-btn:hover { background: #22C55E; color: #052E16; }
+    .copy-btn.copied {
+      background: #FBBF24;
+      color: #1F2937;
+      border-color: #FEF08A;
+    }
+
+    .prompt-text {
+      margin: 0;
+      font-family: var(--font-base);
+      font-size: 12.2px;
+      line-height: 1.48;
+      color: #F8FAFC;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    /* コピー完了トースト */
+    .copy-toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-18px);
+      z-index: 200;
+      background: var(--color-primary-deep);
+      color: #FFFFFF;
+      border: 2px solid #FBBF24;
+      border-radius: 999px;
+      padding: 9px 22px;
+      font-size: 14px;
+      font-weight: 800;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* 表紙スライド */
+    .slide-cover {
+      background: linear-gradient(135deg, #14532D 0%, #15803D 56%, #B45309 100%);
+      color: #FFFFFF;
+      padding: 34px 48px 20px;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.26);
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .slide-cover .page-number {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.34);
+    }
+
+    /* 匿名化比較テーブル */
+    .comparison-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 12.6px;
+    }
+
+    .comparison-table th {
+      background: var(--color-primary-deep);
+      color: #FFFFFF;
+      padding: 7px 11px;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .comparison-table td {
+      padding: 7px 11px;
+      border-top: 1px solid var(--color-border);
+      line-height: 1.42;
+      vertical-align: top;
+    }
+
+    /* Before/Afterミニ帯 */
+    .ba-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .ba-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border-warm);
+      border-radius: 11px;
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.3px;
+      line-height: 1.4;
+    }
+
+    .ba-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+    }
+
+    .ba-tag {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .ba-tag.before { background: #FEE2E2; color: #991B1B; }
+    .ba-tag.after { background: #DCFCE7; color: #14532D; }
+
+    /* 学級活動チップ */
+    .scene-chip-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .scene-chip {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border-warm);
+      border-left: 4px solid var(--color-accent);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 12.4px;
+      line-height: 1.38;
+    }
+
+    /* 操作バー・メモドロワー・一覧モーダル */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(15, 31, 22, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.13);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.25); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-primary); }
+    .ctrl-btn.active-toggle { background: var(--color-accent-light); color: #1F2937; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 68px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(860px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(15, 31, 22, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: #FDE68A; margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E5E7EB; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(11, 23, 16, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; transition: transform 0.15s ease; }
+    .overview-item:hover, .overview-item:focus { outline: none; transform: translateY(-2px); border-color: #22C55E; }
+    .overview-item.current { border-color: var(--color-accent-light); background: var(--color-accent-soft); }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-primary); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-primary-deep); }
+
+    /* ==========================================================================
+       印刷・PDF配布対応（16:9 1スライド1ページ）
+       ========================================================================== */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide { display: flex !important; position: relative !important; inset: auto !important; width: 1280px !important; height: 720px !important; border-radius: 0 !important; box-shadow: none !important; page-break-after: always; break-after: page; }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .copy-btn, .reset-btn, .copy-toast, .no-print { display: none !important; }
+      input::placeholder, textarea::placeholder { color: transparent !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="copy-toast" id="copyToast" role="status" aria-live="polite">✅ プロンプトをコピーしました！</div>
+
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：生成AI×「学級経営・行事運営・保護者対応」実践ガイド" data-notes="本日はお集まりいただきありがとうございます。このスライドでは、生成AIを単なる『文章の代筆ツール』にとどめず、行事企画・安全点検・保護者対応・学級経営の『頼れる壁打ち相手』として安全に活かす方法を紹介します。実践スライドにはワンクリックで使えるコピペ用プロンプトを6本収録していますので、明日の放課後からすぐにお試しください。">
+        <div style="display: grid; grid-template-columns: 1.15fr 1.05fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.34); font-size: 13.5px; font-weight: 800; margin-bottom: 16px;">
+              🌿 【教員向け】校務時短の一歩先へ・思考のパートナー活用術
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 35px; line-height: 1.28; font-weight: 900;">
+              【教員向け】生成AI×<br>
+              <span style="color: #FDE68A;">「学級経営・行事運営・保護者対応」</span><br>
+              実践ガイド
+            </h1>
+            <p style="margin: 0 0 18px; font-size: 16px; line-height: 1.56; color: rgba(255,255,255,0.93); font-weight: 600;">
+              文章の代筆だけじゃない！行事企画・安全点検・保護者対応の「頼れる壁打ち相手」活用術
+            </p>
+            <div style="background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 11px 15px; font-size: 13.2px; line-height: 1.62;">
+              <div>📋 <strong>即実践プロンプト6本収録</strong>：「📋 コピーする」ボタンでそのまま使えます</div>
+              <div>🛡️ <strong>文科省ガイドラインVer.2.0整合</strong>：匿名化・抽象化＆人間中心の原則を徹底</div>
+            </div>
+          </div>
+
+          <div style="background: #FDFBF7; color: var(--color-text); border-radius: 20px; padding: 17px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.28); display: flex; flex-direction: column; gap: 7.5px;">
+            <div style="font-size: 15px; font-weight: 800; color: var(--color-primary-deep); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border-warm);">
+              📖 本日のガイド構成（全8枚）
+            </div>
+            <div style="background: #F0FDF4; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #14532D;">01. 発想転換</strong>：「作業代行」から「思考の壁打ち相手」へ
+            </div>
+            <div style="background: #FEF2F2; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #991B1B;">02. 絶対ルール</strong>：壁打ち前の「匿名化＆抽象化」チェック
+            </div>
+            <div style="background: #FFFBEB; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #92400E;">03. 実践① 行事運営・安全管理</strong>（進行表・雨天案・ヒヤリハット）
+            </div>
+            <div style="background: #F0FDF4; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #15803D;">04. 実践② 保護者連絡の推敲</strong>（トゲ抜き＆クッション言葉）
+            </div>
+            <div style="background: #FFFBEB; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #B45309;">05. 実践③ 学級経営・学級活動</strong>（朝の会・雨レク・係・話合い）
+            </div>
+            <div style="background: #F0FDF4; border-radius: 9px; padding: 7.5px 12px; font-size: 12.8px;">
+              <strong style="color: #14532D;">06〜07. 先生の人間味領域 ＆ 明日からの「3分壁打ち」習慣</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 教員向け「生成AI×学級経営・行事運営・保護者対応」実践ガイド</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：「作業代行」から「思考の壁打ち相手」へ -->
+      <section class="slide" data-title="01：「作業代行」から「思考の壁打ち相手」へ" data-notes="生成AIというと『おたよりを代わりに書いてもらう』という作業代行をイメージしがちです。もちろん時短になりますが、学級経営や行事運営で真価を発揮するのは『思考の壁打ち相手』としての使い方です。SVGの図のようにAIと往復対話をすることで、①自分だけでは思いつかない多角的な視点、②ヒヤリハットなどの見落とし防止、③焦りや疲れを落ち着かせるクールダウンの3つの効果が得られます。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">01 ｜ 校務時短の一歩先へ：AIとの新しい付き合い方</span>
+            <span class="status-badge">💬 いつでも相談できる「仮想の副担任」</span>
+          </div>
+          <h2 class="slide-title">「作業代行」から「思考の壁打ち相手」へ発想を広げる</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- インラインSVG図解：作業代行 vs 思考の壁打ち相手 -->
+          <div class="card" style="padding: 10px 16px; border-color: var(--color-border-warm);">
+            <svg viewBox="0 0 1160 198" width="100%" height="184" role="img" aria-label="作業代行から思考の壁打ち相手への進化図解">
+              <!-- 左：作業代行（従来） -->
+              <rect x="8" y="10" width="430" height="178" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" />
+              <rect x="24" y="22" width="150" height="26" rx="13" fill="#E2E8F0" />
+              <text x="99" y="40" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">これまで：作業代行</text>
+              <text x="190" y="40" font-size="13" font-weight="700" fill="#64748B">（一方向の指示・文章代筆）</text>
+
+              <rect x="30" y="68" width="110" height="62" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
+              <text x="85" y="96" text-anchor="middle" font-size="15" font-weight="800" fill="#1E293B">👩‍🏫 先生</text>
+              <text x="85" y="117" text-anchor="middle" font-size="11.5" fill="#475569">原案を依頼</text>
+
+              <line x1="146" y1="99" x2="206" y2="99" stroke="#64748B" stroke-width="3" />
+              <polygon points="206,92 220,99 206,106" fill="#64748B" />
+
+              <rect x="224" y="68" width="84" height="62" rx="10" fill="#E2E8F0" stroke="#64748B" stroke-width="2" />
+              <text x="266" y="104" text-anchor="middle" font-size="15" font-weight="800" fill="#1E293B">🤖 AI</text>
+
+              <line x1="312" y1="99" x2="344" y2="99" stroke="#64748B" stroke-width="3" />
+              <polygon points="344,92 358,99 344,106" fill="#64748B" />
+
+              <rect x="362" y="68" width="60" height="62" rx="10" fill="#FFFFFF" stroke="#94A3B8" stroke-width="2" />
+              <text x="392" y="96" text-anchor="middle" font-size="13" font-weight="800" fill="#334155">📄</text>
+              <text x="392" y="115" text-anchor="middle" font-size="11" font-weight="700" fill="#475569">文章</text>
+
+              <text x="223" y="165" text-anchor="middle" font-size="12.5" font-weight="700" fill="#475569">「書く時間」は減るが、迷いや不安は一人きり</text>
+
+              <!-- 中央シフト矢印 -->
+              <polygon points="452,85 492,85 492,69 522,99 492,129 492,113 452,113" fill="#D97706" />
+              <text x="482" y="55" text-anchor="middle" font-size="13" font-weight="900" fill="#B45309">一歩先へ！</text>
+
+              <!-- 右：思考の壁打ち相手（本ガイド） -->
+              <rect x="536" y="10" width="616" height="178" rx="14" fill="#F0FDF4" stroke="#15803D" stroke-width="2.5" />
+              <rect x="554" y="22" width="212" height="26" rx="13" fill="#15803D" />
+              <text x="660" y="40" text-anchor="middle" font-size="13" font-weight="800" fill="#FFFFFF">これから：思考の壁打ち相手</text>
+              <text x="780" y="40" font-size="13" font-weight="800" fill="#14532D">（往復対話で判断の質を高める）</text>
+
+              <rect x="560" y="66" width="132" height="84" rx="12" fill="#FFFFFF" stroke="#15803D" stroke-width="2.5" />
+              <text x="626" y="96" text-anchor="middle" font-size="16" font-weight="900" fill="#14532D">👩‍🏫 先生</text>
+              <text x="626" y="117" text-anchor="middle" font-size="11.5" font-weight="700" fill="#374151">迷い・原案を</text>
+              <text x="626" y="134" text-anchor="middle" font-size="11.5" font-weight="700" fill="#374151">匿名で相談</text>
+
+              <!-- 往復矢印 -->
+              <path d="M 702 88 Q 765 62 824 88" fill="none" stroke="#15803D" stroke-width="3" />
+              <polygon points="821,81 834,90 818,95" fill="#15803D" />
+              <text x="765" y="72" text-anchor="middle" font-size="11.5" font-weight="800" fill="#14532D">相談・逆質問</text>
+
+              <path d="M 828 128 Q 765 154 706 128" fill="none" stroke="#D97706" stroke-width="3" />
+              <polygon points="710,135 696,126 713,121" fill="#D97706" />
+              <text x="765" y="154" text-anchor="middle" font-size="11.5" font-weight="800" fill="#B45309">別視点・穴の指摘</text>
+
+              <rect x="838" y="66" width="110" height="84" rx="12" fill="#14532D" />
+              <text x="893" y="100" text-anchor="middle" font-size="16" font-weight="900" fill="#FFFFFF">🤖 AI</text>
+              <text x="893" y="122" text-anchor="middle" font-size="11.5" font-weight="700" fill="#FDE68A">壁打ち相手</text>
+              <text x="893" y="138" text-anchor="middle" font-size="11" fill="#DCFCE7">客観視を支援</text>
+
+              <line x1="954" y1="108" x2="982" y2="108" stroke="#15803D" stroke-width="3" />
+              <polygon points="982,101 996,108 982,115" fill="#15803D" />
+
+              <rect x="1000" y="62" width="136" height="92" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
+              <text x="1068" y="88" text-anchor="middle" font-size="13.5" font-weight="900" fill="#92400E">✨ 質の向上</text>
+              <text x="1068" y="109" text-anchor="middle" font-size="11.5" font-weight="700" fill="#374151">・安全な行事</text>
+              <text x="1068" y="126" text-anchor="middle" font-size="11.5" font-weight="700" fill="#374151">・誠実な連絡</text>
+              <text x="1068" y="143" text-anchor="middle" font-size="11.5" font-weight="700" fill="#374151">・ゆとりある経営</text>
+            </svg>
+          </div>
+
+          <!-- 3つの壁打ちメリット -->
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">MERIT 1 ｜ 視野が広がる</div>
+              <h3 class="card-title">🔭 多角的な視点出し</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text-sub);">
+                「保護者の立場ならどう受け取る？」「参加しづらい子の視点では？」と尋ねることで、<strong>自分の思い込みに気づけます</strong>。
+              </p>
+            </div>
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-accent);">MERIT 2 ｜ 事故と抜けを防ぐ</div>
+              <h3 class="card-title" style="color: #92400E;">🛡️ 見落とし・リスク防止</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text-sub);">
+                行事計画や案内文を読ませて「抜けていそうな安全対策は？」と聞けば、<strong>ヒヤリハットや雨天準備の穴</strong>を事前に潰せます。
+              </p>
+            </div>
+            <div class="card" style="border-top: 5px solid #0D9488;">
+              <div style="font-size: 12px; font-weight: 800; color: #0F766E;">MERIT 3 ｜ 心の余白を守る</div>
+              <h3 class="card-title" style="color: #0F766E;">☕ 感情のクールダウン</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text-sub);">
+                忙しい放課後に厳しい連絡へ返信する前、一度AIと推敲することで<strong>焦りやトゲを落とし、冷静な言葉</strong>を取り戻せます。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">ポイント</span>
+            <span>壁打ちの主役はあくまで先生！AIから返ってきた3つの案を見て<strong>「これだ！」と選ぶ過程そのものが、先生の判断力を支えます。</strong></span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 「作業代行」から「思考の壁打ち相手」へ</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：絶対ルール：壁打ち前の「匿名化＆抽象化」チェック -->
+      <section class="slide" data-title="02：絶対ルール｜壁打ち前の「匿名化＆抽象化」チェック" data-notes="壁打ち相手として使うときほど、『具体的な相談』をしたくなるため、個人情報やトラブル詳細をうっかり入力するリスクが高まります。ここが最大の注意点です。実名やクラス番号、日時・場所を特定できる詳しいトラブル経緯は絶対に入れず、『学年＋一般的な状況』へ抽象化してから入力しましょう。下のBefore/After表のように変換すれば、安全を100%守りながら質の高い助言が引き出せます。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill red">02 ｜ 絶対ルール（情報セキュリティ・個人情報保護）</span>
+            <span class="status-badge red">🔒 送信ボタンを押す前の必須チェック！</span>
+          </div>
+          <h2 class="slide-title">壁打ち前の絶対ルール：「匿名化＆抽象化」チェック</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <div class="grid-2">
+            <div class="card" style="border: 2px solid var(--color-danger); background: linear-gradient(180deg, #FEF2F2 0%, #FFFFFF 36%);">
+              <div style="font-size: 13.5px; font-weight: 800; color: #991B1B;">❌ 相談であっても絶対に入れない情報</div>
+              <ul class="clean-list">
+                <li><span class="bullet b-red">×</span><div>児童生徒・保護者の<strong>実名、出席番号、学級特定情報（〇年〇組）</strong></div></li>
+                <li><span class="bullet b-red">×</span><div><strong>具体的トラブルの詳細</strong>（正確な日時・場所・固有名詞・関係者の構成）</div></li>
+                <li><span class="bullet b-red">×</span><div>家庭環境、医療・診断名、成績、相談メールの<strong>原文そのままのコピペ</strong></div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border: 2px solid var(--color-primary); background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 36%);">
+              <div style="font-size: 13.5px; font-weight: 800; color: var(--color-primary-deep);">⭕ 安全に壁打ちする3つの合言葉</div>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">1</span><div><strong>環境確認</strong>：自治体認可の教育用AI、または<strong>「学習利用オフ」設定</strong>を使う。</div></li>
+                <li><span class="bullet b-green">2</span><div><strong>一般化変換</strong>：個人・場面を<strong>「小学校高学年」「休み時間の意見対立」</strong>へ抽象化。</div></li>
+                <li><span class="bullet b-green">3</span><div><strong>人間が確認</strong>：AIの助言をそのまま使わず、実情に合わせて先生自身の言葉に直す。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Before / After 変換表（実名不使用・記号例示） -->
+          <table class="comparison-table">
+            <thead>
+              <tr>
+                <th style="width: 16%;">相談シーン</th>
+                <th style="width: 40%; background: #991B1B;">❌ Before：危険な入力（特定情報あり）</th>
+                <th style="width: 44%; background: #15803D;">⭕ After：安全な入力（匿名化＆抽象化）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>保護者対応の<br>壁打ち</strong></td>
+                <td style="color: #7F1D1D;">「［学級名］の［児童の実名］と［相手児童の実名］が昨日の下校時に［具体場所］で揉めた件で、保護者から届いたメール原文：『……』への返信案を」</td>
+                <td style="color: #14532D;"><strong>「小学校中学年で、下校中の言い合いについて心配された保護者へ、事実確認中であることと今後の見守りを丁寧に伝える返信構成を3案ください」</strong></td>
+              </tr>
+              <tr>
+                <td><strong>行事の<br>安全点検</strong></td>
+                <td style="color: #7F1D1D;">「［学校名］の遠足。アレルギーがある［児童の実名］（卵・乳）や体調が不安な［児童の実名］への当日の個別対応マニュアルを作って」</td>
+                <td style="color: #14532D;"><strong>「小学生約90名の校外学習で、食物アレルギー対応や体調不良時の一般的な引率分担・ヒヤリハット確認表を作ってください」</strong></td>
+              </tr>
+              <tr>
+                <td><strong>学級経営の<br>相談</strong></td>
+                <td style="color: #7F1D1D;">「［児童の実名］はいつも話合いで反発し、［児童の実名］は泣いてしまう。どう指導すればいい？」</td>
+                <td style="color: #14532D;"><strong>「小学校高学年の学級会で、意見が強く対立したときに全員が安心して発言できる司会進行の工夫とルール案を5つ教えてください」</strong></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner">
+            <span class="banner-badge amber">見分け基準</span>
+            <span>「その入力文が<strong>もし職員室の廊下に落ちても、どの学校の誰の事か絶対に分からないか？</strong>」を送信前の最終テストにしましょう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 壁打ち前の「匿名化＆抽象化」チェック</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：実践① 行事運営・安全管理 -->
+      <section class="slide" data-title="03：実践① 行事運営・安全管理（進行表・雨天案・安全点検）" data-notes="ここからは即戦力の実践編です。まずは『行事運営・安全管理』。運動会・遠足・学芸会などの大きな行事では、進行表づくりや雨天代替案、さらに『ヒヤリハット安全点検』に膨大なエネルギーがかかります。下の2つのプロンプトを『📋 コピーする』ボタンでコピーし、【　】内を自校の規模や行事名に書き換えるだけで、見落としの少ない進行表と安全チェックリストのたたき台が3分で整います。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill amber">03 ｜ 実践①【行事運営・安全管理】運動会・遠足・学芸会</span>
+            <span class="status-badge green">📋 そのまま使えるプロンプト2本つき</span>
+          </div>
+          <h2 class="slide-title">進行表・雨天代替案・ヒヤリハット安全点検を抜け漏れなく準備</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <!-- プロンプト1-A -->
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <h3 class="card-title">🗓️ プロンプト①-A：行事進行表＆雨天代替案たたき台</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.44; color: var(--color-text-sub);">
+                運動会・遠足・学芸会の<strong>晴天／雨天2パターンの時間割、役割分担、切替判断の目安</strong>を一気に表形式で整理します。
+              </p>
+              <div class="prompt-box" data-copy-prompt>
+                <div class="prompt-box-top">
+                  <span class="prompt-label">📋 行事進行表＆雨天代替案プロンプト</span>
+                  <button class="copy-btn" type="button">📋 コピーする</button>
+                </div>
+                <pre class="prompt-text">あなたは小学校の行事運営に詳しい学年主任です。以下の条件で「進行表のたたき台」と「雨天代替案」を表形式で作成してください。
+【行事名・対象】：【例：小4 遠足（公園・博物館）／児童80名・引率5名】
+【時間帯】：【8:45出発 〜 14:30帰校】
+【出力してほしい内容】：
+1. 晴天時のタイムスケジュール表（時間・児童の動き・教員の役割配置）
+2. 雨天時の代替スケジュール案（昼食場所・移動動線の変更ポイント含む）
+3. 前日・当日の「実施／雨天切替」を判断するための確認チェック5項目</pre>
+              </div>
+            </div>
+
+            <!-- プロンプト1-B -->
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #92400E;">⚠️ プロンプト①-B：ヒヤリハット安全点検チェックリスト</h3>
+              <p style="margin: 0; font-size: 12.8px; line-height: 1.44; color: var(--color-text-sub);">
+                <strong>移動・休憩・舞台裏・熱中症・迷子・アレルギー</strong>など、経験の浅い職員でも見落としを防げる事前点検表を生成します。
+              </p>
+              <div class="prompt-box" data-copy-prompt>
+                <div class="prompt-box-top">
+                  <span class="prompt-label">📋 ヒヤリハット安全点検プロンプト</span>
+                  <button class="copy-btn" type="button">📋 コピーする</button>
+                </div>
+                <pre class="prompt-text">小学校の安全管理担当として、以下の行事で想定される「ヒヤリハット事例」と「安全点検チェックリスト」を作成してください。
+【行事・場所】：【例：運動会（校庭）／または学芸会（体育館）】
+【季節・規模】：【例：10月中旬／全校児童400名・保護者参観あり】
+【出力形式】：
+1. 時間帯別（準備・入場・実施中・昼休憩・解散）に起きやすい危険8選
+2. 職員全員で当日朝に確認できる「☐チェックリスト」（10項目）
+3. 緊急時（ケガ・体調不良・迷子）に迷わず動くための初動3ステップ</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">壁打ちの極意</span>
+            <span>作った進行表をAIに見せて<strong>「この中で児童の待ち時間が長くなりそうな場面と、安全の死角を3つ指摘して」</strong>と逆質問すると効果絶大！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ 実践① 行事運営・安全管理（進行表・雨天案・ヒヤリハット点検）</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：実践② 難しい保護者連絡の「トゲ抜き＆クッション言葉」推敲 -->
+      <section class="slide" data-title="04：実践② 難しい保護者連絡の「トゲ抜き＆クッション言葉」推敲" data-notes="実践②は、多くの先生が最も神経を使う『難しい保護者連絡』の推敲です。遅刻・忘れ物・友だち同士のトラブル報告など、事実をそのまま急いで書くと、意図せず責めているようなトゲのある文章になってしまうことがあります。上のBefore/After例のように『クッション言葉＋寄り添い＋協力の呼びかけ』へ言い換える壁打ちをAIに行いましょう。個人名は絶対に入れず【〇〇さん】のまま推敲します。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">04 ｜ 実践②【保護者対応】遅刻・忘れ物・トラブル報告の丁寧な伝え方</span>
+            <span class="status-badge">🕊️ 角が立たず誠意が伝わる表現へ</span>
+          </div>
+          <h2 class="slide-title">難しい保護者連絡の「トゲ抜き＆クッション言葉」推敲</h2>
+        </header>
+        <div class="slide-body" style="gap: 9px;">
+          <!-- Before / After 実例帯 -->
+          <div class="ba-strip">
+            <div class="ba-box">
+              <div style="font-size: 12px; font-weight: 800; color: #92400E;">📌 実例①：忘れ物・遅刻が続いている連絡</div>
+              <div class="ba-row">
+                <span class="ba-tag before">Before</span>
+                <span style="color: #7F1D1D;">今週3回も忘れ物をしています。ご家庭で前日に必ず確認させてください。</span>
+              </div>
+              <div class="ba-row">
+                <span class="ba-tag after">After</span>
+                <span style="color: #14532D;"><strong>いつも温かいご協力をありがとうございます。最近、準備に少し慌ただしさが見られますので、学校でも声かけを工夫します。ご家庭でも一緒に持ち物確認をしていただけますと助かります。</strong></span>
+              </div>
+            </div>
+            <div class="ba-box">
+              <div style="font-size: 12px; font-weight: 800; color: #14532D;">📌 実例②：友だちとのトラブル報告</div>
+              <div class="ba-row">
+                <span class="ba-tag before">Before</span>
+                <span style="color: #7F1D1D;">休み時間にトラブルがあり、相手の気持ちを考えない発言がありました。</span>
+              </div>
+              <div class="ba-row">
+                <span class="ba-tag after">After</span>
+                <span style="color: #14532D;"><strong>ご心配をおかけし恐縮です。休み時間に意見の食い違いがありましたが、双方の思いを丁寧に聴き、落ち着いて振り返りを行いました。今後も安心して過ごせるよう見守ってまいります。</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- コピペ用プロンプト2本 -->
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-primary); padding: 10px 14px;">
+              <h3 class="card-title" style="font-size: 15px;">🪶 プロンプト②-A：下書きの「トゲ抜き＆クッション言葉」添削</h3>
+              <div class="prompt-box" data-copy-prompt>
+                <div class="prompt-box-top">
+                  <span class="prompt-label">📋 トゲ抜き＆クッション言葉 添削プロンプト</span>
+                  <button class="copy-btn" type="button">📋 コピーする</button>
+                </div>
+                <pre class="prompt-text">以下の保護者連絡の下書き（匿名化済み）をチェックし、相手を責める印象やトゲがないか点検してください。
+【お願いしたいこと】：
+1. 誤解や強い印象を与えそうな箇所の指摘
+2. クッション言葉と労いを加え、誠意と連携意欲が伝わる修正案を2パターン（①やや簡潔な連絡帳用 ②丁寧なメール・文書用）
+3. 電話で口頭補足する際の一言フレーズ
+【下書き（実名なし）】：【ここに下書きを貼り付け】</pre>
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-accent); padding: 10px 14px;">
+              <h3 class="card-title" style="font-size: 15px; color: #92400E;">🤝 プロンプト②-B：難しい連絡の誠意ある伝え方3案作成</h3>
+              <div class="prompt-box" data-copy-prompt>
+                <div class="prompt-box-top">
+                  <span class="prompt-label">📋 誠意ある保護者連絡ひな形プロンプト</span>
+                  <button class="copy-btn" type="button">📋 コピーする</button>
+                </div>
+                <pre class="prompt-text">小学校担任として、保護者の不安に寄り添いながら事実と支援方針を伝える連絡文のひな形を作成してください（個人名は【〇〇さん】とする）。
+【相談したい場面】：【例：忘れ物や遅刻が増えている／休み時間の小さなトラブル報告】
+【構成条件】：
+①日頃の感謝とクッション言葉 ②客観的な事実と本人の良さ・前向きな姿
+③学校での具体的な支援と、家庭にお願いしたい小さな連携（250〜300字）
+※温かく角の立たない敬語で、トーン違いの2案を出してください。</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ 実践② 難しい保護者連絡の「トゲ抜き＆クッション言葉」推敲</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：実践③ 学級経営・学級活動アイデア -->
+      <section class="slide" data-title="05：実践③ 学級経営・学級活動アイデア（朝の会・雨レク・係・話合い）" data-notes="実践③は毎日の学級づくりを楽しく回す『学級経営・学級活動アイデア』です。朝の会のミニトークネタが尽きた日や、急に雨が降った昼休み、マンネリ化しがちな係活動の見直し、話合い活動（学級会）の司会進行ガイドなど、準備時間をかけられない場面こそAIのアイデア出しが光ります。子どもの発達段階やクラスの特徴を匿名で伝え、全員が参加しやすい工夫を一緒に練りましょう。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill amber">05 ｜ 実践③【学級経営・学級活動】毎日のクラスづくりに彩りを</span>
+            <span class="status-badge green">🎲 準備5分で全員が笑顔になるネタ出し</span>
+          </div>
+          <h2 class="slide-title">朝の会・雨の日レク・係活動・話合い活動のアイデアを即戦力化</h2>
+        </header>
+        <div class="slide-body" style="gap: 9px;">
+          <!-- 4つの活用シーンミニカード -->
+          <div class="scene-chip-row">
+            <div class="scene-chip">
+              <strong style="color: var(--color-primary-deep);">☀️ 朝の会ミニトーク</strong><br>
+              1分で心が温まるお題・季節の豆知識・承認ワーク
+            </div>
+            <div class="scene-chip">
+              <strong style="color: #92400E;">☔ 雨の日の学級レク</strong><br>
+              準備物ゼロ・室内で安全・静かな子も楽しめる遊び
+            </div>
+            <div class="scene-chip">
+              <strong style="color: var(--color-primary-deep);">🏷️ 係活動の役割整理</strong><br>
+              活動例・めあて表・マンネリ打破のアイデア提案
+            </div>
+            <div class="scene-chip">
+              <strong style="color: #92400E;">🗣️ 話合い活動ガイド</strong><br>
+              児童司会の進行台本・意見が割れたときの折り合い案
+            </div>
+          </div>
+
+          <!-- コピペ用プロンプト2本 -->
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-primary);">
+              <h3 class="card-title">🎈 プロンプト③-A：朝の会ミニトーク＆雨の日の学級レク</h3>
+              <p style="margin: 0; font-size: 12.7px; line-height: 1.44; color: var(--color-text-sub);">
+                準備物なしですぐできる<strong>1分トークお題と室内レク</strong>を学年別にまとめてストックできます。
+              </p>
+              <div class="prompt-box" data-copy-prompt>
+                <div class="prompt-box-top">
+                  <span class="prompt-label">📋 朝の会ミニトーク＆雨の日レク プロンプト</span>
+                  <button class="copy-btn" type="button">📋 コピーする</button>
+                </div>
+                <pre class="prompt-text">小学校【3年生】の学級経営で使えるアイデアを提案してください。
+【条件】：準備物ゼロまたは黒板・紙だけで完結／勝ち負けで揉めにくい／話すのが苦手な子も参加しやすい工夫あり
+【出力してほしい内容】：
+1. 朝の会「1分ペアトーク」の楽しいお題を10個（季節や学校生活に合うもの）
+2. 雨の日の休み時間・学活でできる「10分室内学級レク」を3案
+   （それぞれ：①ルール説明 ②盛り上がるコツ ③安全・配慮ポイント）</pre>
+              </div>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-accent);">
+              <h3 class="card-title" style="color: #92400E;">🧩 プロンプト③-B：係活動の役割整理＆話合い進行ガイド</h3>
+              <p style="margin: 0; font-size: 12.7px; line-height: 1.44; color: var(--color-text-sub);">
+                子ども主体で回る<strong>係活動の具体例</strong>や、学級会で司会グループがそのまま読める<strong>進行台本</strong>を作成します。
+              </p>
+              <div class="prompt-box" data-copy-prompt>
+                <div class="prompt-box-top">
+                  <span class="prompt-label">📋 係活動＆話合い活動（学級会）進行プロンプト</span>
+                  <button class="copy-btn" type="button">📋 コピーする</button>
+                </div>
+                <pre class="prompt-text">小学校【5年生】の特別活動（学級活動）の資料たたき台を作成してください。
+【テーマ】：【例：学期末お楽しみ会の話合い／または係活動の役割見直し】
+【出力してほしい内容】：
+1. 児童の司会グループがそのまま使える「話合い進行台本」（導入→意見出し→比べ合い→決める→振り返り）
+2. 意見が2つに割れたときに、合意形成（折り合い）をつけるための声かけ例3つ
+3. クラスを楽しくする「係活動アイデア5選」と、それぞれ週1回のミニ企画例</pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">アレンジのコツ</span>
+            <span>「<strong>うちは元気な子が多いから落ち着く系で</strong>」「<strong>異学年交流にも使える案で</strong>」とクラスカラー（匿名）を1行添えると精度がぐっと上がります！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 実践③ 学級経営・学級活動アイデア（朝の会・雨レク・係・話合い）</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：AIに任せてはいけない「先生の人間味」領域 -->
+      <section class="slide" data-title="06：AIに任せてはいけない「先生の人間味」領域" data-notes="ここまでAIの心強い活用法を見てきましたが、同じくらい大切なのが『ここは絶対にAIに任せてはいけない』という境界線です。保護者面談での傾聴と共感、子どもの小さな表情の変化やSOSの気づき、そして最終的な言葉と判断の責任は、血の通った人間である先生にしか担えません。AIに下準備を助けてもらう目的は、まさにこの『人間味のある時間』を守るためです。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">06 ｜ 境界線を明確にする：人間中心の原則（文科省Ver.2.0整合）</span>
+            <span class="status-badge">❤️ AIの役割と先生の役割を切り分ける</span>
+          </div>
+          <h2 class="slide-title">AIに任せてはいけない「先生の人間味」領域</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- 役割分担の対比バー -->
+          <div class="grid-2">
+            <div class="card" style="background: #F8FAFC; border: 1.5px solid #CBD5E1; padding: 10px 15px;">
+              <div style="font-size: 13px; font-weight: 800; color: #475569;">🤖 AIに支えてもらう領域（下準備・整理・壁打ち）</div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.46; color: #334155;">
+                構成のたたき台づくり／ヒヤリハットの網羅チェック／クッション言葉の候補出し／学級レクや話合い台本の選択肢広げ
+              </p>
+            </div>
+            <div class="card" style="background: #FFFBEB; border: 2px solid var(--color-accent); padding: 10px 15px;">
+              <div style="font-size: 13px; font-weight: 800; color: #92400E;">👩‍🏫 先生が100%担う領域（心・見取り・最終責任）</div>
+              <p style="margin: 0; font-size: 13px; line-height: 1.46; color: #78350F;">
+                <strong>目の前の人と心を通わせること／わずかな変化を感じ取ること／教育的な判断を下し言葉に責任を持つこと</strong>
+              </p>
+            </div>
+          </div>
+
+          <!-- 3大「人間味」カード -->
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 5px solid var(--color-primary); background: linear-gradient(180deg, #F0FDF4 0%, #FFFFFF 30%);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">HUMAN 1 ｜ 信頼の土台</div>
+              <h3 class="card-title">👂 保護者面談・対話の「傾聴」</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">●</span><div>保護者が本当に求めているのは、きれいな定型文ではなく<strong>「我が子を想って聴いてくれる安心感」</strong>。</div></li>
+                <li><span class="bullet b-green">●</span><div>声のトーン・うなずき・沈黙の間の受け止めは、人間にしか届けられない。</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 5px solid var(--color-accent); background: linear-gradient(180deg, #FFFBEB 0%, #FFFFFF 30%);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-accent);">HUMAN 2 ｜ 日々の見取り</div>
+              <h3 class="card-title" style="color: #92400E;">👀 子どもの表情からの気づき</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-amber">●</span><div>「今日は少し元気がないな」「言いにくそうにしているな」という<strong>非言語のSOS</strong>はAIには見えない。</div></li>
+                <li><span class="bullet b-amber">●</span><div>AIで事務時間を減らした分、<strong>休み時間や下校前の声かけ</strong>を増やそう。</div></li>
+              </ul>
+            </div>
+
+            <div class="card" style="border-top: 5px solid #0F766E; background: linear-gradient(180deg, #F0FDFA 0%, #FFFFFF 30%);">
+              <div style="font-size: 12px; font-weight: 800; color: #0F766E;">HUMAN 3 ｜ 専門職の誇り</div>
+              <h3 class="card-title" style="color: #0F766E;">✍️ 最終的な言葉と決断の責任</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-green">●</span><div>AIの提案を採用するかどうかを決めるのは先生。<strong>「自分の言葉で語れる表現」</strong>だけに整えて届ける。</div></li>
+                <li><span class="bullet b-green">●</span><div>子どもの実体験を1行添えるだけで、文章に先生の温もりが宿る。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">文科省Ver.2.0整合</span>
+            <span>生成AIは教師の代替ではなく<strong>「教師が子どもと向き合う質を高めるための支援ツール」</strong>。最終判断と責任は常に人間（教師）が持ちます。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ AIに任せてはいけない「先生の人間味」領域</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 8：まとめ：明日から試せる「3分壁打ち」習慣 -->
+      <section class="slide" data-title="07：まとめ｜明日から試せる「3分壁打ち」習慣（文科省Ver.2.0整合）" data-notes="最後のまとめです。学級経営や行事運営にAIを取り入れるコツは、気負わず『1日3分だけ壁打ちする習慣』から始めることです。①匿名メモで3分相談する、②出てきた視点から1つだけ採用する、③先生自身の温度と言葉で仕上げる。この小さな一歩で、見落としが減り、心にゆとりが生まれます。文科省ガイドラインVer.2.0の安全ルールを守りながら、頼れる相棒として活用していきましょう。ありがとうございました！">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">07 ｜ まとめ ＆ 明日からのアクションプラン</span>
+            <span class="status-badge green">📘 文科省ガイドラインVer.2.0（令和6年12月公表）整合</span>
+          </div>
+          <h2 class="slide-title">明日から試せる「3分壁打ち」習慣で、心にゆとりのある学級経営を</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- 3分壁打ちの3ステップ -->
+          <div class="grid-3">
+            <div class="card" style="border-left: 6px solid var(--color-primary);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-primary);">STEP 1 ｜ 最初の1分</div>
+              <h3 class="card-title">🔒 匿名メモで相談を投げる</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text-sub);">
+                実名・学級特定情報を外したメモで<strong>「見落としはない？」「別の言い方は？」</strong>と気軽に質問する。
+              </p>
+            </div>
+            <div class="card" style="border-left: 6px solid var(--color-accent);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-accent);">STEP 2 ｜ 次の1分</div>
+              <h3 class="card-title" style="color: #92400E;">✨ 使える視点を1つだけ選ぶ</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text-sub);">
+                完璧な答えを求めず、AIが出した複数案の中から<strong>「これは助かる！」という視点や言い回しを1つ採用</strong>する。
+              </p>
+            </div>
+            <div class="card" style="border-left: 6px solid #0F766E;">
+              <div style="font-size: 12px; font-weight: 800; color: #0F766E;">STEP 3 ｜ 仕上げの1分</div>
+              <h3 class="card-title" style="color: #0F766E;">❤️ 先生の言葉で命を吹き込む</h3>
+              <p style="margin: 0; font-size: 13px; line-height: 1.48; color: var(--color-text-sub);">
+                事実と安全を先生の目で最終確認し、<strong>クラスならではの温かな一言</strong>を添えて実践・発信する。
+              </p>
+            </div>
+          </div>
+
+          <!-- 明日から試すおすすめ4テーマ -->
+          <div class="card" style="padding: 11px 16px; border-color: var(--color-border-warm);">
+            <div style="font-size: 13.5px; font-weight: 800; color: var(--color-primary-deep); margin-bottom: 4px;">
+              🌱 まずはここから！明日の放課後に試せる「3分壁打ち」テーマ4選
+            </div>
+            <div class="grid-4">
+              <div style="background: #F0FDF4; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; line-height: 1.42;">
+                <strong style="color: #14532D;">① 次の行事の安全確認</strong><br>
+                「雨天案とヒヤリハットの穴を3つ教えて」
+              </div>
+              <div style="background: #FFFBEB; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; line-height: 1.42;">
+                <strong style="color: #92400E;">② 連絡文のトゲ抜き</strong><br>
+                「匿名下書きにクッション言葉を足して」
+              </div>
+              <div style="background: #F0FDF4; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; line-height: 1.42;">
+                <strong style="color: #14532D;">③ 朝の会・雨の日ネタ</strong><br>
+                「準備ゼロの1分トークお題を10個」
+              </div>
+              <div style="background: #FFFBEB; border-radius: 10px; padding: 9px 11px; font-size: 12.5px; line-height: 1.42;">
+                <strong style="color: #92400E;">④ 学級会の折り合い案</strong><br>
+                「意見が割れたときの司会フレーズを」
+              </div>
+            </div>
+          </div>
+
+          <!-- 文科省Ver.2.0整合チェック＆結び -->
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #FFFFFF; border: 1.5px solid var(--color-border); border-radius: 11px; padding: 8px 15px; font-size: 12.4px; color: var(--color-text-sub);">
+            <span>🛡️ <strong>文科省ガイドライン（Ver.2.0）との整合</strong>：①校務支援としての積極活用　②個人情報・機密情報の入力禁止（匿名化・学習オフ環境）　③教師の最終確認と責任の徹底</span>
+          </div>
+
+          <div class="key-banner deep" style="justify-content: center; font-size: 17px; padding: 12px 24px;">
+            <span>🌿 AIを「頼れる壁打ち相手」にして、先生自身の心の余白と笑顔あふれる学級を守りましょう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ：明日から試せる「3分壁打ち」習慣（文科省Ver.2.0整合）</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 下部操作バー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧(G)</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ(N)</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面(F)</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存・印刷</button>
+  </nav>
+
+  <!-- スライド一覧モーダル -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックまたはEnter/Spaceで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         スライド基本制御・ステージ自動スケーリング
+         ======================================================================== */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+      const copyToastElement = document.getElementById("copyToast");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+      let toastTimerId = null;
+
+      // 画面サイズに合わせて1280×720ステージを自動スケーリングする
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      // 指定スライドを表示し、ページ表示・発表者メモ・一覧状態を同期する
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      // スライド一覧モーダルを構築する（クリックおよびEnter/Spaceキーで移動可能）
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + "</div>";
+
+          function jumpToSlide() {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          }
+
+          item.addEventListener("click", jumpToSlide);
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              jumpToSlide();
+            }
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* ========================================================================
+         オフライン確実動作のクリップボードコピー機能（フォールバック付き）
+         ======================================================================== */
+      function copyTextWithFallback(textContent) {
+        function executeTextareaCopy() {
+          const tempTextarea = document.createElement("textarea");
+          tempTextarea.value = textContent;
+          tempTextarea.setAttribute("readonly", "");
+          tempTextarea.style.position = "fixed";
+          tempTextarea.style.top = "-9999px";
+          tempTextarea.style.left = "-9999px";
+          document.body.appendChild(tempTextarea);
+          tempTextarea.focus();
+          tempTextarea.select();
+          try {
+            document.execCommand("copy");
+          } catch (err) {
+            // コピーに失敗してもエラーで停止させない
+          }
+          document.body.removeChild(tempTextarea);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function" && window.isSecureContext) {
+          return navigator.clipboard.writeText(textContent).catch(function () {
+            executeTextareaCopy();
+          });
+        }
+        executeTextareaCopy();
+        return Promise.resolve();
+      }
+
+      // コピー成功時のトースト通知を表示する
+      function showCopyToast() {
+        copyToastElement.classList.add("show");
+        if (toastTimerId) {
+          clearTimeout(toastTimerId);
+        }
+        toastTimerId = setTimeout(function () {
+          copyToastElement.classList.remove("show");
+        }, 2000);
+      }
+
+      // 各プロンプト枠のコピーボタンにイベントを設定する
+      const promptBoxes = Array.from(document.querySelectorAll("[data-copy-prompt]"));
+      promptBoxes.forEach(function (boxElement) {
+        const copyButton = boxElement.querySelector(".copy-btn");
+        const promptTextElement = boxElement.querySelector(".prompt-text");
+        let resetTimerId = null;
+
+        function handleCopyAction(event) {
+          event.stopPropagation();
+          if (!promptTextElement) {
+            return;
+          }
+          const promptValue = promptTextElement.textContent.trim();
+          copyTextWithFallback(promptValue).then(function () {
+            boxElement.classList.add("copied");
+            if (copyButton) {
+              copyButton.classList.add("copied");
+              copyButton.textContent = "✅ コピーしました！";
+              copyButton.blur();
+            }
+            showCopyToast();
+
+            if (resetTimerId) {
+              clearTimeout(resetTimerId);
+            }
+            resetTimerId = setTimeout(function () {
+              boxElement.classList.remove("copied");
+              if (copyButton) {
+                copyButton.classList.remove("copied");
+                copyButton.textContent = "📋 コピーする";
+              }
+            }, 2200);
+          });
+        }
+
+        if (copyButton) {
+          copyButton.addEventListener("click", handleCopyAction);
+        }
+      });
+
+      /* ========================================================================
+         ナビゲーション・キーボード（入力ガード付き）・スワイプ操作
+         ======================================================================== */
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); prevButton.blur(); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); nextButton.blur(); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); overviewButton.blur(); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+        notesButton.blur();
+      });
+      fullscreenButton.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+        fullscreenButton.blur();
+      });
+      printButton.addEventListener("click", function () { window.print(); printButton.blur(); });
+
+      document.addEventListener("keydown", function (event) {
+        // フォーム入力欄へのフォーカス時はショートカットを無効化して文字入力を妨げない
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable)) {
+          return;
+        }
+
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            event.preventDefault();
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+
+        if (event.key === "Escape" && notesDrawer.classList.contains("open")) {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          overviewModal.classList.toggle("open");
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          const isOpen = notesDrawer.classList.toggle("open");
+          notesButton.classList.toggle("active-toggle", isOpen);
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          fullscreenButton.click();
+        }
+      });
+
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          const deltaX = event.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

@@ -98,6 +98,7 @@
       .slide:last-child { page-break-after: auto; break-after: auto; }
       .controls-bar, .notes-drawer, .overview-modal { display: none !important; }
       .ws-input { border: 1px solid #374151 !important; background: #FFFFFF !important; }
+      .ws-input::placeholder { color: transparent !important; }
     }
   </style>
 </head>
@@ -294,7 +295,7 @@
         <div class="slide-body">
           <div class="worksheet-sheet">
             <div style="display: flex; justify-content: space-between; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--color-text-sub); border-bottom: 2px solid #1F2937; padding-bottom: 6px;">
-              <span>作成日：<input type="text" class="ws-input" style="width: 140px; padding: 3px 8px;" placeholder="2026年 12月 21日"></span>
+              <span>作成日：<input type="text" class="ws-input" style="width: 140px; padding: 3px 8px;" placeholder="例：2026年 〇月 〇日"></span>
               <span>次の見直し日：<input type="text" class="ws-input" style="width: 140px; padding: 3px 8px;" placeholder="例：春休み前"></span>
             </div>
             <div class="ws-row"><div class="ws-label">⏰ 時間と充電場所</div><input type="text" class="ws-input" placeholder="例：平日は宿題のあと60分まで。21:00にリビングの充電器に置く。"></div>

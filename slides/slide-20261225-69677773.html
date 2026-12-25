@@ -1,0 +1,1523 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【管理職・生徒指導向け】生成AIトラブル発生時の「学校初動対応＆危機管理」マニュアル</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（スレートネイビー × クリムゾン × ブルー安心色）
+       ========================================================================== */
+    :root {
+      --color-slate: #1E293B;
+      --color-slate-deep: #0F172A;
+      --color-slate-soft: #EEF2F6;
+      --color-crimson: #B91C1C;
+      --color-crimson-dark: #991B1B;
+      --color-crimson-soft: #FEF2F2;
+      --color-blue: #1D4ED8;
+      --color-blue-dark: #1E40AF;
+      --color-blue-soft: #EFF6FF;
+      --color-amber: #D97706;
+      --color-amber-light: #FBBF24;
+      --color-amber-soft: #FFFBEB;
+      --color-green: #15803D;
+      --color-green-soft: #F0FDF4;
+      --color-bg: #F5F7FA;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-sub: #475569;
+      --color-border: #CBD5E1;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #0F172A;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #273549 0%, #0B1120 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 23px 40px 17px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 3px 13px;
+      border-radius: 999px;
+      background: var(--color-slate-soft);
+      color: var(--color-slate);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .section-pill.crimson { background: var(--color-crimson-soft); color: var(--color-crimson-dark); }
+    .section-pill.blue { background: var(--color-blue-soft); color: var(--color-blue-dark); }
+    .section-pill.amber { background: var(--color-amber-soft); color: #92400E; }
+
+    .slide-title {
+      margin: 0;
+      font-size: 24.5px;
+      line-height: 1.25;
+      font-weight: 800;
+      color: var(--color-slate);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+      padding: 7px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 7px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 800;
+      color: var(--color-slate);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 12px;
+      border-radius: 999px;
+    }
+
+    /* 共通カード・グリッド */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 13px;
+      padding: 13px 16px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--color-slate);
+      line-height: 1.3;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; align-items: stretch; }
+    .grid-2x2 { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 11px; flex: 1; min-height: 0; }
+
+    .clean-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 5px; }
+    .clean-list li { display: flex; align-items: flex-start; gap: 8px; font-size: 13.2px; line-height: 1.44; }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .b-crimson { background: var(--color-crimson-soft); color: var(--color-crimson-dark); }
+    .b-blue { background: var(--color-blue-soft); color: var(--color-blue-dark); }
+    .b-slate { background: var(--color-slate-soft); color: var(--color-slate); }
+    .b-amber { background: var(--color-amber-soft); color: #92400E; }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tag-critical { background: var(--color-crimson); color: #FFFFFF; }
+    .tag-high { background: #FEE2E2; color: #991B1B; }
+    .tag-mid { background: #FEF3C7; color: #92400E; }
+    .tag-blue { background: var(--color-blue-soft); color: var(--color-blue-dark); }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(90deg, var(--color-blue-soft) 0%, #F8FAFC 100%);
+      border: 2px solid var(--color-blue);
+      border-radius: 12px;
+      padding: 9px 15px;
+      font-size: 13.8px;
+      font-weight: 700;
+      color: var(--color-slate);
+      line-height: 1.42;
+      flex-shrink: 0;
+    }
+
+    .key-banner.crimson {
+      background: linear-gradient(90deg, #FEF2F2 0%, #FFF7ED 100%);
+      border-color: var(--color-crimson);
+      color: #7F1D1D;
+    }
+
+    .key-banner.slate {
+      background: linear-gradient(90deg, var(--color-slate-deep) 0%, var(--color-slate) 100%);
+      border-color: var(--color-slate);
+      color: #FFFFFF;
+    }
+
+    .banner-badge {
+      padding: 4px 10px;
+      border-radius: 7px;
+      background: var(--color-blue);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .key-banner.crimson .banner-badge { background: var(--color-crimson); }
+    .key-banner.slate .banner-badge { background: var(--color-amber-light); color: #0F172A; }
+
+    .tip-box {
+      margin-top: auto;
+      background: #F8FAFC;
+      border: 1px dashed #94A3B8;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.4px;
+      line-height: 1.4;
+      color: var(--color-slate);
+    }
+
+    .tip-box.blue { background: #EFF6FF; border-color: #93C5FD; color: #1E3A8A; }
+    .tip-box.crimson { background: #FEF2F2; border-color: #FCA5A5; color: #7F1D1D; }
+
+    /* 表紙 */
+    .slide-cover {
+      background: linear-gradient(135deg, #0F172A 0%, #1E293B 54%, #7F1D1D 100%);
+      color: #FFFFFF;
+      padding: 34px 46px 20px;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.24);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .slide-cover .page-number {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    /* 比較表（スライド4） */
+    .vs-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 13px;
+    }
+
+    .vs-table th {
+      padding: 9px 12px;
+      text-align: left;
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .vs-table td {
+      padding: 9px 12px;
+      border-top: 1px solid var(--color-border);
+      vertical-align: middle;
+      line-height: 1.44;
+    }
+
+    .vs-table td.col-scene {
+      background: #F8FAFC;
+      font-weight: 800;
+      color: var(--color-slate);
+      width: 18%;
+      border-right: 1px solid var(--color-border);
+    }
+
+    .vs-table td.col-ng {
+      background: #FFF8F8;
+      color: #7F1D1D;
+      width: 40%;
+      border-right: 1px solid var(--color-border);
+    }
+
+    .vs-table td.col-ok {
+      background: #F4F9FF;
+      color: #1E3A8A;
+      width: 42%;
+    }
+
+    /* スライド5：インタラクティブシミュレーター */
+    .interactive-only {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .case-tab-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 9px;
+      flex-shrink: 0;
+    }
+
+    .case-tab-btn {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-slate);
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 9px 10px;
+      border-radius: 11px;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.32;
+      transition: all 0.16s ease;
+    }
+
+    .case-tab-btn:hover { border-color: var(--color-blue); background: #F8FBFF; }
+    .case-tab-btn.active {
+      background: var(--color-slate);
+      color: #FFFFFF;
+      border-color: var(--color-slate);
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    }
+
+    .case-tab-sub {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.82;
+      margin-bottom: 2px;
+    }
+
+    .sim-detail-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 11px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .sim-box {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 12px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .sim-box-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .sim-box-body {
+      margin: 0;
+      font-size: 13.6px;
+      line-height: 1.52;
+      color: var(--color-text);
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1.5px solid var(--color-blue);
+      background: var(--color-blue-soft);
+      color: var(--color-blue-dark);
+      font-family: var(--font-base);
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover { background: var(--color-blue); color: #FFFFFF; }
+
+    /* 印刷専用：4ケース全表示グリッド（画面では非表示） */
+    .print-all-grid {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .print-case-card {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-slate);
+      border-radius: 10px;
+      padding: 9px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11.5px;
+      line-height: 1.38;
+    }
+
+    .print-case-head {
+      font-size: 13px;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: var(--color-slate);
+      padding: 4px 9px;
+      border-radius: 6px;
+      margin-bottom: 2px;
+    }
+
+    .print-case-head.crimson { background: var(--color-crimson); }
+    .print-case-head.blue { background: var(--color-blue); }
+
+    /* 外部機関テーブル（スライド6） */
+    .agency-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      overflow: hidden;
+      font-size: 12.6px;
+    }
+
+    .agency-table th {
+      background: var(--color-slate);
+      color: #FFFFFF;
+      padding: 8px 11px;
+      text-align: left;
+      font-weight: 800;
+    }
+
+    .agency-table td {
+      padding: 8px 11px;
+      border-top: 1px solid var(--color-border);
+      vertical-align: middle;
+      line-height: 1.4;
+    }
+
+    .phone-badge {
+      display: inline-block;
+      background: var(--color-crimson-soft);
+      color: var(--color-crimson-dark);
+      border: 1px solid #FCA5A5;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 12.8px;
+      white-space: nowrap;
+    }
+
+    .phone-badge.blue {
+      background: var(--color-blue-soft);
+      color: var(--color-blue-dark);
+      border-color: #93C5FD;
+    }
+
+    /* 操作UI（共通） */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.13);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-blue); }
+    .ctrl-btn.active-toggle { background: var(--color-amber-light); color: #0F172A; }
+    .slide-counter { font-size: 14px; font-weight: 800; padding: 0 8px; min-width: 66px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(880px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(15, 23, 42, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 14px 20px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-amber-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 14px; line-height: 1.65; color: #E2E8F0; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(11, 17, 32, 0.93);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 28px 36px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 20px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .overview-item { background: #FFFFFF; border-radius: 12px; padding: 16px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item:focus { outline: 3px solid var(--color-amber-light); }
+    .overview-item.current { border-color: var(--color-crimson); background: #FEF2F2; }
+    .overview-num { font-size: 12px; font-weight: 800; color: var(--color-crimson); margin-bottom: 5px; }
+    .overview-title { font-size: 14.5px; font-weight: 800; color: var(--color-slate); line-height: 1.38; }
+
+    /* ==========================================================================
+       PDF印刷・配布資料対応（16:9 1スライド1ページ ＋ 4ケース全表示）
+       ========================================================================== */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .copy-btn, .reset-btn, .no-print { display: none !important; }
+      input::placeholder, textarea::placeholder { color: transparent !important; }
+      .interactive-only { display: none !important; }
+      .print-all-grid { display: grid !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- スライド 1：表紙 -->
+      <section class="slide slide-cover active" data-title="表紙：生成AIトラブル発生時の学校初動対応＆危機管理マニュアル" data-notes="本日はお集まりいただきありがとうございます。このマニュアルスライドでは、学校現場で生成AIに関わるトラブルが起きた際、発覚後の最初の1時間で管理職・生徒指導・関係職員がどう動くべきかを実務ベースで整理しています。ディープフェイクから個人情報誤入力、課題の丸投げ、保護者からの問い合わせまで、慌てず組織で対応するための指針を全8枚で共有します。">
+        <div style="display: grid; grid-template-columns: 1.16fr 1.04fr; gap: 28px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 6px 16px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.34); font-size: 13.5px; font-weight: 800; margin-bottom: 16px;">
+              🛡️ 【管理職・生徒指導向け】学校危機管理マニュアル
+            </div>
+            <h1 style="margin: 0 0 14px; font-size: 35px; line-height: 1.26; font-weight: 900;">
+              生成AIトラブル発生時の<br>
+              <span style="color: #FBBF24;">「学校初動対応＆危機管理」</span><br>
+              実践マニュアル
+            </h1>
+            <p style="margin: 0 0 20px; font-size: 16.5px; line-height: 1.56; color: rgba(255,255,255,0.92); font-weight: 600;">
+              発覚後1時間の動きで決まる！証拠保全・外部機関連携・保護者説明まで、子どもと教職員を守る組織対応の鉄則をまとめました。
+            </p>
+            <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.26); border-radius: 12px; padding: 12px 16px; font-size: 13.5px; line-height: 1.64;">
+              <div>🎯 <strong>対象</strong>：校長・教頭・生徒指導主事・教育相談担当・養護教諭・ICT担当</div>
+              <div>🧭 <strong>基本姿勢</strong>：個人で抱え込まない ／ 消さずに保全 ／ 被害児童生徒の最優先保護</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 18px; padding: 17px 20px; box-shadow: 0 18px 40px rgba(0,0,0,0.32); display: flex; flex-direction: column; gap: 8px;">
+            <div style="font-size: 15px; font-weight: 800; color: var(--color-slate); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📌 マニュアル構成（全8枚）
+            </div>
+            <div style="background: #FEF2F2; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #991B1B;">01. 学校で起こり得る「生成AI 4大トラブル」</strong>（類型とリスク整理）
+            </div>
+            <div style="background: #EFF6FF; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #1E40AF;">02. 発覚後「最初の1時間」鉄則フロー</strong>（保護→保全→即報→連携）
+            </div>
+            <div style="background: #FEF2F2; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #991B1B;">03. やってはいけないNG対応 vs 正しいOK対応</strong>（5つの分かれ道）
+            </div>
+            <div style="background: #EEF2F6; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #1E293B;">04. ケース別・初動対応シミュレーター</strong>（4ケース切替・印刷全表示）
+            </div>
+            <div style="background: #EFF6FF; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #1E40AF;">05. 外部機関連携マップ＆公的相談窓口</strong>（#9110・188・SOS等）
+            </div>
+            <div style="background: #F0FDF4; border-radius: 8px; padding: 7px 12px; font-size: 13px;">
+              <strong style="color: #15803D;">06〜07. 保護者・児童への説明と再発防止 ／ 日頃の備え3項目</strong>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>教育AIカンパニー ｜ 管理職・生徒指導向け 危機管理マニュアル</span>
+          <span class="page-number">1 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 2：生成AI 4大トラブル -->
+      <section class="slide" data-title="01：学校で起こり得る「生成AI 4大トラブル」" data-notes="学校現場で想定しておくべき生成AIトラブルは大きく4類型に整理できます。最も緊急度が高いのが①性的ディープフェイク・なりすまし（人権侵害・犯罪該当）と②個人情報誤入力（情報漏えい懸念）です。③課題の丸投げや④保護者からの不安・苦情も、初動の言葉選びを誤ると信頼関係が大きく損なわれます。どの類型でも『個人で抱え込まず即時に管理職へつなぐ』ことが鉄則です。">
+        <header class="slide-header">
+          <span class="section-pill crimson">01 ｜ 事案類型：平時に想定しておくべきリスクの全体像</span>
+          <h2 class="slide-title">学校で起こり得る「生成AI 4大トラブル」と緊急度</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-2x2">
+            <!-- トラブル1 -->
+            <div class="card" style="border-left: 6px solid var(--color-crimson);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: var(--color-crimson-dark);">🚨 ① 性的ディープフェイク・なりすまし</h3>
+                <span class="tag-pill tag-critical">最優先・警察連携</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-crimson">!</span><div>卒業アルバムや行事写真・音声を悪用し、偽の性的画像や誹謗中傷動画を作成・拡散。</div></li>
+                <li><span class="bullet b-crimson">!</span><div>深刻な<strong>いじめ・人権侵害・犯罪（名誉毀損・児童ポルノ等）</strong>に該当するおそれ。</div></li>
+                <li><span class="bullet b-crimson">!</span><div>被害児童生徒の心のケアと、拡散防止・証拠保全が秒単位で求められる。</div></li>
+              </ul>
+            </div>
+
+            <!-- トラブル2 -->
+            <div class="card" style="border-left: 6px solid var(--color-crimson);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: var(--color-crimson-dark);">🔐 ② 児童生徒・教員の個人情報誤入力</h3>
+                <span class="tag-pill tag-high">即報・教委連携</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-crimson">!</span><div>教員が所見・成績・相談記録を、あるいは児童が氏名・住所・写真を生成AIへ誤入力。</div></li>
+                <li><span class="bullet b-crimson">!</span><div>学習利用オフ設定でない場合、<strong>個人情報漏えい・不適切利用</strong>として調査・報告対象に。</div></li>
+                <li><span class="bullet b-crimson">!</span><div>「怖くて言い出せない」隠蔽が最も危険。即時報告できる体制が不可欠。</div></li>
+              </ul>
+            </div>
+
+            <!-- トラブル3 -->
+            <div class="card" style="border-left: 6px solid var(--color-amber);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: #92400E;">📝 ③ 課題・作品への「AI丸投げ」発覚</h3>
+                <span class="tag-pill tag-mid">教育的指導・事実確認</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-amber">!</span><div>読書感想文・自由研究・作文・コンクール応募作品をAIに代筆させてそのまま提出。</div></li>
+                <li><span class="bullet b-amber">!</span><div>AI判定ツールの誤判定リスクがあるため、<strong>決めつけ叱責は信頼崩壊</strong>を招く。</div></li>
+                <li><span class="bullet b-amber">!</span><div>丁寧な事実確認のうえ、評価の公平性確保と「学び直し」の指導へつなぐ。</div></li>
+              </ul>
+            </div>
+
+            <!-- トラブル4 -->
+            <div class="card" style="border-left: 6px solid var(--color-blue);">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3 class="card-title" style="color: var(--color-blue-dark);">📞 ④ 保護者からの不安・苦情・問い合わせ</h3>
+                <span class="tag-pill tag-blue">誠実傾聴・組織回答</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-blue">!</span><div>「子どものデータが抜かれないか」「AIで考える力が落ちないか」「同意なく使った」等の声。</div></li>
+                <li><span class="bullet b-blue">!</span><div>担任がその場で推測で答えたり、学級ごとに説明が食い違うと不信感が拡大する。</div></li>
+                <li><span class="bullet b-blue">!</span><div>まず不安を傾聴し、<strong>管理職と事実確認したうえで学校として一貫回答</strong>する。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner crimson">
+            <span class="banner-badge">危機管理の原則</span>
+            <span>トラブルそのもの以上に学校への信頼を傷つけるのは<strong>「初動の遅れ」「個人での抱え込み」「証拠の消去」</strong>です。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>01 ｜ 学校で起こり得る「生成AI 4大トラブル」</span>
+          <span class="page-number">2 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 3：発覚後「最初の1時間」鉄則フロー（SVG図解） -->
+      <section class="slide" data-title="02：発覚後「最初の1時間」鉄則フロー（SVG図解）" data-notes="トラブルの報告や兆候を覚知してから最初の1時間が、事案の深刻化を防げるかどうかの分かれ目です。①まずは何より被害児童生徒の安全確保と心の保護、②絶対にその場で削除させず画面や日時・URLを保全、③担任一人で抱えず即座に管理職へ報告して役割分担、④教育委員会への第一報と警察等外部機関連携の判断、という4ステップを順番どおりに動かします。">
+        <header class="slide-header">
+          <span class="section-pill blue">02 ｜ タイムライン：発覚直後のパニックを防ぐ行動手順</span>
+          <h2 class="slide-title">発覚後「最初の1時間」鉄則フロー（4ステップ）</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <!-- 鉄則フローSVG -->
+          <div class="card" style="padding: 12px 14px; background: #FFFFFF;">
+            <svg viewBox="0 0 1160 218" width="100%" height="205" role="img" aria-label="発覚後最初の1時間の4ステップ初動対応フロー">
+              <!-- STEP 1 -->
+              <rect x="6" y="10" width="262" height="198" rx="14" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2.5" />
+              <rect x="20" y="22" width="128" height="24" rx="12" fill="#B91C1C" />
+              <text x="84" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">STEP 1 ｜ 0〜10分</text>
+              <text x="20" y="70" font-size="15.5" font-weight="900" fill="#7F1D1D">① 安全確保・心の保護</text>
+              <text x="20" y="96" font-size="12" fill="#1E293B">・被害児童生徒を静かな別室</text>
+              <text x="20" y="114" font-size="12" fill="#1E293B">　（保健室・相談室等）へ保護</text>
+              <text x="20" y="136" font-size="12" fill="#1E293B">・養護教諭・複数職員で寄り添い</text>
+              <text x="20" y="154" font-size="12" fill="#1E293B">　「話してくれてありがとう」と受容</text>
+              <text x="20" y="182" font-size="11.5" font-weight="800" fill="#B91C1C">★ 二次被害・周囲の噂を遮断</text>
+
+              <!-- 矢印1 -->
+              <polygon points="274,98 296,109 274,120" fill="#1E293B" />
+
+              <!-- STEP 2 -->
+              <rect x="302" y="10" width="262" height="198" rx="14" fill="#FFFBEB" stroke="#D97706" stroke-width="2.5" />
+              <rect x="316" y="22" width="134" height="24" rx="12" fill="#D97706" />
+              <text x="383" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">STEP 2 ｜ 10〜25分</text>
+              <text x="316" y="70" font-size="15.5" font-weight="900" fill="#78350F">② 削除させず証拠保全</text>
+              <text x="316" y="96" font-size="12" fill="#1E293B">・画面のスクショ／別カメラで</text>
+              <text x="316" y="114" font-size="12" fill="#1E293B">　日時・URL・IDが映るよう記録</text>
+              <text x="316" y="136" font-size="12" fill="#1E293B">・AIサービス名・アカウント・</text>
+              <text x="316" y="154" font-size="12" fill="#1E293B">　入力内容・履歴を時系列メモ</text>
+              <text x="316" y="182" font-size="11.5" font-weight="800" fill="#B45309">★ 「すぐ消しなさい」は厳禁！</text>
+
+              <!-- 矢印2 -->
+              <polygon points="570,98 592,109 570,120" fill="#1E293B" />
+
+              <!-- STEP 3 -->
+              <rect x="598" y="10" width="262" height="198" rx="14" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2.5" />
+              <rect x="612" y="22" width="134" height="24" rx="12" fill="#1D4ED8" />
+              <text x="679" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FFFFFF">STEP 3 ｜ 25〜45分</text>
+              <text x="612" y="70" font-size="15.5" font-weight="900" fill="#1E3A8A">③ 管理職即報＆役割分担</text>
+              <text x="612" y="96" font-size="12" fill="#1E293B">・校長・教頭へ口頭＋メモで即報</text>
+              <text x="612" y="114" font-size="12" fill="#1E293B">・危機対策チームを即時編成：</text>
+              <text x="612" y="136" font-size="12" fill="#1E293B">　指揮（校長）／対外連絡（教頭）</text>
+              <text x="612" y="154" font-size="12" fill="#1E293B">　ケア・聴取（生指・養護・担任）</text>
+              <text x="612" y="182" font-size="11.5" font-weight="800" fill="#1D4ED8">★ 端末調査・記録は必ず複数名で</text>
+
+              <!-- 矢印3 -->
+              <polygon points="866,98 888,109 866,120" fill="#1E293B" />
+
+              <!-- STEP 4 -->
+              <rect x="894" y="10" width="260" height="198" rx="14" fill="#EEF2F6" stroke="#1E293B" stroke-width="2.5" />
+              <rect x="908" y="22" width="134" height="24" rx="12" fill="#1E293B" />
+              <text x="975" y="38" text-anchor="middle" font-size="11.5" font-weight="800" fill="#FBBF24">STEP 4 ｜ 45〜60分</text>
+              <text x="908" y="70" font-size="15.5" font-weight="900" fill="#0F172A">④ 外部連携・保護者連絡</text>
+              <text x="908" y="96" font-size="12" fill="#1E293B">・教育委員会へ第一報（速報）</text>
+              <text x="908" y="114" font-size="12" fill="#1E293B">・犯罪・性的偽画像・拡散の疑い</text>
+              <text x="908" y="132" font-size="12" fill="#1E293B">　があれば即座に警察へ相談</text>
+              <text x="908" y="154" font-size="12" fill="#1E293B">・関係者保護者への連絡方針決定</text>
+              <text x="908" y="182" font-size="11.5" font-weight="800" fill="#1E293B">★ 学校単独で完結させない！</text>
+            </svg>
+          </div>
+
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="border-left: 5px solid var(--color-blue);">
+              <h3 class="card-title" style="color: var(--color-blue-dark);">📋 初動記録（5W1H）で必ず残す項目</h3>
+              <p style="margin: 0; font-size: 13.2px; line-height: 1.5;">
+                <strong>① 覚知日時・報告者 ／ ② 使用ツール・アカウント・端末種別 ／ ③ 具体的な入力・生成・共有内容 ／ ④ 閲覧・拡散範囲（誰が見たか） ／ ⑤ 事実と伝聞の区別</strong>を時系列で1枚の記録紙に集約する。
+              </p>
+            </div>
+            <div class="card" style="border-left: 5px solid var(--color-crimson);">
+              <h3 class="card-title" style="color: var(--color-crimson-dark);">⚠️ 性的ディープフェイク保全時の特別注意</h3>
+              <p style="margin: 0; font-size: 13.2px; line-height: 1.5;">
+                被害者の性的偽画像を<strong>教職員の私物スマホで撮影・転送・メール共有することは厳禁</strong>（児童ポルノ法等に抵触・二次拡散の危険）。端末ごと安全な場所へ保管し、警察・教委の指示を仰ぐ。
+              </p>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">安心の合言葉</span>
+            <span>「完璧な調査が終わってから報告」ではなく、<strong>「不確かな段階でも15分以内に管理職へ第一報」</strong>がすべての初動を助けます。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>02 ｜ 発覚後「最初の1時間」鉄則フロー</span>
+          <span class="page-number">3 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 4：NG対応 vs OK対応 -->
+      <section class="slide" data-title="03：やってはいけないNG対応 vs 正しいOK対応（比較表）" data-notes="現場で良かれと思って行いがちな行動が、実は危機を悪化させてしまうケースがあります。特に『端末を取り上げて目の前で消去させる』のは証拠隠滅となり、警察相談や削除要請ができなくなります。また『大丈夫です、外部には漏れていません』と根拠なく断言するのも、後から漏えいが判明した際に致命的な不信を招きます。表の5項目を全職員で共有しておきましょう。">
+        <header class="slide-header">
+          <span class="section-pill crimson">03 ｜ 判断の分かれ道：二次被害・信頼失墜を防ぐ鉄則</span>
+          <h2 class="slide-title">やってはいけないNG対応 vs 正しいOK対応（5つの比較）</h2>
+        </header>
+        <div class="slide-body" style="gap: 10px;">
+          <table class="vs-table">
+            <thead>
+              <tr>
+                <th style="background: var(--color-slate);">場面</th>
+                <th style="background: var(--color-crimson);">❌ やってはいけないNG対応</th>
+                <th style="background: var(--color-blue);">⭕ 正しいOK対応（組織・安全重視）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="col-scene">📱 証拠・端末の扱い</td>
+                <td class="col-ng"><strong>端末を取り上げ、その場で画像・履歴を消去させる。</strong><br>→ 証拠が失われ、拡散元特定や警察連携・削除要請が不能になる。</td>
+                <td class="col-ok"><strong>消させず画面・日時・URL・IDを保全し管理職へ引き継ぐ。</strong><br>→ 性的画像等の場合は私物撮影せず、端末を安全に保全し警察へ相談。</td>
+              </tr>
+              <tr>
+                <td class="col-scene">🗣️ 児童生徒への聴取</td>
+                <td class="col-ng"><strong>教室や廊下で感情的に詰問・叱責し、周囲に晒す。</strong><br>→ 萎縮・虚偽供述・二次被害（噂やいじめ）を引き起こす。</td>
+                <td class="col-ok"><strong>別室で複数教員（同性配慮含む）により穏やかに事実確認。</strong><br>→ 発言をそのまま記録し、被害者の心の安全を最優先に守る。</td>
+              </tr>
+              <tr>
+                <td class="col-scene">💬 保護者への回答</td>
+                <td class="col-ng"><strong>独断で「大丈夫です」「漏れていません」と断言する。</strong><br>→ 規約上データ保持されていた場合、虚偽説明と受け取られる。</td>
+                <td class="col-ok"><strong>「確認済みの事実」と「現在確認中の点」を分けて誠実に説明。</strong><br>→ ツール規約・教育委員会と確認のうえ、回答期限を示して折り返す。</td>
+              </tr>
+              <tr>
+                <td class="col-scene">🏢 報告・共有体制</td>
+                <td class="col-ng"><strong>担任や学年だけで様子見し、翌日以降に事後報告する。</strong><br>→ ネット拡散や保護者間の噂が先行し、学校が後手に回る。</td>
+                <td class="col-ok"><strong>覚知した瞬間に校長・教頭へ第一報し、組織対応へ切替。</strong><br>→ 管理職の指揮下で記録・ケア・対外連絡を分担して動く。</td>
+              </tr>
+              <tr>
+                <td class="col-scene">📝 課題丸投げの疑い</td>
+                <td class="col-ng"><strong>AI判定ツールだけで「AIで書いたな」と決めつけ叱責。</strong><br>→ 誤判定（冤罪）のリスクが高く、児童生徒との信頼が崩壊。</td>
+                <td class="col-ok"><strong>下書きメモや1分の口頭説明から丁寧に確認し学び直しへ導く。</strong><br>→ 「なぜ自分で考えるのか」を対話し、やり直しの機会を設定。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner slate">
+            <span class="banner-badge">最重要メッセージ</span>
+            <span>「その場で完璧に解決しよう」と焦らなくて大丈夫。<strong>「保護する・消さない・すぐ管理職へつなぐ」</strong>の3点さえ守れば初動は成功です。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>03 ｜ やってはいけないNG対応 vs 正しいOK対応</span>
+          <span class="page-number">4 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 5：インタラクティブ機能（＋印刷時4件全表示）ケース別・初動対応シミュレーター -->
+      <section class="slide" data-title="04：ケース別・初動対応シミュレーター（4ケース切替・印刷全表示）" data-notes="ここからは4つの具体的なトラブルケースごとに、最優先の初動・証拠保全のポイント・相談連携先・声かけ例を確認できるシミュレーターです。画面上の4つのケースボタンを切り替えて研修の事例検討に使えます。声かけ例はコピーボタンですぐ転用できます。また、PDF保存・印刷を行うと4ケースすべてが1枚に一覧印刷されるため、職員室掲示用マニュアルとしてもそのまま配布できます。">
+        <header class="slide-header">
+          <span class="section-pill">04 ｜ 実践シミュレーション：ケース別・初動対応早見ガイド（印刷時は4ケース全表示）</span>
+          <h2 class="slide-title">ケース別・初動対応シミュレーター（4大トラブル対応指針）</h2>
+        </header>
+        <div class="slide-body" style="gap: 9px;">
+          <!-- 画面表示用インタラクティブUI（印刷時は非表示） -->
+          <div class="interactive-only">
+            <div class="case-tab-row" role="tablist" aria-label="トラブルケース切替">
+              <button type="button" class="case-tab-btn active" role="tab" aria-selected="true" data-case-id="deepfake">
+                <span class="case-tab-sub">CASE 1 ｜ 最優先・人権</span>
+                🚨 ディープフェイク・なりすまし
+              </button>
+              <button type="button" class="case-tab-btn" role="tab" aria-selected="false" data-case-id="leak">
+                <span class="case-tab-sub">CASE 2 ｜ 情報管理</span>
+                🔐 個人情報誤入力・漏えい
+              </button>
+              <button type="button" class="case-tab-btn" role="tab" aria-selected="false" data-case-id="cheating">
+                <span class="case-tab-sub">CASE 3 ｜ 学習指導</span>
+                📝 課題のAI丸投げ発覚
+              </button>
+              <button type="button" class="case-tab-btn" role="tab" aria-selected="false" data-case-id="complaint">
+                <span class="case-tab-sub">CASE 4 ｜ 信頼・説明</span>
+                📞 保護者からの不安・苦情
+              </button>
+            </div>
+
+            <div class="sim-detail-grid">
+              <div class="sim-box" style="border-top: 5px solid var(--color-crimson);">
+                <div class="sim-box-head" style="color: var(--color-crimson-dark);">
+                  <span>⚡ ① 最優先の初動（最初の15分）</span>
+                  <span class="tag-pill tag-critical" id="simUrgencyBadge">緊急度：最高</span>
+                </div>
+                <p class="sim-box-body" id="simFirstAction"></p>
+              </div>
+
+              <div class="sim-box" style="border-top: 5px solid var(--color-amber);">
+                <div class="sim-box-head" style="color: #92400E;">
+                  <span>📸 ② 証拠保全・事実確認のポイント</span>
+                </div>
+                <p class="sim-box-body" id="simEvidence"></p>
+              </div>
+
+              <div class="sim-box" style="border-top: 5px solid var(--color-slate);">
+                <div class="sim-box-head" style="color: var(--color-slate);">
+                  <span>🤝 ③ 主な相談・連携先</span>
+                </div>
+                <p class="sim-box-body" id="simAgencies"></p>
+              </div>
+
+              <div class="sim-box" style="border-top: 5px solid var(--color-blue); background: #F8FBFF;">
+                <div class="sim-box-head" style="color: var(--color-blue-dark);">
+                  <span>💬 ④ 保護者・児童への声かけ例</span>
+                  <button type="button" class="copy-btn" id="copyScriptBtn">📋 コピーする</button>
+                </div>
+                <p class="sim-box-body" id="simScript" style="font-weight: 700; color: #1E3A8A;"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- 印刷専用：4ケース一覧（2×2グリッド、画面では非表示） -->
+          <div class="print-all-grid" aria-label="印刷用4ケース一覧">
+            <div class="print-case-card">
+              <div class="print-case-head crimson">CASE 1：性的ディープフェイク・なりすまし（緊急度：最高）</div>
+              <div><strong>【最優先初動】</strong>被害児童生徒を別室で即保護し養護教諭等と心のケア。二次拡散を防ぐため周囲への口外を止める。</div>
+              <div><strong>【証拠保全】</strong>削除させない。性的偽画像は私物スマホ撮影・転送厳禁！端末ごと安全保管し、URL・日時・IDをメモ記録。</div>
+              <div><strong>【連携先】</strong>校長・教頭→教育委員会／警察（緊急110・相談#9110）／こどもの人権110番（0120-007-110）。</div>
+              <div><strong>【声かけ例】</strong>「あなたは悪くない。話してくれてありがとう。学校と警察で全力で守るから安心してね。」</div>
+            </div>
+
+            <div class="print-case-card">
+              <div class="print-case-head crimson">CASE 2：個人情報誤入力・漏えい懸念（緊急度：高）</div>
+              <div><strong>【最優先初動】</strong>直ちに利用を停止し、隠さず管理職（校長・教頭）とICT担当へ第一報。対象者の範囲を特定する。</div>
+              <div><strong>【証拠保全】</strong>使用サービス名・アカウント種別・学習オフ設定の有無・入力日時・入力項目を正確に記録（履歴削除は指示待ち）。</div>
+              <div><strong>【連携先】</strong>教育委員会（情報セキュリティ担当）→設置者を通じて個人情報保護委員会への報告要否を判断。</div>
+              <div><strong>【声かけ例】</strong>「誤入力の事実を確認しました。現在、学習利用設定と影響範囲を教育委員会と確認し、〇時までに改めてご報告します。」</div>
+            </div>
+
+            <div class="print-case-card">
+              <div class="print-case-head">CASE 3：課題のAI丸投げ発覚（緊急度：中）</div>
+              <div><strong>【最優先初動】</strong>AI判定ツールのみで断定せず、別室または個別に落ち着いて事実確認（下書き・思考過程の聴取）。</div>
+              <div><strong>【証拠保全】</strong>提出物・編集履歴・下書きメモ・本人の口頭説明（どこをどう調べ考えたか）を客観的に記録。</div>
+              <div><strong>【連携先】</strong>学年主任・教務主任・管理職（評価基準の公平性確保・必要に応じて保護者へ教育的連携）。</div>
+              <div><strong>【声かけ例】</strong>「この表現の理由を自分の言葉で教えてくれる？AIを使う場面と自分の力で学ぶ場面を一緒に確認し直そう。」</div>
+            </div>
+
+            <div class="print-case-card">
+              <div class="print-case-head blue">CASE 4：保護者からの不安・苦情（緊急度：中）</div>
+              <div><strong>【最優先初動】</strong>反論や言い訳をせず、まず「ご心配をおかけして申し訳ありません」と不安を丁寧に傾聴しメモする。</div>
+              <div><strong>【証拠保全】</strong>問い合わせ日時・具体的な懸念点（個人情報・学力・規約等）・該当授業の実態を時系列に整理。</div>
+              <div><strong>【連携先】</strong>管理職（校長・教頭）・ICT担当（学校ガイドライン・自治体方針と照合し回答を一本化）。</div>
+              <div><strong>【声かけ例】</strong>「大切なご意見をありがとうございます。利用状況と安全対策を管理職と確認し、本日〇時までに学校としてお答えします。」</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>04 ｜ ケース別・初動対応シミュレーター（画面は切替・印刷は4ケース一覧）</span>
+          <span class="page-number">5 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 6：外部機関連携マップ＆公的相談窓口 -->
+      <section class="slide" data-title="05：外部機関連携マップ ＆ 公的相談窓口一覧" data-notes="重大トラブルは学校単独で解決しようとせず、教育委員会と歩調を合わせながら専門機関へ早期につなぐことが鉄則です。特に性的ディープフェイクなどの犯罪疑いは警察（緊急110、相談#9110）、人権侵害は法務局のこどもの人権110番、子どもの悩み相談は24時間子供SOSダイヤル、課金・偽アプリ等は消費者ホットライン188を活用します。このページは印刷して職員室の電話横に掲示しておくと非常に役立ちます。">
+        <header class="slide-header">
+          <span class="section-pill blue">05 ｜ 外部連携：学校だけで抱え込まないセーフティネット</span>
+          <h2 class="slide-title">外部機関連携マップ ＆ 正確な公的相談窓口一覧</h2>
+        </header>
+        <div class="slide-body" style="gap: 9px;">
+          <!-- 連携マップSVG -->
+          <div class="card" style="padding: 8px 14px; background: #FFFFFF;">
+            <svg viewBox="0 0 1160 116" width="100%" height="106" role="img" aria-label="学校を中心とした外部機関連携マップ">
+              <!-- 中央：学校 -->
+              <rect x="440" y="18" width="280" height="80" rx="14" fill="#1E293B" />
+              <text x="580" y="48" text-anchor="middle" font-size="15" font-weight="900" fill="#FBBF24">🏫 学校危機対策チーム</text>
+              <text x="580" y="72" text-anchor="middle" font-size="12" fill="#FFFFFF">校長・教頭・生徒指導・養護・ICT</text>
+              <text x="580" y="89" text-anchor="middle" font-size="11" fill="#CBD5E1">保護・証拠保全・事実記録・一次対応</text>
+
+              <!-- 左上：教育委員会 -->
+              <line x1="440" y1="38" x2="362" y2="32" stroke="#1D4ED8" stroke-width="2.5" />
+              <rect x="16" y="8" width="344" height="46" rx="10" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="2" />
+              <text x="32" y="29" font-size="13" font-weight="800" fill="#1E40AF">🏛️ 教育委員会（最優先の第一報先）</text>
+              <text x="32" y="46" font-size="11.5" fill="#1E293B">指導課・セキュリティ担当・広報・法的助言</text>
+
+              <!-- 左下：個人情報保護委員会 -->
+              <line x1="440" y1="78" x2="362" y2="84" stroke="#0F766E" stroke-width="2.5" />
+              <rect x="16" y="62" width="344" height="46" rx="10" fill="#F0FDF4" stroke="#15803D" stroke-width="2" />
+              <text x="32" y="83" font-size="13" font-weight="800" fill="#15803D">🔐 個人情報保護委員会（設置者経由）</text>
+              <text x="32" y="100" font-size="11.5" fill="#1E293B">重大漏えい時の法定報告・再発防止助言</text>
+
+              <!-- 右上：警察 -->
+              <line x1="720" y1="38" x2="798" y2="32" stroke="#B91C1C" stroke-width="2.5" />
+              <rect x="800" y="8" width="344" height="46" rx="10" fill="#FEF2F2" stroke="#B91C1C" stroke-width="2" />
+              <text x="816" y="29" font-size="13" font-weight="800" fill="#991B1B">🚓 警察（緊急110 ／ 相談 #9110）</text>
+              <text x="816" y="46" font-size="11.5" fill="#1E293B">性的偽画像・脅迫・不正アクセス・違法拡散</text>
+
+              <!-- 右下：人権・消費・SOS -->
+              <line x1="720" y1="78" x2="798" y2="84" stroke="#D97706" stroke-width="2.5" />
+              <rect x="800" y="62" width="344" height="46" rx="10" fill="#FFFBEB" stroke="#D97706" stroke-width="2" />
+              <text x="816" y="83" font-size="13" font-weight="800" fill="#92400E">🤝 人権・SOS・消費生活専門窓口</text>
+              <text x="816" y="100" font-size="11.5" fill="#1E293B">削除要請支援・心の相談・AI課金トラブル</text>
+            </svg>
+          </div>
+
+          <!-- 公的相談窓口一覧テーブル -->
+          <table class="agency-table">
+            <thead>
+              <tr>
+                <th style="width: 26%;">機関・相談窓口</th>
+                <th style="width: 22%;">連絡先・番号</th>
+                <th style="width: 52%;">主な相談・連携内容（活用場面）</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>所管の教育委員会</strong></td>
+                <td><span class="phone-badge blue">自治体緊急連絡網</span></td>
+                <td>すべての重大事案・個人情報誤入力・保護者対応の第一報。設置者として個人情報保護委員会への報告要否も判断。</td>
+              </tr>
+              <tr>
+                <td><strong>警察（緊急／相談専用）</strong></td>
+                <td><span class="phone-badge">緊急 110 ／ #9110</span></td>
+                <td>性的ディープフェイク・なりすまし・脅迫・違法画像の拡散など犯罪の疑いがある場合の即時通報・捜査相談。</td>
+              </tr>
+              <tr>
+                <td><strong>消費生活センター</strong><br><span style="font-size: 11px; color: var(--color-text-sub);">（消費者ホットライン）</span></td>
+                <td><span class="phone-badge blue">188（いやや）</span></td>
+                <td>生成AIをうたった詐欺アプリ・無断課金・高額請求・解約トラブルなど消費者被害の相談。</td>
+              </tr>
+              <tr>
+                <td><strong>24時間子供SOSダイヤル</strong><br><span style="font-size: 11px; color: var(--color-text-sub);">（文部科学省）</span></td>
+                <td><span class="phone-badge blue">0120-0-78310</span></td>
+                <td>いじめやネット・AIトラブルで悩む子ども・保護者が夜間・休日も無料で相談できる24時間窓口。</td>
+              </tr>
+              <tr>
+                <td><strong>こどもの人権110番</strong><br><span style="font-size: 11px; color: var(--color-text-sub);">（法務局）</span></td>
+                <td><span class="phone-badge blue">0120-007-110</span></td>
+                <td>肖像権・プライバシー侵害・誹謗中傷・偽画像投稿など、人権侵害や削除方法に関する専門相談。</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="key-banner" style="padding: 8px 14px; font-size: 13.4px;">
+            <span class="banner-badge">職員室掲示推奨</span>
+            <span>このページを印刷して<strong>「自校の教育委員会・所轄警察署・スクールカウンセラー連絡先」</strong>を余白に書き添え、職員室に常備しましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>05 ｜ 外部機関連携マップ ＆ 公的相談窓口一覧</span>
+          <span class="page-number">6 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 7：保護者・児童への説明と再発防止のポイント -->
+      <section class="slide" data-title="06：保護者・児童への説明と再発防止のポイント" data-notes="初動対応の後に重要になるのが『保護者・児童への丁寧な説明』と『再発防止』です。説明の場では必ず確認できた事実と調査中の事項を分け、憶測で語らないことが信頼回復の土台になります。また、クラス内での犯人捜しや噂の広がりという二次被害を絶対に防ぎつつ、起きた出来事を『個人を責めて終わり』にせず、校内ガイドラインや情報モラル授業のアップデートにつなげていきます。">
+        <header class="slide-header">
+          <span class="section-pill">06 ｜ 事後対応：信頼回復と二次被害防止・再発防止サイクル</span>
+          <h2 class="slide-title">保護者・児童への説明と再発防止の3つのポイント</h2>
+        </header>
+        <div class="slide-body" style="gap: 11px;">
+          <div class="grid-3" style="flex: 1;">
+            <!-- ポイント1 -->
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-blue);">POINT 1 ｜ 誠実な情報共有</div>
+              <h3 class="card-title" style="color: var(--color-blue-dark);">事実と推測を分けて説明する</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-blue">1</span><div><strong>「確認済みの事実」「現在確認中の点」「今後の対策・次回報告時期」</strong>の3枠で説明する。</div></li>
+                <li><span class="bullet b-blue">2</span><div>分からないことを憶測で埋めず、「確認のうえ〇日〇時に報告します」と約束を守る。</div></li>
+                <li><span class="bullet b-blue">3</span><div>管理職が責任をもって同席し、文書・口頭の説明内容に食い違いが出ないよう統一する。</div></li>
+              </ul>
+              <div class="tip-box blue">🎯 誠実さとスピードが信頼回復の最短ルート。</div>
+            </div>
+
+            <!-- ポイント2 -->
+            <div class="card" style="border-top: 6px solid var(--color-crimson);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-crimson);">POINT 2 ｜ 心の安全と人権保護</div>
+              <h3 class="card-title" style="color: var(--color-crimson-dark);">二次被害・犯人捜しを防ぐ</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-crimson">1</span><div>当事者のプライバシーを守り、クラス内での<strong>犯人捜し・噂話・SNS拡散を強く抑止</strong>する。</div></li>
+                <li><span class="bullet b-crimson">2</span><div>被害児童生徒だけでなく、相談してくれた子や周囲の子どもも養護教諭・SCと連携して見守る。</div></li>
+                <li><span class="bullet b-crimson">3</span><div>加害側となった児童生徒にも、行為の重大性を伝えつつ孤立させない継続指導を行う。</div></li>
+              </ul>
+              <div class="tip-box crimson">🎯 事後こそ「誰も孤立させない」見守りを強化。</div>
+            </div>
+
+            <!-- ポイント3 -->
+            <div class="card" style="border-top: 6px solid var(--color-slate);">
+              <div style="font-size: 12px; font-weight: 800; color: var(--color-slate);">POINT 3 ｜ 組織の学びへ転換</div>
+              <h3 class="card-title">校内ルール改定と授業へつなぐ</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-slate">1</span><div>個人のミスを責めて終わらせず、<strong>「仕組み・設定・ルール」の穴</strong>を点検し改定する。</div></li>
+                <li><span class="bullet b-slate">2</span><div>フィルタリング設定・学習オフ設定・承認ツール管理をICT担当と再確認する。</div></li>
+                <li><span class="bullet b-slate">3</span><div>肖像権・個人情報・フェイクの見抜き方を、学年に応じた<strong>情報モラル授業</strong>へ反映する。</div></li>
+              </ul>
+              <div class="tip-box">🎯 ヒヤリハットを「次を防ぐ学校の財産」に変える。</div>
+            </div>
+          </div>
+
+          <!-- 保護者説明の3ステップ枠 -->
+          <div class="card" style="padding: 10px 16px; background: #F8FBFF; border: 1.5px solid #93C5FD;">
+            <div style="font-size: 13.5px; font-weight: 800; color: var(--color-blue-dark); margin-bottom: 4px;">
+              🗣️ 保護者説明会で押さえる「説明の3ステップ構成」
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; font-size: 12.6px; line-height: 1.44; color: var(--color-slate);">
+              <div><strong>① お詫びと経緯の事実説明</strong><br>ご心配へのお詫び＋確認済みの時系列事実（個人情報は厳格保護）</div>
+              <div><strong>② 当面の対応と相談窓口</strong><br>すでに実施した安全措置・外部連携状況・保護者の個別相談先</div>
+              <div><strong>③ 再発防止と家庭との連携</strong><br>校内ルール改定・設定見直し・ご家庭でのお願い（SNS・スマホ約束）</div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">文科省Ver.2.0整合</span>
+            <span>生成AIトラブルの多くは<strong>「情報モラル・人権教育」と「家庭との連携」</strong>で予防できます。危機対応を次の安心づくりへ活かしましょう。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>06 ｜ 保護者・児童への説明と再発防止のポイント</span>
+          <span class="page-number">7 / 8</span>
+        </footer>
+      </section>
+
+      <!-- スライド 8：まとめ 日頃の備えチェック3項目 -->
+      <section class="slide" data-title="07：まとめ｜日頃の備えチェック3項目" data-notes="最後に、いざという時に慌てないための『日頃の備え3項目』を確認します。①緊急連絡網と役割分担を職員室に常備すること、②ミスや不安を隠さずすぐ管理職へ相談できる心理的安全性を日頃からつくること、③年1回15分だけでもスライド5の4ケースを使ったミニ事例検討を行うことです。備えがあれば、もしもの時も必ず子どもと教職員を守れます。ありがとうございました。">
+        <header class="slide-header">
+          <span class="section-pill blue">07 ｜ まとめ ＆ 平時からの危機管理アクション</span>
+          <h2 class="slide-title">いざという時に迷わない！「日頃の備え」チェック3項目</h2>
+        </header>
+        <div class="slide-body" style="gap: 12px;">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card" style="border-top: 6px solid var(--color-crimson);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-crimson);">CHECK 1 ｜ 連絡網と役割の見える化</div>
+              <h3 class="card-title" style="color: var(--color-crimson-dark);">📋 緊急連絡網・分担表を常備</h3>
+              <p style="margin: 0; font-size: 13.6px; line-height: 1.52;">
+                校長・教頭・生徒指導・ICT担当・教育委員会・警察（#9110/110）・人権相談窓口をまとめた1枚シートを<strong>職員室・保健室・共有フォルダ</strong>に常備する。
+              </p>
+              <div class="tip-box crimson">✅ 今月中にスライド5・6を印刷してファイリング！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-blue);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-blue);">CHECK 2 ｜ 管理職への即報文化</div>
+              <h3 class="card-title" style="color: var(--color-blue-dark);">🗣️ 「ヒヤリハット」を責めずに共有</h3>
+              <p style="margin: 0; font-size: 13.6px; line-height: 1.52;">
+                「怒られるから黙っておこう」が一番の危機。<strong>「迷ったらすぐ教頭・校長へ5分相談してくれてありがとう」</strong>と管理職から日頃より発信しておく。
+              </p>
+              <div class="tip-box blue">✅ 心理的安全性こそ最強のセキュリティ対策！</div>
+            </div>
+
+            <div class="card" style="border-top: 6px solid var(--color-slate);">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-slate);">CHECK 3 ｜ 年1回のミニ訓練</div>
+              <h3 class="card-title">🎯 15分の「ミニ事例検討」を実施</h3>
+              <p style="margin: 0; font-size: 13.6px; line-height: 1.52;">
+                年度初めや長期休業前の職員会議で15分だけ取り、<strong>スライド5の4ケース</strong>を使って「自分なら最初の10分で何をする？」を学年ごとに確認する。
+              </p>
+              <div class="tip-box">✅ 1回シミュレーションするだけで初動スピードが激変！</div>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 10px 16px; background: #FFFFFF; border-left: 5px solid var(--color-slate);">
+            <div style="font-size: 12.4px; line-height: 1.5; color: var(--color-text-sub);">
+              <strong style="color: var(--color-slate);">📚 準拠・参照資料：</strong>
+              文部科学省「初等中等教育段階における生成AIの利活用に関するガイドライン（Ver.2.0）」（令和6年12月公表） ／ いじめ防止対策推進法・個人情報保護法および各自治体教育委員会の危機管理マニュアル
+            </div>
+          </div>
+
+          <div class="key-banner slate" style="justify-content: center; font-size: 16.5px; padding: 12px 22px;">
+            <span>🛡️ 「保護する・消さない・すぐ管理職と外部へつなぐ」── 備えと組織対応で、子どもと教職員を守り抜きましょう！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>07 ｜ まとめ：日頃の備えチェック3項目（生成AIトラブル学校初動対応マニュアル）</span>
+          <span class="page-number">8 / 8</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 8</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧(G)</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ(N)</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面(F)</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存・印刷</button>
+  </nav>
+
+  <!-- スライド一覧モーダル -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 22px;">スライド一覧（クリックまたはEnterで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         スライド基本制御・スケーリング・操作UI
+         ======================================================================== */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      // 画面幅に応じて16:9固定ステージを自動スケーリングする
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      // 指定番号のスライドを表示してUIを更新する
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      // 一覧モーダルのカードを生成する（クリック＆Enter/Space対応）
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + "</div>";
+
+          function jumpToSlide() {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          }
+
+          item.addEventListener("click", jumpToSlide);
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              jumpToSlide();
+            }
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* ========================================================================
+         オフライン確実動作のクリップボードコピー関数
+         ======================================================================== */
+      function copyTextWithFallback(textToCopy, buttonElement) {
+        function showCopiedFeedback() {
+          if (!buttonElement) return;
+          const originalLabel = buttonElement.getAttribute("data-original-label") || buttonElement.textContent;
+          buttonElement.setAttribute("data-original-label", originalLabel);
+          buttonElement.textContent = "✅ コピーしました！";
+          window.setTimeout(function () {
+            buttonElement.textContent = originalLabel;
+          }, 1800);
+        }
+
+        function fallbackCopy() {
+          const tempTextarea = document.createElement("textarea");
+          tempTextarea.value = textToCopy;
+          tempTextarea.setAttribute("readonly", "");
+          tempTextarea.style.position = "fixed";
+          tempTextarea.style.top = "-9999px";
+          tempTextarea.style.left = "-9999px";
+          document.body.appendChild(tempTextarea);
+          tempTextarea.select();
+          try {
+            document.execCommand("copy");
+            showCopiedFeedback();
+          } catch (copyError) {
+            // コピー不可環境では無処理
+          }
+          document.body.removeChild(tempTextarea);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(textToCopy).then(showCopiedFeedback).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      /* ========================================================================
+         スライド5：ケース別・初動対応シミュレーター
+         ======================================================================== */
+      const crisisCases = {
+        deepfake: {
+          urgencyLabel: "緊急度：最高（即時保護・警察連携）",
+          urgencyClass: "tag-critical",
+          firstAction: "最優先で被害児童生徒を静かな別室（保健室・相談室等）に保護し、養護教諭等と心の安全を守る。二次拡散を防ぐため周囲への口外を止め、即座に校長・教頭へ報告して組織対応へ切り替える。",
+          evidence: "その場で削除させない。ただし性的偽画像を教職員の私物スマホで撮影・転送・メール共有することは厳禁！対象端末を安全に保管したうえで、投稿日時・URL・アカウントID・拡散経路をメモに時系列記録する。",
+          agencies: "校長・教頭 → 所管の教育委員会 ／ 警察（緊急 110・警察相談専用電話 #9110） ／ こどもの人権110番（0120-007-110） ／ 保護者・スクールカウンセラー",
+          script: "「あなたは少しも悪くないよ。勇気を出して話してくれてありがとう。これ以上広がらないように、学校と専門の機関で全力で守るから安心してね。」"
+        },
+        leak: {
+          urgencyLabel: "緊急度：高（利用停止・教委即報）",
+          urgencyClass: "tag-high",
+          firstAction: "直ちに当該ツールへの入力を停止し、隠さず数分以内に校長・教頭およびICT担当へ第一報を入れる。誰のどの情報（氏名・成績・相談記録等）が入力されたか対象範囲を素早く特定する。",
+          evidence: "使用した生成AIサービス名・アカウント種別（自治体契約／個人）・学習利用オフ設定の有無・入力日時・入力テキストの正確な範囲を記録する。履歴削除は教育委員会・管理職の指示を確認してから行う。",
+          agencies: "校長・教頭 → 教育委員会（指導課・情報セキュリティ担当） → 設置者を通じて個人情報保護委員会への報告要否および本人・保護者への通知手順を判断。",
+          script: "「〇〇の情報が誤って入力された事実を確認いたしました。現在、設定状況と影響範囲を教育委員会と確認しております。本日〇時までに改めて学校より正確にご報告いたします。」"
+        },
+        cheating: {
+          urgencyLabel: "緊急度：中（丁寧な事実確認・学び直し）",
+          urgencyClass: "tag-mid",
+          firstAction: "AI判定ツールの結果だけで断定・叱責せず、個別に落ち着いた場所で本人から制作過程を聴き取る。他の児童生徒の前で晒さない配慮を徹底し、評価の公平性について学年主任・管理職と共有する。",
+          evidence: "提出物・ドキュメントの編集履歴・手書きの下書きメモ・1分間の口頭質問（「ここはどう考えたの？」「この言葉の意味は？」）に対する回答状況を客観的にメモへ残す。",
+          agencies: "担任 → 学年主任・教務主任・管理職（評価規準・再提出ルールの統一）。必要に応じて保護者へも「叱責」ではなく「学び直しへの協力」として丁寧に連携する。",
+          script: "「この文章のいちばん伝えたいところを、自分の言葉で教えてくれるかな？AIを使ってよい場面と、自分の力で考える場面を一緒に確認して、もう一度自分の言葉で仕上げてみよう。」"
+        },
+        complaint: {
+          urgencyLabel: "緊急度：中（誠実傾聴・組織回答）",
+          urgencyClass: "tag-blue",
+          firstAction: "電話や面談で反論・言い訳・根拠のない断言をせず、まず「ご心配をおかけして申し訳ありません」と保護者の不安や疑問を最後まで傾聴する。即答できない事項は持ち帰り、管理職へ即共有する。",
+          evidence: "問い合わせ日時・保護者名・具体的な懸念点（個人情報・年齢制限・思考力への影響・同意手続き等）と、該当学級での実際の指導内容・使用ツールを事実ベースで突き合わせる。",
+          agencies: "担任 → 校長・教頭・ICT担当（自校ガイドライン・教育委員会方針と照合し、学校全体として一貫した回答を作成・場合により管理職から説明）。",
+          script: "「大切なご懸念をお伝えいただきありがとうございます。実際の利用状況と安全対策を管理職・担当者と正確に確認のうえ、本日〇時までに学校として責任をもってお答えいたします。」"
+        }
+      };
+
+      const caseTabButtons = Array.from(document.querySelectorAll(".case-tab-btn"));
+      const simUrgencyBadge = document.getElementById("simUrgencyBadge");
+      const simFirstAction = document.getElementById("simFirstAction");
+      const simEvidence = document.getElementById("simEvidence");
+      const simAgencies = document.getElementById("simAgencies");
+      const simScript = document.getElementById("simScript");
+      const copyScriptButton = document.getElementById("copyScriptBtn");
+      let activeCaseId = "deepfake";
+
+      // 選択したトラブルケースの詳細を描画する
+      function renderCrisisCase(caseId) {
+        const selectedCase = crisisCases[caseId];
+        if (!selectedCase) return;
+        activeCaseId = caseId;
+
+        caseTabButtons.forEach(function (button) {
+          const isActive = button.getAttribute("data-case-id") === caseId;
+          button.classList.toggle("active", isActive);
+          button.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+
+        simUrgencyBadge.className = "tag-pill " + selectedCase.urgencyClass;
+        simUrgencyBadge.textContent = selectedCase.urgencyLabel;
+        simFirstAction.textContent = selectedCase.firstAction;
+        simEvidence.textContent = selectedCase.evidence;
+        simAgencies.textContent = selectedCase.agencies;
+        simScript.textContent = selectedCase.script;
+      }
+
+      caseTabButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          renderCrisisCase(button.getAttribute("data-case-id"));
+          button.blur();
+        });
+      });
+
+      copyScriptButton.addEventListener("click", function () {
+        const selectedCase = crisisCases[activeCaseId];
+        if (selectedCase) {
+          copyTextWithFallback(selectedCase.script, copyScriptButton);
+        }
+        copyScriptButton.blur();
+      });
+
+      /* ========================================================================
+         ナビゲーション・キーボード・スワイプ操作
+         ======================================================================== */
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); prevButton.blur(); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); nextButton.blur(); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); overviewButton.blur(); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+        notesButton.blur();
+      });
+      fullscreenButton.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+        fullscreenButton.blur();
+      });
+      printButton.addEventListener("click", function () { window.print(); printButton.blur(); });
+
+      document.addEventListener("keydown", function (event) {
+        // 入力フォームにフォーカスがある場合はキーボードショートカットを無効化する
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable)) {
+          return;
+        }
+
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+        if (event.key === "Escape" && notesDrawer.classList.contains("open")) {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          overviewModal.classList.toggle("open");
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          const isOpen = notesDrawer.classList.toggle("open");
+          notesButton.classList.toggle("active-toggle", isOpen);
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          fullscreenButton.click();
+        }
+      });
+
+      // タッチスワイプ操作
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          const deltaX = event.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      renderCrisisCase("deepfake");
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>
