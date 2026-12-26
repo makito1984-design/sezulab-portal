@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>【校内研修用】次期学習指導要領と「情報教育」完全ガイド（2026年12月 中教審答申対応）</title>
+  <style>
+    /* ==========================================================================
+       基本設定・デザインシステム定義（インディゴ × エメラルド × アンバー）
+       ========================================================================== */
+    :root {
+      --color-indigo: #3730A3;
+      --color-indigo-deep: #262078;
+      --color-indigo-soft: #EEF2FF;
+      --color-emerald: #059669;
+      --color-emerald-dark: #047857;
+      --color-emerald-soft: #ECFDF5;
+      --color-amber: #D97706;
+      --color-amber-light: #FBBF24;
+      --color-amber-soft: #FFFBEB;
+      --color-sky: #0284C7;
+      --color-sky-soft: #F0F9FF;
+      --color-rose: #BE123C;
+      --color-rose-soft: #FFF1F2;
+      --color-bg: #F6F7FB;
+      --color-surface: #FFFFFF;
+      --color-text: #1E293B;
+      --color-text-sub: #475569;
+      --color-border: #CBD5E1;
+      --font-base: "BIZ UDPGothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", "Meiryo", sans-serif;
+      --slide-width: 1280px;
+      --slide-height: 720px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-base);
+      color: var(--color-text);
+      background: #17153B;
+      overflow: hidden;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .presentation-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: radial-gradient(circle at 20% 20%, #312E81 0%, #110F2E 100%);
+    }
+
+    .stage {
+      position: relative;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      transform-origin: center center;
+      flex-shrink: 0;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: var(--slide-width);
+      height: var(--slide-height);
+      background: var(--color-bg);
+      padding: 20px 36px 15px;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 14px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .slide-header {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding-bottom: 7px;
+      border-bottom: 2px solid var(--color-border);
+      flex-shrink: 0;
+    }
+
+    .header-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      width: fit-content;
+      padding: 2.5px 12px;
+      border-radius: 999px;
+      background: var(--color-indigo-soft);
+      color: var(--color-indigo);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .section-pill.emerald { background: var(--color-emerald-soft); color: var(--color-emerald-dark); }
+    .section-pill.amber { background: var(--color-amber-soft); color: #92400E; }
+    .section-pill.sky { background: var(--color-sky-soft); color: #0369A1; }
+    .section-pill.rose { background: var(--color-rose-soft); color: #9F1239; }
+
+    .source-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--color-text-sub);
+      background: #FFFFFF;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      padding: 2px 10px;
+      white-space: nowrap;
+    }
+
+    .slide-title {
+      margin: 0;
+      font-size: 23px;
+      line-height: 1.24;
+      font-weight: 800;
+      color: var(--color-indigo-deep);
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 10px;
+      min-height: 0;
+      padding: 7px 0;
+    }
+
+    .slide-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--color-text-sub);
+      border-top: 1px solid var(--color-border);
+      padding-top: 6px;
+      flex-shrink: 0;
+    }
+
+    .page-number {
+      font-weight: 800;
+      color: var(--color-indigo);
+      background: var(--color-surface);
+      border: 1px solid var(--color-border);
+      padding: 2px 11px;
+      border-radius: 999px;
+    }
+
+    /* ==========================================================================
+       共通コンポーネント（カード・グリッド・リスト・表・バナー）
+       ========================================================================== */
+    .card {
+      background: var(--color-surface);
+      border: 1.5px solid var(--color-border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: 0 3px 10px rgba(55, 48, 163, 0.05);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-height: 0;
+    }
+
+    .card.indigo-top { border-top: 4px solid var(--color-indigo); }
+    .card.emerald-top { border-top: 4px solid var(--color-emerald); }
+    .card.amber-top { border-top: 4px solid var(--color-amber); }
+    .card.sky-top { border-top: 4px solid var(--color-sky); }
+    .card.rose-top { border-top: 4px solid var(--color-rose); }
+
+    .card.indigo-left { border-left: 5px solid var(--color-indigo); }
+    .card.emerald-left { border-left: 5px solid var(--color-emerald); }
+    .card.amber-left { border-left: 5px solid var(--color-amber); }
+    .card.sky-left { border-left: 5px solid var(--color-sky); }
+    .card.rose-left { border-left: 5px solid var(--color-rose); }
+
+    .card-title {
+      margin: 0;
+      font-size: 15.2px;
+      font-weight: 800;
+      color: var(--color-indigo-deep);
+      line-height: 1.3;
+    }
+
+    .card-title.emerald { color: var(--color-emerald-dark); }
+    .card-title.amber { color: #92400E; }
+    .card-title.sky { color: #0369A1; }
+    .card-title.rose { color: #9F1239; }
+
+    .card-desc {
+      margin: 0;
+      font-size: 12.8px;
+      line-height: 1.46;
+      color: var(--color-text);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: stretch; }
+    .grid-2-wide-l { display: grid; grid-template-columns: 1.22fr 0.78fr; gap: 12px; align-items: stretch; }
+    .grid-2-wide-r { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 12px; align-items: stretch; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; align-items: stretch; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; align-items: stretch; }
+    .grid-3x2 { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 10px; flex: 1; min-height: 0; }
+
+    .clean-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6.5px;
+    }
+
+    .clean-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 7px;
+      font-size: 13.1px;
+      line-height: 1.44;
+    }
+
+    .bullet {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 19px;
+      height: 19px;
+      border-radius: 50%;
+      font-size: 10.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .b-indigo { background: var(--color-indigo-soft); color: var(--color-indigo); }
+    .b-emerald { background: var(--color-emerald-soft); color: var(--color-emerald-dark); }
+    .b-amber { background: var(--color-amber-soft); color: #92400E; }
+    .b-sky { background: var(--color-sky-soft); color: #0369A1; }
+    .b-rose { background: var(--color-rose-soft); color: #9F1239; }
+
+    .tag-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      width: fit-content;
+    }
+
+    .tag-indigo { background: var(--color-indigo-soft); color: var(--color-indigo); }
+    .tag-emerald { background: var(--color-emerald-soft); color: var(--color-emerald-dark); }
+    .tag-amber { background: var(--color-amber-soft); color: #92400E; }
+    .tag-sky { background: var(--color-sky-soft); color: #0369A1; }
+    .tag-rose { background: var(--color-rose-soft); color: #9F1239; }
+
+    .key-banner {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      background: linear-gradient(90deg, var(--color-indigo-soft) 0%, var(--color-emerald-soft) 100%);
+      border: 2px solid var(--color-emerald);
+      border-radius: 11px;
+      padding: 8px 14px;
+      font-size: 13.2px;
+      font-weight: 700;
+      color: var(--color-indigo-deep);
+      line-height: 1.4;
+      flex-shrink: 0;
+    }
+
+    .key-banner.indigo {
+      background: linear-gradient(90deg, var(--color-indigo-deep) 0%, var(--color-indigo) 100%);
+      border-color: var(--color-indigo);
+      color: #FFFFFF;
+    }
+
+    .key-banner.amber {
+      background: linear-gradient(90deg, #FFFBEB 0%, #FEF3C7 100%);
+      border-color: var(--color-amber);
+      color: #78350F;
+    }
+
+    .key-banner.rose {
+      background: linear-gradient(90deg, #FFF1F2 0%, #FFE4E6 100%);
+      border-color: var(--color-rose);
+      color: #881337;
+    }
+
+    .banner-badge {
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: var(--color-emerald);
+      color: #FFFFFF;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .key-banner.indigo .banner-badge { background: var(--color-amber-light); color: #1E293B; }
+    .key-banner.amber .banner-badge { background: var(--color-amber); color: #FFFFFF; }
+    .key-banner.rose .banner-badge { background: var(--color-rose); color: #FFFFFF; }
+
+    .tip-box {
+      margin-top: auto;
+      background: #F8FAFC;
+      border: 1px dashed #94A3B8;
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 11.8px;
+      line-height: 1.38;
+      color: var(--color-indigo-deep);
+      font-weight: 700;
+    }
+
+    .tip-box.emerald { background: #ECFDF5; border-color: #6EE7B7; color: #065F46; }
+    .tip-box.amber { background: #FFFBEB; border-color: #FCD34D; color: #92400E; }
+    .tip-box.sky { background: #F0F9FF; border-color: #7DD3FC; color: #075985; }
+    .tip-box.rose { background: #FFF1F2; border-color: #FDA4AF; color: #9F1239; }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #FFFFFF;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1.5px solid var(--color-border);
+      font-size: 12px;
+    }
+
+    .data-table th {
+      background: var(--color-indigo);
+      color: #FFFFFF;
+      padding: 6px 8px;
+      text-align: left;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .data-table th.center, .data-table td.center { text-align: center; }
+
+    .data-table td {
+      padding: 5.5px 8px;
+      border-top: 1px solid var(--color-border);
+      vertical-align: middle;
+      line-height: 1.36;
+    }
+
+    .data-table tr.highlight-row td {
+      background: #ECFDF5;
+      font-weight: 800;
+      color: #065F46;
+    }
+
+    .data-table tr.sub-row td { background: #F8FAFC; }
+
+    .num-up { color: #047857; font-weight: 900; }
+    .num-down { color: #B45309; font-weight: 800; }
+    .num-same { color: #475569; font-weight: 700; }
+
+    /* ==========================================================================
+       表紙・タイムライン・図解パーツ
+       ========================================================================== */
+    .slide-cover {
+      background: linear-gradient(135deg, #1E1B4B 0%, #3730A3 54%, #047857 100%);
+      color: #FFFFFF;
+      padding: 30px 44px 18px;
+    }
+
+    .slide-cover .slide-footer {
+      border-top-color: rgba(255, 255, 255, 0.24);
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .slide-cover .page-number {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .timeline-track {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .timeline-node {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      position: relative;
+    }
+
+    .timeline-node.now {
+      border: 2.5px solid var(--color-rose);
+      background: #FFF1F2;
+      box-shadow: 0 4px 14px rgba(190, 18, 60, 0.14);
+    }
+
+    .timeline-node.future {
+      border-color: var(--color-emerald);
+      background: #ECFDF5;
+    }
+
+    .timeline-date {
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--color-indigo);
+    }
+
+    .timeline-node.now .timeline-date { color: var(--color-rose); }
+    .timeline-node.future .timeline-date { color: var(--color-emerald-dark); }
+
+    .timeline-label {
+      font-size: 12.2px;
+      font-weight: 800;
+      color: var(--color-text);
+      line-height: 1.28;
+    }
+
+    .timeline-sub {
+      font-size: 11px;
+      color: var(--color-text-sub);
+      line-height: 1.32;
+    }
+
+    .flow-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .flow-arrow {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--color-emerald);
+      text-align: center;
+    }
+
+    .stat-box {
+      background: var(--color-indigo-soft);
+      border: 1.5px solid #C7D2FE;
+      border-radius: 10px;
+      padding: 8px 11px;
+      text-align: center;
+    }
+
+    .stat-box.emerald { background: var(--color-emerald-soft); border-color: #A7F3D0; }
+    .stat-box.amber { background: var(--color-amber-soft); border-color: #FDE68A; }
+
+    .stat-num {
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--color-indigo-deep);
+      line-height: 1.15;
+    }
+
+    .stat-box.emerald .stat-num { color: var(--color-emerald-dark); }
+    .stat-box.amber .stat-num { color: #B45309; }
+
+    .stat-label {
+      font-size: 11.2px;
+      font-weight: 700;
+      color: var(--color-text-sub);
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       インタラクティブUI（学年タブ・研修ワークタブ・準備度チェック）
+       ========================================================================== */
+    .interactive-only {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .tab-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: 2px solid var(--color-border);
+      background: #FFFFFF;
+      color: var(--color-indigo-deep);
+      font-family: var(--font-base);
+      font-size: 13px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.3;
+      transition: all 0.16s ease;
+    }
+
+    .tab-btn:hover { border-color: var(--color-indigo); background: var(--color-indigo-soft); }
+    .tab-btn.active {
+      background: var(--color-indigo);
+      color: #FFFFFF;
+      border-color: var(--color-indigo);
+      box-shadow: 0 5px 14px rgba(55, 48, 163, 0.24);
+    }
+
+    .tab-btn-sub {
+      display: block;
+      font-size: 10.8px;
+      font-weight: 700;
+      opacity: 0.86;
+      margin-bottom: 2px;
+    }
+
+    .copy-btn {
+      appearance: none;
+      border: 1.5px solid var(--color-emerald);
+      background: var(--color-emerald);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 11.8px;
+      font-weight: 800;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .copy-btn:hover { background: var(--color-emerald-dark); }
+
+    /* 印刷専用全展開グリッド（画面では非表示、印刷時のみ全展開） */
+    .print-all-grid {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .print-panel {
+      background: #FFFFFF;
+      border: 1.5px solid var(--color-indigo);
+      border-radius: 10px;
+      padding: 9px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11px;
+      line-height: 1.36;
+    }
+
+    .print-panel-head {
+      background: var(--color-indigo);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+      padding: 5px 8px;
+      border-radius: 6px;
+    }
+
+    .print-panel-head.emerald { background: var(--color-emerald-dark); }
+    .print-panel-head.amber { background: #B45309; }
+
+    .print-ul { margin: 0; padding-left: 15px; display: flex; flex-direction: column; gap: 3px; }
+
+    /* チェックリスト（スライド18） */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 7.5px 10px;
+      border-radius: 8px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      font-size: 12.4px;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .check-item:hover { background: var(--color-indigo-soft); }
+    .check-item.checked { background: var(--color-emerald-soft); border-color: #6EE7B7; }
+    .check-item input[type="checkbox"] { margin-top: 2px; accent-color: var(--color-emerald); width: 15px; height: 15px; flex-shrink: 0; cursor: pointer; }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 10px;
+      background: #E2E8F0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--color-indigo), var(--color-emerald));
+      transition: width 0.25s ease;
+    }
+
+    /* ==========================================================================
+       下部操作バー・発表者メモ・一覧モーダル
+       ========================================================================== */
+    .controls-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 13px;
+      background: rgba(23, 21, 59, 0.94);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 999px;
+      color: #FFFFFF;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.36);
+    }
+
+    .ctrl-btn {
+      appearance: none;
+      border: none;
+      background: rgba(255, 255, 255, 0.13);
+      color: #FFFFFF;
+      font-family: var(--font-base);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.24); }
+    .ctrl-btn:disabled { opacity: 0.4; cursor: default; }
+    .ctrl-btn.primary { background: var(--color-emerald); }
+    .ctrl-btn.active-toggle { background: var(--color-amber-light); color: #1E293B; }
+    .slide-counter { font-size: 13.5px; font-weight: 800; padding: 0 7px; min-width: 72px; text-align: center; }
+
+    .notes-drawer {
+      position: fixed;
+      bottom: 68px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(920px, 92vw);
+      max-height: 28vh;
+      overflow-y: auto;
+      z-index: 95;
+      background: rgba(23, 21, 59, 0.96);
+      color: #F8FAFC;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 14px;
+      padding: 13px 18px;
+      display: none;
+    }
+
+    .notes-drawer.open { display: block; }
+    .notes-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 800; color: var(--color-amber-light); margin-bottom: 6px; }
+    .notes-content { margin: 0; font-size: 13.5px; line-height: 1.64; color: #E2E8F0; }
+
+    .overview-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 150;
+      background: rgba(17, 15, 46, 0.94);
+      backdrop-filter: blur(8px);
+      display: none;
+      flex-direction: column;
+      padding: 24px 34px;
+      overflow-y: auto;
+    }
+
+    .overview-modal.open { display: flex; }
+    .overview-top { display: flex; justify-content: space-between; align-items: center; color: #FFFFFF; margin-bottom: 16px; }
+    .overview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+    .overview-item { background: #FFFFFF; border-radius: 11px; padding: 13px 14px; cursor: pointer; border: 3px solid transparent; }
+    .overview-item:focus { outline: 3px solid var(--color-amber-light); }
+    .overview-item.current { border-color: var(--color-emerald); background: #ECFDF5; }
+    .overview-num { font-size: 11.2px; font-weight: 800; color: var(--color-emerald-dark); margin-bottom: 4px; }
+    .overview-title { font-size: 13.4px; font-weight: 800; color: var(--color-indigo-deep); line-height: 1.34; }
+
+    /* ==========================================================================
+       PDF印刷・配布資料対応（16:9 1スライド1ページ ＋ タブ全展開）
+       ========================================================================== */
+    @page { size: 13.3333in 7.5in; margin: 0; }
+    @media print {
+      html, body { width: auto !important; height: auto !important; background: #FFFFFF !important; overflow: visible !important; }
+      .presentation-viewport { display: block !important; width: auto !important; height: auto !important; background: none !important; overflow: visible !important; }
+      .stage { display: block !important; width: 1280px !important; height: auto !important; transform: none !important; }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1280px !important;
+        height: 720px !important;
+        border-radius: 0 !important;
+        box-shadow: none !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .controls-bar, .notes-drawer, .overview-modal, .copy-btn, .no-print { display: none !important; }
+      .interactive-only { display: none !important; }
+      .print-all-grid { display: grid !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="presentation-viewport">
+    <main class="stage" id="slideStage">
+
+      <!-- ======================================================================
+           SLIDE 1：表紙
+           ====================================================================== -->
+      <section class="slide slide-cover active" data-title="表紙：次期学習指導要領と「情報教育」完全ガイド" data-notes="本日はお集まりいただきありがとうございます。まさに2026年12月24日、中央教育審議会から『次期学習指導要領等の在り方及びその実現を支える方策等について（答申）』（中教審第266号）が公表されました。本研修では全20枚を使って、次期改訂の全体像から最大の目玉である小学校『情報の領域』の具体像、デジタル教科書、生成AI、学習評価、国の支援体制、そして明日からできる準備まで、抜け漏れなく整理していきます。">
+        <div style="display: grid; grid-template-columns: 1.12fr 1.08fr; gap: 26px; align-items: center; flex: 1;">
+          <div>
+            <div style="display: inline-block; padding: 5px 15px; border-radius: 999px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.34); font-size: 13px; font-weight: 800; margin-bottom: 14px;">
+              🏫 小学校 校内研修用・完全保存版（2026年12月24日 中教審答申対応）
+            </div>
+            <h1 style="margin: 0 0 12px; font-size: 33px; line-height: 1.24; font-weight: 900;">
+              次期学習指導要領と<br>
+              <span style="color: #FBBF24;">「情報教育」完全ガイド</span><br>
+              <span style="font-size: 21px; font-weight: 800; color: #A7F3D0;">〜中教審答申・情報技術WGの全体像と小学校現場の準備〜</span>
+            </h1>
+            <p style="margin: 0 0 16px; font-size: 15px; line-height: 1.56; color: rgba(255,255,255,0.92); font-weight: 600;">
+              「総合的な探究の時間」への<strong>「情報の領域」</strong>新設、標準授業時数、評価の見直し、デジタル教科書、生成AIまで——これ1本で全体と詳細がすべてわかる全20枚。
+            </p>
+            <div style="background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.28); border-radius: 12px; padding: 11px 15px; font-size: 12.8px; line-height: 1.62;">
+              <div>🎯 <strong>対象</strong>：小学校 全教職員（管理職・教務・研究主任・ICT担当・全学級担任）</div>
+              <div>📚 <strong>主な典拠</strong>：中教審答申第266号（2026/12/24）・情報技術WG取りまとめ・生成AIガイドライン・デジタル教科書大臣指針</div>
+              <div>⏱ <strong>活用方法</strong>：全体研修（45〜60分）／学年部会での抜粋読み合わせ／配布PDF資料</div>
+            </div>
+          </div>
+
+          <div style="background: #FFFFFF; color: var(--color-text); border-radius: 16px; padding: 16px 19px; box-shadow: 0 18px 40px rgba(0,0,0,0.32); display: flex; flex-direction: column; gap: 7.5px;">
+            <div style="font-size: 14.5px; font-weight: 800; color: var(--color-indigo-deep); text-align: center; padding-bottom: 6px; border-bottom: 1.5px solid var(--color-border);">
+              📑 本研修の5部構成（全20スライド）
+            </div>
+            <div style="background: #EEF2FF; border-left: 4px solid #3730A3; border-radius: 7px; padding: 7px 11px; font-size: 12.5px;">
+              <strong style="color: #262078;">Part 1｜次期学習指導要領の全体像</strong>（Slides 02–06）<br>
+              <span style="color: #475569; font-size: 11.4px;">改訂経緯・3つの方向性・構造化・調整授業時数制度・学習評価の大変革</span>
+            </div>
+            <div style="background: #ECFDF5; border-left: 4px solid #059669; border-radius: 7px; padding: 7px 11px; font-size: 12.5px;">
+              <strong style="color: #047857;">Part 2｜情報教育の抜本的向上</strong>（Slides 07–10）<br>
+              <span style="color: #475569; font-size: 11.4px;">小中高一貫体系・情報活用能力の3要素・「情報の領域」・標準授業時数比較</span>
+            </div>
+            <div style="background: #F0F9FF; border-left: 4px solid #0284C7; border-radius: 7px; padding: 7px 11px; font-size: 12.5px;">
+              <strong style="color: #0369A1;">Part 3｜小学校「情報の領域」完全解剖</strong>（Slides 11–15）<br>
+              <span style="color: #475569; font-size: 11.4px;">情報ブロック×ミニ探究・6分野詳細・学年別単元例・各教科分担・中学接続</span>
+            </div>
+            <div style="background: #FFFBEB; border-left: 4px solid #D97706; border-radius: 7px; padding: 7px 11px; font-size: 12.5px;">
+              <strong style="color: #92400E;">Part 4｜デジタル教科書・生成AI・国の支援</strong>（Slides 16–18）<br>
+              <span style="color: #475569; font-size: 11.4px;">ハイブリッド教科書指針・生成AI Ver.2.1論点・指導体制改善プラン＆準備表</span>
+            </div>
+            <div style="background: #FFF1F2; border-left: 4px solid #BE123C; border-radius: 7px; padding: 7px 11px; font-size: 12.5px;">
+              <strong style="color: #9F1239;">Part 5｜校内協議ワーク ＆ 公式資料ナビ</strong>（Slides 19–20）<br>
+              <span style="color: #475569; font-size: 11.4px;">職員室でそのまま使える3テーマ協議ワーク・一次資料リンク集・明日の3歩</span>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>校内研修資料｜次期学習指導要領と「情報教育」完全ガイド（2026年12月26日作成）</span>
+          <span class="page-number">1 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 2：Part 1 全体像① 改訂背景とスケジュール
+           ====================================================================== -->
+      <section class="slide" data-title="Part 1-1：なぜ今変わる？改訂の背景と全体スケジュール" data-notes="まずは全体像と時間軸を押さえます。今回の改訂は『AI時代の急激な変化』『子どもの多様化』『現場の過密カリキュラム・多忙化』という3つの構造課題への同時回答です。注目すべきスケジュールは2028年度。小学校全面実施は2030年度ですが、情報の領域や調整授業時数制度は2028年度から先行実施・移行措置が始まる見込みであり、現在の1・2年生が直接の対象世代になります。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">Part 1 ｜ 次期学習指導要領の全体像</span>
+            <span class="source-tag">典拠：中教審答申（中教審第266号・2026/12/24）</span>
+          </div>
+          <h2 class="slide-title">なぜ今、学習指導要領が変わるのか？〜3つの背景と全体スケジュール〜</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card indigo-top">
+              <span class="tag-pill tag-indigo">背景 1 ｜ 社会の激変とAI</span>
+              <h3 class="card-title">デジタル・生成AIの急普及と「負の側面」</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">1</span><div>生成AI等が社会・仕事の基盤になる一方、<strong>偽・誤情報の拡散</strong>や価値観の偏り・分断が顕在化。</div></li>
+                <li><span class="bullet b-indigo">2</span><div>現行では情報モラルやメディアリテラシー指導に<strong>学校間格差</strong>があり、体系的育成が急務。</div></li>
+              </ul>
+            </div>
+            <div class="card emerald-top">
+              <span class="tag-pill tag-emerald">背景 2 ｜ 子どもの多様化</span>
+              <h3 class="card-title">誰一人取り残さない「柔軟な学び」の要請</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">1</span><div>不登校児童生徒の増加、特別支援教育の対象拡大、日本語指導が必要な外国人児童の増加。</div></li>
+                <li><span class="bullet b-emerald">2</span><div>画一的な時間割・進度では学びにくい子どもを<strong>制度として包摂する仕組み</strong>が不可欠。</div></li>
+              </ul>
+            </div>
+            <div class="card amber-top">
+              <span class="tag-pill tag-amber">背景 3 ｜ 現場の負担限界</span>
+              <h3 class="card-title">カリキュラム・オーバーロードの解消</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-amber">1</span><div>内容の増加と時数の過密化により、「1コマにすべてを詰め込む」窮屈な授業づくりが常態化。</div></li>
+                <li><span class="bullet b-amber">2</span><div><strong>「実現可能性の確保」</strong>を柱に、内容精選・評価簡素化・学校裁量の「余白」創出へ転換。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 11px 14px; gap: 8px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3 class="card-title">📅 答申までの経緯 ＆ 今後の改訂・実施スケジュール（想定）</h3>
+              <span class="tag-pill tag-rose">現在地：2026年12月（答申直後！）</span>
+            </div>
+            <div class="timeline-track">
+              <div class="timeline-node">
+                <div class="timeline-date">2024.12 → 2025.9</div>
+                <div class="timeline-label">諮問 ＆ 論点整理</div>
+                <div class="timeline-sub">大臣諮問を受け、教育課程企画特別部会が論点整理を公表。情報・技術WG始動。</div>
+              </div>
+              <div class="timeline-node">
+                <div class="timeline-date">2026.7〜10</div>
+                <div class="timeline-label">WG取りまとめ＆審議まとめ</div>
+                <div class="timeline-sub">情報・技術WG取りまとめ案、10月に教育課程部会「審議まとめ」を公表。</div>
+              </div>
+              <div class="timeline-node now">
+                <div class="timeline-date">★ 2026.12.24</div>
+                <div class="timeline-label">中教審 正式答申</div>
+                <div class="timeline-sub">第146回総会で「中教審第266号」決定。次期改訂の全体枠組みが確定！</div>
+              </div>
+              <div class="timeline-node">
+                <div class="timeline-date">2026年度末〜2027</div>
+                <div class="timeline-label">新要領 告示・周知</div>
+                <div class="timeline-sub">2027年3月頃を目途に告示。デジタル学習指導要領・解説・動画教材を順次公開。</div>
+              </div>
+              <div class="timeline-node future">
+                <div class="timeline-date">★ 2028年度〜</div>
+                <div class="timeline-label">先行実施・移行措置</div>
+                <div class="timeline-sub">調整授業時数制度や小学校「情報の領域」の先行実施・段階移行が開始見込み。</div>
+              </div>
+              <div class="timeline-node future">
+                <div class="timeline-date">2030〜2032年度</div>
+                <div class="timeline-label">小・中・高 全面実施</div>
+                <div class="timeline-sub"><strong>2030 小学校全面</strong><br>2031 中学校全面<br>2032〜 高校年次進行</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner indigo">
+            <span class="banner-badge">現場への視点</span>
+            <span>「2030年度はまだ先」ではありません！<strong>2028年度の先行実施まであと約1年余り</strong>。今いる低学年の子どもたちが最初に「情報の領域」を受ける世代になります。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 1-1 ｜ 改訂の背景と全体スケジュール</span>
+          <span class="page-number">2 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 3：Part 1 全体像② 目指す子供像と3つの基本方向性
+           ====================================================================== -->
+      <section class="slide" data-title="Part 1-2：目指す子供像と次期改訂「3つの基本方向性」" data-notes="答申全体を貫く理念です。目指す子供像は『自らの人生を舵取りすることができる民主的で持続可能な社会の創り手』。そして改訂の柱は①深い学びの実装、②多様性の包摂、③実現可能性の確保の3本立てです。現行の『主体的・対話的で深い学び』という理念そのものを変えるのではなく、現場で無理なく実現できる形へ制度・構造をアップデートするのが今回の本質です。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">Part 1 ｜ 次期学習指導要領の全体像</span>
+            <span class="source-tag">典拠：中教審答申（2026/12/24）</span>
+          </div>
+          <h2 class="slide-title">目指す子供像と、次期改訂を貫く「3つの基本方向性」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="key-banner indigo" style="padding: 11px 18px;">
+            <span class="banner-badge">目指す子供像</span>
+            <div style="font-size: 14px; line-height: 1.44;">
+              生涯にわたって主体的に学び続け、多様な他者と協働しながら、自らの人生を舵取りすることができる<br>
+              <strong style="color: #FBBF24; font-size: 15.5px;">「民主的で持続可能な社会の創り手」</strong>
+              <span style="font-size: 12.5px; color: #E0E7FF;">（一人一人の「好き」を育み、「得意」を伸ばす教育への転換）</span>
+            </div>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <div class="card indigo-top">
+              <span class="tag-pill tag-indigo">方向性 1</span>
+              <h3 class="card-title">「深い学び」の実装</h3>
+              <p class="card-desc">スローガンに留めず、すべての授業で子どもが本質をつかめる設計へ。</p>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">✓</span><div><strong>「中核的な概念」による構造化</strong>と表形式（マトリクス）化で系統を明確化。</div></li>
+                <li><span class="bullet b-indigo">✓</span><div>「見方・考え方」を教科の本質的意義として整理し直す。</div></li>
+                <li><span class="bullet b-indigo">✓</span><div><strong>情報活用能力の抜本的向上</strong>（情報の領域／情報・技術科／情報科）。</div></li>
+                <li><span class="bullet b-indigo">✓</span><div>Webベースの<strong>デジタル学習指導要領</strong>で日常の授業づくりを支援。</div></li>
+              </ul>
+              <div class="tip-box">キーワード：統合的な理解・構造化・精選</div>
+            </div>
+
+            <div class="card emerald-top">
+              <span class="tag-pill tag-emerald">方向性 2</span>
+              <h3 class="card-title emerald">多様性の包摂</h3>
+              <p class="card-desc">多様な背景・特性をもつ子どもを誰一人取り残さない柔軟な課程へ。</p>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">✓</span><div><strong>不登校児童生徒</strong>の学びの場・学習成果を柔軟に支える特別の教育課程。</div></li>
+                <li><span class="bullet b-emerald">✓</span><div><strong>特別支援教育</strong>・通級指導・合理的配慮と通常学級の連続的な支援。</div></li>
+                <li><span class="bullet b-emerald">✓</span><div><strong>外国人児童生徒</strong>（日本語指導）や<strong>特異な才能</strong>のある子どもへの個別対応。</div></li>
+                <li><span class="bullet b-emerald">✓</span><div>高校では単位制を柔軟化（半期認定・1単位標準の見直し等）。</div></li>
+              </ul>
+              <div class="tip-box emerald">キーワード：柔軟化・個別最適と協働の包摂</div>
+            </div>
+
+            <div class="card amber-top">
+              <span class="tag-pill tag-amber">方向性 3</span>
+              <h3 class="card-title amber">実現可能性の確保</h3>
+              <p class="card-desc">教職の持続可能性を守り、現場に「余白」を生み出す制度改革へ。</p>
+              <ul class="clean-list">
+                <li><span class="bullet b-amber">✓</span><div><strong>調整授業時数制度</strong>の創設（対象教科を最大15%減らし学校裁量の余白へ）。</div></li>
+                <li><span class="bullet b-amber">✓</span><div>総時数を増やさず<strong>学力向上に資する内容精選</strong>（重複の整理）。</div></li>
+                <li><span class="bullet b-amber">✓</span><div><strong>学習評価の抜本的見直し</strong>（「主体的態度」のABC評価廃止で負担軽減）。</div></li>
+                <li><span class="bullet b-amber">✓</span><div><strong>指導体制改善プラン</strong>（動画教材・専科教員・ICT支援員等を国が整備）。</div></li>
+              </ul>
+              <div class="tip-box amber">キーワード：余白の創出・負担軽減・条件整備</div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">押さえる要点</span>
+            <span>現行の「主体的・対話的で深い学び」を否定するのではなく、<strong>「理想はそのままに、現場で本当に回る仕組み（構造・余白・評価・支援）を作り直す」</strong>のが次期改訂の本質です。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 1-2 ｜ 目指す子供像と3つの基本方向性</span>
+          <span class="page-number">3 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 4：Part 1 全体像③ 構造化・見方考え方・デジタル学習指導要領
+           ====================================================================== -->
+      <section class="slide" data-title="Part 1-3：「深い学び」の実装（構造化・表形式・デジタル要領）" data-notes="授業づくりに直結する『学習指導要領そのものの変わり方』です。これまでは長い文章と分厚い解説書から授業のねらいを読み解く必要がありましたが、次期では『中核的な概念』を軸にした表形式（マトリクス）へ構造化され、さらにWeb上の『デジタル学習指導要領』になります。タテに知識・技能の系統、ヨコに思考・判断・表現の関連が一目で見渡せるようになります。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">Part 1 ｜ 次期学習指導要領の全体像</span>
+            <span class="source-tag">典拠：中教審答申・教育課程部会 審議まとめ</span>
+          </div>
+          <h2 class="slide-title">学習指導要領はどう読みやすくなる？〜構造化・見方考え方・デジタル化〜</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3" style="flex: 1;">
+            <div class="card indigo-top">
+              <span class="tag-pill tag-indigo">変革 ① ｜ 構造化と表形式化</span>
+              <h3 class="card-title">「中核的な概念」を軸にマトリクス整理</h3>
+              <p class="card-desc">断片的な知識の羅列を改め、教科の本質をつかむ概念を中心に再構成。</p>
+              <div style="background: #F8FAFC; border: 1.5px solid #C7D2FE; border-radius: 9px; padding: 8px; margin-top: 2px;">
+                <svg viewBox="0 0 320 138" width="100%" aria-label="表形式の構造化イメージ">
+                  <rect x="4" y="4" width="312" height="28" rx="6" fill="#3730A3"/>
+                  <text x="160" y="22" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-weight="800">中核的な概念（Big Idea）を中心に統合</text>
+                  <rect x="4" y="38" width="148" height="44" rx="6" fill="#EEF2FF" stroke="#6366F1" stroke-width="1.4"/>
+                  <text x="78" y="56" text-anchor="middle" fill="#262078" font-size="11" font-weight="800">知識・技能（タテ）</text>
+                  <text x="78" y="72" text-anchor="middle" fill="#475569" font-size="9.5">学年間のつながり・系統</text>
+                  <rect x="168" y="38" width="148" height="44" rx="6" fill="#ECFDF5" stroke="#059669" stroke-width="1.4"/>
+                  <text x="242" y="56" text-anchor="middle" fill="#065F46" font-size="11" font-weight="800">思考・判断・表現（ヨコ）</text>
+                  <text x="242" y="72" text-anchor="middle" fill="#475569" font-size="9.5">知識と連動した発揮の姿</text>
+                  <path d="M153 60 L167 60" stroke="#D97706" stroke-width="2.5"/>
+                  <polygon points="167,60 161,56 161,64" fill="#D97706"/>
+                  <rect x="4" y="90" width="312" height="42" rx="6" fill="#FFFBEB" stroke="#F59E0B" stroke-width="1.4"/>
+                  <text x="160" y="108" text-anchor="middle" fill="#92400E" font-size="10.8" font-weight="800">＋ 各単元で発揮する「情報活用能力」も可視化</text>
+                  <text x="160" y="123" text-anchor="middle" fill="#78350F" font-size="9.5">どの単元でどの資質・能力を育てるかが一目瞭然！</text>
+                </svg>
+              </div>
+              <div class="tip-box">「長い文章を解読する」負担を減らし、単元単位の深い学びを設計しやすくする！</div>
+            </div>
+
+            <div class="card emerald-top">
+              <span class="tag-pill tag-emerald">変革 ② ｜ 見方・考え方の再整理</span>
+              <h3 class="card-title emerald">教科を学ぶ「本質的な意義」を明確化</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">課</span><div><strong>現行の課題：</strong>「見方・考え方」が授業の深まり方なのか、教科の本質なのか曖昧で、指導案づくりが難解になりやすかった。</div></li>
+                <li><span class="bullet b-emerald">改</span><div><strong>次期の整理①：</strong>「学びの深まり方」の側面は、<strong>中核的な概念の構造化</strong>へ整理・統合。</div></li>
+                <li><span class="bullet b-emerald">改</span><div><strong>次期の整理②：</strong>「見方・考え方」は、<strong>その教科を学ぶ本質的な意義（人生やよりよい社会とどうつながるか）</strong>として明確化。</div></li>
+              </ul>
+              <div class="tip-box emerald">「なぜこの勉強をするの？」に教師が自信をもって答えられる構造へ！</div>
+            </div>
+
+            <div class="card sky-top">
+              <span class="tag-pill tag-sky">変革 ③ ｜ デジタル学習指導要領</span>
+              <h3 class="card-title sky">紙・PDFからWebベースの活用基盤へ</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-sky">1</span><div><strong>UI刷新・高速検索：</strong>学年・教科・単元・キーワードで前後のつながりや他教科との関連を瞬時に検索。</div></li>
+                <li><span class="bullet b-sky">2</span><div><strong>データ連携・AI親和性：</strong>生成AIや校務支援ツールが正確に読み取りやすい構造化データとして整備。</div></li>
+                <li><span class="bullet b-sky">3</span><div><strong>実践例・動画と連動：</strong>単元計画例、指導動画、評価の参考資料へワンクリックでアクセス可能に。</div></li>
+              </ul>
+              <div class="tip-box sky">分厚い冊子をめくる時代から、「授業準備の相棒」として日常使いする時代へ！</div>
+            </div>
+          </div>
+
+          <div class="key-banner amber">
+            <span class="banner-badge">ここがポイント</span>
+            <span>「1コマに全部を詰め込む」授業から、<strong>単元全体で「中核的な概念」を統合的に理解させる授業</strong>へ。構造化とデジタル化は、先生の教材研究の時間を短縮する武器になります。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 1-3 ｜ 「深い学び」の実装とデジタル学習指導要領</span>
+          <span class="page-number">4 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 5：Part 1 全体像④ 多様性の包摂＆調整授業時数制度
+           ====================================================================== -->
+      <section class="slide" data-title="Part 1-4：多様性の包摂 ＆ 「調整授業時数制度」の仕組み" data-notes="次は学校運営・教育課程編成における目玉制度『調整授業時数制度』と『多様性の包摂』です。調整授業時数制度では、標準総授業時数を維持したまま、対象教科の時数を学校の判断で最大15%まで下回って設定できます。浮いた時間は①子どもたちの個別学び直しや探究・体験などの『学習枠』、②先生の授業研究・研修にあてる『研究・研修等枠』に活用できます。2028年度からの先行実施が見込まれています。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill">Part 1 ｜ 次期学習指導要領の全体像</span>
+            <span class="source-tag">典拠：中教審答申（2026/12/24）</span>
+          </div>
+          <h2 class="slide-title">多様性の包摂 ＆ 学校に「余白」を生む新制度「調整授業時数制度」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card emerald-top">
+              <span class="tag-pill tag-emerald">柱 A ｜ 多様性の包摂（誰一人取り残さない）</span>
+              <h3 class="card-title emerald">一人一人に応じた柔軟な教育課程</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">1</span><div><strong>不登校児童生徒への対応：</strong>学校内外の多様な学びの場（教育支援センター・ICT活用等）と連動し、実態に即した特別の教育課程を編成しやすくする。</div></li>
+                <li><span class="bullet b-emerald">2</span><div><strong>特別支援教育の充実：</strong>通常学級に在籍する配慮が必要な児童も含め、デジタル教材・UD（ユニバーサルデザイン）による個別支援を標準化。</div></li>
+                <li><span class="bullet b-emerald">3</span><div><strong>日本語指導が必要な外国人児童：</strong>母語・生活背景に配慮しつつ、教科学習と日本語指導を一体的に進める柔軟な運用。</div></li>
+                <li><span class="bullet b-emerald">4</span><div><strong>特異な才能のある児童生徒：</strong>興味・関心や「得意」を深く伸ばす探究・発展学習の機会を学校内外で確保。</div></li>
+              </ul>
+              <div class="tip-box emerald">「みんな同じペース・同じ方法」を前提とせず、包摂できる制度設計へ！</div>
+            </div>
+
+            <div class="card indigo-top">
+              <span class="tag-pill tag-indigo">柱 B ｜ 新設「調整授業時数制度」</span>
+              <h3 class="card-title">標準時数の最大15%を学校裁量の「余白」に</h3>
+              <div style="background: #F8FAFC; border: 1.5px solid #C7D2FE; border-radius: 10px; padding: 9px 11px;">
+                <svg viewBox="0 0 520 148" width="100%" aria-label="調整授業時数制度の仕組み">
+                  <rect x="6" y="10" width="210" height="126" rx="10" fill="#EEF2FF" stroke="#3730A3" stroke-width="1.8"/>
+                  <text x="111" y="34" text-anchor="middle" fill="#262078" font-size="13" font-weight="800">対象教科等の標準時数</text>
+                  <rect x="20" y="46" width="182" height="36" rx="6" fill="#FFFFFF" stroke="#818CF8"/>
+                  <text x="111" y="68" text-anchor="middle" fill="#1E293B" font-size="12" font-weight="800">教科の基本学習（85%以上）</text>
+                  <rect x="20" y="88" width="182" height="36" rx="6" fill="#FEF3C7" stroke="#D97706" stroke-dasharray="4 3" stroke-width="1.6"/>
+                  <text x="111" y="110" text-anchor="middle" fill="#92400E" font-size="12" font-weight="900">最大15%を調整・捻出！</text>
+                  <path d="M222 106 L264 60" stroke="#059669" stroke-width="2.6" fill="none"/>
+                  <polygon points="266,58 256,61 262,67" fill="#059669"/>
+                  <path d="M222 106 L264 114" stroke="#D97706" stroke-width="2.6" fill="none"/>
+                  <polygon points="267,114 257,109 258,118" fill="#D97706"/>
+                  <rect x="270" y="10" width="244" height="60" rx="9" fill="#ECFDF5" stroke="#059669" stroke-width="1.8"/>
+                  <text x="284" y="31" fill="#065F46" font-size="12.5" font-weight="900">① 学校独自の「学習枠」</text>
+                  <text x="284" y="48" fill="#1E293B" font-size="10.8">個別学び直し・他教科上乗せ・探究・</text>
+                  <text x="284" y="62" fill="#1E293B" font-size="10.8">体験活動など学校実態に応じた学びへ</text>
+                  <rect x="270" y="78" width="244" height="58" rx="9" fill="#FFFBEB" stroke="#D97706" stroke-width="1.8"/>
+                  <text x="284" y="99" fill="#92400E" font-size="12.5" font-weight="900">② 教員の「研究・研修等枠」</text>
+                  <text x="284" y="116" fill="#1E293B" font-size="10.8">授業研究・教材研究・校内研修・</text>
+                  <text x="284" y="129" fill="#1E293B" font-size="10.8">個別の指導準備など教師の質向上へ</text>
+                </svg>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">✓</span><div><strong>標準総授業時数は維持</strong>しつつ、一律の過密時間割から脱却できる仕組み。</div></li>
+                <li><span class="bullet b-indigo">✓</span><div><strong>2028年度（令和10年度）から先行実施</strong>される見通し。今から校内検討の価値大！</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner amber">
+            <span class="banner-badge">管理職・教務へ</span>
+            <span>調整授業時数制度は「授業を減らして終わり」ではなく、<strong>「わが校の子どもと先生に本当に必要な時間（学び直し・探究・研修）を主体的にデザインする権利」</strong>です。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 1-4 ｜ 多様性の包摂と調整授業時数制度</span>
+          <span class="page-number">5 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 6：Part 1 全体像⑤ 学習評価の大変革
+           ====================================================================== -->
+      <section class="slide" data-title="Part 1-5：学習評価の大変革（「主体的態度」ABC評価の見直し）" data-notes="現場の先生方が最も注目している変更点の1つが『学習評価の大変革』です。現行の3観点のうち、『主体的に学習に取り組む態度』について、教科ごとの独立したA・B・Cの3段階評価を廃止する方向が示されました。ノートの提出回数などの形式的な勤勉さ評価や、評定への客観的説明の難しさ、膨大な記録負担を解消し、総合所見等での個人内評価＋思考・判断・表現への『◯』付記という温かく実質的な見取りへ転換します。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill rose">Part 1 ｜ 次期学習指導要領の全体像（評価改革）</span>
+            <span class="source-tag">典拠：中教審答申（2026/12/24）</span>
+          </div>
+          <h2 class="slide-title">学習評価の大変革：「主体的に学習に取り組む態度」はどう変わる？</h2>
+        </header>
+        <div class="slide-body">
+          <div class="flow-row" style="grid-template-columns: 1fr auto 1.15fr; flex: 1;">
+            <div class="card rose-top">
+              <span class="tag-pill tag-rose">Before ｜ 現行の3観点評価の課題</span>
+              <h3 class="card-title rose">「主体的に学習に取り組む態度」の悩み</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-rose">×</span><div><strong>形式的評価への偏り：</strong>ノートの提出状況・提出期限・挙手回数など「表面的な勤勉さ」でA・B・Cを付けざるを得ない場面が増加。</div></li>
+                <li><span class="bullet b-rose">×</span><div><strong>客観的説明の難しさ：</strong>内面的な態度や粘り強さを3段階（A・B・C）で切り分け、保護者に納得感をもって説明する負担が極めて重い。</div></li>
+                <li><span class="bullet b-rose">×</span><div><strong>子どもへの萎縮：</strong>「失敗したらCになる」「先生に好かれる振る舞いをしなければ」と、本来の主体的な試行錯誤が阻害される懸念。</div></li>
+              </ul>
+              <div class="tip-box rose">評価のためのチェック作業が増え、指導の時間が圧迫される構造課題</div>
+            </div>
+
+            <div class="flow-arrow" style="font-size: 28px; color: var(--color-indigo);">➡</div>
+
+            <div class="card emerald-top">
+              <span class="tag-pill tag-emerald">After ｜ 次期答申の新しい評価の枠組み</span>
+              <h3 class="card-title emerald">独立したABC評価を廃止 → 実質的な見取りへ</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">1</span><div><strong>教科ごとの「主体的態度」A・B・C評価を廃止：</strong>評定に直接影響する独立した観点別3段階評価から外し、評価プロセスを大幅にシンプル化。</div></li>
+                <li><span class="bullet b-emerald">2</span><div><strong>「総合所見欄」等での個人内評価を基本に：</strong>他者との比較ではなく、その子自身の粘り強さや学習調整の成長を言葉で温かく見取る。</div></li>
+                <li><span class="bullet b-emerald">3</span><div><strong>「思考・判断・表現」への「◯（丸印）」付記：</strong>思考・判断・表現の学習プロセスの中で主体的に学ぶ姿が継続的に見られた場合に「◯」を付記し、多面的・成長的に見取る工夫を導入。</div></li>
+              </ul>
+              <div class="tip-box emerald">「知識・技能」「思考・判断・表現（＋主体的姿に◯）」＋「個人内評価（所見）」のすっきり構造！</div>
+            </div>
+          </div>
+
+          <div class="grid-3">
+            <div class="card indigo-left" style="padding: 9px 13px;">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-indigo-deep);">📝 授業づくりへの変化</div>
+              <div style="font-size: 11.9px; line-height: 1.4;">「態度点をつけるためのワークシート集め」から解放され、本来の対話や試行錯誤に集中できる。</div>
+            </div>
+            <div class="card emerald-left" style="padding: 9px 13px;">
+              <div style="font-size: 12.5px; font-weight: 800; color: var(--color-emerald-dark);">🌱 子どもへの変化</div>
+              <div style="font-size: 11.9px; line-height: 1.4;">減点方式のプレッシャーが減り、失敗を恐れずに「試す・やり直す」主体性が育ちやすくなる。</div>
+            </div>
+            <div class="card amber-left" style="padding: 9px 13px;">
+              <div style="font-size: 12.5px; font-weight: 800; color: #92400E;">⚠️ 注意すべき誤解</div>
+              <div style="font-size: 11.9px; line-height: 1.4;">「主体性を育てなくてよい」ではない！「学びに向かう力、人間性等」の育成自体は引き続き最重要。</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 1-5 ｜ 学習評価の大変革</span>
+          <span class="page-number">6 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 7：Part 2 情報教育の核心① 小中高一気通貫の全体図
+           ====================================================================== -->
+      <section class="slide" data-title="Part 2-1：情報活用能力の抜本的向上（小・中・高 一貫体系）" data-notes="ここから本研修のメインテーマ『情報教育』に入ります。次期改訂の最大の目玉は、小・中・高12年間を通じた情報活用能力の一気通貫の体系化です。すべての子どもが高校卒業までに、数理・データサイエンス・AIを日常や仕事で使いこなすリテラシーレベルに到達することを明確なゴールに設定しました。小学校に『情報の領域』、中学校に『情報・技術科』、高校に『情報科』の3段構えでつながります。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill emerald">Part 2 ｜ 情報教育の抜本的向上</span>
+            <span class="source-tag">典拠：中教審答申・情報技術WG取りまとめ</span>
+          </div>
+          <h2 class="slide-title">情報活用能力の抜本的向上：小・中・高「一気通貫」の全体デザイン</h2>
+        </header>
+        <div class="slide-body">
+          <div class="key-banner indigo">
+            <span class="banner-badge">12年間の到達ゴール</span>
+            <span>すべての子どもが高校卒業までに、<strong>数理・データサイエンス・AIを「日常の生活や仕事等の場で使いこなす」リテラシーレベル</strong>の資質・能力を確実に身に付ける！</span>
+          </div>
+
+          <div class="flow-row" style="flex: 1;">
+            <div class="card emerald-top" style="height: 100%;">
+              <span class="tag-pill tag-emerald">STAGE 1 ｜ 小学校（6年間）</span>
+              <h3 class="card-title emerald">総合的な探究の時間に<br>「情報の領域」を新設</h3>
+              <div class="grid-2" style="gap: 6px;">
+                <div class="stat-box emerald"><div class="stat-num">30<span style="font-size:12px;">コマ</span></div><div class="stat-label">3・4年（年間）</div></div>
+                <div class="stat-box emerald"><div class="stat-num">35<span style="font-size:12px;">コマ</span></div><div class="stat-label">5・6年（年間）</div></div>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">低</span><div>1・2年は生活科・各教科で体験的に端末に慣れ親しむ素地づくり。</div></li>
+                <li><span class="bullet b-emerald">中</span><div>3〜6年で<strong>情報ブロック×ミニ探究ユニット</strong>により基礎と探究を往復。</div></li>
+                <li><span class="bullet b-emerald">役</span><div>各教科と探究を支え駆動する<strong>「学びの基盤」</strong>を育成。</div></li>
+              </ul>
+            </div>
+
+            <div class="flow-arrow">▶</div>
+
+            <div class="card indigo-top" style="height: 100%;">
+              <span class="tag-pill tag-indigo">STAGE 2 ｜ 中学校（3年間）</span>
+              <h3 class="card-title">技術・家庭科を再編し<br>「情報・技術科」を新設</h3>
+              <div class="grid-2" style="gap: 6px;">
+                <div class="stat-box"><div class="stat-num">70<span style="font-size:12px;">コマ</span></div><div class="stat-label">1・2年（年間）</div></div>
+                <div class="stat-box"><div class="stat-num">35<span style="font-size:12px;">コマ</span></div><div class="stat-label">3年（年間）</div></div>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">組</span><div>従来の技術分野を発展させ新教科化（※家庭科は独立した教科に）。</div></li>
+                <li><span class="bullet b-indigo">学</span><div><strong>情報技術と生産技術を一体的に学び</strong>、課題解決・価値創造を実践。</div></li>
+                <li><span class="bullet b-indigo">深</span><div>プログラミング、ネットワーク、データ活用、AIの仕組みを科学的に深化。</div></li>
+              </ul>
+            </div>
+
+            <div class="flow-arrow">▶</div>
+
+            <div class="card sky-top" style="height: 100%;">
+              <span class="tag-pill tag-sky">STAGE 3 ｜ 高等学校（3年間）</span>
+              <h3 class="card-title sky">「情報科（情報Ⅰ・Ⅱ）」の<br>さらなる発展・充実</h3>
+              <div class="stat-box" style="background: var(--color-sky-soft); border-color: #BAE6FD;">
+                <div class="stat-num" style="color: #0369A1; font-size: 18px;">情報Ⅰ（必履修）＋ 情報Ⅱ</div>
+                <div class="stat-label">義務教育の基礎の上に立つ高度な実践</div>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-sky">高</span><div>小中で基礎が整うことで、高校ではより<strong>高度な課題解決・価値創造</strong>へ。</div></li>
+                <li><span class="bullet b-sky">AI</span><div>生成AI・データサイエンス・モデル化とシミュレーションを実践的に強化。</div></li>
+                <li><span class="bullet b-sky">社</span><div>メディアリテラシー・情報社会の倫理を備え、社会の創り手として羽ばたく。</div></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">基本理念</span>
+            <span><strong>「デジタルの力でリアルな学びを支える」</strong>——端末を使うこと自体が目的ではなく、実体験・対話・深い思考を拡張する基盤として情報活用能力を位置づけています。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 2-1 ｜ 情報教育の小・中・高一貫体系</span>
+          <span class="page-number">7 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 8：Part 2 情報教育の核心② 情報活用能力の新たな3要素
+           ====================================================================== -->
+      <section class="slide" data-title="Part 2-2：情報活用能力を構成する新たな「3つの要素」" data-notes="次期改訂では、情報活用能力の中身が『①情報技術の活用』『②情報技術の適切な取扱い』『③情報技術の特性の理解』の3要素にスッキリ整理されました。中心はあくまで①『活用』です。小学校では体験的な活用を中心に3要素を一体的に育て、中学・高校へと進むにつれて、③の科学的な特性の理解や②の法規・倫理的判断を段階的に深めていく構造になっています。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill emerald">Part 2 ｜ 情報教育の抜本的向上</span>
+            <span class="source-tag">典拠：教育課程企画特別部会 論点整理・情報技術WG</span>
+          </div>
+          <h2 class="slide-title">情報活用能力を構成する新たな「3つの要素」と発達段階のバランス</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2-wide-r" style="flex: 1;">
+            <div class="card" style="justify-content: space-between; align-items: center; padding: 14px 16px;">
+              <div style="font-size: 14px; font-weight: 800; color: var(--color-indigo-deep);">情報活用能力の3要素モデル</div>
+              <svg viewBox="0 0 420 340" width="100%" style="max-height: 390px;" aria-label="情報活用能力の3要素モデル図">
+                <!-- 外枠の輪 -->
+                <circle cx="210" cy="175" r="142" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" stroke-dasharray="6 4"/>
+                <!-- 上：活用（中核） -->
+                <circle cx="210" cy="112" r="78" fill="#EEF2FF" stroke="#3730A3" stroke-width="3"/>
+                <text x="210" y="92" text-anchor="middle" fill="#3730A3" font-size="11.5" font-weight="800">中核的な要素</text>
+                <text x="210" y="114" text-anchor="middle" fill="#262078" font-size="17" font-weight="900">① 活用</text>
+                <text x="210" y="135" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">課題発見・解決・表現</text>
+                <text x="210" y="150" text-anchor="middle" fill="#475569" font-size="10.5" font-weight="700">自分の考えの形成</text>
+                <!-- 左下：適切な取扱い -->
+                <circle cx="132" cy="235" r="72" fill="#ECFDF5" stroke="#059669" stroke-width="2.6" fill-opacity="0.92"/>
+                <text x="132" y="216" text-anchor="middle" fill="#047857" font-size="14.5" font-weight="900">② 適切な取扱い</text>
+                <text x="132" y="236" text-anchor="middle" fill="#1E293B" font-size="10.2" font-weight="700">情報モラル・法規</text>
+                <text x="132" y="251" text-anchor="middle" fill="#1E293B" font-size="10.2" font-weight="700">セキュリティ・健康</text>
+                <text x="132" y="266" text-anchor="middle" fill="#1E293B" font-size="10.2" font-weight="700">メディアリテラシー</text>
+                <!-- 右下：特性の理解 -->
+                <circle cx="288" cy="235" r="72" fill="#FFFBEB" stroke="#D97706" stroke-width="2.6" fill-opacity="0.92"/>
+                <text x="288" y="216" text-anchor="middle" fill="#92400E" font-size="14.5" font-weight="900">③ 特性の理解</text>
+                <text x="288" y="236" text-anchor="middle" fill="#1E293B" font-size="10.2" font-weight="700">コンピュータ・通信</text>
+                <text x="288" y="251" text-anchor="middle" fill="#1E293B" font-size="10.2" font-weight="700">プログラミング・データ</text>
+                <text x="288" y="266" text-anchor="middle" fill="#1E293B" font-size="10.2" font-weight="700">AIの仕組みと限界</text>
+                <!-- 中央バッジ -->
+                <rect x="158" y="168" width="104" height="26" rx="13" fill="#262078"/>
+                <text x="210" y="185" text-anchor="middle" fill="#FFFFFF" font-size="11" font-weight="800">一体的に育成！</text>
+              </svg>
+              <div class="tip-box" style="width: 100%; text-align: center;">「使える」だけでなく「安全に扱え」「仕組みもわかる」3本柱</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <div class="card indigo-left" style="padding: 10px 14px; flex: 1; justify-content: center;">
+                <h3 class="card-title">① 情報技術の「活用」<span class="tag-pill tag-indigo" style="margin-left: 6px;">中核</span></h3>
+                <p class="card-desc">目的や相手に応じて情報を収集・整理・分析・表現し、課題を発見・解決したり自分の考えを深めたりするために主体的に使いこなす力。</p>
+              </div>
+              <div class="card emerald-left" style="padding: 10px 14px; flex: 1; justify-content: center;">
+                <h3 class="card-title emerald">② 情報技術の「適切な取扱い」<span class="tag-pill tag-emerald" style="margin-left: 6px;">安全・倫理</span></h3>
+                <p class="card-desc">情報モラル、著作権・肖像権、個人情報保護、セキュリティ、偽・誤情報を見抜く力（ファクトチェック）、目や睡眠などの健康管理を実践する態度・力。</p>
+              </div>
+              <div class="card amber-left" style="padding: 10px 14px; flex: 1; justify-content: center;">
+                <h3 class="card-title amber">③ 情報技術の「特性の理解」<span class="tag-pill tag-amber" style="margin-left: 6px;">仕組み・科学</span></h3>
+                <p class="card-desc">コンピュータの入出力、ネットワーク、データ、アルゴリズム、メディアごとの特性の違い、生成AIの仕組みと限界（ハルシネーション等）を理解する基盤。</p>
+              </div>
+              <div class="card sky-left" style="padding: 10px 14px; flex: 1; justify-content: center;">
+                <h3 class="card-title sky">📈 小学校 → 中学校 → 高校での比重の変化</h3>
+                <p class="card-desc"><strong>小学校</strong>：体験的な活動を重視し、<strong>「活用」を中核に3要素を一体的に培う</strong>。<br><strong>中・高校</strong>：より抽象的・科学的な<strong>「特性の理解」</strong>と専門的な判断・価値創造を深化させる。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 2-2 ｜ 情報活用能力の新たな3要素</span>
+          <span class="page-number">8 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 9：Part 2 情報教育の核心③ 小学校「総合的な探究の時間」と「情報の領域」
+           ====================================================================== -->
+      <section class="slide" data-title="Part 2-3：小学校「総合的な探究の時間」と「情報の領域」の構造" data-notes="では小学校では具体的にどこに情報教育が入るのでしょうか。現行の『総合的な学習の時間』が高校と統一されて『総合的な探究の時間』に名称変更され、3〜6年生ではその中に『探究の領域』と『情報の領域』の2領域が置かれます。大事なことは、情報の領域は孤立したパソコン教室ではなく、探究の領域や各教科の学びを駆動する『土台・エンジン』として位置づけられている点です。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill emerald">Part 2 ｜ 情報教育の抜本的向上</span>
+            <span class="source-tag">典拠：中教審答申・情報技術WG取りまとめ</span>
+          </div>
+          <h2 class="slide-title">小学校「総合的な探究の時間」へ改称 ＆「情報の領域」新設のねらい</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card" style="padding: 13px 16px; gap: 12px;">
+              <div style="font-size: 14px; font-weight: 800; color: var(--color-indigo-deep);">📐 小学校（3〜6年）の構造転換イメージ</div>
+              <svg viewBox="0 0 540 278" width="100%" style="margin: auto 0;" aria-label="総合的な学習の時間から総合的な探究の時間への転換図">
+                <!-- 現行 -->
+                <rect x="8" y="8" width="524" height="58" rx="10" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.6"/>
+                <text x="24" y="30" fill="#475569" font-size="11.5" font-weight="800">【現行】小学校 第3〜6学年</text>
+                <text x="24" y="51" fill="#1E293B" font-size="15.5" font-weight="900">総合的な学習の時間（年間 70コマ）</text>
+                <text x="348" y="46" fill="#64748B" font-size="11" font-weight="700">※情報指導は各教科に分散</text>
+                <!-- 矢印 -->
+                <path d="M270 70 L270 96" stroke="#059669" stroke-width="3.5"/>
+                <polygon points="270,101 262,90 278,90" fill="#059669"/>
+                <rect x="285" y="72" width="218" height="22" rx="11" fill="#ECFDF5" stroke="#059669"/>
+                <text x="394" y="87" text-anchor="middle" fill="#047857" font-size="11" font-weight="800">小中高で名称統一 ＋ 情報の領域を付加</text>
+                <!-- 次期外枠 -->
+                <rect x="8" y="106" width="524" height="164" rx="12" fill="#EEF2FF" stroke="#3730A3" stroke-width="2.2"/>
+                <text x="24" y="129" fill="#262078" font-size="14.5" font-weight="900">【次期】総合的な探究の時間（3・4年：98コマ／5・6年：102コマ）</text>
+                <!-- 探究の領域 -->
+                <rect x="22" y="142" width="244" height="114" rx="9" fill="#FFFFFF" stroke="#6366F1" stroke-width="1.8"/>
+                <text x="36" y="165" fill="#3730A3" font-size="14" font-weight="900">🧭 探究の領域</text>
+                <text x="36" y="185" fill="#1E293B" font-size="12" font-weight="800">3・4年：68コマ ／ 5・6年：67コマ</text>
+                <text x="36" y="206" fill="#475569" font-size="11">地域・福祉・環境・キャリア等の</text>
+                <text x="36" y="222" fill="#475569" font-size="11">教科横断的で本格的な探究活動</text>
+                <text x="36" y="242" fill="#3730A3" font-size="10.8" font-weight="800">→ 情報の力を存分に活かして深める！</text>
+                <!-- 情報の領域 -->
+                <rect x="278" y="142" width="240" height="114" rx="9" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+                <text x="292" y="165" fill="#047857" font-size="14" font-weight="900">💻 情報の領域（新設）</text>
+                <text x="292" y="185" fill="#065F46" font-size="12" font-weight="900">3・4年：30コマ ／ 5・6年：35コマ</text>
+                <text x="292" y="206" fill="#1E293B" font-size="11">情報ブロック（基礎スキル・仕組み）</text>
+                <text x="292" y="222" fill="#1E293B" font-size="11">＋ ミニ探究ユニット（実践的活用）</text>
+                <text x="292" y="242" fill="#047857" font-size="10.8" font-weight="800">→ 探究と全教科を駆動する「基盤」</text>
+              </svg>
+              <div class="tip-box emerald">「情報の領域」で育んだ力が、「探究の領域」と「全教科」の学びを底上げする！</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <div class="card indigo-top" style="flex: 1; justify-content: center;">
+                <h3 class="card-title">1. なぜ独立教科ではなく「総合的な探究の時間」の中？</h3>
+                <ul class="clean-list">
+                  <li><span class="bullet b-indigo">1</span><div>情報活用能力は「情報の時間だけ」に閉じるものではなく、<strong>探究プロセスの中でこそ生きた力になる</strong>ため。</div></li>
+                  <li><span class="bullet b-indigo">2</span><div>「探究の領域」と行き来させやすくし、小学校の学級担任が柔軟に単元を組み立てられるようにするため。</div></li>
+                </ul>
+              </div>
+              <div class="card emerald-top" style="flex: 1; justify-content: center;">
+                <h3 class="card-title emerald">2. なぜ「独立した時数（30〜35コマ）」を確保したのか？</h3>
+                <ul class="clean-list">
+                  <li><span class="bullet b-emerald">1</span><div>現行では「各教科等で適宜指導」だったため、<strong>学校・担任による指導格差</strong>が大きく生じていた。</div></li>
+                  <li><span class="bullet b-emerald">2</span><div>タイピング、検索、モラル、プログラミング、AI理解などを<strong>体系的・計画的に全員へ保障</strong>するため。</div></li>
+                </ul>
+              </div>
+              <div class="card amber-top" style="flex: 1; justify-content: center;">
+                <h3 class="card-title amber">3. 各教科の負担はどう変わる？</h3>
+                <ul class="clean-list">
+                  <li><span class="bullet b-amber">1</span><div>これまで国語や算数・理科に点在していた端末操作や情報スキルを「情報の領域」へ整理・分担。</div></li>
+                  <li><span class="bullet b-amber">2</span><div>結果として各教科は<strong>「その教科固有の本質的な学び」に集中できる</strong>ように精選される。</div></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 2-3 ｜ 「総合的な探究の時間」と「情報の領域」</span>
+          <span class="page-number">9 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 10：Part 2 情報教育の核心④ 小学校の標準授業時数比較
+           ====================================================================== -->
+      <section class="slide" data-title="Part 2-4：小学校の標準授業時数（現行 vs 次期答申）と確保の仕組み" data-notes="現場で最も質問が出る『授業時数の増減』を正確に確認します。大原則は『年間総授業時数は増やさない』こと。低学年（1・2年）は全教科変更なしです。3〜6年生では、新設する情報の領域（30〜35コマ）を捻出するため、年間35コマを超える各教科等（国・算・社・理・音・図・体・外・家・探究など）から一律3〜4%ずつ薄く広く調整します。道徳・特別活動・外国語活動など35コマ以下は削減対象外です。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill emerald">Part 2 ｜ 情報教育の抜本的向上（時数）</span>
+            <span class="source-tag">典拠：中教審答申（2026/12/24）</span>
+          </div>
+          <h2 class="slide-title">小学校の標準授業時数はどう変わる？〜総時数維持＆3〜4%調整の仕組み〜</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2-wide-l" style="flex: 1;">
+            <div class="card" style="padding: 12px 14px; gap: 10px;">
+              <div style="font-size: 13.8px; font-weight: 800; color: var(--color-indigo-deep);">📊 小学校 標準授業時数の主な変更比較（年間コマ数・45分）</div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 28%;">教科・領域</th>
+                    <th class="center" style="width: 17%;">1・2年</th>
+                    <th class="center" style="width: 27%;">3・4年（現行 → 次期）</th>
+                    <th class="center" style="width: 28%;">5・6年（現行 → 次期）</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="highlight-row">
+                    <td>💻 総合的な探究の時間<br><span style="font-size:10.5px; font-weight:700;">（内訳：探究 ＋ 情報）</span></td>
+                    <td class="center num-same">設定なし</td>
+                    <td class="center">70 → <span class="num-up">98</span><br><span style="font-size:10.5px;">（探究68 ＋ <strong>情報30</strong>）</span></td>
+                    <td class="center">70 → <span class="num-up">102</span><br><span style="font-size:10.5px;">（探究67 ＋ <strong>情報35</strong>）</span></td>
+                  </tr>
+                  <tr>
+                    <td>国語</td>
+                    <td class="center num-same">変更なし<br><span style="font-size:10px;">(306 / 315)</span></td>
+                    <td class="center">245 → <span class="num-down">236</span>（-9）</td>
+                    <td class="center">175 → <span class="num-down">169</span>（-6）</td>
+                  </tr>
+                  <tr class="sub-row">
+                    <td>算数</td>
+                    <td class="center num-same">変更なし<br><span style="font-size:10px;">(136 / 175)</span></td>
+                    <td class="center">175 → <span class="num-down">169</span>（-6）</td>
+                    <td class="center">175 → <span class="num-down">169</span>（-6）</td>
+                  </tr>
+                  <tr>
+                    <td>社会・理科（各）</td>
+                    <td class="center num-same">生活：変更なし</td>
+                    <td class="center">3〜4%減<br><span style="font-size:10px;">（各2〜4コマ程度減）</span></td>
+                    <td class="center">100〜105 → <span class="num-down">96〜101</span><br><span style="font-size:10px;">（各4コマ減）</span></td>
+                  </tr>
+                  <tr class="sub-row">
+                    <td>外国語（5・6年）<br>音・図・体・家（3〜6年）</td>
+                    <td class="center num-same">変更なし</td>
+                    <td class="center">35コマ超の教科から<br><span class="num-down">一律 3〜4%程度減</span></td>
+                    <td class="center">外国語 70 → <span class="num-down">67</span>（-3）<br><span style="font-size:10px;">音・図・体・家も3〜4%減</span></td>
+                  </tr>
+                  <tr>
+                    <td>道徳・特別活動<br>外国語活動（3・4年）</td>
+                    <td class="center num-same">変更なし</td>
+                    <td class="center num-same"><strong>削減対象外（維持）</strong><br><span style="font-size:10px;">※年35コマ以下のため</span></td>
+                    <td class="center num-same"><strong>削減対象外（維持）</strong><br><span style="font-size:10px;">※年35コマ以下のため</span></td>
+                  </tr>
+                  <tr class="highlight-row" style="background: #EEF2FF;">
+                    <td style="background:#EEF2FF; color:#262078;">📌 年間標準総授業時数</td>
+                    <td class="center" style="background:#EEF2FF; color:#262078;">850 / 910<br>（維持）</td>
+                    <td class="center" style="background:#EEF2FF; color:#262078;">980 / 1,015<br>（<strong>増加なし・維持</strong>）</td>
+                    <td class="center" style="background:#EEF2FF; color:#262078;">1,015 / 1,015<br>（<strong>増加なし・維持</strong>）</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="font-size: 11px; color: var(--color-text-sub); margin-top: auto;">※最終的な各教科の確定コマ数は2026年度末の告示・学校教育法施行規則改正で正式決定されます。</div>
+            </div>
+
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <div class="card emerald-top" style="flex: 1; justify-content: center;">
+                <h3 class="card-title emerald">ルール 1：総時数は絶対に増やさない</h3>
+                <p class="card-desc">子どもの負担増・教員の多忙化を防ぐため、年間総コマ数（小4〜6は1,015コマ）の枠内で再配分。</p>
+              </div>
+              <div class="card indigo-top" style="flex: 1; justify-content: center;">
+                <h3 class="card-title">ルール 2：低学年（1・2年）は全教科維持</h3>
+                <p class="card-desc">1・2年生は「情報の領域」を設けないため、国語・算数・生活・音楽・図工・体育など<strong>全教科の標準時数は現行通り</strong>。</p>
+              </div>
+              <div class="card amber-top" style="flex: 1; justify-content: center;">
+                <h3 class="card-title amber">ルール 3：削減は「本質減」ではなく「移行」</h3>
+                <p class="card-desc">国語のローマ字入力や調べ学習手順、算数・理科のプログラミングやデータ整理等、<strong>情報関連の重複内容を「情報の領域」へ移す</strong>整理。</p>
+              </div>
+              <div class="card sky-top" style="flex: 1; justify-content: center;">
+                <h3 class="card-title sky">＋ 調整授業時数制度との併用も可能</h3>
+                <p class="card-desc">さらに学校判断で最大15%の調整が可能になり、実態に合わせた柔軟な時間割編成へ。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 2-4 ｜ 小学校の標準授業時数比較</span>
+          <span class="page-number">10 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 11：Part 3 小学校「情報の領域」詳細① 情報ブロック×ミニ探究ユニット
+           ====================================================================== -->
+      <section class="slide" data-title="Part 3-1：授業の2大パーツ「情報ブロック」×「ミニ探究ユニット」" data-notes="ここからは情報・技術ワーキンググループの取りまとめで示された、小学校『情報の領域』の具体的な授業の組み立て方を解剖します。キーワードは2つ。基礎的なスキルや仕組みを短時間で小気味よく学ぶ『情報ブロック』と、学んだ力を使って小さな課題解決・作品づくりに挑戦する『ミニ探究ユニット』です。基礎練習だけで終わらせず、必ず実践と往還させる構造です。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill sky">Part 3 ｜ 小学校「情報の領域」完全解剖</span>
+            <span class="source-tag">典拠：教育課程部会 情報・技術WG取りまとめ</span>
+          </div>
+          <h2 class="slide-title">授業はどう組み立てる？「情報ブロック」×「ミニ探究ユニット」</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card indigo-top">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span class="tag-pill tag-indigo">パーツ A ｜ 基礎のまとまり</span>
+                <span style="font-size: 11.5px; font-weight: 800; color: var(--color-indigo);">目安：1〜数コマ単位</span>
+              </div>
+              <h3 class="card-title">🧱 情報ブロック</h3>
+              <p class="card-desc">情報技術に関する<strong>基礎的な知識・スキル・ルール</strong>を、小気味よい小さなまとまりで確実に習得する学習。</p>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">例</span><div>タイピング・クラウド共有・共同編集の操作手順</div></li>
+                <li><span class="bullet b-indigo">例</span><div>コンピュータの仕組み・プログラミング（順次・分岐・反復）</div></li>
+                <li><span class="bullet b-indigo">例</span><div>著作権・ID/PW管理・ファクトチェック・生成AIの特性と限界</div></li>
+              </ul>
+              <div class="tip-box">文科省提供の「動画教材」等も活用しやすい、指導しやすいモジュール設計！</div>
+            </div>
+
+            <div class="card emerald-top">
+              <div style="display: flex; align-items: center; justify-content: space-between;">
+                <span class="tag-pill tag-emerald">パーツ B ｜ 実践の小単元</span>
+                <span style="font-size: 11.5px; font-weight: 800; color: var(--color-emerald-dark);">目安：数コマ〜10コマ程度</span>
+              </div>
+              <h3 class="card-title emerald">🚀 ミニ探究ユニット</h3>
+              <p class="card-desc">情報ブロックで学んだ力を<strong>探究プロセス（課題設定→収集→整理・分析→まとめ・表現）</strong>の中で実際に発揮する小単元。</p>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">例</span><div>「おもしろい生き物の図鑑」「学校自慢の動画紹介」（中学年）</div></li>
+                <li><span class="bullet b-emerald">例</span><div>「デジタル技術の正と負を踏まえたマイルール作り」（中学年）</div></li>
+                <li><span class="bullet b-emerald">例</span><div>「プログラムでロボット制作」「生成AIの特性を踏まえた創作」（高学年）</div></li>
+              </ul>
+              <div class="tip-box emerald">「習ったスキルが実際に役立った！」という実感を生み、探究の領域へつなぐ！</div>
+            </div>
+          </div>
+
+          <div class="card" style="padding: 11px 16px;">
+            <div style="font-size: 13.5px; font-weight: 800; color: var(--color-indigo-deep); margin-bottom: 4px;">🔄 年間30〜35コマの循環サイクルイメージ（スキル偏重にも、やりっぱなしにもしない）</div>
+            <svg viewBox="0 0 1160 122" width="100%" aria-label="情報ブロックとミニ探究ユニットの循環サイクル">
+              <rect x="6" y="14" width="248" height="92" rx="12" fill="#EEF2FF" stroke="#3730A3" stroke-width="2"/>
+              <text x="130" y="40" text-anchor="middle" fill="#262078" font-size="14" font-weight="900">STEP 1：情報ブロック</text>
+              <text x="130" y="62" text-anchor="middle" fill="#1E293B" font-size="12">操作・仕組み・モラル等の</text>
+              <text x="130" y="80" text-anchor="middle" fill="#1E293B" font-size="12">基礎を小さく確実に学ぶ</text>
+              <text x="130" y="98" text-anchor="middle" fill="#3730A3" font-size="11" font-weight="800">（例：動画教材＋実習）</text>
+
+              <path d="M262 60 L296 60" stroke="#059669" stroke-width="3.2"/>
+              <polygon points="301,60 291,54 291,66" fill="#059669"/>
+
+              <rect x="306" y="14" width="268" height="92" rx="12" fill="#ECFDF5" stroke="#059669" stroke-width="2"/>
+              <text x="440" y="40" text-anchor="middle" fill="#047857" font-size="14" font-weight="900">STEP 2：ミニ探究ユニット</text>
+              <text x="440" y="62" text-anchor="middle" fill="#1E293B" font-size="12">身近なテーマで調べて・創って・</text>
+              <text x="440" y="80" text-anchor="middle" fill="#1E293B" font-size="12">発信する探究サイクルを体験</text>
+              <text x="440" y="98" text-anchor="middle" fill="#047857" font-size="11" font-weight="800">（活用×適切な取扱い×特性理解）</text>
+
+              <path d="M582 60 L616 60" stroke="#D97706" stroke-width="3.2"/>
+              <polygon points="621,60 611,54 611,66" fill="#D97706"/>
+
+              <rect x="626" y="14" width="248" height="92" rx="12" fill="#FFFBEB" stroke="#D97706" stroke-width="2"/>
+              <text x="750" y="40" text-anchor="middle" fill="#92400E" font-size="14" font-weight="900">STEP 3：探究の領域へ</text>
+              <text x="750" y="62" text-anchor="middle" fill="#1E293B" font-size="12">地域課題・SDGsなどの本格的な</text>
+              <text x="750" y="80" text-anchor="middle" fill="#1E293B" font-size="12">探究学習で自在に使いこなす</text>
+              <text x="750" y="98" text-anchor="middle" fill="#92400E" font-size="11" font-weight="800">（67〜68コマの質が向上！）</text>
+
+              <path d="M882 60 L916 60" stroke="#0284C7" stroke-width="3.2"/>
+              <polygon points="921,60 911,54 911,66" fill="#0284C7"/>
+
+              <rect x="926" y="14" width="228" height="92" rx="12" fill="#F0F9FF" stroke="#0284C7" stroke-width="2"/>
+              <text x="1040" y="40" text-anchor="middle" fill="#0369A1" font-size="14" font-weight="900">STEP 4：全教科で日常活用</text>
+              <text x="1040" y="62" text-anchor="middle" fill="#1E293B" font-size="12">国・算・理・社・実技等の</text>
+              <text x="1040" y="80" text-anchor="middle" fill="#1E293B" font-size="12">深い学びを支える文房具に</text>
+              <text x="1040" y="98" text-anchor="middle" fill="#0369A1" font-size="11" font-weight="800">（新たな課題→次のブロックへ）</text>
+            </svg>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 3-1 ｜ 「情報ブロック」×「ミニ探究ユニット」</span>
+          <span class="page-number">11 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 12：Part 3 小学校「情報の領域」詳細② 情報ブロック6分野完全マップ
+           ====================================================================== -->
+      <section class="slide" data-title="Part 3-2：「情報ブロック」で扱う6分野の学習内容完全マップ" data-notes="情報ブロックで具体的に何を教えるのかを6分野に網羅整理したスライドです。①コンピュータ、②ネットワーク、③プログラミング、④生成AI、⑤データ、⑥情報モラル・メディアリテラシーの6つです。注目点は、①アクセシビリティ（文字サイズや音量調整など誰もが使いやすい工夫）や、④生成AIのハルシネーション体験、⑥情報の『切り取り』や健康管理（目の疲れ・セルフコントロール）まで含まれている点です。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill sky">Part 3 ｜ 小学校「情報の領域」完全解剖</span>
+            <span class="source-tag">典拠：情報・技術WG取りまとめ・配布資料</span>
+          </div>
+          <h2 class="slide-title">「情報ブロック」で学ぶ6分野の学習内容 完全マップ（3〜6年）</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-3x2">
+            <div class="card indigo-top">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="card-title">1. 💻 コンピュータ</h3>
+                <span class="tag-pill tag-indigo">特性の理解</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">・</span><div>身の回りの生活を支えるコンピュータやAIの働きを知る。</div></li>
+                <li><span class="bullet b-indigo">・</span><div><strong>「入力 → 処理 → 出力」</strong>の基本構造を体験的に理解する。</div></li>
+                <li><span class="bullet b-indigo">・</span><div>文字サイズ・画面の明るさ・読み上げ等の<strong>アクセシビリティ</strong>（UD設定）を知る。</div></li>
+              </ul>
+            </div>
+
+            <div class="card sky-top">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="card-title sky">2. 🌐 ネットワーク</h3>
+                <span class="tag-pill tag-sky">活用・特性</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-sky">・</span><div><strong>クラウド</strong>を通じたファイル共有・同時共同編集を安全に体験する。</div></li>
+                <li><span class="bullet b-sky">・</span><div>ネットワーク上で情報がやり取りされる仕組みと、遠くの人とつながる特性を学ぶ。</div></li>
+                <li><span class="bullet b-sky">・</span><div>公開範囲（自分だけ／学級内／世界）の違いを意識して扱う。</div></li>
+              </ul>
+            </div>
+
+            <div class="card emerald-top">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="card-title emerald">3. 🧩 プログラミング</h3>
+                <span class="tag-pill tag-emerald">特性・活用</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">中</span><div>命令の組合せ（<strong>順次・分岐・反復</strong>）で動きが変わることを確かめ改良する。</div></li>
+                <li><span class="bullet b-emerald">高</span><div><strong>センサー</strong>等と連動する仕組みを調べ、条件分岐を使って意図通りに制御する。</div></li>
+                <li><span class="bullet b-emerald">思</span><div>問題を分解し、試行錯誤しながら論理的に改善する力を培う。</div></li>
+              </ul>
+            </div>
+
+            <div class="card amber-top">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="card-title amber">4. 🤖 生成AI・AIの仕組み</h3>
+                <span class="tag-pill tag-amber">特性・取扱い</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-amber">・</span><div>画像認識や文章生成などのAIに実際に触れ、仕組みの初歩を体験する。</div></li>
+                <li><span class="bullet b-amber">・</span><div>AIの得意・不得意や<strong>ハルシネーション（誤った回答）</strong>・偏りを体験的に知る。</div></li>
+                <li><span class="bullet b-amber">・</span><div>AIに丸投げせず、リスクを踏まえて創作・探究の補助に適切に活かす。</div></li>
+              </ul>
+            </div>
+
+            <div class="card indigo-top">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="card-title">5. 📊 データ活用</h3>
+                <span class="tag-pill tag-indigo">活用・特性</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">・</span><div>アンケートや観察記録などの情報を集めて整理し、表やグラフで<strong>可視化</strong>する。</div></li>
+                <li><span class="bullet b-indigo">・</span><div>AIやプログラムに<strong>「どんなデータを入力・学習させるか」</strong>で結果が変わる仕組みを体験する。</div></li>
+                <li><span class="bullet b-indigo">・</span><div>根拠をもってわかりやすく伝える表現力につなげる。</div></li>
+              </ul>
+            </div>
+
+            <div class="card rose-top">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <h3 class="card-title rose">6. 🛡️ 情報モラル・リテラシー</h3>
+                <span class="tag-pill tag-rose">適切な取扱い</span>
+              </div>
+              <ul class="clean-list">
+                <li><span class="bullet b-rose">権</span><div><strong>著作権</strong>・デジタルの複製特性の理解、共同編集時のマナー。</div></li>
+                <li><span class="bullet b-rose">安</span><div>ID・パスワード管理、個人情報・プライバシーの保護。</div></li>
+                <li><span class="bullet b-rose">真</span><div>情報は切り取られ再構成されること（<strong>ファクトチェック</strong>）＋<strong>目の疲れ等の健康管理</strong>。</div></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 3-2 ｜ 「情報ブロック」6分野の学習内容完全マップ</span>
+          <span class="page-number">12 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 13：Part 3 小学校「情報の領域」詳細③ 学年段階別の育成イメージ（インタラクティブ＋印刷全表示）
+           ====================================================================== -->
+      <section class="slide" data-title="Part 3-3：学年段階別の育成イメージと単元例（低・中・高学年）" data-notes="学年ごとの発達段階に応じた系統です。画面上ではタブをクリックして低学年・中学年・高学年を詳しく見比べられます（印刷時は3学年すべてが一画面に展開されます）。特に低学年は『情報の領域』は置かれませんが、生活科等で写真・音声・お絵かき・簡易入力・撮影マナーに慣れ親しむことが、3年生への滑らかな接続の鍵になります。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill sky">Part 3 ｜ 小学校「情報の領域」完全解剖</span>
+            <span class="source-tag">画面：タブ切替 ／ 印刷：3学年全展開</span>
+          </div>
+          <h2 class="slide-title">1〜6年生でどうつなぐ？学年段階別の育成イメージ ＆ 単元例</h2>
+        </header>
+        <div class="slide-body">
+          <!-- インタラクティブ表示（画面用） -->
+          <div class="interactive-only">
+            <div class="tab-row" role="tablist" aria-label="学年段階の選択">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-grade-id="low">
+                <span class="tab-btn-sub">素地づくり（情報の領域なし）</span>
+                🌱 低学年（1・2年生）
+              </button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-grade-id="mid">
+                <span class="tab-btn-sub">情報の領域：年間30コマ</span>
+                🌿 中学年（3・4年生）
+              </button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-grade-id="high">
+                <span class="tab-btn-sub">情報の領域：年間35コマ</span>
+                🌳 高学年（5・6年生）
+              </button>
+            </div>
+
+            <div class="key-banner" id="gradeSummaryBanner" style="padding: 8px 14px;">
+              <span class="banner-badge" id="gradePositionBadge">位置づけ</span>
+              <span id="gradeSummaryText"></span>
+            </div>
+
+            <div class="grid-3" style="flex: 1;">
+              <div class="card indigo-top">
+                <h3 class="card-title">🛠️ 主な学習内容・スキル</h3>
+                <ul class="clean-list" id="gradeSkillsList"></ul>
+              </div>
+              <div class="card emerald-top">
+                <h3 class="card-title emerald">📚 活動・ミニ探究ユニット例</h3>
+                <ul class="clean-list" id="gradeUnitsList"></ul>
+              </div>
+              <div class="card amber-top">
+                <h3 class="card-title amber">🛡️ 適切な取扱い ＆ 指導のコツ</h3>
+                <ul class="clean-list" id="gradeTipsList"></ul>
+                <div class="tip-box amber" id="gradeNextStep"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 印刷専用：3学年全表示 -->
+          <div class="print-all-grid">
+            <div class="print-panel">
+              <div class="print-panel-head emerald">🌱 低学年（1・2年）｜素地づくり</div>
+              <div><strong>位置づけ：</strong>独立領域は置かず、生活科・各教科の中でデジタルに体験的に慣れ親しむ。</div>
+              <div><strong>主な内容：</strong></div>
+              <ul class="print-ul">
+                <li>写真・動画撮影、音声録音・再生、お絵かき、図形の操作</li>
+                <li>手書き・タッチ入力、簡易なキーボード入力の体験（3年ローマ字への橋渡し）</li>
+                <li>正しい姿勢・視聴時間、ID/PWを教えない、許可なく友だちを撮らないマナー</li>
+              </ul>
+              <div><strong>活動例：</strong>アサガオ成長アルバム、町たんけん発見カード、音読の録音と振り返り</div>
+            </div>
+            <div class="print-panel">
+              <div class="print-panel-head">🌿 中学年（3・4年）｜情報の領域 30コマ</div>
+              <div><strong>位置づけ：</strong>情報ブロック×ミニ探究ユニット開始。基礎スキルとモラルを体系化。</div>
+              <div><strong>主な内容：</strong></div>
+              <ul class="print-ul">
+                <li>ローマ字入力の定着、クラウド共有・共同編集のルール</li>
+                <li>プログラミングの基本（順次・分岐・反復）、検索と情報の整理</li>
+                <li>著作権の基礎、情報の切り取り・真偽への気づき、目の疲れ等の健康管理</li>
+              </ul>
+              <div><strong>ミニ探究例：</strong>「おもしろい生き物の図鑑」「学校自慢を写真・動画で紹介」「みんなの『好き』ポスター」「デジタルの正と負を踏まえたマイルール作り」</div>
+            </div>
+            <div class="print-panel">
+              <div class="print-panel-head amber">🌳 高学年（5・6年）｜情報の領域 35コマ</div>
+              <div><strong>位置づけ：</strong>中学「情報・技術科」へつなぐ応用期。AI・データ・制御まで実践。</div>
+              <div><strong>主な内容：</strong></div>
+              <ul class="print-ul">
+                <li>センサー連動・条件分岐を用いたプログラミング制御と改良</li>
+                <li>データ収集・可視化、学習データと出力の関係の体験</li>
+                <li>生成AIの仕組み・得意不得意・ハルシネーション体験、ファクトチェック、情報発信の責任</li>
+              </ul>
+              <div><strong>ミニ探究例：</strong>「プログラムでオリジナルロボット制作」「生成AIの特性とリスクを踏まえた作品創作・地域発信」「根拠データに基づく課題提案プレゼン」</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 3-3 ｜ 学年段階別の育成イメージと単元例</span>
+          <span class="page-number">13 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 14：Part 3 小学校「情報の領域」詳細④ 各教科との役割分担と評価
+           ====================================================================== -->
+      <section class="slide" data-title="Part 3-4：各教科との役割分担（精選）＆「情報の領域」の評価" data-notes="各教科の時数が3〜4%減ることに不安を感じる先生も多いと思いますが、この表のように『情報の領域で基礎スキル・仕組みを引き受け、各教科はその教科固有の深い学びに集中する』という役割分担（精選）が行われます。また右側に示した『情報の領域』の評価では、テストの点数ではなく3要素の観点から、作品・ポートフォリオ・自己振り返りを通じて成長を見取ります。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill sky">Part 3 ｜ 小学校「情報の領域」完全解剖</span>
+            <span class="source-tag">典拠：審議まとめ・情報技術WG取りまとめ</span>
+          </div>
+          <h2 class="slide-title">各教科との役割分担（精選）＆「情報の領域」はどう評価するか？</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2-wide-l" style="flex: 1;">
+            <div class="card" style="padding: 10px 13px; justify-content: space-between;">
+              <div style="font-size: 13.5px; font-weight: 800; color: var(--color-indigo-deep);">🧩 各教科等と「情報の領域」の役割分担イメージ</div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th style="width: 17%;">教科等</th>
+                    <th style="width: 41%;">💻「情報の領域」へ整理・分担すること</th>
+                    <th style="width: 42%;">📖 各教科で一層深める固有の学び</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>国語</strong></td>
+                    <td>ローマ字入力の練習、検索の基本手順、スライド作成操作、出典の基本ルール</td>
+                    <td>言葉の意味・論理構成、複数資料を読み比べて考えを吟味し、豊かに表現する力</td>
+                  </tr>
+                  <tr class="sub-row">
+                    <td><strong>算数</strong></td>
+                    <td>プログラミングの基本操作、表計算ツールでの入力・グラフ描画スキル</td>
+                    <td>数学的見方・考え方、データの傾向を読み取り批判的に考察する力</td>
+                  </tr>
+                  <tr>
+                    <td><strong>理科</strong></td>
+                    <td>プログラミング制御の基本構造、データ記録ツールの操作方法</td>
+                    <td>自然の事物・現象の観察・実験、科学的な問題解決（電気の利用の本質等）</td>
+                  </tr>
+                  <tr class="sub-row">
+                    <td><strong>社会</strong></td>
+                    <td>インターネット検索のコツ、偽・誤情報チェックの基本手順、引用マナー</td>
+                    <td>地域・歴史・産業の多角的な考察、社会的な見方・考え方に基づく議論</td>
+                  </tr>
+                  <tr>
+                    <td><strong>音・図・家</strong></td>
+                    <td>画像・音声編集の基本操作、デジタル作品の著作権と複製の特性</td>
+                    <td>感性を働かせた創造的な表現・鑑賞、生活の課題解決と実体験のものづくり</td>
+                  </tr>
+                  <tr class="sub-row">
+                    <td><strong>道徳・特活</strong></td>
+                    <td>セキュリティ手順・法規や技術的仕組み・システム上のリスク理解</td>
+                    <td>他者への思いやり、よりよい人間関係、学級・学校での自治的なルールづくり</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div class="tip-box">重複指導をなくし、「使い方は情報の領域で、本質は各教科で」のすっきり分業！</div>
+            </div>
+
+            <div class="card emerald-top" style="justify-content: space-between;">
+              <span class="tag-pill tag-emerald">評価の見取り方（3要素ベース）</span>
+              <h3 class="card-title emerald">「情報の領域」の評価ポイント</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">①</span><div><strong>「活用」の見取り：</strong>集めた情報や作品を、目的や相手に合わせて工夫して整理・表現し、身近な課題解決に自ら使おうとしているか。</div></li>
+                <li><span class="bullet b-emerald">②</span><div><strong>「適切な取扱い」の見取り：</strong>著作権・個人情報・撮影マナー・健康への配慮などを理解し、実際の活動で責任をもって行動しているか。</div></li>
+                <li><span class="bullet b-amber">③</span><div><strong>「特性の理解」の見取り：</strong>コンピュータやネットワーク、AIの仕組み・限界を踏まえ、自分の考えた手順（アルゴリズム等）や改善に生かしているか。</div></li>
+              </ul>
+              <div style="background: #F8FAFC; border: 1.5px solid #A7F3D0; border-radius: 9px; padding: 8px 10px; font-size: 11.8px; line-height: 1.44;">
+                <strong style="color: #065F46;">📌 評価方法の工夫（負担を増やさない）</strong><br>
+                ・ペーパーテスト中心にせず、<strong>ミニ探究の成果物・ポートフォリオ・振り返りシート</strong>で成長を見取る。<br>
+                ・児童自身がチェックリストで「できるようになったこと・気をつけること」を自覚する<strong>自己評価・相互評価</strong>を活用。
+              </div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 3-4 ｜ 各教科との役割分担と評価の視点</span>
+          <span class="page-number">14 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 15：Part 3 小学校「情報の領域」詳細⑤ 中学校「情報・技術科」への接続
+           ====================================================================== -->
+      <section class="slide" data-title="Part 3-5：中学校「情報・技術科」・高校「情報科」へのバトン" data-notes="小学校の先生も『子どもたちが中学校へ上がると何が変わるのか』を知っておくことが大切です。中学校では現行の『技術・家庭科』が分離・再編され、情報教育が大幅に拡充された『情報・技術科』（3年間計175コマ）と、独立した『家庭科』になります。小学校卒業までに渡したい5つのバトンを職員全体で共有しましょう。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill sky">Part 3 ｜ 小学校「情報の領域」完全解剖（接続）</span>
+            <span class="source-tag">典拠：中教審答申（2026/12/24）</span>
+          </div>
+          <h2 class="slide-title">中学校「情報・技術科」はどうなる？〜小学校から渡したい5つのバトン〜</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card indigo-top" style="justify-content: space-between;">
+              <div>
+                <span class="tag-pill tag-indigo">中学校の大再編（2031年度全面実施予定）</span>
+                <h3 class="card-title" style="margin-top: 5px;">「技術・家庭科」→「情報・技術科」＋「家庭科」へ分離</h3>
+              </div>
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>区分 / 教科名</th>
+                    <th class="center">中1</th>
+                    <th class="center">中2</th>
+                    <th class="center">中3</th>
+                    <th class="center">3年計</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="sub-row">
+                    <td>【現行】技術・家庭科<br><span style="font-size:10px;">（技術と家庭を合わせた枠）</span></td>
+                    <td class="center">35〜70</td>
+                    <td class="center">35〜70</td>
+                    <td class="center">35〜70</td>
+                    <td class="center"><strong>140</strong></td>
+                  </tr>
+                  <tr class="highlight-row">
+                    <td>💻【次期】情報・技術科</td>
+                    <td class="center num-up">70</td>
+                    <td class="center num-up">70</td>
+                    <td class="center num-up">35</td>
+                    <td class="center num-up">175</td>
+                  </tr>
+                  <tr>
+                    <td>🧵【次期】家庭科（独立）</td>
+                    <td class="center">35</td>
+                    <td class="center">35</td>
+                    <td class="center">18程度</td>
+                    <td class="center">約88</td>
+                  </tr>
+                </tbody>
+              </table>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">1</span><div><strong>情報技術×生産技術の一体化：</strong>プログラミング、ネットワーク、データ活用、生成AI、ものづくりを統合し価値創造へ。</div></li>
+                <li><span class="bullet b-indigo">2</span><div><strong>高校「情報Ⅰ・Ⅱ」へ直結：</strong>義務教育で基礎を完結させ、高校ではデータサイエンスや高度なAI活用・社会課題解決へ発展。</div></li>
+              </ul>
+              <div class="tip-box">※中学校も総時数維持のため他教科から3〜4%調整。小中連携の重要性が増大！</div>
+            </div>
+
+            <div class="card emerald-top" style="justify-content: space-between;">
+              <div>
+                <span class="tag-pill tag-emerald">小中連携のチェックポイント</span>
+                <h3 class="card-title emerald" style="margin-top: 5px;">🏃 小学校卒業までに渡したい「5つのバトン」</h3>
+              </div>
+              <ul class="clean-list" style="gap: 8px;">
+                <li><span class="bullet b-emerald">1</span><div><strong>自分の考えをストレスなく入力できる力：</strong>ローマ字入力・音声入力等を状況に応じて選び、思考を止めずに表現できる。</div></li>
+                <li><span class="bullet b-emerald">2</span><div><strong>クラウドで仲間と協働する習慣：</strong>共有ファイルの共同編集やコメント機能を使い、互いを尊重して学び合える。</div></li>
+                <li><span class="bullet b-emerald">3</span><div><strong>論理的に手順を組み立て改良する力：</strong>順次・分岐・反復やセンサー制御を通じ、うまくいかない原因を探して直せる。</div></li>
+                <li><span class="bullet b-emerald">4</span><div><strong>情報をうのみにしない習慣（リテラシー）：</strong>複数の情報源を比べ、著作権・個人情報・健康に気をつけて行動できる。</div></li>
+                <li><span class="bullet b-emerald">5</span><div><strong>AIを「道具」として客観視する目：</strong>AIも間違うこと（ハルシネーション）を知り、最後は人間が判断・責任をもつとわかる。</div></li>
+              </ul>
+              <div class="tip-box emerald">中学校区の「小中一貫・情報活用能力カリキュラム」共有がこれから強力な武器に！</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 3-5 ｜ 中学校「情報・技術科」・高校「情報科」への接続</span>
+          <span class="page-number">15 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 16：Part 4 デジタル教科書・生成AI・支援① デジタル教科書大臣指針
+           ====================================================================== -->
+      <section class="slide" data-title="Part 4-1：「デジタル教科書」大臣指針（2026年12月決定）" data-notes="情報教育とセットで必ず知っておきたい超最新トピックが、2026年12月1日に決定された『デジタルな形態を含む教科書』に関する文部科学大臣指針です。2026年6月の学校教育法改正でデジタル教科書が正式な教科書として位置づけられましたが、基本はあくまで『紙中心＋デジタルのハイブリッド』です。特に小学校4年生以下は『すべてデジタル』は認められない点が重要なルールです。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill amber">Part 4 ｜ デジタル教科書・生成AI・国の支援</span>
+            <span class="source-tag">典拠：文部科学大臣決定（2026/12/01）・学校教育法改正</span>
+          </div>
+          <h2 class="slide-title">2026年12月決定！「デジタル教科書」大臣指針と紙・デジタルの最適解</h2>
+        </header>
+        <div class="slide-body">
+          <div class="key-banner indigo">
+            <span class="banner-badge">法改正＆指針</span>
+            <span>2026年6月の学校教育法改正によりデジタル教科書が<strong>正式な「教科書」</strong>に → <strong>2026年12月1日 大臣指針決定</strong> → <strong>2030年度から小学校で段階的導入</strong>！</span>
+          </div>
+
+          <div class="grid-3" style="flex: 1;">
+            <div class="card emerald-top">
+              <span class="tag-pill tag-emerald">原則 1 ｜ ハイブリッド基本</span>
+              <h3 class="card-title emerald">「紙中心＋デジタル」がすべての基本</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-emerald">✓</span><div>従来の<strong>「紙を中心とした学習環境」</strong>を土台にしつつ、デジタルの特性が生きる場面を組み合わせる<strong>ハイブリッド形態</strong>を全学年・全教科の基本とする。</div></li>
+                <li><span class="bullet b-emerald">✓</span><div>「紙かデジタルかの二択」ではなく、単元・学習活動ごとに最適な方を選択するベストミックス志向。</div></li>
+              </ul>
+              <div class="tip-box emerald">紙の良さを手放さず、デジタルの利点を上乗せする設計！</div>
+            </div>
+
+            <div class="card rose-top">
+              <span class="tag-pill tag-rose">原則 2 ｜ オールデジタル制限</span>
+              <h3 class="card-title rose">「すべてデジタル」は小4以下不可</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-rose">!</span><div>ノートへの手書き活動・文字習得、および<strong>健康面（視力・スクリーンタイム等）</strong>への配慮を重視。</div></li>
+                <li><span class="bullet b-rose">×</span><div><strong>小学校第4学年以下では「すべてデジタル」の教科書は認められない</strong>。</div></li>
+                <li><span class="bullet b-rose">条件</span><div>小5以上、英語や音楽・図工/美術等の実技系、高校「情報」などに限り条件付きで認め得る整理。</div></li>
+              </ul>
+              <div class="tip-box rose">発達段階と健康への配慮が法律・大臣指針で明確にガード！</div>
+            </div>
+
+            <div class="card sky-top">
+              <span class="tag-pill tag-sky">実践ヒント ｜ 授業での使い分け</span>
+              <h3 class="card-title sky">紙の強み × デジタルの強み</h3>
+              <div style="background:#F8FAFC; border:1px solid #CBD5E1; border-radius:8px; padding:7px 9px; font-size:11.8px; line-height:1.42;">
+                <strong style="color:#262078;">📖 紙の教科書・ノートが活きる場面</strong><br>
+                ・見開きの一覧性、じっくり読み込む精読<br>
+                ・自分の手で書いて思考を整理する活動<br>
+                ・目の負担を抑えたい長時間の学習
+              </div>
+              <div style="background:#F0F9FF; border:1px solid #BAE6FD; border-radius:8px; padding:7px 9px; font-size:11.8px; line-height:1.42;">
+                <strong style="color:#0369A1;">📱 デジタル教科書が活きる場面</strong><br>
+                ・英語のネイティブ音声・発音確認、実験・実技動画<br>
+                ・<strong>拡大・反転・音声読み上げ（特別支援・UD）</strong><br>
+                ・図形や地図を動かしながらの直感的理解
+              </div>
+            </div>
+          </div>
+
+          <div class="key-banner amber">
+            <span class="banner-badge">保護者説明にも</span>
+            <span>「全部タブレットになって文字を書かなくなるのでは？」という保護者の不安には、<strong>「大臣指針でも紙中心のハイブリッドが基本で、小4以下は全デジタル不可」</strong>と根拠をもって説明できます。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 4-1 ｜ 「デジタル教科書」大臣指針とハイブリッド活用</span>
+          <span class="page-number">16 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 17：Part 4 デジタル教科書・生成AI・支援② 生成AIガイドライン Ver.2.0→Ver.2.1
+           ====================================================================== -->
+      <section class="slide" data-title="Part 4-2：生成AIガイドライン（Ver.2.0 → Ver.2.1改定論点）" data-notes="生成AIへの対応も『情報の領域』と表裏一体です。現行の運用基準は令和6年12月公表のガイドラインVer.2.0（人間中心、一律禁止も義務付けもしない）。さらに2026年6月からは中教審のデジタル学習基盤特別委員会で『Ver.2.1』への改定検討が進んでいます。最大のキーワードは『認知的オフロード（考えることをAIに任せすぎて思考力が育たない懸念）』への対策です。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill amber">Part 4 ｜ デジタル教科書・生成AI・国の支援</span>
+            <span class="source-tag">典拠：生成AIガイドラインVer.2.0・デジタル学習基盤特別委</span>
+          </div>
+          <h2 class="slide-title">生成AIガイドライン（Ver.2.0 → Ver.2.1検討）と「認知的オフロード」対策</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div class="card indigo-top">
+              <span class="tag-pill tag-indigo">現行の基盤 ｜ Ver.2.0（2024年12月公表）</span>
+              <h3 class="card-title">変わらない「5つの基本姿勢」</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-indigo">1</span><div><strong>人間中心の利活用：</strong>AIは思考を補助・拡張する道具。判断と責任は常に人間がもつ。</div></li>
+                <li><span class="bullet b-indigo">2</span><div><strong>一律禁止も義務付けもしない：</strong>過度な萎縮を避け、自治体の安全な環境と目的に応じて判断。</div></li>
+                <li><span class="bullet b-indigo">3</span><div><strong>情報活用能力の育成強化：</strong>AIの仕組み、ハルシネーション（誤り）、バイアス、著作権・個人情報を体系的に学ぶ。</div></li>
+                <li><span class="bullet b-indigo">4</span><div><strong>発達段階への配慮：</strong>小学生はまず<strong>教師が画面提示しながら一緒に確かめる</strong>など段階的に導入。</div></li>
+                <li><span class="bullet b-indigo">5</span><div><strong>セキュリティ・個人情報徹底：</strong>児童の本名・成績・写真は絶対に入力しない。自治体承認ツールを利用。</div></li>
+              </ul>
+              <div class="tip-box">※Ver.2.1改定作業中も、現行Ver.2.0の枠組みが学校の運用基準！</div>
+            </div>
+
+            <div class="card rose-top">
+              <span class="tag-pill tag-rose">最新議論 ｜ Ver.2.1改定検討（2026年6月〜）</span>
+              <h3 class="card-title rose">デジタル学習基盤特別委員会の重点論点</h3>
+              <ul class="clean-list">
+                <li><span class="bullet b-rose">★</span><div><strong>「認知的オフロード」への対策：</strong>考える過程をAIに丸投げして学習の本質が省かれるリスクをどう防ぐか（課題の出し方・評価の再設計）。</div></li>
+                <li><span class="bullet b-rose">2</span><div><strong>教師とAIの役割分担：</strong>自律型・エージェントAIや教育分野特化型AIの登場を踏まえ、教師にしかできない指導・見取りを明確化。</div></li>
+                <li><span class="bullet b-rose">3</span><div><strong>萎縮の解消と校務DXの拡大：</strong>指導案たたき台・通信文面・アンケート集計など、現場の負担軽減に直結する実務活用例を具体化。</div></li>
+                <li><span class="bullet b-rose">4</span><div><strong>学校・自治体による管理の明確化：</strong>児童生徒アカウントでのAI機能のON/OFFは学校・設置者が教育目的に照らして決定。</div></li>
+              </ul>
+              <div class="tip-box rose">キーワード：「答えを出すAI」ではなく「考えを揺さぶり深めるAI」へ！</div>
+            </div>
+          </div>
+
+          <div class="key-banner">
+            <span class="banner-badge">小学校での鉄則</span>
+            <span>「まず自分で考える」→「AIと対話・比較する」→「間違いがないか確かめ、自分の言葉でまとめる」。この3ステップが<strong>認知的オフロードを防ぎ、「情報の領域」の最高の実践</strong>になります。</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 4-2 ｜ 生成AIガイドラインと認知的オフロード対策</span>
+          <span class="page-number">17 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 18：Part 4 デジタル教科書・生成AI・支援③ 指導体制改善プラン＆自校準備チェック
+           ====================================================================== -->
+      <section class="slide" data-title="Part 4-3：国の「指導体制改善プラン」＆ 自校の準備ロードマップ" data-notes="『新しい情報の領域なんて、自分が教えられるだろうか…』という不安は当然です。今回の答申の大きな特徴は、現場任せにせず国が『指導体制改善プラン』をセットで進めていることです。授業にも研修にも使える動画教材の提供、専科教員やICT支援員の拡充などが進みます。右側のチェックリストは画面上で実際にクリックして自校の準備度を確認できます。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill amber">Part 4 ｜ デジタル教科書・生成AI・国の支援</span>
+            <span class="source-tag">典拠：指導体制改善プラン・中教審答申</span>
+          </div>
+          <h2 class="slide-title">「現場任せにしない」国の指導体制改善プラン ＆ 自校の準備ロードマップ</h2>
+        </header>
+        <div class="slide-body">
+          <div class="grid-2" style="flex: 1;">
+            <div style="display: flex; flex-direction: column; gap: 9px;">
+              <div class="card indigo-top">
+                <span class="tag-pill tag-indigo">国・自治体の条件整備（指導体制改善プラン）</span>
+                <h3 class="card-title">教員の不安と負担を支える4大サポート</h3>
+                <ul class="clean-list">
+                  <li><span class="bullet b-indigo">1</span><div><strong>動画教材・モデル教材の提供：</strong>教員が指導法を学べるだけでなく、<strong>授業や子どもの自習にもそのまま使える実践動画・教材</strong>を2026年度以降順次整備。</div></li>
+                  <li><span class="bullet b-indigo">2</span><div><strong>オンライン研修の充実：</strong>時間や場所を選ばず基礎から学べる研修コンテンツを国主導で展開。</div></li>
+                  <li><span class="bullet b-indigo">3</span><div><strong>専科教員・遠隔授業の活用：</strong>小学校での専科指導の充実、複数校兼務・遠隔授業の実証、外部専門人材の活用推進。</div></li>
+                  <li><span class="bullet b-indigo">4</span><div><strong>ICT支援員 ＆ NEXT GIGA整備：</strong>機器トラブルや授業支援を担うスタッフの配置支援、1人1台端末更新・通信環境強化。</div></li>
+                </ul>
+              </div>
+
+              <div class="card emerald-top" style="flex: 1;">
+                <h3 class="card-title emerald">🗓️ 自校の4か年 段階的準備ロードマップ</h3>
+                <ul class="clean-list">
+                  <li><span class="bullet b-emerald">27</span><div><strong>2027年度（知って試す）：</strong>告示内容の確認、自校のICT指導棚卸し、既存単元でミニ探究を1回試行。</div></li>
+                  <li><span class="bullet b-emerald">28</span><div><strong>2028年度（先行実施）：</strong>調整授業時数制度・情報の領域の先行実施へ段階対応。国の動画教材を活用。</div></li>
+                  <li><span class="bullet b-emerald">29</span><div><strong>2029年度（試運転）：</strong>年間計画（30/35コマ）と新評価運用を試行、小中連携で系統を微調整。</div></li>
+                  <li><span class="bullet b-emerald">30</span><div><strong>2030年度（全面実施）：</strong>小学校全面実施＆ハイブリッド教科書導入へスムーズにソフトランディング！</div></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="card amber-top" style="justify-content: space-between;">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span class="tag-pill tag-amber">インタラクティブ自己点検（印刷可）</span>
+                  <span id="checkScoreText" style="font-size: 12.5px; font-weight: 900; color: var(--color-indigo);">達成度：0 / 6（0%）</span>
+                </div>
+                <h3 class="card-title amber" style="margin-top: 5px;">✅ わが校の「次期要領・情報教育」準備度チェック</h3>
+                <div class="progress-bar-wrap" style="margin-top: 6px;">
+                  <div class="progress-bar-fill" id="checkProgressBar"></div>
+                </div>
+              </div>
+
+              <div style="display: flex; flex-direction: column; gap: 8px;" id="readinessChecklist">
+                <label class="check-item"><input type="checkbox" class="readiness-cb"><span><strong>① 情報共有：</strong>2026年12月答申の要点（情報の領域・評価・調整時数）を全職員で共有した。</span></label>
+                <label class="check-item"><input type="checkbox" class="readiness-cb"><span><strong>② 低学年の素地：</strong>1・2年生の端末活用（撮影・録音・簡易入力・マナー）の目安が揃っている。</span></label>
+                <label class="check-item"><input type="checkbox" class="readiness-cb"><span><strong>③ 指導の棚卸し：</strong>各学年で「いつタイピング・著作権・プログラミングを教えているか」可視化した。</span></label>
+                <label class="check-item"><input type="checkbox" class="readiness-cb"><span><strong>④ 生成AIルール：</strong>自治体の承認環境・個人情報NG・校務/授業での基本方針を全員が確認済み。</span></label>
+                <label class="check-item"><input type="checkbox" class="readiness-cb"><span><strong>⑤ 校内推進体制：</strong>ICT担当1人に抱え込ませず、教務・研究・学年主任と連携する相談窓口がある。</span></label>
+                <label class="check-item"><input type="checkbox" class="readiness-cb"><span><strong>⑥ 保護者・小中連携：</strong>家庭向けデジタル/AI方針の共有や、中学校区との情報交換のきっかけがある。</span></label>
+              </div>
+
+              <div class="tip-box amber" id="readinessAdvice">まずはチェックが付かなかった1項目だけを選び、「今学期の小さな一歩」にしましょう！</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 4-3 ｜ 指導体制改善プランと自校準備ロードマップ</span>
+          <span class="page-number">18 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 19：Part 5 校内協議ワーク（インタラクティブ＋コピー＋印刷全展開）
+           ====================================================================== -->
+      <section class="slide" data-title="Part 5-1：職員室ですぐ使える「校内研修グループ協議ワーク」3選" data-notes="知識をインプットするだけでなく、先生方が『わが校ではどうする？』と自分事として語り合う20〜30分の協議ワークを3パターン用意しました。研修の残り時間や目的に合わせてタブから1つ選び、そのまま画面投影して司会進行できます。『進行メモをコピー』ボタンを使えば、研修起案や配布メモにも貼り付けられます。">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill rose">Part 5 ｜ 校内協議ワーク ＆ 公式資料ナビ</span>
+            <span class="source-tag">画面：テーマ切替＆コピー ／ 印刷：3テーマ全展開</span>
+          </div>
+          <h2 class="slide-title">このまま司会できる！校内研修グループ協議ワーク集（3テーマ）</h2>
+        </header>
+        <div class="slide-body">
+          <!-- インタラクティブ表示 -->
+          <div class="interactive-only">
+            <div class="tab-row" role="tablist" aria-label="協議テーマの選択">
+              <button class="tab-btn active" type="button" role="tab" aria-selected="true" data-work-id="work1">
+                <span class="tab-btn-sub">テーマ A ｜ 25分・学年混成推奨</span>
+                🗂️ 今のICT指導「棚卸し＆移行」マップ
+              </button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-work-id="work2">
+                <span class="tab-btn-sub">テーマ B ｜ 25分・学年団ごと推奨</span>
+                🔗 1〜6年の「つながり」到達イメージ
+              </button>
+              <button class="tab-btn" type="button" role="tab" aria-selected="false" data-work-id="work3">
+                <span class="tab-btn-sub">テーマ C ｜ 25分・全職員向け</span>
+                ✨ 余白と評価改革で「変えたい習慣」
+              </button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 10px; align-items: center; background: #FFFFFF; border: 1.5px solid var(--color-border); border-radius: 10px; padding: 8px 13px; font-size: 12.4px;">
+              <div><strong style="color: var(--color-indigo-deep);">🎯 ねらい：</strong><span id="workGoal"></span></div>
+              <div><strong style="color: var(--color-emerald-dark);">📦 準備物：</strong><span id="workPrep"></span></div>
+              <button class="copy-btn" id="copyWorkBtn" type="button">📋 進行メモをコピー</button>
+            </div>
+
+            <div class="grid-2-wide-l" style="flex: 1;">
+              <div class="card" style="padding: 12px 14px; gap: 9px;">
+                <h3 class="card-title">⏱️ 進行タイムテーブル（25分）</h3>
+                <table class="data-table" style="font-size: 12.6px;">
+                  <thead>
+                    <tr>
+                      <th style="width: 19%; padding: 8px 9px;">時間</th>
+                      <th style="width: 24%; padding: 8px 9px;">ステップ</th>
+                      <th style="padding: 8px 9px;">活動内容・司会の発問</th>
+                    </tr>
+                  </thead>
+                  <tbody id="workScheduleBody"></tbody>
+                </table>
+              </div>
+
+              <div class="card emerald-top" style="justify-content: space-between;">
+                <div>
+                  <h3 class="card-title emerald">💬 グループで深める問いかけ＆進行のコツ</h3>
+                  <ul class="clean-list" id="workTipsList" style="margin-top: 6px;"></ul>
+                </div>
+                <div class="tip-box emerald" id="workVoice"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 印刷専用：3ワーク全表示 -->
+          <div class="print-all-grid">
+            <div class="print-panel">
+              <div class="print-panel-head">テーマA：ICT指導の棚卸し＆移行（25分）</div>
+              <div><strong>ねらい：</strong>各学年で現在行っているICT指導を可視化し、「情報の領域」へ移せそうな重複を見つける。</div>
+              <ul class="print-ul">
+                <li><strong>0-5分：</strong>個人メモ（今の学年で教えている操作・モラル・プログラミングを付箋に3つ書く）</li>
+                <li><strong>5-17分：</strong>学年混成班で模造紙・共有シートに貼り、「重複している指導」「抜けていた指導」を発見</li>
+                <li><strong>17-25分：</strong>「情報の領域にまとめると楽になること」を班ごとに1つ発表</li>
+              </ul>
+              <div><strong>司会の一言：</strong>「足りない点探しではなく『重複を減らして楽にする発見』を歓迎しましょう！」</div>
+            </div>
+            <div class="print-panel">
+              <div class="print-panel-head emerald">テーマB：1〜6年のつながり確認（25分）</div>
+              <div><strong>ねらい：</strong>低・中・高学年で「ここまでできていれば安心」という情報活用の到達イメージを揃える。</div>
+              <ul class="print-ul">
+                <li><strong>0-5分：</strong>スライド13を見ながら、担当学年で「できていること／つまずきやすいこと」をメモ</li>
+                <li><strong>5-17分：</strong>次の学年に「これだけ引き継いでほしい1つ」と「わが学年で挑戦したいミニ探究案」を協議</li>
+                <li><strong>17-25分：</strong>全体で1→6年のバトンをつなぎ、2027年度に試す小単元を1つメモ</li>
+              </ul>
+              <div><strong>司会の一言：</strong>「完璧な計画より、隣の学年と『これだけ揃えよう』が1つ決まれば大成功！」</div>
+            </div>
+            <div class="print-panel">
+              <div class="print-panel-head amber">テーマC：余白と評価改革の対話（25分）</div>
+              <div><strong>ねらい：</strong>調整授業時数制度や評価見直しをチャンスと捉え、わが校で生み出したい学びと働き方を描く。</div>
+              <ul class="print-ul">
+                <li><strong>0-5分：</strong>「手放してよい形式的チェック」「余白があったらやりたい学び・研修」を各自2つ書く</li>
+                <li><strong>5-17分：</strong>グループで共有し、子どもの姿がどう良くなるかを話し合う</li>
+                <li><strong>17-25分：</strong>「明日から小さく変えられる1工夫」を1行宣言して終了</li>
+              </ul>
+              <div><strong>司会の一言：</strong>「負担軽減と深い学びは両立できます。まずは『やめても困らないこと』から見つけよう！」</div>
+            </div>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 5-1 ｜ 校内研修グループ協議ワーク集</span>
+          <span class="page-number">19 / 20</span>
+        </footer>
+      </section>
+
+      <!-- ======================================================================
+           SLIDE 20：Part 5 公式一次資料ナビ ＆ まとめ（クロージング）
+           ====================================================================== -->
+      <section class="slide" data-title="Part 5-2：公式一次資料ナビ ＆ 明日から踏み出す3アクション" data-notes="最後のスライドです。上段に文部科学省等の公式一次資料とポータルの一覧をまとめましたので、詳しく原典を確認したいときのガイドブックとしてご活用ください。次期学習指導要領は先生を追い詰めるためではなく、AI時代に子どもを守り育て、現場に余白をつくるための大改訂です。まずはできる一歩から、職員室みんなで温かく踏み出しましょう！">
+        <header class="slide-header">
+          <div class="header-top-row">
+            <span class="section-pill rose">Part 5 ｜ 校内協議ワーク ＆ 公式資料ナビ</span>
+            <span class="source-tag">保存版リファレンス</span>
+          </div>
+          <h2 class="slide-title">さらに深める公式一次資料・ポータル一覧 ＆ 明日から踏み出す3アクション</h2>
+        </header>
+        <div class="slide-body">
+          <div class="card" style="padding: 9px 13px;">
+            <div style="font-size: 13px; font-weight: 800; color: var(--color-indigo-deep); margin-bottom: 2px;">📚 まず参照すべき一次資料・公式ポータル完全ナビ</div>
+            <table class="data-table" style="font-size: 11.4px;">
+              <thead>
+                <tr>
+                  <th style="width: 31%;">資料・ポータル名（時期）</th>
+                  <th style="width: 38%;">何がわかるか（読むポイント）</th>
+                  <th style="width: 31%;">入口URL ／ 確実な検索キーワード</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="highlight-row">
+                  <td><strong>① 中教審答申（中教審第266号）</strong><br>（2026年12月24日）</td>
+                  <td>次期改訂の最終全体像・3方向性・時数・調整授業時数・評価見直し（まずは「概要版」から！）</td>
+                  <td>https://www.mext.go.jp/b_menu/shingi/chukyo/<br><span style="font-size:10px; font-weight:600;">検索：次期学習指導要領等の在り方 答申 266号</span></td>
+                </tr>
+                <tr>
+                  <td><strong>② 情報・技術WG 取りまとめ</strong><br>（2026年7〜8月）</td>
+                  <td>小学校「情報の領域」の具体像、情報ブロック・ミニ探究、低学年接続、指導体制改善プラン</td>
+                  <td>中教審 → 教育課程部会 → 情報・技術WG（第12回等）<br><span style="font-size:10px;">検索：文部科学省 情報・技術ワーキンググループ 取りまとめ</span></td>
+                </tr>
+                <tr class="sub-row">
+                  <td><strong>③ 審議まとめ（2026/10/5）＆ 論点整理（2025/9/25）</strong></td>
+                  <td>情報活用能力3要素（活用・適切な取扱い・特性の理解）、各教科の精選と構造化の理念</td>
+                  <td>中教審 教育課程部会 ／ 教育課程企画特別部会<br><span style="font-size:10px;">検索：教育課程部会 審議まとめ 情報活用能力</span></td>
+                </tr>
+                <tr>
+                  <td><strong>④ 生成AIガイドライン（Ver.2.0／Ver.2.1検討）</strong></td>
+                  <td>現行運用の原則（人間中心・個人情報保護）とVer.2.1論点（認知的オフロード・校務DX）</td>
+                  <td>https://www.mext.go.jp/a_menu/other/mext_02412.html<br><span style="font-size:10px;">＋ デジタル学習基盤特別委員会 配布資料</span></td>
+                </tr>
+                <tr class="sub-row">
+                  <td><strong>⑤ デジタル教科書 大臣指針</strong><br>（2026年12月1日決定）</td>
+                  <td>紙中心のハイブリッド基本、小4以下全デジタル不可のルール、2030年度導入方針</td>
+                  <td>文部科学省 教科書ページ<br><span style="font-size:10px;">検索：デジタルな形態を含む教科書 大臣指針 2026</span></td>
+                </tr>
+                <tr>
+                  <td><strong>⑥ 授業事例＆図解ポータル</strong><br>（文科省・NPO法人等）</td>
+                  <td>日々の端末活用例、指定校の公開授業動画、小中高接続のわかりやすい図解スライド</td>
+                  <td>StuDX Style：https://www.mext.go.jp/studxstyle/<br>リーディングDX：https://leadingdxschool.mext.go.jp/</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="grid-3">
+            <div class="card indigo-top" style="padding: 9px 13px;">
+              <div style="font-size: 11.5px; font-weight: 800; color: var(--color-indigo);">ACTION 1 ｜ まず1回眺める</div>
+              <h3 class="card-title">👀 答申の「概要版」を斜め読み</h3>
+              <p class="card-desc">まずは概要版の図表だけ確認し、「情報の領域・評価・余白」の3大変化を自分の言葉で語れるようにする。</p>
+            </div>
+            <div class="card emerald-top" style="padding: 9px 13px;">
+              <div style="font-size: 11.5px; font-weight: 800; color: var(--color-emerald-dark);">ACTION 2 ｜ 今の授業で1実験</div>
+              <h3 class="card-title emerald">🌱 1単元だけ「ミニ探究」を試す</h3>
+              <p class="card-desc">次の総合や教科で「調べて→整理して→発信する」＋「情報の確かめ・AIの誤り体験」を小さく1回入れてみる。</p>
+            </div>
+            <div class="card amber-top" style="padding: 9px 13px;">
+              <div style="font-size: 11.5px; font-weight: 800; color: #92400E;">ACTION 3 ｜ 職員室で軽く共有</div>
+              <h3 class="card-title amber">🤝 学年団で5分の「情報交換」</h3>
+              <p class="card-desc">「うちはこうやったよ」「ここで困ったよ」を気楽に共有し、2028年度先行実施に向けた土壌を今から温める。</p>
+            </div>
+          </div>
+
+          <div class="key-banner indigo" style="justify-content: center; font-size: 14.5px; padding: 10px 18px;">
+            <span>🌟 次期学習指導要領は「デジタルの力でリアルな学びを支え、先生と子どもに余白を取り戻す」改訂です。まずはできる一歩からご一緒に！</span>
+          </div>
+        </div>
+        <footer class="slide-footer">
+          <span>Part 5-2 ｜ 公式一次資料ナビ ＆ クロージング（2026年12月26日作成）</span>
+          <span class="page-number">20 / 20</span>
+        </footer>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- 発表者メモドロワー -->
+  <aside class="notes-drawer" id="notesDrawer" aria-live="polite">
+    <div class="notes-header"><span id="notesTitle">発表者メモ</span><span>[N] キーで閉じる</span></div>
+    <p class="notes-content" id="notesContent"></p>
+  </aside>
+
+  <!-- 下部コントロールバー -->
+  <nav class="controls-bar" aria-label="スライド操作">
+    <button class="ctrl-btn" id="prevBtn" type="button">◀ 前へ</button>
+    <span class="slide-counter" id="slideCounter">1 / 20</span>
+    <button class="ctrl-btn" id="nextBtn" type="button">次へ ▶</button>
+    <button class="ctrl-btn" id="overviewBtn" type="button">☰ 一覧(G)</button>
+    <button class="ctrl-btn" id="notesBtn" type="button">📝 メモ(N)</button>
+    <button class="ctrl-btn" id="fullscreenBtn" type="button">⛶ 全画面(F)</button>
+    <button class="ctrl-btn primary" id="printBtn" type="button">🖨 PDF保存・印刷</button>
+  </nav>
+
+  <!-- スライド一覧モーダル -->
+  <div class="overview-modal" id="overviewModal" role="dialog" aria-modal="true" aria-label="スライド一覧">
+    <div class="overview-top">
+      <h2 style="margin: 0; font-size: 21px;">スライド一覧 全20枚（クリックまたはEnterで移動）</h2>
+      <button class="ctrl-btn" id="closeOverviewBtn" type="button">✕ 閉じる（Esc）</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         スライド基本制御・スケーリング・操作UI
+         ======================================================================== */
+      const stageElement = document.getElementById("slideStage");
+      const slideElements = Array.from(document.querySelectorAll(".slide"));
+      const counterElement = document.getElementById("slideCounter");
+      const prevButton = document.getElementById("prevBtn");
+      const nextButton = document.getElementById("nextBtn");
+      const overviewButton = document.getElementById("overviewBtn");
+      const closeOverviewButton = document.getElementById("closeOverviewBtn");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const notesButton = document.getElementById("notesBtn");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesTitle = document.getElementById("notesTitle");
+      const notesContent = document.getElementById("notesContent");
+      const fullscreenButton = document.getElementById("fullscreenBtn");
+      const printButton = document.getElementById("printBtn");
+
+      const totalSlides = slideElements.length;
+      let currentIndex = 0;
+      let touchStartX = 0;
+
+      // 画面幅に応じて16:9固定ステージを自動スケーリングする
+      function updateStageScale() {
+        const scale = Math.min((window.innerWidth * 0.95) / 1280, (window.innerHeight * 0.95) / 720);
+        stageElement.style.transform = "scale(" + scale.toFixed(4) + ")";
+      }
+
+      // 指定番号のスライドを表示してUIと発表者メモを更新する
+      function showSlide(targetIndex) {
+        currentIndex = Math.max(0, Math.min(totalSlides - 1, targetIndex));
+        slideElements.forEach(function (slide, idx) {
+          slide.classList.toggle("active", idx === currentIndex);
+        });
+        counterElement.textContent = (currentIndex + 1) + " / " + totalSlides;
+        prevButton.disabled = currentIndex === 0;
+        nextButton.disabled = currentIndex === totalSlides - 1;
+
+        const activeSlide = slideElements[currentIndex];
+        notesTitle.textContent = "発表者メモ（" + (currentIndex + 1) + "/" + totalSlides + "：" + (activeSlide.getAttribute("data-title") || "") + "）";
+        notesContent.textContent = activeSlide.getAttribute("data-notes") || "";
+
+        overviewGrid.querySelectorAll(".overview-item").forEach(function (item, idx) {
+          item.classList.toggle("current", idx === currentIndex);
+        });
+      }
+
+      // スライド一覧モーダルのカードを生成する
+      function buildOverviewGrid() {
+        overviewGrid.innerHTML = "";
+        slideElements.forEach(function (slide, idx) {
+          const item = document.createElement("div");
+          item.className = "overview-item" + (idx === currentIndex ? " current" : "");
+          item.setAttribute("role", "button");
+          item.setAttribute("tabindex", "0");
+          item.innerHTML = '<div class="overview-num">SLIDE ' + String(idx + 1).padStart(2, "0") + '</div><div class="overview-title">' + (slide.getAttribute("data-title") || "") + "</div>";
+
+          function jumpToSlide() {
+            showSlide(idx);
+            overviewModal.classList.remove("open");
+          }
+
+          item.addEventListener("click", jumpToSlide);
+          item.addEventListener("keydown", function (event) {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              jumpToSlide();
+            }
+          });
+          overviewGrid.appendChild(item);
+        });
+      }
+
+      /* ========================================================================
+         オフライン確実動作のクリップボードコピー関数
+         ======================================================================== */
+      function copyTextWithFallback(textToCopy, buttonElement) {
+        function showCopiedFeedback() {
+          if (!buttonElement) return;
+          const originalLabel = buttonElement.getAttribute("data-original-label") || buttonElement.textContent;
+          buttonElement.setAttribute("data-original-label", originalLabel);
+          buttonElement.textContent = "✅ コピーしました！";
+          window.setTimeout(function () {
+            buttonElement.textContent = originalLabel;
+          }, 1800);
+        }
+
+        function fallbackCopy() {
+          const tempTextarea = document.createElement("textarea");
+          tempTextarea.value = textToCopy;
+          tempTextarea.setAttribute("readonly", "");
+          tempTextarea.style.position = "fixed";
+          tempTextarea.style.top = "-9999px";
+          tempTextarea.style.left = "-9999px";
+          document.body.appendChild(tempTextarea);
+          tempTextarea.select();
+          try {
+            document.execCommand("copy");
+            showCopiedFeedback();
+          } catch (copyError) {
+            // コピー不可環境では無処理
+          }
+          document.body.removeChild(tempTextarea);
+        }
+
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+          navigator.clipboard.writeText(textToCopy).then(showCopiedFeedback).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      /* ========================================================================
+         スライド13：学年段階別の育成イメージ（低・中・高学年タブ切替）
+         ======================================================================== */
+      const gradeProfiles = {
+        low: {
+          badge: "低学年（1・2年）の位置づけ",
+          summary: "独立した「情報の領域」は置かず、生活科や国語・算数などの日々の活動の中で「デジタルに体験的に慣れ親しむ」素地を育みます。",
+          skills: [
+            "写真や動画を撮影する、音声を録音・再生するなど基本操作に慣れる。",
+            "端末上でお絵かきをしたり、デジタル教材の図形を動かしたりして試す。",
+            "実態に応じて手書き入力・タッチパネル入力・簡易なキーボード入力に触れる。",
+            "3年生のローマ字入力・情報ブロックへ無理なくつながる「楽しい道具」の体験を積む。"
+          ],
+          units: [
+            "【生活科】アサガオ・ミニトマトの成長を写真とひとこと録音で記録しよう。",
+            "【生活科】町たんけん・学校たんけんの発見を写真カードにまとめて発表しよう。",
+            "【国語】音読を録音して自分で聞き返し、工夫したいところを見つけよう。",
+            "【算数】デジタル図形ブロックを動かして、かたちのひみつを見つけよう。"
+          ],
+          tips: [
+            "「自分のID・パスワードは人に教えない」を合言葉として習慣化する。",
+            "「友だちの写真や動画を撮るときは必ず許可をもらう」人権・マナーを体得。",
+            "正しい姿勢や画面との距離・使用時間の約束を、毎日の生活の中で指導する。"
+          ],
+          nextStep: "🔑 3年生への橋渡し：端末を「おもちゃ」ではなく「学びを楽しくする文房具」にする！"
+        },
+        mid: {
+          badge: "中学年（3・4年）の位置づけ",
+          summary: "「総合的な探究の時間」に情報の領域（年間30コマ）がスタート！情報ブロックで基礎を固め、ミニ探究ユニットで実践的に活用します。",
+          skills: [
+            "ローマ字入力による文字入力の定着と、分かりやすいスライド・資料作成。",
+            "クラウド上でのファイル共有・共同編集の操作と、みんなで使うルール理解。",
+            "プログラミングの基礎（順次・分岐・反復）で動きを確かめ、作品を改良する。",
+            "目的に合ったキーワード検索と、集めた情報の比較・分類・整理。"
+          ],
+          units: [
+            "【3年ミニ探究例】おもしろい生き物のデジタル図鑑をつくって紹介しよう。",
+            "【3年ミニ探究例】わが校の自慢を写真や短い動画にまとめて伝えよう。",
+            "【4年ミニ探究例】みんなの「好き」を調べてわかりやすいポスターにまとめよう。",
+            "【4年ミニ探究例】デジタル技術の正と負の側面を知り、学級のマイルールを作ろう。"
+          ],
+          tips: [
+            "「デジタルは簡単にコピーできる」特性と、著作権・引用の初歩を具体的に教える。",
+            "写真やニュースには「切り取り」があることを体験し、複数の情報源を比べる目を養う。",
+            "目の疲れや睡眠への影響を知り、自分で使う時間を調整するセルフコントロールへ。"
+          ],
+          nextStep: "🔑 高学年への橋渡し：「正しく入力・共有・検索できる」基礎体力を全員に保障する！"
+        },
+        high: {
+          badge: "高学年（5・6年）の位置づけ",
+          summary: "情報の領域（年間35コマ）で応用力を伸ばし、中学校「情報・技術科」へ確実に接続。センサー制御・データ活用・生成AIの理解まで扱います。",
+          skills: [
+            "センサー等と連動する仕組みを調べ、条件分岐を活用したプログラミング制御と改善。",
+            "データ収集・整理・可視化、および「入力データによってAI・機械の出力が変わる」体験。",
+            "生成AIの仕組みに触れ、得意・不得意やハルシネーション（誤り）・偏りを理解する。",
+            "アクセシビリティ設定やネットワークの仕組みを理解し、目的に応じて最適に使い分ける。"
+          ],
+          units: [
+            "【5・6年ミニ探究例】プログラムとセンサーでオリジナルロボット・便利装置を作ろう。",
+            "【5・6年ミニ探究例】生成AIの特性とリスクを踏まえ、人の工夫を生かした作品を創作しよう。",
+            "【5・6年ミニ探究例】アンケートや公的データをもとに地域の課題を分析し発信しよう。",
+            "【5・6年ミニ探究例】偽・誤情報を見抜くファクトチェック手順書を作って下級生に伝えよう。"
+          ],
+          tips: [
+            "生成AIは「答えを丸写しする道具」ではなく「考えを広げ、人間が検証して使う道具」と体験させる。",
+            "ネット発信の社会的影響や肖像権・著作権侵害のリスクを自分事として判断させる。",
+            "「活用・適切な取扱い・特性の理解」の3要素が探究の領域・各教科で自然につながるよう促す。"
+          ],
+          nextStep: "🔑 中学校への橋渡し：自立した「創造的な発信者」として情報・技術科へ送り出す！"
+        }
+      };
+
+      const gradeTabButtons = Array.from(document.querySelectorAll("[data-grade-id]"));
+      const gradePositionBadge = document.getElementById("gradePositionBadge");
+      const gradeSummaryText = document.getElementById("gradeSummaryText");
+      const gradeSkillsList = document.getElementById("gradeSkillsList");
+      const gradeUnitsList = document.getElementById("gradeUnitsList");
+      const gradeTipsList = document.getElementById("gradeTipsList");
+      const gradeNextStep = document.getElementById("gradeNextStep");
+
+      // 指定した学年段階の詳細を描画する
+      function renderGradeProfile(gradeId) {
+        const profile = gradeProfiles[gradeId];
+        if (!profile) return;
+
+        gradeTabButtons.forEach(function (button) {
+          const isActive = button.getAttribute("data-grade-id") === gradeId;
+          button.classList.toggle("active", isActive);
+          button.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+
+        gradePositionBadge.textContent = profile.badge;
+        gradeSummaryText.textContent = profile.summary;
+
+        gradeSkillsList.innerHTML = "";
+        profile.skills.forEach(function (text, idx) {
+          const li = document.createElement("li");
+          li.innerHTML = '<span class="bullet b-indigo">' + (idx + 1) + "</span><div>" + text + "</div>";
+          gradeSkillsList.appendChild(li);
+        });
+
+        gradeUnitsList.innerHTML = "";
+        profile.units.forEach(function (text) {
+          const li = document.createElement("li");
+          li.innerHTML = '<span class="bullet b-emerald">★</span><div>' + text + "</div>";
+          gradeUnitsList.appendChild(li);
+        });
+
+        gradeTipsList.innerHTML = "";
+        profile.tips.forEach(function (text) {
+          const li = document.createElement("li");
+          li.innerHTML = '<span class="bullet b-amber">!</span><div>' + text + "</div>";
+          gradeTipsList.appendChild(li);
+        });
+
+        gradeNextStep.textContent = profile.nextStep;
+      }
+
+      gradeTabButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          renderGradeProfile(button.getAttribute("data-grade-id"));
+          button.blur();
+        });
+      });
+
+      /* ========================================================================
+         スライド18：校内準備度チェックリスト（達成率バー更新）
+         ======================================================================== */
+      const readinessCheckboxes = Array.from(document.querySelectorAll(".readiness-cb"));
+      const checkScoreText = document.getElementById("checkScoreText");
+      const checkProgressBar = document.getElementById("checkProgressBar");
+      const readinessAdvice = document.getElementById("readinessAdvice");
+
+      // チェック数に応じて進捗バーとアドバイスを更新する
+      function updateReadinessProgress() {
+        const total = readinessCheckboxes.length;
+        let checkedCount = 0;
+        readinessCheckboxes.forEach(function (cb) {
+          const parentItem = cb.closest(".check-item");
+          if (cb.checked) {
+            checkedCount += 1;
+            if (parentItem) parentItem.classList.add("checked");
+          } else if (parentItem) {
+            parentItem.classList.remove("checked");
+          }
+        });
+
+        const percent = Math.round((checkedCount / total) * 100);
+        checkScoreText.textContent = "達成度：" + checkedCount + " / " + total + "（" + percent + "%）";
+        checkProgressBar.style.width = percent + "%";
+
+        if (checkedCount === 0) {
+          readinessAdvice.textContent = "まずはチェックが付かなかった1項目だけを選び、「今学期の小さな一歩」にしましょう！";
+        } else if (checkedCount <= 2) {
+          readinessAdvice.textContent = "🌱 スタート段階です！まずは「①情報共有」と「③今のICT指導の棚卸し」から始めるとスムーズです。";
+        } else if (checkedCount <= 4) {
+          readinessAdvice.textContent = "🌿 順調に準備が進んでいます！学年間のつながりや保護者・小中連携へ広げていきましょう。";
+        } else if (checkedCount === 5) {
+          readinessAdvice.textContent = "🌳 あと1項目で準備万端！2028年度の先行実施を自信をもって迎えられる体制です。";
+        } else {
+          readinessAdvice.textContent = "🏆 パーフェクト！学校の強みとして、ミニ探究の実践事例を地域や中学校区にも発信していきましょう！";
+        }
+      }
+
+      readinessCheckboxes.forEach(function (cb) {
+        cb.addEventListener("change", updateReadinessProgress);
+      });
+
+      /* ========================================================================
+         スライド19：校内協議ワーク集（3テーマ切替＆コピー）
+         ======================================================================== */
+      const workshopThemes = {
+        work1: {
+          title: "テーマA：今のICT指導「棚卸し＆移行」マップづくり［25分］",
+          goal: "各学年で現在行っているICT指導を一覧化し、「情報の領域」へ移せる重複と抜け漏れを発見する。",
+          prep: "付箋（2色）・模造紙または共有スライド・ペン",
+          schedule: [
+            { time: "0〜5分", phase: "個人ワーク", detail: "今年度、担当学年で教えたICTスキル・モラル・プログラミングを付箋に3つ以上書き出す。" },
+            { time: "5〜15分", phase: "学年混成マッピング", detail: "1〜6年の列に付箋を貼り出し、「何度も重複して教えていること」「どの学年も抜けていたこと」に印を付ける。" },
+            { time: "15〜22分", phase: "移行アイデア協議", detail: "「これを『情報の領域』に任せられると、各教科の授業がぐっと楽になる！」という項目を2つ選ぶ。" },
+            { time: "22〜25分", phase: "1分シェア", detail: "各グループから一番大きな発見を1つずつ全体共有して終了。" }
+          ],
+          tips: [
+            "「できていない点」を責め合うのではなく、「重複を減らして先生を楽にする宝探し」として位置づける。",
+            "低学年の先生からは「実はこんな操作はもうできる」、高学年からは「これが定着していると助かる」を出し合う。",
+            "出来上がったマップはそのまま自校の情報活用能力体系表のたたき台として保存する。"
+          ],
+          voice: "💬 司会の決めゼリフ：「ゼロから増やすのではなく、今の重複を整理して『ラクに・深く』するヒントを見つけましょう！」"
+        },
+        work2: {
+          title: "テーマB：1〜6年の「つながり」到達イメージ確認［25分］",
+          goal: "低・中・高学年で「ここまでできていれば安心」という情報活用のバトンと、試したいミニ探究案を共有する。",
+          prep: "スライド13（学年別イメージ）・メモ用紙または共有シート",
+          schedule: [
+            { time: "0〜5分", phase: "現状ふりかえり", detail: "担当学年の子どもたちを見て「よくできている情報活用」「つまずきやすい点」を各1つメモ。" },
+            { time: "5〜16分", phase: "バトン協議", detail: "低・中・高ブロックで「次の学年へ渡したい1つのバトン」と「来年度試してみたいミニ探究テーマ」を話し合う。" },
+            { time: "16〜22分", phase: "系統の確認", detail: "低→中→高の順に発表し、無理な段差や飛躍がないか全体で見渡す。" },
+            { time: "22〜25分", phase: "まとめ", detail: "自校の「まずはこれだけ揃えよう（3つの約束）」をメモして拍手で終了。" }
+          ],
+          tips: [
+            "完璧な年間指導計画を一度で作ろうとせず、「各ブロック1つずつの重点バトン」に絞るのが成功の秘訣。",
+            "ローマ字入力や共有ルールなど、全学級で言い方や手順を揃えるだけで子どもの迷いが激減する。",
+            "ミニ探究は「今やっている総合や国語・生活科の1単元に、情報スキルを少し足す」発想でOK。"
+          ],
+          voice: "💬 司会の決めゼリフ：「1人で完璧を目指すより、学年をまたいで『これだけは揃えよう』が1つ決まれば大成功です！」"
+        },
+        work3: {
+          title: "テーマC：調整授業時数＆評価改革で「変えたい習慣」対話［25分］",
+          goal: "評価見直し・調整授業時数制度・生成AI時代を前向きに捉え、わが校で生み出したい余白と学びを描く。",
+          prep: "付箋（2色：青＝残したい/創りたい、黄＝見直したい習慣）",
+          schedule: [
+            { time: "0〜5分", phase: "個人ブレスト", detail: "①「形式的になっているチェック・習慣（黄）」②「余白ができたらやりたい学び・研修（青）」を各2つ書く。" },
+            { time: "5〜16分", phase: "グループ対話", detail: "書いた付箋を共有し、「もし評価や時数に余白ができたら、子どもと先生はどう変わるか」を語り合う。" },
+            { time: "16〜22分", phase: "小さな一歩選び", detail: "2030年を待たず「来月からでも変えられる1工夫」を班で1つピックアップする。" },
+            { time: "22〜25分", phase: "全体共有・終了", detail: "各班のアイデアを聞き合い、管理職・教務から今後の検討スケジュールを伝えて終了。" }
+          ],
+          tips: [
+            "批判や愚痴で終わらせず、「その時間を子どものどんな笑顔や学びに使いたいか」へ視点を向ける。",
+            "「主体的に学習に取り組む態度」の見取り方について、ベテランと若手の工夫を交換すると学びが深い。",
+            "出た意見は次年度の学校経営計画・校内研修計画の大切な根拠資料として集約する。"
+          ],
+          voice: "💬 司会の決めゼリフ：「先生の余白は、子どもとじっくり向き合うための大切なエネルギーです。自由にアイデアを出しましょう！」"
+        }
+      };
+
+      const workTabButtons = Array.from(document.querySelectorAll("[data-work-id]"));
+      const workGoalElement = document.getElementById("workGoal");
+      const workPrepElement = document.getElementById("workPrep");
+      const workScheduleBody = document.getElementById("workScheduleBody");
+      const workTipsList = document.getElementById("workTipsList");
+      const workVoiceElement = document.getElementById("workVoice");
+      const copyWorkButton = document.getElementById("copyWorkBtn");
+      let activeWorkId = "work1";
+
+      // 選択した校内協議ワークを描画する
+      function renderWorkshopTheme(workId) {
+        const theme = workshopThemes[workId];
+        if (!theme) return;
+        activeWorkId = workId;
+
+        workTabButtons.forEach(function (button) {
+          const isActive = button.getAttribute("data-work-id") === workId;
+          button.classList.toggle("active", isActive);
+          button.setAttribute("aria-selected", isActive ? "true" : "false");
+        });
+
+        workGoalElement.textContent = theme.goal;
+        workPrepElement.textContent = theme.prep;
+
+        workScheduleBody.innerHTML = "";
+        theme.schedule.forEach(function (row) {
+          const tr = document.createElement("tr");
+          tr.innerHTML = '<td style="padding: 9px 9px;"><span class="tag-pill tag-emerald">' + row.time + '</span></td><td style="padding: 9px 9px;"><strong>' + row.phase + '</strong></td><td style="padding: 9px 9px; line-height: 1.46;">' + row.detail + "</td>";
+          workScheduleBody.appendChild(tr);
+        });
+
+        workTipsList.innerHTML = "";
+        theme.tips.forEach(function (tip, idx) {
+          const li = document.createElement("li");
+          li.innerHTML = '<span class="bullet b-emerald">' + (idx + 1) + "</span><div>" + tip + "</div>";
+          workTipsList.appendChild(li);
+        });
+
+        workVoiceElement.textContent = theme.voice;
+      }
+
+      workTabButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          renderWorkshopTheme(button.getAttribute("data-work-id"));
+          button.blur();
+        });
+      });
+
+      copyWorkButton.addEventListener("click", function () {
+        const theme = workshopThemes[activeWorkId];
+        if (!theme) return;
+        const lines = [
+          "【" + theme.title + "】",
+          "ねらい：" + theme.goal,
+          "準備物：" + theme.prep,
+          "",
+          "■ タイムテーブル（25分）"
+        ];
+        theme.schedule.forEach(function (row) {
+          lines.push("・" + row.time + " [" + row.phase + "] " + row.detail);
+        });
+        lines.push("", "■ 進行のコツ");
+        theme.tips.forEach(function (tip, idx) {
+          lines.push((idx + 1) + ". " + tip);
+        });
+        lines.push("", theme.voice);
+        copyTextWithFallback(lines.join("\n"), copyWorkButton);
+        copyWorkButton.blur();
+      });
+
+      /* ========================================================================
+         ナビゲーション・キーボード・スワイプ操作
+         ======================================================================== */
+      prevButton.addEventListener("click", function () { showSlide(currentIndex - 1); prevButton.blur(); });
+      nextButton.addEventListener("click", function () { showSlide(currentIndex + 1); nextButton.blur(); });
+      overviewButton.addEventListener("click", function () { overviewModal.classList.toggle("open"); overviewButton.blur(); });
+      closeOverviewButton.addEventListener("click", function () { overviewModal.classList.remove("open"); });
+      notesButton.addEventListener("click", function () {
+        const isOpen = notesDrawer.classList.toggle("open");
+        notesButton.classList.toggle("active-toggle", isOpen);
+        notesButton.blur();
+      });
+      fullscreenButton.addEventListener("click", function () {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen().catch(function () {});
+        } else {
+          document.exitFullscreen().catch(function () {});
+        }
+        fullscreenButton.blur();
+      });
+      printButton.addEventListener("click", function () { window.print(); printButton.blur(); });
+
+      document.addEventListener("keydown", function (event) {
+        const activeTag = document.activeElement ? document.activeElement.tagName : "";
+        if (activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT" || (document.activeElement && document.activeElement.isContentEditable)) {
+          return;
+        }
+
+        if (overviewModal.classList.contains("open")) {
+          if (event.key === "Escape" || event.key === "g" || event.key === "G") {
+            overviewModal.classList.remove("open");
+          }
+          return;
+        }
+        if (event.key === "Escape" && notesDrawer.classList.contains("open")) {
+          notesDrawer.classList.remove("open");
+          notesButton.classList.remove("active-toggle");
+          return;
+        }
+
+        if (event.key === "ArrowRight" || event.key === " " || event.key === "PageDown") {
+          event.preventDefault();
+          showSlide(currentIndex + 1);
+        } else if (event.key === "ArrowLeft" || event.key === "PageUp") {
+          event.preventDefault();
+          showSlide(currentIndex - 1);
+        } else if (event.key === "Home") {
+          event.preventDefault();
+          showSlide(0);
+        } else if (event.key === "End") {
+          event.preventDefault();
+          showSlide(totalSlides - 1);
+        } else if (event.key === "g" || event.key === "G") {
+          event.preventDefault();
+          overviewModal.classList.toggle("open");
+        } else if (event.key === "n" || event.key === "N") {
+          event.preventDefault();
+          const isOpen = notesDrawer.classList.toggle("open");
+          notesButton.classList.toggle("active-toggle", isOpen);
+        } else if (event.key === "f" || event.key === "F") {
+          event.preventDefault();
+          fullscreenButton.click();
+        }
+      });
+
+      document.addEventListener("touchstart", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          touchStartX = event.changedTouches[0].screenX;
+        }
+      }, { passive: true });
+
+      document.addEventListener("touchend", function (event) {
+        if (event.changedTouches && event.changedTouches.length) {
+          const deltaX = event.changedTouches[0].screenX - touchStartX;
+          if (Math.abs(deltaX) > 48) {
+            showSlide(currentIndex + (deltaX < 0 ? 1 : -1));
+          }
+        }
+      }, { passive: true });
+
+      window.addEventListener("beforeprint", function () { stageElement.style.transform = "none"; });
+      window.addEventListener("afterprint", updateStageScale);
+      window.addEventListener("resize", updateStageScale);
+
+      buildOverviewGrid();
+      renderGradeProfile("low");
+      renderWorkshopTheme("work1");
+      updateReadinessProgress();
+      updateStageScale();
+      showSlide(0);
+    })();
+  </script>
+</body>
+</html>

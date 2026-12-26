@@ -2,7 +2,7 @@
   "schema_version": 2,
   "portal_title": "せづくりてづくり 学習ポータル",
   "portal_subtitle": "がくしゅうアプリ・どうがシアター・HTMLスライド・新聞・まちがいさがし・4コマまんが",
-  "generated_at": "2026-12-25 20:03",
+  "generated_at": "2026-12-26 22:51",
   "sections": {
     "apps": true,
     "slides": true,
@@ -1516,6 +1516,21 @@
   ],
   "slides": [
     {
+      "id": "slide-20261226-db2c1881",
+      "slug": "slide-20261226-db2c1881",
+      "title": "【校内研修用】次期学習指導要領と「情報教育」完全ガイド（2026年12月 中教審答申対応）",
+      "target": "教員向け",
+      "category": "教員研修・授業づくり",
+      "created_date": "2026-12-26",
+      "description": "教員向け・教員研修・授業づくりのHTMLスライド。ブラウザでそのままめくって全画面や印刷ができます。",
+      "audiences": [
+        "teachers"
+      ],
+      "featured": false,
+      "file": "slides/slide-20261226-db2c1881.html",
+      "local_path": "./slides/slide-20261226-db2c1881.html"
+    },
+    {
       "id": "slide-20261225-5ce3a226",
       "slug": "slide-20261225-5ce3a226",
       "title": "【管理職・ICT担当向け】「校内生成AI利用ガイドライン（学校ルール）」の作り方",
@@ -2566,13 +2581,2413 @@
   "videos": [],
   "newspaper": {
     "title": "せづくりてづくり新聞",
-    "issue_count": 39,
-    "latest_issue_number": 39,
-    "latest_date": "2026-12-25",
-    "latest_headline": "「AI丸写し」を防ぐ体験×プロセス課題3分アレンジAI術と、12月23日公表『生成AIガイドライン改定素案』＆12月24日『中教審答申』",
+    "issue_count": 40,
+    "latest_issue_number": 40,
+    "latest_date": "2026-12-26",
+    "latest_headline": "「白・白・白…」をギュッと短く！『データ圧縮』お届け大作戦と、光ってつながる『ローマ字へんしん＆キーボード指ガイド』ラボ",
     "local_path": "./newspaper/index.html"
   },
   "spot_diff": [
+    {
+      "id": "spot-20261226-e4d6ccc5",
+      "title": "朗読劇の練習のまちがいさがし",
+      "theme": "朗読劇の練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-e4d6ccc5_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-e4d6ccc5_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-e4d6ccc5_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-e4d6ccc5_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-e4d6ccc5_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-e4d6ccc5_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-e4d6ccc5_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-e4d6ccc5_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-e4d6ccc5_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-e4d6ccc5_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-e02dc5a2",
+      "title": "夕やけ観察会のまちがいさがし",
+      "theme": "夕やけ観察会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-e02dc5a2_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-e02dc5a2_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-e02dc5a2_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-e02dc5a2_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-e02dc5a2_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-e02dc5a2_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-e02dc5a2_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-e02dc5a2_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-e02dc5a2_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-e02dc5a2_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-a9f2276b",
+      "title": "木登り観察のまちがいさがし",
+      "theme": "木登り観察",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-a9f2276b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-a9f2276b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-a9f2276b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-a9f2276b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-a9f2276b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-a9f2276b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-a9f2276b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-a9f2276b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-a9f2276b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-a9f2276b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-22c82e46",
+      "title": "万華鏡づくりのまちがいさがし",
+      "theme": "万華鏡づくり",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-22c82e46_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-22c82e46_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-22c82e46_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-22c82e46_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-22c82e46_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-22c82e46_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-22c82e46_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-22c82e46_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-22c82e46_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-22c82e46_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-917faf9e",
+      "title": "風車あそびのまちがいさがし",
+      "theme": "風車あそび",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-917faf9e_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-917faf9e_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-917faf9e_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-917faf9e_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-917faf9e_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-917faf9e_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-917faf9e_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-917faf9e_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-917faf9e_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-917faf9e_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-4f541c92",
+      "title": "百人一首大会のまちがいさがし",
+      "theme": "百人一首大会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-4f541c92_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-4f541c92_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-4f541c92_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-4f541c92_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-4f541c92_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-4f541c92_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-4f541c92_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-4f541c92_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-4f541c92_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-4f541c92_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-d194b684",
+      "title": "版画づくりのまちがいさがし",
+      "theme": "版画づくり",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-d194b684_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-d194b684_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-d194b684_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-d194b684_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-d194b684_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-d194b684_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-d194b684_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-d194b684_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-d194b684_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-d194b684_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-341e1d89",
+      "title": "畑の収穫祭のまちがいさがし",
+      "theme": "畑の収穫祭",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-341e1d89_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-341e1d89_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-341e1d89_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-341e1d89_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-341e1d89_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-341e1d89_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-341e1d89_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-341e1d89_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-341e1d89_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-341e1d89_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-f3b0b59f",
+      "title": "俳句づくりのまちがいさがし",
+      "theme": "俳句づくり",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-f3b0b59f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-f3b0b59f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-f3b0b59f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-f3b0b59f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-f3b0b59f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-f3b0b59f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-f3b0b59f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-f3b0b59f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-f3b0b59f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-f3b0b59f_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-573fd6fe",
+      "title": "読書感想画のまちがいさがし",
+      "theme": "読書感想画",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-573fd6fe_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-573fd6fe_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-573fd6fe_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-573fd6fe_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-573fd6fe_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-573fd6fe_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-573fd6fe_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-573fd6fe_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-573fd6fe_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-573fd6fe_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-cf80ffa9",
+      "title": "登り棒チャレンジのまちがいさがし",
+      "theme": "登り棒チャレンジ",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-cf80ffa9_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-cf80ffa9_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-cf80ffa9_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-cf80ffa9_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-cf80ffa9_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-cf80ffa9_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-cf80ffa9_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-cf80ffa9_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-cf80ffa9_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-cf80ffa9_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-823e497c",
+      "title": "電気回路の実験のまちがいさがし",
+      "theme": "電気回路の実験",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-823e497c_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-823e497c_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-823e497c_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-823e497c_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-823e497c_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-823e497c_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-823e497c_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-823e497c_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-823e497c_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-823e497c_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-81de5917",
+      "title": "伝言ゲームのまちがいさがし",
+      "theme": "伝言ゲーム",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-81de5917_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-81de5917_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-81de5917_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-81de5917_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-81de5917_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-81de5917_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-81de5917_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-81de5917_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-81de5917_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-81de5917_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-2d70b26e",
+      "title": "点つなぎパズルのまちがいさがし",
+      "theme": "点つなぎパズル",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-2d70b26e_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-2d70b26e_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-2d70b26e_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-2d70b26e_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-2d70b26e_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-2d70b26e_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-2d70b26e_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-2d70b26e_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-2d70b26e_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-2d70b26e_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-d26439bd",
+      "title": "天気図しらべのまちがいさがし",
+      "theme": "天気図しらべ",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-d26439bd_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-d26439bd_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-d26439bd_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-d26439bd_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-d26439bd_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-d26439bd_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-d26439bd_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-d26439bd_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-d26439bd_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-d26439bd_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-5715454a",
+      "title": "虫めがね探検のまちがいさがし",
+      "theme": "虫めがね探検",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-5715454a_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-5715454a_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-5715454a_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-5715454a_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-5715454a_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-5715454a_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-5715454a_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-5715454a_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-5715454a_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-5715454a_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-b3cc9a71",
+      "title": "竹とんぼ飛ばしのまちがいさがし",
+      "theme": "竹とんぼ飛ばし",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-b3cc9a71_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-b3cc9a71_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-b3cc9a71_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-b3cc9a71_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-b3cc9a71_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-b3cc9a71_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-b3cc9a71_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-b3cc9a71_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-b3cc9a71_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-b3cc9a71_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-aba4f1b0",
+      "title": "地球儀で世界調べのまちがいさがし",
+      "theme": "地球儀で世界調べ",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-aba4f1b0_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-aba4f1b0_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-aba4f1b0_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-aba4f1b0_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-aba4f1b0_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-aba4f1b0_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-aba4f1b0_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-aba4f1b0_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-aba4f1b0_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-aba4f1b0_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-d20510bd",
+      "title": "大縄跳び大会のまちがいさがし",
+      "theme": "大縄跳び大会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-d20510bd_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-d20510bd_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-d20510bd_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-d20510bd_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-d20510bd_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-d20510bd_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-d20510bd_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-d20510bd_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-d20510bd_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-d20510bd_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-9acbae11",
+      "title": "折り染め体験のまちがいさがし",
+      "theme": "折り染め体験",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-9acbae11_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-9acbae11_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-9acbae11_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-9acbae11_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-9acbae11_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-9acbae11_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-9acbae11_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-9acbae11_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-9acbae11_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-9acbae11_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-941e2869",
+      "title": "切り絵工作のまちがいさがし",
+      "theme": "切り絵工作",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-941e2869_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-941e2869_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-941e2869_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-941e2869_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-941e2869_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-941e2869_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-941e2869_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-941e2869_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-941e2869_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-941e2869_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-8d976dcd",
+      "title": "昔の道具調べのまちがいさがし",
+      "theme": "昔の道具調べ",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-8d976dcd_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-8d976dcd_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-8d976dcd_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-8d976dcd_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-8d976dcd_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-8d976dcd_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-8d976dcd_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-8d976dcd_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-8d976dcd_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-8d976dcd_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-9f657463",
+      "title": "星座早見盤づくりのまちがいさがし",
+      "theme": "星座早見盤づくり",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-9f657463_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-9f657463_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-9f657463_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-9f657463_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-9f657463_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-9f657463_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-9f657463_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-9f657463_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-9f657463_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-9f657463_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-a3a3d971",
+      "title": "水たまり観察のまちがいさがし",
+      "theme": "水たまり観察",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-a3a3d971_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-a3a3d971_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-a3a3d971_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-a3a3d971_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-a3a3d971_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-a3a3d971_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-a3a3d971_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-a3a3d971_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-a3a3d971_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-a3a3d971_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-5ca0eb68",
+      "title": "図鑑しらべ学習のまちがいさがし",
+      "theme": "図鑑しらべ学習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-5ca0eb68_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-5ca0eb68_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-5ca0eb68_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-5ca0eb68_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-5ca0eb68_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-5ca0eb68_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-5ca0eb68_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-5ca0eb68_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-5ca0eb68_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-5ca0eb68_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-e9d7a47c",
+      "title": "人形劇の練習のまちがいさがし",
+      "theme": "人形劇の練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-e9d7a47c_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-e9d7a47c_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-e9d7a47c_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-e9d7a47c_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-e9d7a47c_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-e9d7a47c_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-e9d7a47c_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-e9d7a47c_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-e9d7a47c_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-e9d7a47c_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-86dfe552",
+      "title": "新聞づくりのまちがいさがし",
+      "theme": "新聞づくり",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-86dfe552_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-86dfe552_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-86dfe552_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-86dfe552_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-86dfe552_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-86dfe552_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-86dfe552_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-86dfe552_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-86dfe552_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-86dfe552_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-72d38f1b",
+      "title": "障害物競走練習のまちがいさがし",
+      "theme": "障害物競走練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-72d38f1b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-72d38f1b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-72d38f1b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-72d38f1b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-72d38f1b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-72d38f1b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-72d38f1b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-72d38f1b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-72d38f1b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-72d38f1b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-6eb4759c",
+      "title": "将棋クラブのまちがいさがし",
+      "theme": "将棋クラブ",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-6eb4759c_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-6eb4759c_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-6eb4759c_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-6eb4759c_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-6eb4759c_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-6eb4759c_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-6eb4759c_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-6eb4759c_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-6eb4759c_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-6eb4759c_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-277262ec",
+      "title": "手つなぎ鬼ごっこのまちがいさがし",
+      "theme": "手つなぎ鬼ごっこ",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-277262ec_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-277262ec_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-277262ec_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-277262ec_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-277262ec_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-277262ec_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-277262ec_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-277262ec_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-277262ec_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-277262ec_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-913fb57f",
+      "title": "芝生ピクニックのまちがいさがし",
+      "theme": "芝生ピクニック",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-913fb57f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-913fb57f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-913fb57f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-913fb57f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-913fb57f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-913fb57f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-913fb57f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-913fb57f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-913fb57f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-913fb57f_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-a934cd40",
+      "title": "磁石の実験のまちがいさがし",
+      "theme": "磁石の実験",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-a934cd40_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-a934cd40_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-a934cd40_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-a934cd40_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-a934cd40_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-a934cd40_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-a934cd40_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-a934cd40_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-a934cd40_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-a934cd40_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-636df936",
+      "title": "紙皿フリスビー作りのまちがいさがし",
+      "theme": "紙皿フリスビー作り",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-636df936_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-636df936_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-636df936_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-636df936_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-636df936_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-636df936_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-636df936_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-636df936_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-636df936_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-636df936_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-17278923",
+      "title": "紙ひこうき大会のまちがいさがし",
+      "theme": "紙ひこうき大会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-17278923_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-17278923_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-17278923_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-17278923_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-17278923_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-17278923_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-17278923_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-17278923_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-17278923_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-17278923_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-722167e2",
+      "title": "紙ねんど貯金箱のまちがいさがし",
+      "theme": "紙ねんど貯金箱",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-722167e2_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-722167e2_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-722167e2_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-722167e2_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-722167e2_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-722167e2_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-722167e2_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-722167e2_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-722167e2_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-722167e2_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-acc71595",
+      "title": "紙コップ工作のまちがいさがし",
+      "theme": "紙コップ工作",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-acc71595_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-acc71595_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-acc71595_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-acc71595_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-acc71595_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-acc71595_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-acc71595_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-acc71595_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-acc71595_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-acc71595_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-6e6fe2c6",
+      "title": "四つ葉探しのまちがいさがし",
+      "theme": "四つ葉探し",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-6e6fe2c6_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-6e6fe2c6_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-6e6fe2c6_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-6e6fe2c6_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-6e6fe2c6_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-6e6fe2c6_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-6e6fe2c6_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-6e6fe2c6_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-6e6fe2c6_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-6e6fe2c6_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-58afc338",
+      "title": "裁縫実習のまちがいさがし",
+      "theme": "裁縫実習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-58afc338_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-58afc338_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-58afc338_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-58afc338_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-58afc338_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-58afc338_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-58afc338_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-58afc338_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-58afc338_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-58afc338_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-f696758e",
+      "title": "合唱練習のまちがいさがし",
+      "theme": "合唱練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-f696758e_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-f696758e_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-f696758e_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-f696758e_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-f696758e_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-f696758e_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-f696758e_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-f696758e_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-f696758e_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-f696758e_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-d2e09c15",
+      "title": "綱引き練習のまちがいさがし",
+      "theme": "綱引き練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-d2e09c15_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-d2e09c15_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-d2e09c15_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-d2e09c15_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-d2e09c15_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-d2e09c15_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-d2e09c15_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-d2e09c15_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-d2e09c15_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-d2e09c15_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-0019526e",
+      "title": "校庭の石ひろいのまちがいさがし",
+      "theme": "校庭の石ひろい",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-0019526e_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-0019526e_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-0019526e_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-0019526e_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-0019526e_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-0019526e_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-0019526e_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-0019526e_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-0019526e_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-0019526e_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-9ac5ce8f",
+      "title": "校庭の自然たんけんのまちがいさがし",
+      "theme": "校庭の自然たんけん",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-9ac5ce8f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-9ac5ce8f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-9ac5ce8f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-9ac5ce8f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-9ac5ce8f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-9ac5ce8f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-9ac5ce8f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-9ac5ce8f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-9ac5ce8f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-9ac5ce8f_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-6efaa0e7",
+      "title": "校庭で宝探しのまちがいさがし",
+      "theme": "校庭で宝探し",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-6efaa0e7_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-6efaa0e7_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-6efaa0e7_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-6efaa0e7_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-6efaa0e7_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-6efaa0e7_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-6efaa0e7_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-6efaa0e7_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-6efaa0e7_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-6efaa0e7_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-1940b80b",
+      "title": "校庭でストレッチのまちがいさがし",
+      "theme": "校庭でストレッチ",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-1940b80b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-1940b80b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-1940b80b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-1940b80b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-1940b80b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-1940b80b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-1940b80b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-1940b80b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-1940b80b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-1940b80b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-759d1c6b",
+      "title": "顕微鏡で観察のまちがいさがし",
+      "theme": "顕微鏡で観察",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-759d1c6b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-759d1c6b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-759d1c6b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-759d1c6b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-759d1c6b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-759d1c6b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-759d1c6b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-759d1c6b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-759d1c6b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-759d1c6b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-e0dfa240",
+      "title": "空気砲の実験のまちがいさがし",
+      "theme": "空気砲の実験",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-e0dfa240_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-e0dfa240_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-e0dfa240_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-e0dfa240_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-e0dfa240_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-e0dfa240_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-e0dfa240_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-e0dfa240_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-e0dfa240_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-e0dfa240_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-9139cd41",
+      "title": "玉入れ練習のまちがいさがし",
+      "theme": "玉入れ練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-9139cd41_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-9139cd41_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-9139cd41_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-9139cd41_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-9139cd41_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-9139cd41_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-9139cd41_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-9139cd41_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-9139cd41_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-9139cd41_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-cacdf544",
+      "title": "牛乳パック工作のまちがいさがし",
+      "theme": "牛乳パック工作",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-cacdf544_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-cacdf544_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-cacdf544_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-cacdf544_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-cacdf544_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-cacdf544_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-cacdf544_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-cacdf544_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-cacdf544_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-cacdf544_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-22f6a7a3",
+      "title": "季節のポスター作りのまちがいさがし",
+      "theme": "季節のポスター作り",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-22f6a7a3_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-22f6a7a3_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-22f6a7a3_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-22f6a7a3_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-22f6a7a3_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-22f6a7a3_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-22f6a7a3_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-22f6a7a3_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-22f6a7a3_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-22f6a7a3_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-41c46912",
+      "title": "缶けり遊びのまちがいさがし",
+      "theme": "缶けり遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-41c46912_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-41c46912_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-41c46912_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-41c46912_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-41c46912_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-41c46912_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-41c46912_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-41c46912_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-41c46912_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-41c46912_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-0595b761",
+      "title": "漢字ビンゴ大会のまちがいさがし",
+      "theme": "漢字ビンゴ大会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-0595b761_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-0595b761_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-0595b761_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-0595b761_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-0595b761_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-0595b761_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-0595b761_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-0595b761_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-0595b761_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-0595b761_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-31de36ea",
+      "title": "割り箸鉄砲工作のまちがいさがし",
+      "theme": "割り箸鉄砲工作",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-31de36ea_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-31de36ea_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-31de36ea_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-31de36ea_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-31de36ea_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-31de36ea_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-31de36ea_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-31de36ea_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-31de36ea_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-31de36ea_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-8b1ccf49",
+      "title": "絵本づくりのまちがいさがし",
+      "theme": "絵本づくり",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-8b1ccf49_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-8b1ccf49_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-8b1ccf49_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-8b1ccf49_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-8b1ccf49_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-8b1ccf49_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-8b1ccf49_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-8b1ccf49_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-8b1ccf49_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-8b1ccf49_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-ef2a9935",
+      "title": "花びら集めのまちがいさがし",
+      "theme": "花びら集め",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-ef2a9935_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-ef2a9935_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-ef2a9935_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-ef2a9935_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-ef2a9935_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-ef2a9935_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-ef2a9935_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-ef2a9935_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-ef2a9935_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-ef2a9935_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-20188301",
+      "title": "花かんむり作りのまちがいさがし",
+      "theme": "花かんむり作り",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-20188301_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-20188301_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-20188301_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-20188301_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-20188301_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-20188301_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-20188301_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-20188301_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-20188301_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-20188301_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-5622f7f5",
+      "title": "音読発表会のまちがいさがし",
+      "theme": "音読発表会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-5622f7f5_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-5622f7f5_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-5622f7f5_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-5622f7f5_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-5622f7f5_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-5622f7f5_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-5622f7f5_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-5622f7f5_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-5622f7f5_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-5622f7f5_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-b8ca5d92",
+      "title": "影絵あそびのまちがいさがし",
+      "theme": "影絵あそび",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-b8ca5d92_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-b8ca5d92_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-b8ca5d92_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-b8ca5d92_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-b8ca5d92_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-b8ca5d92_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-b8ca5d92_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-b8ca5d92_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-b8ca5d92_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-b8ca5d92_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-a66e8372",
+      "title": "雲の観察会のまちがいさがし",
+      "theme": "雲の観察会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-a66e8372_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-a66e8372_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-a66e8372_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-a66e8372_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-a66e8372_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-a66e8372_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-a66e8372_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-a66e8372_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-a66e8372_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-a66e8372_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-294efe0a",
+      "title": "羽根つき遊びのまちがいさがし",
+      "theme": "羽根つき遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-294efe0a_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-294efe0a_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-294efe0a_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-294efe0a_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-294efe0a_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-294efe0a_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-294efe0a_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-294efe0a_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-294efe0a_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-294efe0a_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-6889e98d",
+      "title": "リレーの練習のまちがいさがし",
+      "theme": "リレーの練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-6889e98d_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-6889e98d_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-6889e98d_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-6889e98d_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-6889e98d_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-6889e98d_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-6889e98d_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-6889e98d_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-6889e98d_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-6889e98d_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-85fc7770",
+      "title": "ラジオ体操のまちがいさがし",
+      "theme": "ラジオ体操",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-85fc7770_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-85fc7770_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-85fc7770_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-85fc7770_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-85fc7770_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-85fc7770_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-85fc7770_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-85fc7770_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-85fc7770_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-85fc7770_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-1e34e8fd",
+      "title": "モザイクアート作りのまちがいさがし",
+      "theme": "モザイクアート作り",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-1e34e8fd_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-1e34e8fd_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-1e34e8fd_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-1e34e8fd_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-1e34e8fd_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-1e34e8fd_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-1e34e8fd_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-1e34e8fd_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-1e34e8fd_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-1e34e8fd_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-f9ee0045",
+      "title": "メダカのえさやりのまちがいさがし",
+      "theme": "メダカのえさやり",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-f9ee0045_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-f9ee0045_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-f9ee0045_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-f9ee0045_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-f9ee0045_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-f9ee0045_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-f9ee0045_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-f9ee0045_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-f9ee0045_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-f9ee0045_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-de7fd725",
+      "title": "マラソン練習のまちがいさがし",
+      "theme": "マラソン練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-de7fd725_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-de7fd725_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-de7fd725_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-de7fd725_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-de7fd725_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-de7fd725_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-de7fd725_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-de7fd725_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-de7fd725_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-de7fd725_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-bcd44a7b",
+      "title": "ホッピング遊びのまちがいさがし",
+      "theme": "ホッピング遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-bcd44a7b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-bcd44a7b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-bcd44a7b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-bcd44a7b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-bcd44a7b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-bcd44a7b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-bcd44a7b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-bcd44a7b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-bcd44a7b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-bcd44a7b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-8bc3b83c",
+      "title": "ボールけり練習のまちがいさがし",
+      "theme": "ボールけり練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-8bc3b83c_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-8bc3b83c_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-8bc3b83c_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-8bc3b83c_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-8bc3b83c_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-8bc3b83c_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-8bc3b83c_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-8bc3b83c_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-8bc3b83c_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-8bc3b83c_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-92bd8dfc",
+      "title": "ポートボールのまちがいさがし",
+      "theme": "ポートボール",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-92bd8dfc_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-92bd8dfc_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-92bd8dfc_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-92bd8dfc_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-92bd8dfc_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-92bd8dfc_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-92bd8dfc_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-92bd8dfc_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-92bd8dfc_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-92bd8dfc_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-261f56c8",
+      "title": "ボードゲーム大会のまちがいさがし",
+      "theme": "ボードゲーム大会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-261f56c8_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-261f56c8_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-261f56c8_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-261f56c8_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-261f56c8_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-261f56c8_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-261f56c8_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-261f56c8_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-261f56c8_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-261f56c8_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-4b7a6ef7",
+      "title": "フルーツバスケットのまちがいさがし",
+      "theme": "フルーツバスケット",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-4b7a6ef7_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-4b7a6ef7_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-4b7a6ef7_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-4b7a6ef7_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-4b7a6ef7_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-4b7a6ef7_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-4b7a6ef7_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-4b7a6ef7_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-4b7a6ef7_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-4b7a6ef7_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-649f899d",
+      "title": "フリスビー遊びのまちがいさがし",
+      "theme": "フリスビー遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-649f899d_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-649f899d_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-649f899d_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-649f899d_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-649f899d_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-649f899d_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-649f899d_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-649f899d_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-649f899d_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-649f899d_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-4a7566d3",
+      "title": "プラ板工作のまちがいさがし",
+      "theme": "プラ板工作",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-4a7566d3_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-4a7566d3_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-4a7566d3_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-4a7566d3_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-4a7566d3_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-4a7566d3_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-4a7566d3_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-4a7566d3_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-4a7566d3_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-4a7566d3_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-4b559467",
+      "title": "ビーチボール遊びのまちがいさがし",
+      "theme": "ビーチボール遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-4b559467_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-4b559467_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-4b559467_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-4b559467_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-4b559467_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-4b559467_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-4b559467_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-4b559467_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-4b559467_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-4b559467_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-ba2bc432",
+      "title": "ハンドベル演奏のまちがいさがし",
+      "theme": "ハンドベル演奏",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-ba2bc432_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-ba2bc432_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-ba2bc432_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-ba2bc432_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-ba2bc432_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-ba2bc432_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-ba2bc432_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-ba2bc432_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-ba2bc432_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-ba2bc432_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-86227bb9",
+      "title": "バレーボール遊びのまちがいさがし",
+      "theme": "バレーボール遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-86227bb9_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-86227bb9_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-86227bb9_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-86227bb9_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-86227bb9_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-86227bb9_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-86227bb9_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-86227bb9_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-86227bb9_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-86227bb9_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-43c4f7fb",
+      "title": "ハードル練習のまちがいさがし",
+      "theme": "ハードル練習",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-43c4f7fb_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-43c4f7fb_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-43c4f7fb_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-43c4f7fb_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-43c4f7fb_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-43c4f7fb_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-43c4f7fb_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-43c4f7fb_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-43c4f7fb_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-43c4f7fb_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-b018db59",
+      "title": "バードウォッチングのまちがいさがし",
+      "theme": "バードウォッチング",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-b018db59_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-b018db59_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-b018db59_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-b018db59_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-b018db59_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-b018db59_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-b018db59_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-b018db59_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-b018db59_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-b018db59_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-5f191d0f",
+      "title": "なわとび二重跳びのまちがいさがし",
+      "theme": "なわとび二重跳び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-5f191d0f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-5f191d0f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-5f191d0f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-5f191d0f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-5f191d0f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-5f191d0f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-5f191d0f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-5f191d0f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-5f191d0f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-5f191d0f_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-ebb92b6d",
+      "title": "ドロケイ遊びのまちがいさがし",
+      "theme": "ドロケイ遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-ebb92b6d_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-ebb92b6d_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-ebb92b6d_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-ebb92b6d_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-ebb92b6d_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-ebb92b6d_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-ebb92b6d_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-ebb92b6d_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-ebb92b6d_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-ebb92b6d_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-f5cd38b8",
+      "title": "ちょうちょ観察のまちがいさがし",
+      "theme": "ちょうちょ観察",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-f5cd38b8_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-f5cd38b8_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-f5cd38b8_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-f5cd38b8_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-f5cd38b8_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-f5cd38b8_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-f5cd38b8_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-f5cd38b8_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-f5cd38b8_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-f5cd38b8_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-2ab2654b",
+      "title": "チューリップ水やりのまちがいさがし",
+      "theme": "チューリップ水やり",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-2ab2654b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-2ab2654b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-2ab2654b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-2ab2654b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-2ab2654b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-2ab2654b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-2ab2654b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-2ab2654b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-2ab2654b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-2ab2654b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-56e5945b",
+      "title": "そろばん教室のまちがいさがし",
+      "theme": "そろばん教室",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-56e5945b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-56e5945b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-56e5945b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-56e5945b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-56e5945b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-56e5945b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-56e5945b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-56e5945b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-56e5945b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-56e5945b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-2b0268f4",
+      "title": "スライム実験のまちがいさがし",
+      "theme": "スライム実験",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-2b0268f4_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-2b0268f4_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-2b0268f4_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-2b0268f4_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-2b0268f4_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-2b0268f4_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-2b0268f4_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-2b0268f4_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-2b0268f4_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-2b0268f4_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-20b9938f",
+      "title": "ステンシル版画のまちがいさがし",
+      "theme": "ステンシル版画",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-20b9938f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-20b9938f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-20b9938f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-20b9938f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-20b9938f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-20b9938f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-20b9938f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-20b9938f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-20b9938f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-20b9938f_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-8081adf2",
+      "title": "スキップリレーのまちがいさがし",
+      "theme": "スキップリレー",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-8081adf2_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-8081adf2_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-8081adf2_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-8081adf2_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-8081adf2_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-8081adf2_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-8081adf2_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-8081adf2_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-8081adf2_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-8081adf2_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-071ebf14",
+      "title": "しっぽ取りゲームのまちがいさがし",
+      "theme": "しっぽ取りゲーム",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-071ebf14_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-071ebf14_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-071ebf14_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-071ebf14_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-071ebf14_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-071ebf14_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-071ebf14_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-071ebf14_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-071ebf14_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-071ebf14_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-0f0005dc",
+      "title": "サツマイモの苗植えのまちがいさがし",
+      "theme": "サツマイモの苗植え",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-0f0005dc_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-0f0005dc_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-0f0005dc_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-0f0005dc_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-0f0005dc_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-0f0005dc_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-0f0005dc_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-0f0005dc_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-0f0005dc_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-0f0005dc_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-96979cfa",
+      "title": "ゴム跳び遊びのまちがいさがし",
+      "theme": "ゴム跳び遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-96979cfa_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-96979cfa_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-96979cfa_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-96979cfa_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-96979cfa_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-96979cfa_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-96979cfa_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-96979cfa_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-96979cfa_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-96979cfa_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-dd359445",
+      "title": "こま回し大会のまちがいさがし",
+      "theme": "こま回し大会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-dd359445_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-dd359445_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-dd359445_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-dd359445_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-dd359445_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-dd359445_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-dd359445_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-dd359445_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-dd359445_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-dd359445_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-bd4b5942",
+      "title": "ケンケンパ遊びのまちがいさがし",
+      "theme": "ケンケンパ遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-bd4b5942_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-bd4b5942_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-bd4b5942_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-bd4b5942_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-bd4b5942_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-bd4b5942_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-bd4b5942_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-bd4b5942_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-bd4b5942_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-bd4b5942_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-68da67a7",
+      "title": "グループ話し合いのまちがいさがし",
+      "theme": "グループ話し合い",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-68da67a7_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-68da67a7_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-68da67a7_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-68da67a7_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-68da67a7_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-68da67a7_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-68da67a7_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-68da67a7_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-68da67a7_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-68da67a7_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-cb27c4fc",
+      "title": "クイズ大会のまちがいさがし",
+      "theme": "クイズ大会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-cb27c4fc_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-cb27c4fc_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-cb27c4fc_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-cb27c4fc_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-cb27c4fc_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-cb27c4fc_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-cb27c4fc_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-cb27c4fc_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-cb27c4fc_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-cb27c4fc_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-5cc2b30c",
+      "title": "キャッチボールのまちがいさがし",
+      "theme": "キャッチボール",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-5cc2b30c_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-5cc2b30c_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-5cc2b30c_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-5cc2b30c_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-5cc2b30c_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-5cc2b30c_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-5cc2b30c_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-5cc2b30c_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-5cc2b30c_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-5cc2b30c_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-34b3adf5",
+      "title": "カブトムシ観察のまちがいさがし",
+      "theme": "カブトムシ観察",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-34b3adf5_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-34b3adf5_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-34b3adf5_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-34b3adf5_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-34b3adf5_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-34b3adf5_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-34b3adf5_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-34b3adf5_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-34b3adf5_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-34b3adf5_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-cbb03529",
+      "title": "かくれんぼ遊びのまちがいさがし",
+      "theme": "かくれんぼ遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-cbb03529_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-cbb03529_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-cbb03529_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-cbb03529_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-cbb03529_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-cbb03529_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-cbb03529_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-cbb03529_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-cbb03529_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-cbb03529_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-ff84593f",
+      "title": "お手玉あそびのまちがいさがし",
+      "theme": "お手玉あそび",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-ff84593f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-ff84593f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-ff84593f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-ff84593f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-ff84593f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-ff84593f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-ff84593f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-ff84593f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-ff84593f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-ff84593f_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-5a14e523",
+      "title": "おやつ作りのまちがいさがし",
+      "theme": "おやつ作り",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-5a14e523_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-5a14e523_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-5a14e523_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-5a14e523_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-5a14e523_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-5a14e523_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-5a14e523_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-5a14e523_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-5a14e523_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-5a14e523_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-2f0e9b83",
+      "title": "おはじき遊びのまちがいさがし",
+      "theme": "おはじき遊び",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-2f0e9b83_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-2f0e9b83_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-2f0e9b83_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-2f0e9b83_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-2f0e9b83_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-2f0e9b83_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-2f0e9b83_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-2f0e9b83_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-2f0e9b83_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-2f0e9b83_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-a0fc1142",
+      "title": "オセロクラブのまちがいさがし",
+      "theme": "オセロクラブ",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-a0fc1142_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-a0fc1142_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-a0fc1142_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-a0fc1142_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-a0fc1142_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-a0fc1142_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-a0fc1142_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-a0fc1142_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-a0fc1142_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-a0fc1142_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-7b16a9a3",
+      "title": "200回記念パーティーのまちがいさがし",
+      "theme": "200回記念パーティー",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-7b16a9a3_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-7b16a9a3_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-7b16a9a3_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-7b16a9a3_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-7b16a9a3_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-7b16a9a3_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-7b16a9a3_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-7b16a9a3_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-7b16a9a3_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-7b16a9a3_thumb.jpg"
+    },
+    {
+      "id": "spot-20261226-1f3b5191",
+      "title": "1年のふりかえり会のまちがいさがし",
+      "theme": "1年のふりかえり会",
+      "date": "2026-12-26",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261226-1f3b5191_easy.jpg",
+          "local_path": "./spot_diff/spot-20261226-1f3b5191_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261226-1f3b5191_medium.jpg",
+          "local_path": "./spot_diff/spot-20261226-1f3b5191_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261226-1f3b5191_hard.jpg",
+          "local_path": "./spot_diff/spot-20261226-1f3b5191_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261226-1f3b5191_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261226-1f3b5191_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261226-1f3b5191_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261226-1f3b5191_thumb.jpg"
+    },
     {
       "id": "spot-20261225-dea3a9ee",
       "title": "落ち葉拾いのまちがいさがし",
@@ -2596,6 +5011,30 @@
       "answer_local_path": "./spot_diff/spot-20261225-dea3a9ee_answer.jpg",
       "thumb_file": "spot_diff/spot-20261225-dea3a9ee_thumb.jpg",
       "thumb_local_path": "./spot_diff/spot-20261225-dea3a9ee_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-564bd89e",
+      "title": "野菜の種まきのまちがいさがし",
+      "theme": "野菜の種まき",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-564bd89e_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-564bd89e_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-564bd89e_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-564bd89e_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-564bd89e_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-564bd89e_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-564bd89e_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-564bd89e_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-564bd89e_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-564bd89e_thumb.jpg"
     },
     {
       "id": "spot-20261225-707e08ad",
@@ -2742,6 +5181,54 @@
       "thumb_local_path": "./spot_diff/spot-20261225-0f99d6b4_thumb.jpg"
     },
     {
+      "id": "spot-20261225-81d56996",
+      "title": "朝の会のまちがいさがし",
+      "theme": "朝の会",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-81d56996_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-81d56996_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-81d56996_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-81d56996_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-81d56996_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-81d56996_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-81d56996_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-81d56996_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-81d56996_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-81d56996_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-9f9f0903",
+      "title": "竹馬チャレンジのまちがいさがし",
+      "theme": "竹馬チャレンジ",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-9f9f0903_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-9f9f0903_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-9f9f0903_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-9f9f0903_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-9f9f0903_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-9f9f0903_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-9f9f0903_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-9f9f0903_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-9f9f0903_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-9f9f0903_thumb.jpg"
+    },
+    {
       "id": "spot-20261225-85746143",
       "title": "卒業祝い会のまちがいさがし",
       "theme": "卒業祝い会",
@@ -2766,6 +5253,54 @@
       "thumb_local_path": "./spot_diff/spot-20261225-85746143_thumb.jpg"
     },
     {
+      "id": "spot-20261225-e6e0e648",
+      "title": "水てっぽう遊びのまちがいさがし",
+      "theme": "水てっぽう遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-e6e0e648_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-e6e0e648_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-e6e0e648_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-e6e0e648_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-e6e0e648_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-e6e0e648_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-e6e0e648_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-e6e0e648_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-e6e0e648_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-e6e0e648_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-c6daac56",
+      "title": "新聞紙工作のまちがいさがし",
+      "theme": "新聞紙工作",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-c6daac56_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-c6daac56_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-c6daac56_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-c6daac56_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-c6daac56_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-c6daac56_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-c6daac56_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-c6daac56_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-c6daac56_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-c6daac56_thumb.jpg"
+    },
+    {
       "id": "spot-20261225-72d1a6b4",
       "title": "書道タイムのまちがいさがし",
       "theme": "書道タイム",
@@ -2788,6 +5323,198 @@
       "answer_local_path": "./spot_diff/spot-20261225-72d1a6b4_answer.jpg",
       "thumb_file": "spot_diff/spot-20261225-72d1a6b4_thumb.jpg",
       "thumb_local_path": "./spot_diff/spot-20261225-72d1a6b4_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-729a7f0e",
+      "title": "紙芝居タイムのまちがいさがし",
+      "theme": "紙芝居タイム",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-729a7f0e_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-729a7f0e_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-729a7f0e_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-729a7f0e_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-729a7f0e_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-729a7f0e_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-729a7f0e_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-729a7f0e_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-729a7f0e_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-729a7f0e_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-7c866ace",
+      "title": "算数ブロックのまちがいさがし",
+      "theme": "算数ブロック",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-7c866ace_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-7c866ace_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-7c866ace_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-7c866ace_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-7c866ace_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-7c866ace_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-7c866ace_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-7c866ace_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-7c866ace_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-7c866ace_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-9d602552",
+      "title": "校庭の草取りのまちがいさがし",
+      "theme": "校庭の草取り",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-9d602552_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-9d602552_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-9d602552_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-9d602552_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-9d602552_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-9d602552_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-9d602552_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-9d602552_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-9d602552_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-9d602552_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-5ef8bb69",
+      "title": "校庭でかげふみのまちがいさがし",
+      "theme": "校庭でかげふみ",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-5ef8bb69_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-5ef8bb69_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-5ef8bb69_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-5ef8bb69_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-5ef8bb69_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-5ef8bb69_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-5ef8bb69_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-5ef8bb69_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-5ef8bb69_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-5ef8bb69_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-8f6d3afc",
+      "title": "鍵盤ハーモニカのまちがいさがし",
+      "theme": "鍵盤ハーモニカ",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-8f6d3afc_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-8f6d3afc_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-8f6d3afc_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-8f6d3afc_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-8f6d3afc_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-8f6d3afc_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-8f6d3afc_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-8f6d3afc_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-8f6d3afc_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-8f6d3afc_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-451374e9",
+      "title": "鬼ごっこのまちがいさがし",
+      "theme": "鬼ごっこ",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-451374e9_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-451374e9_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-451374e9_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-451374e9_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-451374e9_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-451374e9_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-451374e9_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-451374e9_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-451374e9_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-451374e9_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-ae51e3d0",
+      "title": "帰りの会のまちがいさがし",
+      "theme": "帰りの会",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-ae51e3d0_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-ae51e3d0_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-ae51e3d0_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-ae51e3d0_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-ae51e3d0_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-ae51e3d0_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-ae51e3d0_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-ae51e3d0_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-ae51e3d0_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-ae51e3d0_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-841b9f3a",
+      "title": "絵しりとりのまちがいさがし",
+      "theme": "絵しりとり",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-841b9f3a_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-841b9f3a_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-841b9f3a_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-841b9f3a_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-841b9f3a_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-841b9f3a_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-841b9f3a_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-841b9f3a_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-841b9f3a_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-841b9f3a_thumb.jpg"
     },
     {
       "id": "spot-20261225-a8f3ebc8",
@@ -2838,6 +5565,54 @@
       "thumb_local_path": "./spot_diff/spot-20261225-bc569bb6_thumb.jpg"
     },
     {
+      "id": "spot-20261225-2264792b",
+      "title": "一輪車遊びのまちがいさがし",
+      "theme": "一輪車遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-2264792b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-2264792b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-2264792b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-2264792b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-2264792b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-2264792b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-2264792b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-2264792b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-2264792b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-2264792b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-c15dd55d",
+      "title": "リコーダー練習のまちがいさがし",
+      "theme": "リコーダー練習",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-c15dd55d_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-c15dd55d_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-c15dd55d_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-c15dd55d_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-c15dd55d_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-c15dd55d_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-c15dd55d_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-c15dd55d_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-c15dd55d_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-c15dd55d_thumb.jpg"
+    },
+    {
       "id": "spot-20261225-0d71bc57",
       "title": "ミニトマト収穫のまちがいさがし",
       "theme": "ミニトマト収穫",
@@ -2860,6 +5635,294 @@
       "answer_local_path": "./spot_diff/spot-20261225-0d71bc57_answer.jpg",
       "thumb_file": "spot_diff/spot-20261225-0d71bc57_thumb.jpg",
       "thumb_local_path": "./spot_diff/spot-20261225-0d71bc57_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-faced83a",
+      "title": "ペットボトル工作のまちがいさがし",
+      "theme": "ペットボトル工作",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-faced83a_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-faced83a_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-faced83a_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-faced83a_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-faced83a_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-faced83a_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-faced83a_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-faced83a_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-faced83a_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-faced83a_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-ae5d4eb2",
+      "title": "プログラミング学習のまちがいさがし",
+      "theme": "プログラミング学習",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-ae5d4eb2_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-ae5d4eb2_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-ae5d4eb2_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-ae5d4eb2_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-ae5d4eb2_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-ae5d4eb2_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-ae5d4eb2_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-ae5d4eb2_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-ae5d4eb2_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-ae5d4eb2_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-e02cf7f2",
+      "title": "ブランコ遊びのまちがいさがし",
+      "theme": "ブランコ遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-e02cf7f2_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-e02cf7f2_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-e02cf7f2_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-e02cf7f2_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-e02cf7f2_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-e02cf7f2_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-e02cf7f2_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-e02cf7f2_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-e02cf7f2_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-e02cf7f2_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-44e1e6c0",
+      "title": "フラフープ遊びのまちがいさがし",
+      "theme": "フラフープ遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-44e1e6c0_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-44e1e6c0_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-44e1e6c0_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-44e1e6c0_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-44e1e6c0_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-44e1e6c0_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-44e1e6c0_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-44e1e6c0_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-44e1e6c0_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-44e1e6c0_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-b475759e",
+      "title": "ひまわり観察のまちがいさがし",
+      "theme": "ひまわり観察",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-b475759e_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-b475759e_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-b475759e_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-b475759e_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-b475759e_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-b475759e_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-b475759e_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-b475759e_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-b475759e_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-b475759e_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-37057338",
+      "title": "ひなまつり工作のまちがいさがし",
+      "theme": "ひなまつり工作",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-37057338_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-37057338_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-37057338_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-37057338_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-37057338_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-37057338_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-37057338_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-37057338_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-37057338_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-37057338_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-6273c310",
+      "title": "ハロウィン工作のまちがいさがし",
+      "theme": "ハロウィン工作",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-6273c310_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-6273c310_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-6273c310_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-6273c310_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-6273c310_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-6273c310_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-6273c310_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-6273c310_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-6273c310_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-6273c310_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-0471ab30",
+      "title": "バドミントンのまちがいさがし",
+      "theme": "バドミントン",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-0471ab30_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-0471ab30_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-0471ab30_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-0471ab30_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-0471ab30_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-0471ab30_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-0471ab30_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-0471ab30_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-0471ab30_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-0471ab30_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-1978c1b1",
+      "title": "パズルタイムのまちがいさがし",
+      "theme": "パズルタイム",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-1978c1b1_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-1978c1b1_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-1978c1b1_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-1978c1b1_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-1978c1b1_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-1978c1b1_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-1978c1b1_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-1978c1b1_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-1978c1b1_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-1978c1b1_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-09f9cb36",
+      "title": "バスケットボールのまちがいさがし",
+      "theme": "バスケットボール",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-09f9cb36_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-09f9cb36_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-09f9cb36_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-09f9cb36_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-09f9cb36_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-09f9cb36_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-09f9cb36_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-09f9cb36_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-09f9cb36_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-09f9cb36_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-e265cbb6",
+      "title": "なかよしパーティーのまちがいさがし",
+      "theme": "なかよしパーティー",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-e265cbb6_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-e265cbb6_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-e265cbb6_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-e265cbb6_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-e265cbb6_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-e265cbb6_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-e265cbb6_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-e265cbb6_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-e265cbb6_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-e265cbb6_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-f881606a",
+      "title": "どんぐり拾いのまちがいさがし",
+      "theme": "どんぐり拾い",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-f881606a_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-f881606a_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-f881606a_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-f881606a_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-f881606a_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-f881606a_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-f881606a_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-f881606a_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-f881606a_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-f881606a_thumb.jpg"
     },
     {
       "id": "spot-20261225-9820786b",
@@ -2886,6 +5949,54 @@
       "thumb_local_path": "./spot_diff/spot-20261225-9820786b_thumb.jpg"
     },
     {
+      "id": "spot-20261225-714627c1",
+      "title": "ダンス練習のまちがいさがし",
+      "theme": "ダンス練習",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-714627c1_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-714627c1_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-714627c1_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-714627c1_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-714627c1_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-714627c1_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-714627c1_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-714627c1_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-714627c1_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-714627c1_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-b8f4849f",
+      "title": "だるまさんがころんだのまちがいさがし",
+      "theme": "だるまさんがころんだ",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-b8f4849f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-b8f4849f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-b8f4849f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-b8f4849f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-b8f4849f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-b8f4849f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-b8f4849f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-b8f4849f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-b8f4849f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-b8f4849f_thumb.jpg"
+    },
+    {
       "id": "spot-20261225-373962b1",
       "title": "たなばた飾りのまちがいさがし",
       "theme": "たなばた飾り",
@@ -2908,6 +6019,78 @@
       "answer_local_path": "./spot_diff/spot-20261225-373962b1_answer.jpg",
       "thumb_file": "spot_diff/spot-20261225-373962b1_thumb.jpg",
       "thumb_local_path": "./spot_diff/spot-20261225-373962b1_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-af56a383",
+      "title": "すべり台遊びのまちがいさがし",
+      "theme": "すべり台遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-af56a383_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-af56a383_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-af56a383_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-af56a383_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-af56a383_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-af56a383_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-af56a383_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-af56a383_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-af56a383_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-af56a383_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-fd4fb54a",
+      "title": "すごろく遊びのまちがいさがし",
+      "theme": "すごろく遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-fd4fb54a_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-fd4fb54a_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-fd4fb54a_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-fd4fb54a_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-fd4fb54a_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-fd4fb54a_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-fd4fb54a_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-fd4fb54a_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-fd4fb54a_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-fd4fb54a_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-27e95859",
+      "title": "ジャングルジムのまちがいさがし",
+      "theme": "ジャングルジム",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-27e95859_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-27e95859_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-27e95859_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-27e95859_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-27e95859_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-27e95859_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-27e95859_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-27e95859_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-27e95859_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-27e95859_thumb.jpg"
     },
     {
       "id": "spot-20261225-cc7fbc71",
@@ -2934,6 +6117,30 @@
       "thumb_local_path": "./spot_diff/spot-20261225-cc7fbc71_thumb.jpg"
     },
     {
+      "id": "spot-20261225-1115b7d7",
+      "title": "シーソー遊びのまちがいさがし",
+      "theme": "シーソー遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-1115b7d7_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-1115b7d7_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-1115b7d7_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-1115b7d7_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-1115b7d7_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-1115b7d7_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-1115b7d7_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-1115b7d7_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-1115b7d7_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-1115b7d7_thumb.jpg"
+    },
+    {
       "id": "spot-20261225-15c13fd5",
       "title": "サッカー遊びのまちがいさがし",
       "theme": "サッカー遊び",
@@ -2956,6 +6163,78 @@
       "answer_local_path": "./spot_diff/spot-20261225-15c13fd5_answer.jpg",
       "thumb_file": "spot_diff/spot-20261225-15c13fd5_thumb.jpg",
       "thumb_local_path": "./spot_diff/spot-20261225-15c13fd5_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-5fcb902b",
+      "title": "こいのぼり作りのまちがいさがし",
+      "theme": "こいのぼり作り",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-5fcb902b_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-5fcb902b_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-5fcb902b_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-5fcb902b_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-5fcb902b_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-5fcb902b_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-5fcb902b_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-5fcb902b_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-5fcb902b_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-5fcb902b_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-477b0ba1",
+      "title": "けん玉大会のまちがいさがし",
+      "theme": "けん玉大会",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-477b0ba1_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-477b0ba1_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-477b0ba1_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-477b0ba1_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-477b0ba1_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-477b0ba1_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-477b0ba1_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-477b0ba1_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-477b0ba1_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-477b0ba1_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-6c60c2ca",
+      "title": "クリスマス会のまちがいさがし",
+      "theme": "クリスマス会",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-6c60c2ca_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-6c60c2ca_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-6c60c2ca_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-6c60c2ca_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-6c60c2ca_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-6c60c2ca_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-6c60c2ca_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-6c60c2ca_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-6c60c2ca_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-6c60c2ca_thumb.jpg"
     },
     {
       "id": "spot-20261225-3231887f",
@@ -3006,6 +6285,54 @@
       "thumb_local_path": "./spot_diff/spot-20261225-acbebe7c_thumb.jpg"
     },
     {
+      "id": "spot-20261225-ed052d6f",
+      "title": "お誕生会のまちがいさがし",
+      "theme": "お誕生会",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-ed052d6f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-ed052d6f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-ed052d6f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-ed052d6f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-ed052d6f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-ed052d6f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-ed052d6f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-ed052d6f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-ed052d6f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-ed052d6f_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-573beea0",
+      "title": "お花見ランチのまちがいさがし",
+      "theme": "お花見ランチ",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-573beea0_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-573beea0_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-573beea0_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-573beea0_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-573beea0_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-573beea0_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-573beea0_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-573beea0_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-573beea0_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-573beea0_thumb.jpg"
+    },
+    {
       "id": "spot-20261225-bb6503eb",
       "title": "おりがみ教室のまちがいさがし",
       "theme": "おりがみ教室",
@@ -3028,6 +6355,54 @@
       "answer_local_path": "./spot_diff/spot-20261225-bb6503eb_answer.jpg",
       "thumb_file": "spot_diff/spot-20261225-bb6503eb_thumb.jpg",
       "thumb_local_path": "./spot_diff/spot-20261225-bb6503eb_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-3d54da7f",
+      "title": "うんてい遊びのまちがいさがし",
+      "theme": "うんてい遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-3d54da7f_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-3d54da7f_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-3d54da7f_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-3d54da7f_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-3d54da7f_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-3d54da7f_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-3d54da7f_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-3d54da7f_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-3d54da7f_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-3d54da7f_thumb.jpg"
+    },
+    {
+      "id": "spot-20261225-1b733005",
+      "title": "あやとり遊びのまちがいさがし",
+      "theme": "あやとり遊び",
+      "date": "2026-12-25",
+      "levels": {
+        "easy": {
+          "file": "spot_diff/spot-20261225-1b733005_easy.jpg",
+          "local_path": "./spot_diff/spot-20261225-1b733005_easy.jpg"
+        },
+        "medium": {
+          "file": "spot_diff/spot-20261225-1b733005_medium.jpg",
+          "local_path": "./spot_diff/spot-20261225-1b733005_medium.jpg"
+        },
+        "hard": {
+          "file": "spot_diff/spot-20261225-1b733005_hard.jpg",
+          "local_path": "./spot_diff/spot-20261225-1b733005_hard.jpg"
+        }
+      },
+      "answer_file": "spot_diff/spot-20261225-1b733005_answer.jpg",
+      "answer_local_path": "./spot_diff/spot-20261225-1b733005_answer.jpg",
+      "thumb_file": "spot_diff/spot-20261225-1b733005_thumb.jpg",
+      "thumb_local_path": "./spot_diff/spot-20261225-1b733005_thumb.jpg"
     },
     {
       "id": "spot-20261225-574f35fd",
